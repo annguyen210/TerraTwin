@@ -5481,3 +5481,45 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .pkey-box { margin: 14px 0 10px; }
 .pkey-list { list-style: none; padding: 0; margin: 8px 0; }
 .pkey-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+
+/* ── Bức tranh nhanh (29/11/2026, components/PlotSummary.tsx) ─────────────────────────────────────────── */
+.ps { margin: 4px 0 18px; padding: 16px; border-radius: 16px; position: relative;
+  background: linear-gradient(160deg, rgba(95, 203, 142, .10), rgba(23, 36, 47, .0) 45%), var(--panel);
+  border: 1px solid var(--line-2); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .6); animation: tt-rise .45s var(--tt-ease) both; }
+.ps-head { margin-bottom: 12px; }
+.ps-eyebrow { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--terra); }
+.ps-verdict { margin: 6px 0 0; font-size: 1.04rem; line-height: 1.5; font-weight: 600; color: var(--text); }
+.ps-verdict.ps-wait { color: var(--dim); font-weight: 500; }
+.ps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ps-tile { --tone: var(--terra); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  padding: 12px 13px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--text);
+  cursor: pointer; font: inherit; min-width: 0; transition: transform .18s var(--tt-ease), border-color .18s, box-shadow .18s; }
+.ps-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--tone) 80%, transparent); }
+.ps-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.ps-big { grid-column: 1 / -1; }
+.ps-tile.tone-bad { --tone: var(--bad); } .ps-tile.tone-warn { --tone: var(--warn); } .ps-tile.tone-ok { --tone: var(--ok); }
+.ps-tile.tone-info { --tone: #5aa9e6; } .ps-tile.tone-muted, .ps-tile.tone-load { --tone: var(--dim); }
+.ps-ic { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; margin-bottom: 2px;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+.ps-lab { font-size: .76rem; color: var(--dim); font-weight: 600; letter-spacing: .01em; }
+.ps-num { font-size: 2rem; font-weight: 800; line-height: 1.05; color: var(--tone); letter-spacing: -.02em; }
+.ps-num small { font-size: .9rem; font-weight: 600; color: var(--text); letter-spacing: 0; }
+.ps-txt { font-size: .93rem; font-weight: 650; line-height: 1.35; }
+.ps-tone { color: var(--tone); }
+.ps-sub { font-size: .8rem; color: var(--dim); line-height: 1.4; }
+.ps-skel { display: block; width: 100%; height: 22px; margin-top: 4px; }
+.ps-cta { background: linear-gradient(135deg, rgba(95, 203, 142, .16), rgba(95, 203, 142, .04)); border-color: rgba(95, 203, 142, .35); }
+.ps-years { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ps-years span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .62rem; color: var(--dim); min-width: 22px; }
+.ps-years i { display: block; width: 22px; height: 8px; border-radius: 3px; background: rgba(140, 168, 184, .16); }
+.ps-years .on i { background: var(--tone); box-shadow: 0 0 10px -2px var(--tone); }
+.ps-years .on { color: var(--text); font-weight: 700; }
+@media (max-width: 380px) { .ps-grid { grid-template-columns: 1fr; } .ps { padding: 13px; } }
+@media (prefers-reduced-motion: reduce) { .ps, .ps-tile { animation: none; transition: none; } }
+
+/* 29/11/2026 — kiểm trên Chrome: banner "đang đánh thức máy chủ" nằm GIỮA đáy màn, đè lên nội dung trang đầu và bảng so sánh.
+   Máy tính: gọn ở góc trái dưới, chữ nhỏ hơn. Điện thoại giữ giữa đáy (màn hẹp, không có chỗ khác). */
+@media (min-width: 861px) {
+  .tt-wake { left: 16px; transform: none; max-width: 380px; font-size: 13px; padding: 8px 12px; opacity: .96; }
+}

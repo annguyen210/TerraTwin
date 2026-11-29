@@ -557,6 +557,23 @@ export function fetchMe(timeoutMs?: number) {
     .then((u) => { rememberRole((u as { role?: string }).role); return u; });   // quản trị viên không vào phễu (lib/track.ts)
 }
 
+/** Đọc tài khoản, THỬ LẠI khi máy chủ miễn phí đang thức (mạng lỗi / 5xx / hết giờ) — tối đa ~90 s (29/11/2026).
+ *  Kiểm trên Chrome: đã đăng nhập mà trang đầu hiện "Đăng nhập" vì /api/auth/me hỏng đúng một lần lúc máy chủ ngủ.
+ *  401 thì dừng ngay: authed() đã xoá token (phiên hết hạn thật). */
+export async function fetchMeRetry(maxMs = 90_000): Promise<AuthUser> {
+  const t0 = Date.now();
+  let wait = 3000;
+  for (;;) {
+    try {
+      return await fetchMe(20_000);
+    } catch (e) {
+      if (!getToken() || Date.now() - t0 > maxMs) throw e;
+      await new Promise((r) => setTimeout(r, wait));
+      wait = Math.min(wait * 1.6, 15_000);
+    }
+  }
+}
+
 export function listPlots() {
   return authed<ServerPlot[]>("/api/plots", { method: "GET" },
     "Không tải được danh mục thửa đất");

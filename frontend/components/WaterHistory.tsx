@@ -6,6 +6,7 @@
  * TỰ ĐỌC khi mở thửa (báo cáo kiểm toàn bộ 12/10/2026, mục 4): đã có trong cache thì hiện ngay; chưa có thì xếp
  * hàng chạy nền với thanh tiến độ — người dùng xem phần khác trong lúc chờ, không phải bấm rồi ngồi đợi.
  */
+import { publishFact } from "@/lib/plotFacts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves } from "lucide-react";
 import { getToken, login, register, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
@@ -264,6 +265,10 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
   }, [busy]);
 
   useEffect(() => { waterStatus().then((s) => setEnabled(s.enabled)).catch(() => setEnabled(false)); }, []);
+  // Phát cho thẻ "Bức tranh nhanh" (lib/plotFacts) — r chỉ được đặt bởi lượt chạy của ĐÚNG toạ độ hiện tại (gen).
+  useEffect(() => { if (r) publishFact("water", lat, lon, { state: "ok", data: r }); }, [r]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (err) publishFact("water", lat, lon, { state: "error" }); }, [err]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (enabled === false) publishFact("water", lat, lon, { state: "off" }); }, [enabled, lat, lon]);
 
   async function run() {
     const my = ++gen.current;

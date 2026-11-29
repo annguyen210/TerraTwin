@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   assess,
-  fetchMe,
+  fetchMeRetry,
   getModules,
   getTerraScore,
   getToken,
@@ -21,6 +21,7 @@ import Start from "@/components/Start";
 import Landing from "@/components/Landing";
 import { useLang } from "@/lib/i18n";
 import TerraBadge from "@/components/TerraBadge";
+import PlotSummary from "@/components/PlotSummary";
 import ModuleIcon from "@/components/ModuleIcon";
 import { inVietnam, outsideMessage } from "@/lib/geo";
 
@@ -173,7 +174,7 @@ export default function Home() {
   // Khôi phục phiên đăng nhập nếu token còn hiệu lực.
   useEffect(() => {
     if (!getToken()) return;
-    fetchMe()
+    fetchMeRetry()                                     // máy chủ đang thức → thử lại, không tự coi là đăng xuất
       .then(setUser)
       .catch(() => setUser(null));
   }, []);
@@ -396,6 +397,8 @@ export default function Home() {
         <div className="pw-body tt-reveal" key={chapter}>
           {chapter === "plan" && (
             <>
+              {/* 29/11/2026: "Bức tranh nhanh" — 4 ô nhìn là hiểu, lịch sử nước radar to nhất (bằng chứng trước, điểm số sau). */}
+              {serviceable && <PlotSummary lat={coord.lat} lon={coord.lon} terra={terra} onVerify={() => switchChapter("verify")} />}
               {/* Bằng chứng trước, điểm số sau: dải lịch sử nước radar luôn ở trên cùng tab Hồ sơ. */}
               {serviceable && <WaterHistory lat={coord.lat} lon={coord.lon} onScene={setRadar} />}
               {serviceable && <LandChangeAI lat={coord.lat} lon={coord.lon} />}

@@ -24,8 +24,12 @@ export default function Account({
   useEffect(() => {
     if (user || !getToken()) { setChecking(false); return; }
     setChecking(true);
-    const tm = setTimeout(() => setChecking(false), 12_000);
-    return () => clearTimeout(tm);
+    // 29/11/2026: 12 s → 95 s — khớp fetchMeRetry (máy chủ miễn phí thức dậy 30–60 s). Token bị xoá (401 = phiên hết hạn
+    // thật) thì về nút đăng nhập NGAY, không chờ hết giờ.
+    const tm = setTimeout(() => setChecking(false), 95_000);
+    const onAuth = () => { if (!getToken()) setChecking(false); };
+    window.addEventListener("tt-auth", onAuth);
+    return () => { clearTimeout(tm); window.removeEventListener("tt-auth", onAuth); };
   }, [user]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

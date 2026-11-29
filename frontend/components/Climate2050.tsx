@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { ThermometerSun } from "lucide-react";
 import { climate2050, type Climate2050 as C } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { publishFact } from "@/lib/plotFacts";
 
 export default function Climate2050({ lat, lon }: { lat: number; lon: number }) {
   const { t, lang } = useLang();
@@ -41,6 +42,10 @@ export default function Climate2050({ lat, lon }: { lat: number; lon: number }) 
     return () => { gen.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lon, lang]);
+
+  // Phát cho thẻ "Bức tranh nhanh" (lib/plotFacts).
+  useEffect(() => { if (r) publishFact("climate", lat, lon, { state: "ok", data: r }); }, [r]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (err || gone) publishFact("climate", lat, lon, { state: "error" }); }, [err, gone]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const ok = r?.available && r.indicators?.length;
   if (gone) return null;

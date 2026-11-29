@@ -16,7 +16,7 @@ import { Building2, CalendarCheck, Columns2, LayoutDashboard, Map as MapIcon, Se
 import CommandPalette, { openCommandPalette } from "@/components/CommandPalette";
 import Account from "@/components/Account";
 import InstallApp from "@/components/InstallApp";
-import { fetchMe, getToken, type AuthUser } from "@/lib/api";
+import { fetchMeRetry, getToken, type AuthUser } from "@/lib/api";
 import { LangToggle, useLang } from "@/lib/i18n";
 
 const NAV = [
@@ -48,7 +48,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
   const controlled = userProp !== undefined;
   useEffect(() => {
     if (controlled) return;
-    const load = () => { if (getToken()) fetchMe().then(setOwnUser).catch(() => setOwnUser(null)); else setOwnUser(null); };
+    const load = () => { if (getToken()) fetchMeRetry().then(setOwnUser).catch(() => setOwnUser(null)); else setOwnUser(null); };
     load();
     window.addEventListener("tt-auth", load);
     return () => window.removeEventListener("tt-auth", load);

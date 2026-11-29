@@ -120,11 +120,17 @@ const STEPS: { icon: LucideIcon; vi: string; en: string }[] = [
 // 9/11/2026: lần 10 (nhãn người, KHÔNG độc lập) CHƯA KẾT LUẬN, máy sót 2/2 câu "không ngập". 10/11: lần 11 nhãn người ĐỘC LẬP —
 // khớp 24/25, 0 bắt nhầm, nhưng 3 < 8 tin có câu đích → vẫn CHƯA KẾT LUẬN. 13/11: lần 12 nhãn người ĐỘC LẬP, 42 tin vùng ngập hằng năm,
 // 30 tin có câu đích (15 'không ngập') → ĐẠT F1 0,88 (listing_gate_v12_result.json) — thay 0,98 của nhãn Claude làm con số chính.
-const PROOF: { b: string; vi: string; en: string }[] = [
-  { b: "60/80", vi: "điểm ngập trên bản đồ UNOSAT (10 trận 2020–2025) radar thấy đợt nước", en: "flooded points on UNOSAT maps (10 floods 2020–2025) where radar saw the water" },
-  { b: "0/73", vi: "điểm khô (cách vùng nước ≥ 500 m) bị báo nhầm là có đợt nước", en: "dry points (≥ 500 m from water) falsely flagged with a water event" },
-  { b: "0,88", vi: "F1 nhận câu \"không ngập\", \"cao ráo\" trên 42 tin rao Facebook thật ở vùng ngập hằng năm, nhãn người độc lập (lần 12). Máy ít bắt nhầm (1 tin) nhưng còn sót cách nói vòng", en: "F1 for spotting \"no flooding\" and \"high ground\" claims in 42 real Facebook ads from areas that flood every year, independent human labels (run 12). Few false alarms (1 post), but indirect phrasings are still missed" },
-  { b: "Ed25519", vi: "chữ ký số + sổ minh bạch + neo Bitcoin: sửa một chữ là lộ", en: "signature + transparency log + Bitcoin anchor: one changed letter shows" },
+// 29/11/2026: CÙNG các con số (không làm tròn), nói bằng lời thường — kiểm trên Chrome: "F1", "Ed25519", "UNOSAT" đứng một
+// mình là thuật ngữ với người mua đất. Tên kỹ thuật lùi vào ngoặc; chi tiết đầy đủ ở /mo-hinh.
+const PROOF: { b: string; bEn?: string; vi: string; en: string }[] = [
+  { b: "60/80", vi: "điểm ngập do Liên Hợp Quốc (UNOSAT) ghi lại trong 10 trận lũ 2020–2025 — radar của TerraTwin thấy nước đúng ở 60 điểm",
+    en: "flooded points recorded by the UN (UNOSAT) in 10 floods 2020–2025 — TerraTwin's radar saw the water at 60 of them" },
+  { b: "0/73", vi: "điểm khô (cách vùng nước ≥ 500 m) bị báo nhầm là có nước — không báo động giả lần nào",
+    en: "dry points (≥ 500 m from water) falsely flagged as wet — not a single false alarm" },
+  { b: "0,88", vi: "điểm chính xác (thang 0–1, F1) khi bắt câu “không ngập”, “cao ráo” trong 42 tin rao thật ở vùng ngập hằng năm, người chấm độc lập — còn sót cách nói vòng",
+    en: "accuracy score (0–1 scale, F1) at catching “never floods”, “high ground” claims in 42 real ads from flood-prone areas, independent human graders — indirect phrasings still slip through" },
+  { b: "Ký số", bEn: "Signed", vi: "hồ sơ có chữ ký số và dấu thời gian neo Bitcoin — ai sửa một chữ cũng lộ ngay (Ed25519)",
+    en: "dossiers carry a digital signature and a Bitcoin-anchored timestamp — change one letter and it shows (Ed25519)" },
 ];
 
 const EUDR_STEPS: { icon: LucideIcon; vi: string; en: string }[] = [
@@ -209,8 +215,9 @@ export default function Landing({
         <section className="lp3-sec">
           <p className="eu-eyebrow">{t("Vì sao tin được", "Why you can trust it")}</p>
           <h2 className="lp3-h2">{t("Chấm bằng dữ liệu người khác làm ra — kể cả chỗ còn yếu", "Scored against data made by others — weak spots included")}</h2>
-          <div className="lp3-stats">{PROOF.map((x) => <div key={x.b}><b>{x.b}</b><span>{t(x.vi, x.en)}</span></div>)}</div>
-          <p className="lp3-note">{t("Bản đồ UNOSAT từ vệ tinh khác Sentinel-1 chỉ khớp 6/16 điểm ngập; nhãn tin rao lần 6–9 do AI gán, không phải nhãn người — tới 8/11/2026 ghi nhầm là nhãn người. Đầy đủ ở ", "UNOSAT maps from satellites other than Sentinel-1 match only 6/16 flooded points; the run 6–9 ad labels were made by AI, not by people — misrecorded as human labels until 8 Nov 2026. Full details in the ")}<Link href="/mo-hinh">{t("thẻ mô hình", "model cards")}</Link>.</p>
+          <div className="lp3-stats">{PROOF.map((x, i) => <div key={i}><b>{lang === "en" && x.bEn ? x.bEn : x.b}</b><span>{t(x.vi, x.en)}</span></div>)}</div>
+          <p className="lp3-note">{t("Chỗ còn yếu cũng công bố: bản đồ ngập UNOSAT làm từ vệ tinh khác chỉ khớp 6/16 điểm. Mọi lần chấm — kể cả lần trượt và lần đính chính nhãn tin rao (8/11/2026) — ở ",
+                                     "Weak spots are published too: UNOSAT flood maps made from other satellites match only 6/16 points. Every evaluation — failures and the ad-label correction (8 Nov 2026) included — is in the ")}<Link href="/mo-hinh">{t("thẻ mô hình", "model cards")}</Link>.</p>
         </section>
 
         <section className="lp3-sec">
@@ -255,7 +262,7 @@ export default function Landing({
             </div>
             <div className="lp3-stats">
               <div><b>3</b><span>{t("bản đồ rừng 2020 bỏ phiếu", "2020 forest maps vote")}</span></div>
-              <div><b>RFC 6962</b><span>{t("sổ minh bạch có nhân chứng", "witnessed transparency log")}</span></div>
+              <div><b>{t("Công khai", "Public")}</b><span>{t("sổ hồ sơ ai cũng kiểm được, có nhân chứng (RFC 6962)", "a log anyone can audit, witnessed (RFC 6962)")}</span></div>
               <div><b>{ps ? logCount : "—"}</b><span>{t("hồ sơ đã ký trong sổ", "signed records in the log")}</span></div>
               <div><b>{t("0đ", "$0")}</b><span>{t("cho nông hộ", "for farmers")}</span></div>
             </div>
