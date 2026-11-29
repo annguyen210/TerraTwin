@@ -173,8 +173,11 @@ def localize(r: dict, lat: float, lon: float) -> dict:
             ch = tr(f"{row['delta']:+g} {u_vi} (3 mô hình: {row['delta_min']:+g} đến {row['delta_max']:+g})",
                     f"{row['delta']:+g} {u_en} (3 models: {row['delta_min']:+g} to {row['delta_max']:+g})")
         else:
-            ch = tr(f"{row['delta']:+g}% (3 mô hình: {row['delta_min']:+g}% đến {row['delta_max']:+g}%)",
-                    f"{row['delta']:+g}% (3 models: {row['delta_min']:+g}% to {row['delta_max']:+g}%)")
+            # Kiểm trên Chrome 29/11/2026: trợ lý tự nhân "−43,1%" ra mm → số không có trong dữ liệu, bị rào chắn che.
+            # Đưa sẵn dải 2041–2050 theo mm (nền × (1 + thay đổi)) — người đọc thẻ cũng dễ hiểu hơn phần trăm.
+            lo, hi = (round(row["base"] * (1 + row[k] / 100.0), 1) for k in ("delta_min", "delta_max"))
+            ch = tr(f"{row['delta']:+g}% (3 mô hình: {row['delta_min']:+g}% đến {row['delta_max']:+g}%, tức {lo:g}–{hi:g} {u_vi})",
+                    f"{row['delta']:+g}% (3 models: {row['delta_min']:+g}% to {row['delta_max']:+g}%, i.e. {lo:g}–{hi:g} {u_en})")
         trend = (tr("các mô hình cùng chiều", "models agree on direction") if row["agree"] else
                  tr("chưa chắc chiều thay đổi — các mô hình không cùng chiều", "direction uncertain — models disagree"))
         items.append({**row, "name": tr(vi, en), "change": ch, "trend": trend,

@@ -100,3 +100,13 @@ def test_gia_tri_2050_luon_khop_con_so_thay_doi():
     rx, cdd = out["indicators"]
     assert rx["future"] == 34.5 and rx["future_median"] == 30.4 and "34.5" in rx["future_txt"]
     assert cdd["future"] == 55.7 and "55.7" in cdd["future_txt"]
+
+
+def test_dai_phan_tram_kem_so_mm():
+    """Kiểm trên Chrome 29/11/2026: trợ lý tự đổi −43,1% ra mm → bị che. Dữ liệu đưa sẵn dải theo mm."""
+    from app.services import climate_2050 as c, reqlang
+    reqlang.set_lang("vi")
+    r = {"indicators": [{"id": "rx1day", "unit": "mm", "how": "pct", "base": 64.8, "future": 79.7, "delta": 23.0,
+                         "delta_min": -43.1, "delta_max": 43.5, "agree": False}], "models": list(c.MODELS)}
+    ch = c.localize(r, 12.73, 108.05)["indicators"][0]["change"]
+    assert "36.9–93 mm" in ch
