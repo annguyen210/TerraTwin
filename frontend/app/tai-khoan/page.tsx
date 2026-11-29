@@ -90,7 +90,12 @@ export default function MyAccountPage() {
     try { await requestUpgrade(want, reason); setReason(""); setReqMsg(t("Đã gửi — quản trị sẽ xem và trả lời ở đây.", "Sent — an admin will review and reply here.")); setPlan(await getMyPlan()); }
     catch (e) { setReqMsg((e as Error).message); }
   }
+  // Kiểm trên Chrome 29/11/2026: ô "gõ email để xác nhận" bị Chrome TỰ ĐIỀN email → nút xoá vĩnh viễn bật sẵn, một cú bấm nhầm
+  // là mất tài khoản. Nay phải gõ cụm "XOÁ TÀI KHOẢN" (có dấu hay không đều được) — trình tự điền không bao giờ điền ra cụm này.
+  const confirmOk = confirm.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").trim().toUpperCase()
+    .replace(/\s+/g, " ") === (lang === "en" ? "DELETE ACCOUNT" : "XOA TAI KHOAN");
   async function removeAccount() {
+    if (!confirmOk) return;
     await deleteMyAccount(); setToken(null); window.location.href = "/";
   }
 
@@ -246,9 +251,10 @@ export default function MyAccountPage() {
                 <button className="bat-btn ghost" onClick={download}>{t("Tải toàn bộ dữ liệu của tôi (JSON)", "Download all my data (JSON)")}</button>
                 <p className="ws-hint">{t("Xoá tài khoản xoá vĩnh viễn thửa, cảnh báo, thiết bị, khoá API… Hồ sơ đã phát hành ở lại sổ công khai nhưng gỡ tên bạn.",
                                          "Deleting removes plots, alerts, devices, API keys… permanently. Issued dossiers stay in the public log, unlinked from you.")}</p>
-                <label className="pk-field">{t("Gõ đúng email của bạn để xác nhận xoá", "Type your email to confirm deletion")}
-                  <input value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>
-                <button className="bat-btn ghost tk-del" onClick={removeAccount} disabled={confirm.trim().toLowerCase() !== s.account.email.toLowerCase()}>
+                <label className="pk-field">{t("Gõ XOÁ TÀI KHOẢN để xác nhận", "Type DELETE ACCOUNT to confirm")}
+                  <input value={confirm} onChange={(e) => setConfirm(e.target.value)} name="tt-xac-nhan-xoa" autoComplete="off"
+                         spellCheck={false} placeholder={t("XOÁ TÀI KHOẢN", "DELETE ACCOUNT")} /></label>
+                <button className="bat-btn ghost tk-del" onClick={removeAccount} disabled={!confirmOk}>
                   {t("Xoá tài khoản vĩnh viễn", "Delete account permanently")}</button>
               </section>
             </div>
