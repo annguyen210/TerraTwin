@@ -847,6 +847,24 @@ class ListingPrint(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
 
 
+class Passkey(Base):
+    """Passkey (WebAuthn) của một tài khoản (29/11/2026, services/passkey.py) — CHỈ khoá công khai + bộ đếm chữ ký.
+    Vân tay/khuôn mặt không bao giờ rời thiết bị. rp_id = tên miền frontend nơi tạo (passkey chỉ dùng được ở đó)."""
+    __tablename__ = "passkeys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    credential_id: Mapped[str] = mapped_column(String(1400), unique=True, index=True)
+    public_key: Mapped[str] = mapped_column(Text)
+    sign_count: Mapped[int] = mapped_column(Integer, default=0)
+    rp_id: Mapped[str] = mapped_column(String(253))
+    name: Mapped[str] = mapped_column(String(64), default="")
+    transports: Mapped[str] = mapped_column(String(120), default="")
+    backed_up: Mapped[int] = mapped_column(Integer, default=0)      # đồng bộ đám mây (iCloud/Google) — mất máy vẫn còn
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class ListingGold(Base):
     """Tập VÀNG cho cổng GĐ3 (kiểm tin đăng): tin đăng THẬT chủ dự án tự thu thập + tự gán nhãn loại câu khẳng định
     (18/10/2026). Chỉ quản trị đọc/ghi. Số điện thoại, email, đường dẫn bị XOÁ trước khi lưu (services/listing_gold.py)."""

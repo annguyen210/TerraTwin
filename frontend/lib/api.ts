@@ -1,11 +1,11 @@
 import { computeRetry, getRetry, isComputePost, NetworkError, offlineMessage } from "./retry";
 import { browserTrackEnv, rememberRole, shouldTrack } from "./track";
-const BASE = process.env.NEXT_PUBLIC_API ?? "http://localhost:8000";
+export const BASE = process.env.NEXT_PUBLIC_API ?? "http://localhost:8000";
 
 // Lệnh ghi (POST…) không thử lại (gửi lại có thể làm hai lần) nhưng lỗi mạng vẫn phải là câu người đọc hiểu — trước đây
 // ô "Danh mục thửa" hiện nguyên "Failed to fetch" tiếng Anh lúc máy chủ khởi động lại (góp ý dùng thử 7/11/2026).
 // POST CHỈ TÍNH TOÁN (retry.COMPUTE_POST) thì chờ máy chủ thức ~75 giây rồi mới báo (kiểm A–Z 21/11/2026, P0-2).
-async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   if (init && isComputePost(input, init.method)) return computeRetry(input, init, { lang: curLang() });
   try {
     return await fetch(input, init);
@@ -57,7 +57,7 @@ export function trackEvent(name: string, meta?: Record<string, unknown>) {
 // Trích thông điệp lỗi dễ hiểu từ phản hồi FastAPI:
 //  - HTTPException  → { detail: "..." }
 //  - Lỗi validate   → { detail: [{ msg, loc }] }  (vd toạ độ ngoài Việt Nam)
-async function errMessage(r: Response, fallback: string): Promise<string> {
+export async function errMessage(r: Response, fallback: string): Promise<string> {
   try {
     const d = await r.json();
     if (typeof d?.detail === "string") return d.detail;
@@ -1805,6 +1805,17 @@ export function getFunnel(days = 30) {
     top_places?: { place: string; searches: number }[];
     filter_since?: string; filter_note?: string }>(
     `/api/admin/funnel?days=${days}`, { method: "GET" }, "Không tải được phễu người dùng");
+}
+export type OpsRoute = { route: string; n: number; c5: number; mean_ms: number | null; p95_le_s: number | null; p95_over_max: boolean };
+export type OpsMetrics = {
+  since: number; uptime_s: number; minutes: number; note: string;
+  series: { t: number; n: number; c4: number; c5: number; p50_ms: number | null; p95_ms: number | null }[];
+  totals: { requests: number; errors_5xx: number; error_rate_pct: number | null; p95_ms_median_minute: number | null };
+  top_routes: OpsRoute[]; slow_routes: OpsRoute[];
+};
+/** Bảng giám sát vận hành (29/11/2026) — chuỗi theo phút từ lần khởi động máy chủ gần nhất. */
+export function adminOpsMetrics(minutes = 180) {
+  return authed<OpsMetrics>(`/api/admin/ops-metrics?minutes=${minutes}`, { method: "GET" }, "Không tải được số đo vận hành");
 }
 export function getBackupStatus() {
   return authed<{ configured: boolean; stale: boolean; message: string;

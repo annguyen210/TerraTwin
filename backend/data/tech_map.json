@@ -1,15 +1,15 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-11-26",
+ "updated": "2026-11-29",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
   "no": "Không dùng — kèm lý do"
  },
  "counts": {
-  "platform": 42,
-  "used": 104,
-  "no": 267
+  "platform": 43,
+  "used": 106,
+  "no": 264
  },
  "items": [
   {
@@ -2097,8 +2097,8 @@
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "VITS / XTTS / F5-TTS (TTS)",
-   "status": "no",
-   "note": "Chưa cần đọc to câu trả lời; có thể thêm bằng giọng đọc của trình duyệt."
+   "status": "platform",
+   "note": "Nút 🔊 đọc to câu trả lời trợ lý (29/11/2026) dùng giọng tiếng Việt có sẵn của trình duyệt (Web Speech Synthesis, lib/speech.ts) — không chạy mô hình VITS/XTTS trên máy chủ 512 MB; máy không có giọng tiếng Việt thì ẩn nút."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2969,8 +2969,8 @@
    "section": "1. Phát triển Phần mềm & Kiến trúc Ứng dụng",
    "category": "Đảm bảo chất lượng (QA & Testing)",
    "item": "Load & Stress Testing (k6, Locust, JMeter)",
-   "status": "no",
-   "note": "Chưa chạy kiểm tải có hệ thống (máy chủ miễn phí 0,1 CPU — kết quả sẽ phản ánh gói, không phản ánh mã)."
+   "status": "used",
+   "note": "Locust (29/11/2026), ngưỡng gãy ghi trước ở data/eval/load_test_protocol.json: 0,1 CPU như Render miễn phí bão hoà ~8,5 lượt/s — 10 người còn dùng được nhưng p95 dao động 0,5–8 s, từ 25 người p95 > 5 s; theo đúng ngưỡng, mức 5 người đã tính GÃY (1,77% lỗi kết nối, chạy lại 4 lượt không tái hiện). Không giới hạn CPU: 100 người p95 1,2 s, 0 lỗi — ops/locustfile.py, ops/load_test.py, data/eval/load_test_result.json."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3049,8 +3049,8 @@
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Bảo mật Ứng dụng & AI",
    "item": "Passkeys (WebAuthn)",
-   "status": "no",
-   "note": "Chưa có; đăng nhập có 2FA TOTP cho quản trị."
+   "status": "used",
+   "note": "Đăng nhập bằng vân tay/khuôn mặt (29/11/2026): py_webauthn kiểm chữ ký, origin, RP ID, bộ đếm; máy chủ chỉ giữ khoá công khai — services/passkey.py, components/Passkeys.tsx, lib/passkey.ts; 9 test bằng bộ xác thực giả lập P-256 (tests/test_passkey.py)."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3258,7 +3258,7 @@
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "Grafana",
    "status": "no",
-   "note": "/metrics định dạng Prometheus đã sẵn để Grafana kéo; chưa dựng bảng Grafana."
+   "note": "Không dựng Grafana (thêm một dịch vụ phải trả/giữ): thay bằng bảng giám sát tự vẽ ở /admin → Vận hành (lượt gọi, lỗi 5xx, p50/p95 theo phút — services/metrics.py); /metrics Prometheus vẫn sẵn để Grafana kéo khi cần."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",

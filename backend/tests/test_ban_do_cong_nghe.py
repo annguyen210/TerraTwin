@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 D = json.loads((ROOT / "backend" / "data" / "tech_map.json").read_text(encoding="utf-8"))
-PATH = re.compile(r"((?:backend/|frontend/|ops/|app/|services/|components/|lib/|public/|data/|tests/|\.github/)[\w./*-]+\.(?:py|tsx?|js|json|yml|onnx|md))")
+PATH = re.compile(r"((?:backend/|frontend/|ops/|app/|services/|components/|lib/|public/|data/|tests/|\.github/)[\w./*-]+\.(?:py|tsx?|json|js|yml|onnx|md))(?!\w)")   # json TRƯỚC js: không thì ".json" bị cắt thành ".js"
 
 
 def test_du_muc_va_co_ly_do():

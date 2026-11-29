@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import TwoFactor from "@/components/TwoFactor";
+import Passkeys from "@/components/Passkeys";
 import {
   changePassword, deleteMyAccount, exportMyData, getAccountAudit, getAccountSummary, getMyPlan, getToken, requestUpgrade, setToken,
   type AccountSummary, type AuditEntry, type AuthUser, type MyPlan,
@@ -231,6 +232,7 @@ export default function MyAccountPage() {
               <section className="tk-card" id="hai-lop">
                 <h2>{t("Bảo mật", "Security")}</h2>
                 <TwoFactor user={s.account} />
+                <Passkeys />
                 <h3 className="ws-hint">{t("Đổi mật khẩu", "Change password")}</h3>
                 <label className="pk-field">{t("Mật khẩu hiện tại", "Current password")}
                   <input type="password" autoComplete="current-password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} /></label>

@@ -17,9 +17,124 @@ _req: dict[tuple[str, str, str], int] = {}
 _hist: dict[str, list] = {}            # route → [đếm theo bucket…, +Inf, tổng giây, số lần]
 _START = time.time()
 
+# CHUỖI THEO PHÚT cho bảng giám sát /admin (29/11/2026, thay Grafana — 0 đồng): 24 giờ gần nhất trong RAM. Phút đang chạy
+# giữ tối đa _CAP mẫu độ trễ (lấy mẫu hồ chứa — Algorithm R) để tính p50/p95; hết phút chỉ còn 7 số → 1440 phút ~ vài trăm KB.
+# Mất khi máy chủ khởi động lại (Render miễn phí ngủ sau 15 phút không ai dùng) — bảng ghi rõ "từ lần khởi động gần nhất".
+_MINUTES = 24 * 60
+_CAP = 400
+_series: list[tuple[int, int, int, int, float, float, float]] = []   # (phút epoch, n, 4xx, 5xx, p50, p95, max) giây
+_cur: dict = {"minute": None, "n": 0, "c4": 0, "c5": 0, "samples": [], "max": 0.0}
+_SKIP = {"/metrics", "/api/admin/ops-metrics"}     # chính bảng giám sát không tự đếm mình
+
+
+def _pct(sorted_vals: list[float], q: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    k = (len(sorted_vals) - 1) * q
+    lo = int(k)
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (k - lo)
+
+
+def _roll(minute: int) -> None:
+    """Chốt phút cũ vào chuỗi (đã giữ _lock)."""
+    c = _cur
+    if c["minute"] is not None and c["n"]:
+        v = sorted(c["samples"])
+        _series.append((c["minute"], c["n"], c["c4"], c["c5"], round(_pct(v, .5), 4), round(_pct(v, .95), 4),
+                        round(c["max"], 4)))
+        cut = minute - _MINUTES
+        while _series and _series[0][0] <= cut:
+            _series.pop(0)
+    c.update(minute=minute, n=0, c4=0, c5=0, samples=[], max=0.0)
+
+
+def _tick(status: int, seconds: float, now: float | None = None) -> None:
+    import random
+    minute = int((now if now is not None else time.time()) // 60)
+    if _cur["minute"] != minute:
+        _roll(minute)
+    c = _cur
+    c["n"] += 1
+    if 400 <= status < 500:
+        c["c4"] += 1
+    elif status >= 500:
+        c["c5"] += 1
+    c["max"] = max(c["max"], seconds)
+    if len(c["samples"]) < _CAP:
+        c["samples"].append(seconds)
+    else:
+        j = random.randrange(c["n"])
+        if j < _CAP:
+            c["samples"][j] = seconds
+
+
+def _route_p95(h: list) -> float | None:
+    """p95 xấp xỉ từ histogram (cận trên của bucket chứa phân vị 95) — đủ để xếp route chậm."""
+    n = h[len(BUCKETS)]
+    if not n:
+        return None
+    need = 0.95 * n
+    for i, b in enumerate(BUCKETS):
+        if h[i] >= need:
+            return float(b)
+    return float("inf")
+
+
+def ops_summary(minutes: int = 180, now: float | None = None) -> dict:
+    """Số liệu cho bảng giám sát: chuỗi theo phút (lấp phút không có request bằng 0) + route nhiều lượt/chậm nhất."""
+    minutes = max(10, min(int(minutes), _MINUTES))
+    t = now if now is not None else time.time()
+    end = int(t // 60)
+    with _lock:
+        if _cur["minute"] is not None and _cur["minute"] != end:
+            _roll(end)
+        rows = {r[0]: r for r in _series}
+        c = _cur
+        if c["minute"] == end and c["n"]:
+            v = sorted(c["samples"])
+            rows[end] = (end, c["n"], c["c4"], c["c5"], round(_pct(v, .5), 4), round(_pct(v, .95), 4), round(c["max"], 4))
+        req = dict(_req)
+        hist = {k: list(v) for k, v in _hist.items()}
+    start_min = max(end - minutes + 1, int(_START // 60))
+    series = []
+    for m in range(start_min, end + 1):
+        r = rows.get(m)
+        series.append({"t": m * 60, "n": r[1] if r else 0, "c4": r[2] if r else 0, "c5": r[3] if r else 0,
+                       "p50_ms": round(r[4] * 1000) if r else None, "p95_ms": round(r[5] * 1000) if r else None})
+    total = sum(x["n"] for x in series)
+    c5 = sum(x["c5"] for x in series)
+    lat = sorted(x["p95_ms"] for x in series if x["p95_ms"] is not None)
+    by_route: dict[str, dict] = {}
+    for (r, _m, st), n in req.items():
+        if r in _SKIP:
+            continue
+        d = by_route.setdefault(r, {"route": r, "n": 0, "c5": 0})
+        d["n"] += n
+        if st.startswith("5"):
+            d["c5"] += n
+    for r, d in by_route.items():
+        h = hist.get(r)
+        d["mean_ms"] = round(1000 * h[-2] / h[-1]) if h and h[-1] else None
+        p = _route_p95(h) if h else None
+        d["p95_le_s"] = None if p is None or p == float("inf") else p
+        d["p95_over_max"] = p == float("inf")
+    top = sorted(by_route.values(), key=lambda d: -d["n"])[:12]
+    slow = sorted((d for d in by_route.values() if d["mean_ms"] is not None and d["n"] >= 3),
+                  key=lambda d: -d["mean_ms"])[:8]
+    return {"since": int(_START), "uptime_s": int(t - _START), "minutes": minutes, "series": series,
+            "totals": {"requests": total, "errors_5xx": c5,
+                       "error_rate_pct": round(100 * c5 / total, 2) if total else None,
+                       "p95_ms_median_minute": lat[len(lat) // 2] if lat else None},
+            "top_routes": top, "slow_routes": slow,
+            "note": "Số đo từ lần khởi động máy chủ gần nhất — Render miễn phí ngủ sau 15 phút không ai dùng nên chuỗi có "
+                    "thể ngắn. Tính theo mẫu route, không lưu URL/toạ độ người dùng."}
+
 
 def observe(route: str, method: str, status: int, seconds: float) -> None:
     with _lock:
+        if route not in _SKIP:
+            _tick(status, seconds)
         k = (route, method, str(status))
         _req[k] = _req.get(k, 0) + 1
         h = _hist.setdefault(route, [0] * (len(BUCKETS) + 1) + [0.0, 0])

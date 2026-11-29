@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { askCopilot, type CopilotAnswer } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { boldParts } from "@/lib/richtext";
-import { getRecognition, transcriptOf, type SpeechRecognitionLike } from "@/lib/speech";
+import { getRecognition, speak, stopSpeaking, transcriptOf, viVoice, type SpeechRecognitionLike } from "@/lib/speech";
 
 const MOD_NAME: Record<string, [string, string]> = {
   // Nguồn của câu trả lời thẳng từ số đo (nâng cấp 24/11/2026) — không phải mô-đun hiểm hoạ.
@@ -42,6 +42,22 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
   const [listening, setListening] = useState(false);
   const rec = useRef<SpeechRecognitionLike | null>(null);
   useEffect(() => { setCanTalk(getRecognition() !== null); return () => rec.current?.stop(); }, []);
+  // Đọc to câu trả lời (29/11/2026) — giọng tiếng Việt của máy; danh sách giọng nạp chậm nên nghe sự kiện voiceschanged.
+  const [canRead, setCanRead] = useState(false);
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    const lg = lang === "en" ? "en" : "vi";
+    const check = () => setCanRead(viVoice(lg) !== null);
+    check();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", check);
+      return () => { window.speechSynthesis.removeEventListener("voiceschanged", check); stopSpeaking(); };
+    }
+  }, [lang]);
+  function readAloud(text: string) {
+    if (reading) { stopSpeaking(); setReading(false); return; }
+    if (speak(text, lang === "en" ? "en" : "vi", () => setReading(false))) setReading(true);
+  }
   function talk() {
     if (listening) { rec.current?.stop(); return; }
     const r = getRecognition(lang === "en" ? "en" : "vi");
@@ -116,6 +132,12 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
       {ans && (
         <div className="cresult">
           <pre className="cans">{boldParts(ans.answer).map((p, i) => (p.bold ? <b key={i}>{p.text}</b> : <span key={i}>{p.text}</span>))}</pre>
+          {canRead && (
+            <button type="button" className={`cread${reading ? " on" : ""}`} onClick={() => readAloud(ans.answer)}
+                    aria-label={reading ? t("Dừng đọc", "Stop reading") : t("Đọc to câu trả lời", "Read the answer aloud")}>
+              {reading ? t("⏹ Dừng đọc", "⏹ Stop") : t("🔊 Đọc to", "🔊 Read aloud")}
+            </button>
+          )}
 
           {/* NGUỒN DẪN — làm cái grounding hiện lên */}
           <div className="csrc">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getToken, login, register, setToken, type AuthUser, type LoginError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { isCancel, loginWithPasskey, passkeySupported } from "@/lib/passkey";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, UserRound } from "lucide-react";
 
 const ROLE_VI: Record<string, string> = { admin: "Quản trị", coop: "Hợp tác xã", user: "Người dùng" };
@@ -33,6 +34,23 @@ export default function Account({
   const [err, setErr] = useState<string | null>(null);
   const [otpNeeded, setOtpNeeded] = useState(false);   // GĐ7 — tài khoản bật hai lớp
   const [otp, setOtp] = useState("");
+  const [pkOk, setPkOk] = useState(false);              // 29/11/2026 — đăng nhập bằng vân tay / khuôn mặt
+  useEffect(() => { setPkOk(passkeySupported()); }, []);
+
+  async function withPasskey() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await loginWithPasskey();
+      setToken(r.access_token);
+      onAuth(r.user);
+      setOpen(false);
+    } catch (e) {
+      if (!isCancel(e)) setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -150,6 +168,11 @@ export default function Account({
         <a className="acct-forgot" href="/forgot">{t("Quên mật khẩu?", "Forgot password?")}</a>
       )}
       {err && <p className="acct-err">{err}</p>}
+      {mode === "login" && pkOk && (
+        <button type="button" className="acct-passkey" onClick={withPasskey} disabled={busy}>
+          🔑 {t("Đăng nhập bằng vân tay / khuôn mặt", "Sign in with fingerprint / face")}
+        </button>
+      )}
       <div className="acct-actions">
         <button type="submit" disabled={busy}>
           {busy ? t("Đang xử lý…", "Working…")

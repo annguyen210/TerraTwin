@@ -1,0 +1,17 @@
+{
+  "name": "Kiểm tải máy chủ TerraTwin (Locust) — v1",
+  "registered_at": "2026-11-29",
+  "question": "Máy chủ TerraTwin chịu được bao nhiêu người dùng ĐỒNG THỜI trước khi gãy, ở cấu hình CPU như Render miễn phí (0,1 lõi) và khi không giới hạn CPU?",
+  "tool": "Locust 2.32.4 (ops/locustfile.py), chạy không giao diện; điều phối bằng ops/load_test.py",
+  "target": "API chạy CỤC BỘ trên máy phát triển (KHÔNG dội production: gói miễn phí đang phục vụ người dùng thật, và lớp mạng Render sẽ 429 một IP dội nhiều).",
+  "cpu_configs": [0.1, "không giới hạn"],
+  "cpu_cap_method": "Windows Job Object CPU_RATE_CONTROL hard cap, gán chính tiến trình uvicorn (như D:/tt-scratch/load/capped_uvicorn.py đã dùng 8/11/2026 tái hiện lỗi health check).",
+  "user_steps": [5, 10, 25, 50, 100],
+  "step_duration_s": 60,
+  "user_behavior": "Mỗi người ảo chờ 1–3 giây giữa hai thao tác (như người đọc trang). Trọng số: mở app (/api/live, /api/modules, /api/scorecard) 5; tìm địa danh đã nhớ đệm (/api/place) 3; xem thẻ mô hình /api/models 2; trang công nghệ /api/tech-map 1; backtest /api/backtest 1; sức khoẻ /api/health 1.",
+  "scope_excluded": "/api/scan, /api/assess/*, trợ lý: các lượt này gọi Open-Meteo, Copernicus, Planetary Computer, Groq — dội tải vào đó là đo nguồn ngoài (và lạm dụng hạn mức miễn phí), không đo máy chủ TerraTwin. Ghi rõ trong kết quả.",
+  "place_queries_rule": "Chỉ dùng câu tìm địa danh đã nhớ đệm (lần gọi thứ hai trả cached=true) — câu chưa nhớ đệm bị bỏ trước khi đo để không gọi dịch vụ ngoài lặp lại.",
+  "settings": "TERRATWIN_RATE_LIMIT=0 (bộ giới hạn theo IP sẽ chặn mọi lượt từ 127.0.0.1 — production vẫn bật), vòng nền radar/hâm nóng tắt, CSDL là bản sao terratwin.db cục bộ.",
+  "break_criterion": "Một mức người dùng GÃY khi p95 độ trễ gộp > 2000 ms HOẶC tỉ lệ lỗi > 1%. Kết quả = mức cao nhất CHƯA gãy cho mỗi cấu hình CPU.",
+  "run_once": "Chạy một lần; công bố cả khi kết quả xấu. Sai lệch giữa máy phát triển và Render (CPU khác dòng, đĩa, mạng tới Neon) ghi rõ là giới hạn của phép đo."
+}

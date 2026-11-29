@@ -1429,6 +1429,14 @@ def tech_map() -> dict:
     return _json.loads((_P(__file__).resolve().parents[1] / "data" / "tech_map.json").read_text(encoding="utf-8"))
 
 
+@app.get("/api/admin/ops-metrics")
+def admin_ops_metrics(minutes: int = 180, user=Depends(auth.require_admin)) -> dict:
+    """Bảng giám sát vận hành ở /admin (29/11/2026): lượt gọi, lỗi 5xx, độ trễ p50/p95 theo phút + route nhiều/chậm nhất.
+    Thay Grafana (0 đồng); cùng nguồn số với /metrics Prometheus."""
+    from app.services import metrics
+    return metrics.ops_summary(minutes)
+
+
 @app.get("/metrics", include_in_schema=False)
 def prometheus_metrics(authorization: str | None = Header(default=None), x_cron_key: str | None = Header(default=None),
                        db: Session = Depends(get_session)):

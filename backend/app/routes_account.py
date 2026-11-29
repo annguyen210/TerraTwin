@@ -20,7 +20,8 @@ from app import auth
 from app.services import plans
 from app.db import (
     ActionLog, Alert, ApiKey, AuditLog, BatchRun, Dataset, Device, Dossier, EudrSet, FieldPhoto, Lot,
-    KnowledgeNote, LabelerGrant, LabelV3, NotifyChannel, Observation, PilotFeedback, Plot, PushSub, SeasonCase, SensorReading, Twin,
+    KnowledgeNote, LabelerGrant, LabelV3, NotifyChannel, Observation, Passkey, PilotFeedback, Plot, PushSub, SeasonCase,
+    SensorReading, Twin,
     UpgradeRequest, User, WaterConfirm, get_session,
 )
 from app.schemas import Location
@@ -279,6 +280,114 @@ def twofa_disable(body: Disable2faIn, user: User = Depends(auth.current_user),
     log_audit(db, user.id, "2fa_disabled")
     db.commit()
     return {"enabled": False}
+
+
+# ---------------------------------------------------------------------------
+# PASSKEYS (29/11/2026) — đăng nhập bằng vân tay / khuôn mặt (WebAuthn). Lõi mật mã ở services/passkey.py.
+# ---------------------------------------------------------------------------
+
+class PasskeyVerifyIn(BaseModel):
+    state: str = Field(max_length=64)
+    credential: dict
+    name: str | None = Field(default=None, max_length=64)
+
+
+def _pk_err(e: Exception) -> HTTPException:
+    return HTTPException(status.HTTP_400_BAD_REQUEST, str(e))
+
+
+def _pk_out(k: Passkey) -> dict:
+    return {"id": k.id, "name": k.name or "Passkey", "rp_id": k.rp_id, "backed_up": bool(k.backed_up),
+            "created_at": k.created_at.isoformat() if k.created_at else None,
+            "last_used_at": k.last_used_at.isoformat() if k.last_used_at else None}
+
+
+@router.get("/api/auth/passkeys")
+def passkey_list(user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    rows = db.execute(select(Passkey).where(Passkey.user_id == user.id).order_by(Passkey.id)).scalars().all()
+    return {"passkeys": [_pk_out(k) for k in rows]}
+
+
+@router.post("/api/auth/passkey/register/options")
+def passkey_register_options(request: Request, user: User = Depends(auth.current_user),
+                             db: Session = Depends(get_session)) -> dict:
+    from app.services import passkey
+    ids = db.execute(select(Passkey.credential_id).where(Passkey.user_id == user.id)).scalars().all()
+    try:
+        return passkey.registration_options(user, request.headers.get("origin"), list(ids))
+    except passkey.PasskeyError as e:
+        raise _pk_err(e) from e
+
+
+@router.post("/api/auth/passkey/register/verify")
+def passkey_register_verify(body: PasskeyVerifyIn, request: Request, user: User = Depends(auth.current_user),
+                            db: Session = Depends(get_session)) -> dict:
+    from app.services import passkey
+    try:
+        v = passkey.verify_registration(user, request.headers.get("origin"), body.state, body.credential)
+    except passkey.PasskeyError as e:
+        raise _pk_err(e) from e
+    if db.execute(select(Passkey.id).where(Passkey.credential_id == v["credential_id"])).first() is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Passkey này đã được đăng ký.")
+    name = (body.name or "").strip()[:64] or ("Passkey đồng bộ" if v["backed_up"] else "Passkey trên thiết bị này")
+    k = Passkey(user_id=user.id, credential_id=v["credential_id"], public_key=v["public_key"], sign_count=v["sign_count"],
+                rp_id=v["rp_id"], name=name, transports=v["transports"], backed_up=int(v["backed_up"]))
+    db.add(k)
+    log_audit(db, user.id, "passkey_added")
+    db.commit()
+    return _pk_out(k)
+
+
+@router.delete("/api/auth/passkeys/{pk_id}")
+def passkey_delete(pk_id: int, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    k = db.get(Passkey, pk_id)
+    if k is None or k.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Không thấy passkey này.")
+    db.delete(k)
+    log_audit(db, user.id, "passkey_removed")
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/api/auth/passkey/login/options")
+def passkey_login_options(request: Request) -> dict:
+    from app.services import passkey
+    try:
+        return passkey.authentication_options(request.headers.get("origin"))
+    except passkey.PasskeyError as e:
+        raise _pk_err(e) from e
+
+
+@router.post("/api/auth/passkey/login/verify", response_model=TokenOut)
+def passkey_login_verify(body: PasskeyVerifyIn, request: Request, db: Session = Depends(get_session)) -> TokenOut:
+    """Passkey có xác minh người dùng (vân tay/khuôn mặt/mã máy) = hai lớp sẵn → không hỏi thêm mã TOTP."""
+    import hashlib
+    from app.main import _client_ip
+    from app.services import passkey, quota
+    try:
+        cid = passkey.credential_id_of(body.credential)
+    except passkey.PasskeyError as e:
+        raise _pk_err(e) from e
+    lk, ip = "pk-" + hashlib.sha256(cid.encode("utf-8")).hexdigest()[:29], _client_ip(request)
+    wait = quota.login_blocked(lk, ip)
+    if wait is not None:
+        raise HTTPException(429, f"Thử quá nhiều lần — thử lại sau {wait // 60 + 1} phút.", headers={"Retry-After": str(wait)})
+    k = db.execute(select(Passkey).where(Passkey.credential_id == cid)).scalar_one_or_none()
+    try:
+        new_count = passkey.verify_authentication(request.headers.get("origin"), body.state, body.credential, k)
+    except passkey.PasskeyError as e:
+        quota.login_failed(lk, ip)
+        raise _pk_err(e) from e
+    user = db.get(User, k.user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Tài khoản không còn tồn tại.")
+    k.sign_count, k.last_used_at = new_count, datetime.now(timezone.utc).replace(tzinfo=None)
+    quota.login_ok(lk, ip)
+    if user.role != "admin" and _is_admin_email(user.email):
+        user.role = "admin"
+    log_audit(db, user.id, "login_passkey")
+    db.commit()
+    return TokenOut(access_token=auth.create_token(user.id), user=_out(user))
 
 
 @router.post("/api/auth/login", response_model=TokenOut)
@@ -581,6 +690,7 @@ _OWNED = [
     ("datasets", Dataset), ("alerts", Alert), ("audit_logs", AuditLog),
     ("push_subs", PushSub), ("batch_runs", BatchRun), ("eudr_sets", EudrSet),
     ("devices", Device), ("upgrade_requests", UpgradeRequest), ("water_confirms", WaterConfirm),
+    ("passkeys", Passkey),
 ]
 # Xuất nhưng KHÔNG xoá theo tài khoản: hồ sơ đất số nằm trong sổ đăng ký công
 # khai móc xích — xoá một hồ sơ là gãy mọi mắt xích sau nó; ảnh đã gắn vào hồ sơ
@@ -637,6 +747,9 @@ _AUDIT_LABELS = {
     "2fa_enabled": "Bật xác thực hai lớp",
     "2fa_disabled": "Tắt xác thực hai lớp",
     "2fa_recovery_used": "Dùng mã khôi phục hai lớp",
+    "passkey_added": "Thêm passkey (vân tay/khuôn mặt)",
+    "passkey_removed": "Xoá passkey",
+    "login_passkey": "Đăng nhập bằng passkey",
     "active": "Mở ứng dụng",
     "upgrade_requested": "Gửi yêu cầu nâng hạn mức",
     "upgrade_rejected": "Yêu cầu nâng hạn mức bị từ chối",

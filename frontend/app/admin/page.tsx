@@ -19,12 +19,13 @@ import {
   adminLabelExport, adminUsers, adminUpdateUser, adminDeleteUser, adminUpgradeRequests, adminDecideUpgrade, adminPayments, type AdminPayment, adminWaterConfirms, adminSeasonCases, adminListingGold, adminListingGoldAdd, adminListingGoldDelete,
   type AdminUser, type UpgradeReq, type AdminWaterConfirms, type AdminSeasonCases, type ListingGoldView,
   type AuthUser, type HealthStatus, type CoopPlot, type PilotSummary, type LabelSummary,
+  adminOpsMetrics, type OpsMetrics,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import AppShell from "@/components/AppShell";
 import { getToken } from "@/lib/api";
 
-type Tab = "users" | "upgrades" | "health" | "funnel" | "pilot" | "label" | "truth" | "gold" | "backup" | "drift" | "coop";
+type Tab = "users" | "upgrades" | "health" | "ops" | "funnel" | "pilot" | "label" | "truth" | "gold" | "backup" | "drift" | "coop";
 
 function when(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -84,6 +85,84 @@ function HealthTab() {
       <h4 style={{ marginTop: 18 }}>Lượt gọi</h4>
       <p>{h.calls.total} lượt · {h.calls.cache_hits} từ cache
         {h.calls.hit_rate_pct != null && ` (${h.calls.hit_rate_pct}%)`}</p>
+    </div>
+  );
+}
+
+/** Biểu đồ cột/đường SVG tự vẽ — không thêm thư viện biểu đồ (bundle nhẹ, chạy được trên máy yếu). */
+function Spark({ vals, color, kind, unit, label }: {
+  vals: (number | null)[]; color: string; kind: "bar" | "line"; unit: string; label: string;
+}) {
+  const W = 840, H = 120, pad = 4;
+  const nums = vals.filter((v): v is number => v != null);
+  const max = Math.max(1, ...nums);
+  const x = (i: number) => pad + (i * (W - 2 * pad)) / Math.max(1, vals.length - 1);
+  const y = (v: number) => H - pad - (v / max) * (H - 2 * pad);
+  const bw = Math.max(1, (W - 2 * pad) / Math.max(1, vals.length) - 1);
+  let path = "";
+  vals.forEach((v, i) => { if (v != null) path += `${path && vals[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; });
+  return (
+    <figure className="ops-fig">
+      <figcaption>{label} <span className="ws-hint">· cao nhất {Math.round(max)} {unit}</span></figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
+        <line x1={0} x2={W} y1={H - pad} y2={H - pad} stroke="var(--line-2)" />
+        {kind === "bar"
+          ? vals.map((v, i) => (v ? <rect key={i} x={x(i) - bw / 2} y={y(v)} width={bw} height={H - pad - y(v)} fill={color} /> : null))
+          : <path d={path} fill="none" stroke={color} strokeWidth={2} vectorEffect="non-scaling-stroke" />}
+      </svg>
+    </figure>
+  );
+}
+
+function OpsTab() {
+  const [m, setM] = useState<OpsMetrics | null>(null);
+  const [mins, setMins] = useState(180);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const load = () => adminOpsMetrics(mins).then((r) => live && (setM(r), setErr(null))).catch((e) => live && setErr(e.message));
+    load();
+    const id = window.setInterval(load, 30_000);               // tự làm mới 30 giây
+    return () => { live = false; window.clearInterval(id); };
+  }, [mins]);
+  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (!m) return <p className="ws-hint">Đang tải…</p>;
+  const up = m.uptime_s >= 3600 ? `${Math.floor(m.uptime_s / 3600)} giờ ${Math.floor((m.uptime_s % 3600) / 60)} phút`
+    : `${Math.floor(m.uptime_s / 60)} phút`;
+  const tt = m.totals;
+  const first = m.series[0], last = m.series[m.series.length - 1];
+  const hhmm = (t: number) => new Date(t * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  return (
+    <div>
+      <div className="ws-row" style={{ gap: 8 }}>
+        {[60, 180, 720, 1440].map((v) => (
+          <button key={v} className={`ws-link${mins === v ? " on" : ""}`} onClick={() => setMins(v)}>{v < 60 * 2 ? `${v} phút` : `${v / 60} giờ`}</button>
+        ))}
+      </div>
+      <p style={{ marginTop: 10 }}>
+        Máy chủ chạy liên tục <b>{up}</b> · <b>{tt.requests}</b> lượt gọi · lỗi máy chủ (5xx) <b>{tt.errors_5xx}</b>
+        {tt.error_rate_pct != null && ` (${tt.error_rate_pct}%)`}
+        {tt.p95_ms_median_minute != null && <> · p95 điển hình <b>{tt.p95_ms_median_minute} ms</b></>}
+      </p>
+      {first && last && <p className="ws-hint">Từ {hhmm(first.t)} đến {hhmm(last.t)} · tự làm mới 30 giây</p>}
+      <Spark vals={m.series.map((r) => r.n)} color="var(--terra, #5fcb8e)" kind="bar" unit="lượt/phút" label="Lượt gọi mỗi phút" />
+      <Spark vals={m.series.map((r) => r.c5)} color="#e0605a" kind="bar" unit="lỗi/phút" label="Lỗi máy chủ (5xx) mỗi phút" />
+      <Spark vals={m.series.map((r) => r.p95_ms)} color="#e0a44a" kind="line" unit="ms" label="Độ trễ p95 mỗi phút" />
+      <h4 style={{ marginTop: 18 }}>Route nhiều lượt nhất (từ lần khởi động)</h4>
+      <table className="ws-table">
+        <thead><tr><th>Route</th><th>Lượt</th><th>5xx</th><th>TB</th><th>p95 ≤</th></tr></thead>
+        <tbody>{m.top_routes.map((r) => (
+          <tr key={r.route}><td><code>{r.route}</code></td><td>{r.n}</td><td>{r.c5 || ""}</td>
+            <td>{r.mean_ms != null ? `${r.mean_ms} ms` : "—"}</td>
+            <td>{r.p95_over_max ? "> 60 s" : r.p95_le_s != null ? `${r.p95_le_s} s` : "—"}</td></tr>))}</tbody>
+      </table>
+      {m.slow_routes.length > 0 && (
+        <>
+          <h4 style={{ marginTop: 18 }}>Route chậm nhất (trung bình, ≥ 3 lượt)</h4>
+          <ul>{m.slow_routes.map((r) => <li key={r.route}><code>{r.route}</code> — {r.mean_ms} ms ({r.n} lượt)</li>)}</ul>
+        </>
+      )}
+      <p className="ws-hint">{m.note} Số dạng Prometheus cho Grafana: <code>/metrics</code> (khoá cron/quản trị).</p>
     </div>
   );
 }
@@ -741,6 +820,7 @@ export default function AdminPage() {
     { id: "users", label: "Người dùng", show: isAdmin },
     { id: "upgrades", label: "Yêu cầu nâng cấp", show: isAdmin },
     { id: "health", label: "Sức khoẻ", show: true },
+    { id: "ops", label: "Vận hành", show: isAdmin },
     { id: "funnel", label: "Phễu người dùng", show: isAdmin },
     { id: "pilot", label: "Góp ý thí điểm", show: isAdmin },
     { id: "label", label: "Gán nhãn v3", show: isAdmin },
@@ -794,6 +874,7 @@ export default function AdminPage() {
               <li><b>Người dùng</b> — {t("tìm tài khoản, xem thửa/hồ sơ/hoạt động, cấp gói hạn mức có thời hạn, cấp vai trò hợp tác xã.", "find accounts, see plots/dossiers/activity, grant time-limited quota plans and the co-op role.")}</li>
               <li><b>Yêu cầu nâng cấp</b> — {t("người dùng xin thêm hạn mức → duyệt & cấp hoặc từ chối kèm ghi chú.", "users ask for more quota → approve & grant or reject with a note.")}</li>
               <li><b>Sức khoẻ</b> — {t("máy chủ, CSDL Neon, khoá ký, hạn mức nguồn dữ liệu, gói Open-Meteo.", "server, Neon DB, signing key, data-source quotas, Open-Meteo plan.")}</li>
+              <li><b>Vận hành</b> — {t("lượt gọi, lỗi 5xx, độ trễ p50/p95 theo phút, route chậm nhất (thay Grafana, 0 đồng).", "requests, 5xx errors, p50/p95 latency per minute, slowest routes (Grafana replacement, free).")}</li>
               <li><b>Phễu người dùng</b> — {t("mở app → quét → lưu thửa…; phễu bán hàng mở → chọn thửa → hồ sơ → trả tiền; tỉ lệ quay lại 7 ngày.", "open → scan → save…; sales funnel open → pick plot → dossier → pay; 7-day return rate.")}</li>
               <li><b>Góp ý thí điểm</b> — {t("phiếu góp ý từ hợp tác xã (trực tuyến + phiếu giấy nhập lại), tải CSV.", "pilot feedback from co-ops (online + paper), CSV download.")}</li>
               <li><b>Gán nhãn v3</b> — {t("thêm người gán nhãn (email), xem tiến độ, độ đồng thuận, xuất nhãn để chấm kiểm định v3.", "add labelers, progress, agreement, export labels to score validation v3.")}</li>
@@ -820,6 +901,7 @@ export default function AdminPage() {
               {tab === "users" && isAdmin && <UsersTab />}
               {tab === "upgrades" && isAdmin && <UpgradesTab />}
               {tab === "health" && <HealthTab />}
+              {tab === "ops" && isAdmin && <OpsTab />}
               {tab === "funnel" && isAdmin && <FunnelTab />}
               {tab === "pilot" && isAdmin && <PilotTab />}
               {tab === "label" && isAdmin && <LabelTab />}

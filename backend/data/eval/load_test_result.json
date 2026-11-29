@@ -1,0 +1,938 @@
+{
+ "protocol": "backend/data/eval/load_test_protocol.json",
+ "ran_at": "2026-11-29 21:21",
+ "machine": {
+  "os": "Windows-11-10.0.26200-SP0",
+  "cpu_count": 8,
+  "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel"
+ },
+ "break_criterion": "Một mức người dùng GÃY khi p95 độ trễ gộp > 2000 ms HOẶC tỉ lệ lỗi > 1%. Kết quả = mức cao nhất CHƯA gãy cho mỗi cấu hình CPU.",
+ "configs": [
+  {
+   "cpu": 0.1,
+   "place_queries_cached": [
+    "Hải Dương",
+    "Quảng Điền",
+    "Cần Thơ",
+    "Bến Tre",
+    "Tuệ Tĩnh",
+    "Đà Nẵng"
+   ],
+   "steps": [
+    {
+     "requests": 226,
+     "failures": 4,
+     "fail_pct": 1.77,
+     "p50_ms": 15.0,
+     "p95_ms": 760.0,
+     "max_ms": 6743,
+     "rps": 3.87,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 12,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10.0,
+       "p95_ms": 41.0,
+       "max_ms": 41,
+       "rps": 0.21
+      },
+      "/api/health": {
+       "requests": 7,
+       "failures": 1,
+       "fail_pct": 14.29,
+       "p50_ms": 180.0,
+       "p95_ms": 5900.0,
+       "max_ms": 5931,
+       "rps": 0.12
+      },
+      "/api/live": {
+       "requests": 52,
+       "failures": 1,
+       "fail_pct": 1.92,
+       "p50_ms": 15.0,
+       "p95_ms": 910.0,
+       "max_ms": 6605,
+       "rps": 0.89
+      },
+      "/api/models": {
+       "requests": 18,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 15.0,
+       "p95_ms": 6700.0,
+       "max_ms": 6743,
+       "rps": 0.31
+      },
+      "/api/modules": {
+       "requests": 52,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14.0,
+       "p95_ms": 760.0,
+       "max_ms": 1381,
+       "rps": 0.89
+      },
+      "/api/place": {
+       "requests": 22,
+       "failures": 2,
+       "fail_pct": 9.09,
+       "p50_ms": 27.0,
+       "p95_ms": 5500.0,
+       "max_ms": 5651,
+       "rps": 0.38
+      },
+      "/api/scorecard": {
+       "requests": 52,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 13.0,
+       "p95_ms": 440.0,
+       "max_ms": 750,
+       "rps": 0.89
+      },
+      "/api/tech-map": {
+       "requests": 11,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 25.0,
+       "p95_ms": 530.0,
+       "max_ms": 528,
+       "rps": 0.19
+      }
+     },
+     "users": 5,
+     "broken": true
+    },
+    {
+     "requests": 504,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 9.0,
+     "p95_ms": 470.0,
+     "max_ms": 1496,
+     "rps": 8.46,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 22,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 240.0,
+       "max_ms": 269,
+       "rps": 0.37
+      },
+      "/api/health": {
+       "requests": 19,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 29.0,
+       "p95_ms": 540.0,
+       "max_ms": 541,
+       "rps": 0.32
+      },
+      "/api/live": {
+       "requests": 114,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 6.0,
+       "p95_ms": 400.0,
+       "max_ms": 486,
+       "rps": 1.91
+      },
+      "/api/models": {
+       "requests": 43,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 400.0,
+       "max_ms": 1496,
+       "rps": 0.72
+      },
+      "/api/modules": {
+       "requests": 114,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 1100.0,
+       "max_ms": 1306,
+       "rps": 1.91
+      },
+      "/api/place": {
+       "requests": 60,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10.0,
+       "p95_ms": 380.0,
+       "max_ms": 1052,
+       "rps": 1.01
+      },
+      "/api/scorecard": {
+       "requests": 114,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 7.0,
+       "p95_ms": 670.0,
+       "max_ms": 693,
+       "rps": 1.91
+      },
+      "/api/tech-map": {
+       "requests": 18,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 25.0,
+       "p95_ms": 990.0,
+       "max_ms": 992,
+       "rps": 0.3
+      }
+     },
+     "users": 10,
+     "broken": false
+    },
+    {
+     "requests": 534,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 1300.0,
+     "p95_ms": 5700.0,
+     "max_ms": 6996,
+     "rps": 8.56,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 22,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 1700.0,
+       "p95_ms": 6000.0,
+       "max_ms": 6447,
+       "rps": 0.35
+      },
+      "/api/health": {
+       "requests": 21,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 1600.0,
+       "p95_ms": 5000.0,
+       "max_ms": 6996,
+       "rps": 0.34
+      },
+      "/api/live": {
+       "requests": 119,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 880.0,
+       "p95_ms": 5200.0,
+       "max_ms": 5577,
+       "rps": 1.91
+      },
+      "/api/models": {
+       "requests": 47,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 2100.0,
+       "p95_ms": 6700.0,
+       "max_ms": 6874,
+       "rps": 0.75
+      },
+      "/api/modules": {
+       "requests": 118,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 1200.0,
+       "p95_ms": 5100.0,
+       "max_ms": 6257,
+       "rps": 1.89
+      },
+      "/api/place": {
+       "requests": 73,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 1200.0,
+       "p95_ms": 5900.0,
+       "max_ms": 6340,
+       "rps": 1.17
+      },
+      "/api/scorecard": {
+       "requests": 113,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 1800.0,
+       "p95_ms": 5700.0,
+       "max_ms": 6508,
+       "rps": 1.81
+      },
+      "/api/tech-map": {
+       "requests": 21,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 2200.0,
+       "p95_ms": 5000.0,
+       "max_ms": 6072,
+       "rps": 0.34
+      }
+     },
+     "users": 25,
+     "broken": true
+    },
+    {
+     "requests": 299,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 6600.0,
+     "p95_ms": 17000.0,
+     "max_ms": 25273,
+     "rps": 5.02,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 13,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 12000.0,
+       "p95_ms": 17000.0,
+       "max_ms": 16971,
+       "rps": 0.22
+      },
+      "/api/health": {
+       "requests": 13,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11000.0,
+       "p95_ms": 25000.0,
+       "max_ms": 25060,
+       "rps": 0.22
+      },
+      "/api/live": {
+       "requests": 66,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 4800.0,
+       "p95_ms": 11000.0,
+       "max_ms": 12256,
+       "rps": 1.11
+      },
+      "/api/models": {
+       "requests": 23,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14000.0,
+       "p95_ms": 24000.0,
+       "max_ms": 25273,
+       "rps": 0.39
+      },
+      "/api/modules": {
+       "requests": 66,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 5400.0,
+       "p95_ms": 16000.0,
+       "max_ms": 16448,
+       "rps": 1.11
+      },
+      "/api/place": {
+       "requests": 43,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10000.0,
+       "p95_ms": 17000.0,
+       "max_ms": 22489,
+       "rps": 0.72
+      },
+      "/api/scorecard": {
+       "requests": 57,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 6500.0,
+       "p95_ms": 19000.0,
+       "max_ms": 19520,
+       "rps": 0.96
+      },
+      "/api/tech-map": {
+       "requests": 18,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10000.0,
+       "p95_ms": 24000.0,
+       "max_ms": 24468,
+       "rps": 0.3
+      }
+     },
+     "users": 50,
+     "broken": true
+    },
+    {
+     "requests": 480,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 10000.0,
+     "p95_ms": 26000.0,
+     "max_ms": 48030,
+     "rps": 7.14,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 17,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10000.0,
+       "p95_ms": 47000.0,
+       "max_ms": 46830,
+       "rps": 0.25
+      },
+      "/api/health": {
+       "requests": 21,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11000.0,
+       "p95_ms": 22000.0,
+       "max_ms": 45642,
+       "rps": 0.31
+      },
+      "/api/live": {
+       "requests": 118,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 6700.0,
+       "p95_ms": 32000.0,
+       "max_ms": 45666,
+       "rps": 1.75
+      },
+      "/api/models": {
+       "requests": 38,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14000.0,
+       "p95_ms": 47000.0,
+       "max_ms": 48012,
+       "rps": 0.56
+      },
+      "/api/modules": {
+       "requests": 118,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9500.0,
+       "p95_ms": 22000.0,
+       "max_ms": 21972,
+       "rps": 1.75
+      },
+      "/api/place": {
+       "requests": 48,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14000.0,
+       "p95_ms": 46000.0,
+       "max_ms": 48030,
+       "rps": 0.71
+      },
+      "/api/scorecard": {
+       "requests": 95,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 12000.0,
+       "p95_ms": 24000.0,
+       "max_ms": 23756,
+       "rps": 1.41
+      },
+      "/api/tech-map": {
+       "requests": 25,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10000.0,
+       "p95_ms": 19000.0,
+       "max_ms": 31219,
+       "rps": 0.37
+      }
+     },
+     "users": 100,
+     "broken": true
+    }
+   ],
+   "max_users_ok": null,
+   "first_broken_at": 5
+  },
+  {
+   "cpu": "không giới hạn",
+   "place_queries_cached": [
+    "Hải Dương",
+    "Quảng Điền",
+    "Cần Thơ",
+    "Bến Tre",
+    "Tuệ Tĩnh",
+    "Đà Nẵng"
+   ],
+   "steps": [
+    {
+     "requests": 258,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 9.0,
+     "p95_ms": 51.0,
+     "max_ms": 445,
+     "rps": 4.38,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 12,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 12.0,
+       "p95_ms": 55.0,
+       "max_ms": 55,
+       "rps": 0.2
+      },
+      "/api/health": {
+       "requests": 9,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 24.0,
+       "p95_ms": 50.0,
+       "max_ms": 50,
+       "rps": 0.15
+      },
+      "/api/live": {
+       "requests": 53,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 7.0,
+       "p95_ms": 62.0,
+       "max_ms": 220,
+       "rps": 0.9
+      },
+      "/api/models": {
+       "requests": 31,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 63.0,
+       "max_ms": 417,
+       "rps": 0.53
+      },
+      "/api/modules": {
+       "requests": 53,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 36.0,
+       "max_ms": 128,
+       "rps": 0.9
+      },
+      "/api/place": {
+       "requests": 36,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 10.0,
+       "p95_ms": 43.0,
+       "max_ms": 47,
+       "rps": 0.61
+      },
+      "/api/scorecard": {
+       "requests": 53,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 72.0,
+       "max_ms": 82,
+       "rps": 0.9
+      },
+      "/api/tech-map": {
+       "requests": 11,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 20.0,
+       "p95_ms": 450.0,
+       "max_ms": 445,
+       "rps": 0.19
+      }
+     },
+     "users": 5,
+     "broken": false
+    },
+    {
+     "requests": 482,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 14.0,
+     "p95_ms": 240.0,
+     "max_ms": 595,
+     "rps": 9.12,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 20,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 15.0,
+       "p95_ms": 340.0,
+       "max_ms": 336,
+       "rps": 0.38
+      },
+      "/api/health": {
+       "requests": 18,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 47.0,
+       "p95_ms": 280.0,
+       "max_ms": 278,
+       "rps": 0.34
+      },
+      "/api/live": {
+       "requests": 111,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 400.0,
+       "max_ms": 473,
+       "rps": 2.1
+      },
+      "/api/models": {
+       "requests": 38,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 19.0,
+       "p95_ms": 350.0,
+       "max_ms": 595,
+       "rps": 0.72
+      },
+      "/api/modules": {
+       "requests": 111,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14.0,
+       "p95_ms": 230.0,
+       "max_ms": 573,
+       "rps": 2.1
+      },
+      "/api/place": {
+       "requests": 54,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 14.0,
+       "p95_ms": 380.0,
+       "max_ms": 514,
+       "rps": 1.02
+      },
+      "/api/scorecard": {
+       "requests": 111,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 13.0,
+       "p95_ms": 150.0,
+       "max_ms": 183,
+       "rps": 2.1
+      },
+      "/api/tech-map": {
+       "requests": 19,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 29.0,
+       "p95_ms": 540.0,
+       "max_ms": 536,
+       "rps": 0.36
+      }
+     },
+     "users": 10,
+     "broken": false
+    },
+    {
+     "requests": 1265,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 10.0,
+     "p95_ms": 58.0,
+     "max_ms": 645,
+     "rps": 21.99,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 46,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 22.0,
+       "max_ms": 37,
+       "rps": 0.8
+      },
+      "/api/health": {
+       "requests": 61,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 34.0,
+       "p95_ms": 140.0,
+       "max_ms": 587,
+       "rps": 1.06
+      },
+      "/api/live": {
+       "requests": 279,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 7.0,
+       "p95_ms": 26.0,
+       "max_ms": 559,
+       "rps": 4.85
+      },
+      "/api/models": {
+       "requests": 107,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 590.0,
+       "max_ms": 645,
+       "rps": 1.86
+      },
+      "/api/modules": {
+       "requests": 279,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 42.0,
+       "max_ms": 228,
+       "rps": 4.85
+      },
+      "/api/place": {
+       "requests": 167,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 11.0,
+       "p95_ms": 88.0,
+       "max_ms": 627,
+       "rps": 2.9
+      },
+      "/api/scorecard": {
+       "requests": 279,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 9.0,
+       "p95_ms": 48.0,
+       "max_ms": 224,
+       "rps": 4.85
+      },
+      "/api/tech-map": {
+       "requests": 47,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 25.0,
+       "p95_ms": 160.0,
+       "max_ms": 567,
+       "rps": 0.82
+      }
+     },
+     "users": 25,
+     "broken": false
+    },
+    {
+     "requests": 2205,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 24.0,
+     "p95_ms": 1200.0,
+     "max_ms": 4369,
+     "rps": 36.53,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 103,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 21.0,
+       "p95_ms": 2100.0,
+       "max_ms": 4210,
+       "rps": 1.71
+      },
+      "/api/health": {
+       "requests": 89,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 74.0,
+       "p95_ms": 1500.0,
+       "max_ms": 4284,
+       "rps": 1.47
+      },
+      "/api/live": {
+       "requests": 486,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 15.0,
+       "p95_ms": 1300.0,
+       "max_ms": 3935,
+       "rps": 8.05
+      },
+      "/api/models": {
+       "requests": 185,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 29.0,
+       "p95_ms": 2300.0,
+       "max_ms": 4369,
+       "rps": 3.06
+      },
+      "/api/modules": {
+       "requests": 485,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 23.0,
+       "p95_ms": 870.0,
+       "max_ms": 3331,
+       "rps": 8.03
+      },
+      "/api/place": {
+       "requests": 290,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 22.0,
+       "p95_ms": 1500.0,
+       "max_ms": 4224,
+       "rps": 4.8
+      },
+      "/api/scorecard": {
+       "requests": 483,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 24.0,
+       "p95_ms": 680.0,
+       "max_ms": 2332,
+       "rps": 8.0
+      },
+      "/api/tech-map": {
+       "requests": 84,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 46.0,
+       "p95_ms": 1200.0,
+       "max_ms": 4337,
+       "rps": 1.39
+      }
+     },
+     "users": 50,
+     "broken": false
+    },
+    {
+     "requests": 4103,
+     "failures": 0,
+     "fail_pct": 0.0,
+     "p50_ms": 130.0,
+     "p95_ms": 1200.0,
+     "max_ms": 2908,
+     "rps": 69.34,
+     "by_endpoint": {
+      "/api/backtest": {
+       "requests": 163,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 130.0,
+       "p95_ms": 1100.0,
+       "max_ms": 2408,
+       "rps": 2.75
+      },
+      "/api/health": {
+       "requests": 185,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 170.0,
+       "p95_ms": 1600.0,
+       "max_ms": 2580,
+       "rps": 3.13
+      },
+      "/api/live": {
+       "requests": 896,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 87.0,
+       "p95_ms": 1100.0,
+       "max_ms": 2779,
+       "rps": 15.14
+      },
+      "/api/models": {
+       "requests": 357,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 140.0,
+       "p95_ms": 1900.0,
+       "max_ms": 2908,
+       "rps": 6.03
+      },
+      "/api/modules": {
+       "requests": 895,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 140.0,
+       "p95_ms": 1200.0,
+       "max_ms": 1587,
+       "rps": 15.13
+      },
+      "/api/place": {
+       "requests": 548,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 130.0,
+       "p95_ms": 1400.0,
+       "max_ms": 2870,
+       "rps": 9.26
+      },
+      "/api/scorecard": {
+       "requests": 891,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 140.0,
+       "p95_ms": 870.0,
+       "max_ms": 1943,
+       "rps": 15.06
+      },
+      "/api/tech-map": {
+       "requests": 168,
+       "failures": 0,
+       "fail_pct": 0.0,
+       "p50_ms": 130.0,
+       "p95_ms": 1400.0,
+       "max_ms": 2822,
+       "rps": 2.84
+      }
+     },
+     "users": 100,
+     "broken": false
+    }
+   ],
+   "max_users_ok": 100,
+   "first_broken_at": null
+  }
+ ],
+ "scope_excluded": "/api/scan, /api/assess/*, trợ lý: các lượt này gọi Open-Meteo, Copernicus, Planetary Computer, Groq — dội tải vào đó là đo nguồn ngoài (và lạm dụng hạn mức miễn phí), không đo máy chủ TerraTwin. Ghi rõ trong kết quả.",
+ "limits": "Đo trên máy phát triển, không phải Render: CPU khác dòng, CSDL SQLite cục bộ thay Neon Postgres qua mạng (production chậm hơn mỗi lượt có truy vấn CSDL), Locust chạy cùng máy. Bộ giới hạn theo IP tắt.",
+ "post_hoc_diagnostics": {
+  "why": "Chạy THÊM sau lượt chính (không thay kết quả đăng ký trước): lượt chính có 4 lỗi 'Remote end closed connection' ở mức 5 người / 0,1 CPU. Giả thuyết: máy chủ đóng kết nối nhàn rỗi (uvicorn keep-alive 5 s) đúng lúc Locust dùng lại.",
+  "runs": [
+   {
+    "keepalive_s": 5,
+    "users": 5,
+    "cpu": 0.1,
+    "requests": 213,
+    "failures": 0,
+    "p50_ms": 11.0,
+    "p95_ms": 730.0
+   },
+   {
+    "keepalive_s": 75,
+    "users": 5,
+    "cpu": 0.1,
+    "requests": 188,
+    "failures": 0,
+    "p50_ms": 20.0,
+    "p95_ms": 1700.0
+   },
+   {
+    "keepalive_s": 5,
+    "users": 5,
+    "cpu": 0.1,
+    "requests": 170,
+    "failures": 0,
+    "p50_ms": 67.0,
+    "p95_ms": 3300.0
+   },
+   {
+    "keepalive_s": 75,
+    "users": 5,
+    "cpu": 0.1,
+    "requests": 164,
+    "failures": 0,
+    "p50_ms": 60.0,
+    "p95_ms": 8000.0
+   }
+  ],
+  "finding": "4/4 lượt 0 lỗi, cả keep-alive 5 s lẫn 75 s → lỗi KHÔNG tái hiện, giả thuyết keep-alive KHÔNG được ủng hộ — không đổi cấu hình production. Phát hiện phụ: ở 0,1 CPU p95 của CÙNG mức 5 người dao động 0,73–8 s giữa các lượt (trần CPU cứng của Windows cấp theo từng nhịp) — số '10 người' của lượt chính là lạc quan."
+ },
+ "reading": "Cấu hình như Render miễn phí (0,1 CPU): máy chủ bão hoà ở ~8,5 lượt/giây; 10 người đọc trang cùng lúc còn dùng được nhưng độ trễ không ổn định, từ 25 người p95 vượt 5 giây. Theo đúng ngưỡng ghi trước, mức 5 người đã tính là GÃY (1,77% lỗi kết nối) nên 'mức cao nhất chưa gãy' của 0,1 CPU = không có. Không giới hạn CPU: 100 người p95 1,2 s, 0 lỗi — nút thắt là CPU của gói miễn phí, không phải mã. Muốn chịu đông người (buổi chấm thi, ra mắt) cần gói CPU lớn hơn — việc chủ dự án quyết (hiện chưa trả phí).",
+ "preregistration_caveat": "Giao thức viết TRƯỚC khi chạy (cùng phiên làm việc) nhưng commit CÙNG lúc với kết quả — lịch sử git không chứng minh được thứ tự. Ngưỡng gãy lấy y nguyên từ ops/loadtest.js (k6, đã commit từ trước)."
+}

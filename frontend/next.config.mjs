@@ -75,7 +75,10 @@ const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
+  // 29/11/2026: microphone=(self) — trước là () nên nút 🎤 hỏi trợ lý + nhập giọng nói ở chế độ thực địa bị CHÍNH trang chặn
+  // (báo "chưa cấp quyền micro" mà người dùng không sửa được). Chỉ trang TerraTwin được hỏi micro; khung nhúng ngoài vẫn bị chặn.
+  // Camera vẫn () — ảnh thực địa chụp qua <input capture>, không dùng getUserMedia.
+  { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=(self)" },
   // Render phục vụ toàn bộ qua HTTPS nên HSTS an toàn. 2 năm + áp cho subdomain.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];

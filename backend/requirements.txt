@@ -9,6 +9,8 @@ bcrypt==4.2.0
 # Argon2id cho mật khẩu mới (26/11/2026); bcrypt giữ để kiểm hash cũ rồi tự chuyển.
 argon2-cffi==23.1.0
 email-validator==2.2.0
+# Passkeys — đăng nhập bằng vân tay/khuôn mặt (WebAuthn/FIDO2, 29/11/2026): kiểm chữ ký, origin, RP ID, bộ đếm.
+webauthn==3.0.1
 
 # Tính toán số: percentile/histogram cho dự báo xác suất (A3) và PSI phát hiện
 # trôi (A14). Local + Render vốn có numpy qua onnxruntime, nhưng CI KHÔNG cài

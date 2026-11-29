@@ -5464,3 +5464,20 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .tm-plat { color: var(--warn); border-color: rgba(224, 164, 74, .45); background: rgba(224, 164, 74, .08); }
 .tm-no { color: var(--dim); border-color: var(--line-2); }
 @media (max-width: 640px) { .tm-table td.tm-note { display: block; } }
+
+/* Copilot — đọc to câu trả lời (29/11/2026) */
+.cread { margin: 6px 0 2px; font-size: .8rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); cursor: pointer; }
+.cread.on { border-color: var(--terra); background: rgba(95, 203, 142, .12); }
+
+/* /admin — bảng giám sát vận hành (29/11/2026) */
+.ops-fig { margin: 14px 0 0; }
+.ops-fig figcaption { font-size: .85rem; margin-bottom: 4px; }
+.ops-fig svg { width: 100%; height: 110px; display: block; background: var(--card); border: 1px solid var(--line-2); border-radius: 8px; }
+.ws-link.on { font-weight: 700; text-decoration: underline; }
+
+/* Passkeys (29/11/2026) */
+.acct-passkey { width: 100%; margin: 6px 0 2px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; }
+.acct-passkey:disabled { opacity: .6; cursor: default; }
+.pkey-box { margin: 14px 0 10px; }
+.pkey-list { list-style: none; padding: 0; margin: 8px 0; }
+.pkey-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
