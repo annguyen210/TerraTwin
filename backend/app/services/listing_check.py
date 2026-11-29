@@ -144,6 +144,13 @@ def _judge_stated(typ: str, said: float, ev: dict) -> tuple[str, str, str] | Non
         if km is None:
             return None
         src = tr("đường bờ biển xấp xỉ", "approximate coastline")
+        if km < said / 3 and said - km >= 2:
+            return "insufficient", tr(f"Tin ghi cách biển {_fmt_dist(said)}, nhưng bờ biển gần nhất chỉ cách khoảng {_fmt_dist(km)} — "
+                                      "GẦN HƠN NHIỀU so với tin: gió bão, nước dâng, nhiễm mặn có thể nặng hơn tin nói. Đường bờ "
+                                      "biển chỉ xấp xỉ — hỏi rõ người bán.",
+                                      f"The listing says {_fmt_dist(said)} from the sea, but the nearest coast is only about "
+                                      f"{_fmt_dist(km)} away — MUCH CLOSER than stated: storms, surges and salinity may be worse "
+                                      "than the listing implies. The coastline is approximate — ask the seller."), src
         if km <= said + max(1.5, 0.5 * said):
             return "consistent", tr(f"Tin ghi cách biển {_fmt_dist(said)}; đo được khoảng {_fmt_dist(km)} tới bờ biển gần nhất.",
                                     f"The listing says {_fmt_dist(said)} from the sea; measured about {_fmt_dist(km)} to the nearest coast."), src
@@ -160,6 +167,16 @@ def _judge_stated(typ: str, said: float, ev: dict) -> tuple[str, str, str] | Non
     if km == float("inf"):
         return "contradicted", tr(f"Tin ghi cách sông/kênh {_fmt_dist(said)}, nhưng OpenStreetMap không có sông/kênh nào trong 3 km.",
                                   f"The listing says {_fmt_dist(said)} from a river/canal, but OpenStreetMap has none within 3 km.") + gap_note, "OpenStreetMap"
+    # Kiểm trên production 29/11/2026: tin "cách sông 1 km", sông/kênh gần nhất 130 m → từng chấm "Khớp". Gần sông hơn tin
+    # ghi là rủi ro ngập / sạt bờ bị giấu — không được gọi là khớp. Không chấm thẳng "Mâu thuẫn" vì dòng nước gần nhất có thể
+    # là kênh nhỏ còn "sông" trong tin là sông chính.
+    if km < said / 3 and said - km >= 0.3:
+        return "insufficient", tr(f"Tin ghi cách sông/kênh {_fmt_dist(said)}, nhưng trên bản đồ có sông/kênh chỉ cách khoảng "
+                                  f"{_fmt_dist(km)} — GẦN HƠN NHIỀU so với tin: nếu đó là sông chính thì rủi ro ngập, sạt lở bờ "
+                                  "cao hơn tin nói; nếu chỉ là kênh nhỏ thì hỏi rõ người bán.",
+                                  f"The listing says {_fmt_dist(said)} from a river/canal, but the map shows one only about "
+                                  f"{_fmt_dist(km)} away — MUCH CLOSER than stated: if it is the main river, flood and bank-"
+                                  "collapse risk is higher than implied; if it is a small canal, ask the seller."), "OpenStreetMap"
     if km <= said + max(0.15, 0.5 * said):
         return "consistent", tr(f"Tin ghi cách sông/kênh {_fmt_dist(said)}; sông/kênh gần nhất cách khoảng {_fmt_dist(km)}.",
                                 f"The listing says {_fmt_dist(said)} from a river/canal; the nearest is about {_fmt_dist(km)} away."), "OpenStreetMap"

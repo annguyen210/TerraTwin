@@ -68,6 +68,15 @@ def numbers_in(text: str) -> set[float]:
     return out
 
 
+_DECREASE = re.compile(r"(giam|it hon|xuong|thap hon|bot|hut|decrease|decline|fewer|less|lower|drop|down)\W*(?:\w+\W+){0,3}$")
+
+
+def _fold(s: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFD", (s or "").replace("đ", "d").replace("Đ", "D"))
+    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn").lower()
+
+
 def strip_invented_numbers(
     text: str, allowed: set[float], tol: float = 0.005,
 ) -> tuple[str, list[str]]:
@@ -92,6 +101,10 @@ def strip_invented_numbers(
         raw = m.group(0)
         v = _value(m)
         if v is None or ok(v):
+            return raw
+        # Kiểm trên production 29/11/2026: nguồn ghi "-2.5 ngày", LLM viết đúng nghĩa "giảm 2,5 ngày" → bị che nhầm.
+        # Số dương được nhận nếu nguồn có ĐÚNG số đó mang dấu âm VÀ ngay trước có từ chỉ chiều giảm (dấu nói bằng chữ).
+        if v > 0 and ok(-v) and _DECREASE.search(_fold(m.string[max(0, m.start() - 32):m.start()])):
             return raw
         removed.append(raw)
         return REDACT

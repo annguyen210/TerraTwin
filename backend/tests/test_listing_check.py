@@ -275,3 +275,16 @@ def test_nuoc_ngot_theo_vung_man_va_khoang_cach_bien(ev, verdict, co):
     reqlang.set_lang("vi")
     v, msg, _ = lc.judge("fresh_water", ev, "nước ngọt quanh năm")
     assert v == verdict and co in msg
+
+
+
+def test_tin_ghi_xa_nhung_thuc_te_sat_song_khong_phai_khop():
+    """Kiểm trên production 29/11/2026: 'cách sông 1km', sông/kênh gần nhất 130 m → từng chấm Khớp."""
+    from app.services import listing_check as lc, reqlang
+    reqlang.set_lang("vi")
+    v, msg, _ = lc._judge_stated("near_river", 1.0, {"river_km": 0.13})
+    assert v == "insufficient" and "GẦN HƠN NHIỀU" in msg
+    assert lc._judge_stated("near_river", 1.0, {"river_km": 0.9})[0] == "consistent"
+    assert lc._judge_stated("near_river", 0.05, {"river_km": 1.0})[0] == "contradicted"
+    assert lc._judge_stated("near_sea", 10.0, {"coast_km": 1.5})[0] == "insufficient"
+    assert lc._judge_stated("near_sea", 2.0, {"coast_km": 1.2})[0] == "consistent"

@@ -179,7 +179,7 @@ def test_luu_thua_ghi_gio_cham_va_tra_ve_api():
     from fastapi.testclient import TestClient
     from app.main import app
     with TestClient(app) as c:
-        tok = c.post("/api/auth/register", json={"email": "p16@example.com", "password": "matkhau123", "name": "P"}).json()
+        tok = c.post("/api/auth/register", json={"email": "p16@example.com", "password": "RuongLua#2026x", "name": "P"}).json()
         h = {"Authorization": f"Bearer {tok['access_token']}"}
         r = c.post("/api/plots", json={"name": "Ruộng", "location": {"lat": 20.97, "lon": 106.28}, "score": 90, "grade": "A"},
                    headers=h).json()

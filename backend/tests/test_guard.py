@@ -47,3 +47,16 @@ def test_copilot_output_is_guarded(monkeypatch):
     res = copilot.answer("ruộng tôi có mặn không?", Location(lat=10.24, lon=106.38))
     assert "4.321.000" not in res.answer
     assert guard.REDACT in res.answer
+
+
+
+def test_so_am_noi_bang_chu_giam_khong_bi_che():
+    """Kiểm trên production 29/11/2026: nguồn '-2.5 ngày', LLM viết 'giảm 2,5 ngày' → từng bị che thành '[số đã ẩn]'."""
+    from app.services import guard
+    src = "Ngày mưa rất to: 7.7 → 5.2 ngày; -2.5 ngày (3 mô hình: -2.9 đến +0.3)"
+    out, rm = guard.guard_llm("Số ngày mưa rất to giảm 2,5 ngày, các mô hình từ giảm 2,9 ngày đến tăng 0,3 ngày.", src)
+    assert rm == [] and "2,5" in out and "2,9" in out
+    out, rm = guard.guard_llm("Số ngày mưa rất to tăng 2,5 ngày.", src)          # đảo chiều: chữ 'tăng' với số âm → vẫn che
+    assert rm == ["2,5"]
+    out, rm = guard.guard_llm("Giảm 9,9 ngày.", src)                             # số bịa không có trong nguồn → che
+    assert rm == ["9,9"]

@@ -169,7 +169,9 @@ def _texts(o: dict) -> dict:
     low = (tr(f", đi qua {o['low_steps']} đoạn thấp hơn thửa", f", crossing {o['low_steps']} segment(s) lower than the plot")
            if o["low_steps"] else tr(", không phải đi qua chỗ thấp hơn thửa", ", without crossing ground lower than the plot"))
     return {**o, "caveat": caveat,
+            # Kiểm trên production 29/11/2026: in độ cao tuyệt đối (~4 m, ô AWS) cạnh module lũ (1,9 m, Copernicus) làm người
+            # dùng thấy hai số khác nhau. Chỉ nói CHÊNH LỆCH — tính trên cùng một nguồn nên đúng; số tuyệt đối vẫn có trong dữ liệu.
             "text": tr(f"Chỗ cao gần nhất (cao hơn thửa ≥ {o['rise_m']:g} m): khoảng {o['dist_m']} m về hướng {_HUONG[i]} — cao "
-                       f"~{o['target_elev']:g} m so với ~{o['plot_elev']:g} m của thửa{low}.",
+                       f"hơn thửa khoảng {round(o['target_elev'] - o['plot_elev']):g} m{low}.",
                        f"Nearest higher ground (≥ {o['rise_m']:g} m above the plot): about {o['dist_m']} m to the {_DIR_EN[i]} — "
-                       f"~{o['target_elev']:g} m vs the plot's ~{o['plot_elev']:g} m{low}.")}
+                       f"about {round(o['target_elev'] - o['plot_elev']):g} m higher than the plot{low}.")}
