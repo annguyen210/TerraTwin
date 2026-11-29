@@ -60,3 +60,17 @@ def test_so_am_noi_bang_chu_giam_khong_bi_che():
     assert rm == ["2,5"]
     out, rm = guard.guard_llm("Giảm 9,9 ngày.", src)                             # số bịa không có trong nguồn → che
     assert rm == ["9,9"]
+
+
+
+def test_dau_am_unicode_va_co_dau_cach():
+    """Kiểm trên Chrome 29/11/2026: '(… từ ‑ 43.1 % đến + 43.5 %)' — dấu âm U+2011 cách số một dấu cách bị che nhầm."""
+    from app.services import guard
+    src = "Lượng mưa ngày lớn nhất: +23% (3 mô hình: -43.1% đến +43.5%)"
+    for ans in ("thay đổi từ ‑ 43.1 % đến + 43.5 %", "từ − 43,1 % đến 43,5 %", "từ - 43.1% đến 43.5%", "từ –43,1 %"):
+        out, rm = guard.guard_llm(ans, src)
+        assert rm == [], (ans, rm)
+    out, rm = guard.guard_llm("SSP5‑8.5 và 2041‑2050", "phát thải cao (SSP5-8.5); 2041–2050")
+    assert rm == []
+    out, rm = guard.guard_llm("từ ‑ 77.7 %", src)                       # số bịa vẫn bị che
+    assert rm == ["77.7"]

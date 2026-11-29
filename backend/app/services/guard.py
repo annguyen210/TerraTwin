@@ -49,13 +49,26 @@ def _benign(v: float) -> bool:
     return False
 
 
+_MINUS = "-‐‑‒–−"
+
+
 def _value(m: re.Match) -> float | None:
     """Giá trị của một số khớp _NUM. Dấu "-" đứng NGAY sau chữ/số là gạch nối, không phải dấu âm: "SSP5-8.5",
     "2041-2050" (bộ chấm trợ lý v4 25/11/2026: rào chắn che nhầm "8.5" trong "SSP5‑8.5" vì nguồn đọc ra -8.5)."""
     tok = m.group(0)
     if tok.startswith("-") and m.start() > 0 and m.string[m.start() - 1].isalnum():
         tok = tok[1:]
-    return _parse(tok)
+    v = _parse(tok)
+    if v is not None and not tok.startswith("-"):
+        # Kiểm trên Chrome 29/11/2026: LLM viết dấu âm bằng ký tự Unicode ("‑ 43.1 %", "− 2", "– 0.4") hoặc tách bằng dấu
+        # cách ("- 2.5") → từng đọc thành số DƯƠNG rồi che nhầm. Dấu gạch (có thể cách một dấu cách) đứng trước số mà
+        # trước nó KHÔNG phải chữ/số (tức không phải gạch nối "SSP5-8.5") thì là dấu âm.
+        i = m.start() - 1
+        if i >= 0 and m.string[i] == " ":
+            i -= 1
+        if i >= 0 and m.string[i] in _MINUS and (i == 0 or not m.string[i - 1].isalnum()):
+            v = -v
+    return v
 
 
 def numbers_in(text: str) -> set[float]:
