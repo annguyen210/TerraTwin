@@ -497,8 +497,12 @@ export default function MapView({
         <span className="db-hint">
           {count === 0
             // Kiểm A–Z 21/11/2026, P1-3: tự vẽ ranh đang tắt (ảnh 10 m không thấy bờ ruộng nhỏ) — nói rõ cách vẽ tay.
-            ? t("Đưa ĐÚNG thửa vào giữa ô ngắm ✛ rồi bấm nút xanh — hoặc chạm lần lượt từng góc thửa để vẽ ranh (từ 3 điểm là có diện tích)",
-                "Put your exact plot in the ✛ crosshair and tap the green button — or tap each corner of the plot to draw its boundary (3+ points give an area)")
+            // 29/11/2026: bản điện thoại hiện câu ngắn (.db-short) — câu dài che gần nửa phần bản đồ còn thấy.
+            ? <>
+                <span className="db-long">{t("Đưa ĐÚNG thửa vào giữa ô ngắm ✛ rồi bấm nút xanh — hoặc chạm lần lượt từng góc thửa để vẽ ranh (từ 3 điểm là có diện tích)",
+                  "Put your exact plot in the ✛ crosshair and tap the green button — or tap each corner of the plot to draw its boundary (3+ points give an area)")}</span>
+                <span className="db-short">{t("Kéo cho thửa vào ✛ — hoặc chạm các góc thửa để vẽ ranh", "Move your plot into ✛ — or tap its corners to draw it")}</span>
+              </>
             : t(`${count} điểm${count >= 3 ? " · đã tạo vùng ruộng" : ""}`,
                 `${count} point(s)${count >= 3 ? " · field area created" : ""}`)}
         </span>

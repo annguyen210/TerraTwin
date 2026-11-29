@@ -17,18 +17,37 @@ function go(sel: string) {
   document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/** Dải năm từ ảnh radar đầu tiên tới nay: mỗi năm một ô, sáng lên nếu năm đó radar thấy nước phủ thửa. */
+/** "2026-09-16" → "16/9/2026" (vi) — ngày đọc như người, không như máy. */
+const dmy = (iso: string, en: boolean) => {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return en ? `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}` : `${d}/${m}/${y}`;
+};
+
+/** Dải năm từ ảnh radar đầu tiên tới nay. Kiểm trên Chrome 29/11/2026: tô MỌI đợt thì năm chỉ có nước tưới/nuôi trồng
+ *  ngoài mùa lũ cũng đỏ, lệch với số "3 đợt trong mùa lũ" ngay trên — nay đợt trong mùa lũ tô màu đậm, ngoài mùa tô nhạt. */
 function YearStrip({ r }: { r: WaterHistoryResult }) {
+  const { t } = useLang();
   const y0 = Number((r.first || "2017").slice(0, 4));
   const y1 = Number((r.last || "").slice(0, 4)) || new Date().getFullYear();
-  const hit = new Map<number, number>();
-  for (const e of r.events) { const y = Number(e.start.slice(0, 4)); hit.set(y, (hit.get(y) ?? 0) + 1); }
+  const seasonal = r.n_in != null;
+  const inY = new Map<number, number>(), outY = new Map<number, number>();
+  for (const e of r.events) {
+    const y = Number(e.start.slice(0, 4));
+    const m = seasonal && e.season === "out" ? outY : inY;
+    m.set(y, (m.get(y) ?? 0) + 1);
+  }
   const years = Array.from({ length: Math.max(1, y1 - y0 + 1) }, (_, i) => y0 + i);
   return (
-    <span className="ps-years" aria-hidden="true">
-      {years.map((y) => (
-        <span key={y} className={hit.get(y) ? "on" : ""} title={`${y}: ${hit.get(y) ?? 0}`}><i />{String(y).slice(2)}</span>
-      ))}
+    <span className="qp-years-wrap">
+      <span className="qp-years" aria-hidden="true">
+        {years.map((y) => (
+          <span key={y} className={inY.get(y) ? "on" : outY.get(y) ? "out" : ""}
+                title={`${y}: ${inY.get(y) ?? 0}${seasonal ? ` + ${outY.get(y) ?? 0}` : ""}`}><i />{String(y).slice(2)}</span>
+        ))}
+      </span>
+      {seasonal && (
+        <span className="qp-legend"><i className="on" />{t("trong mùa lũ", "flood season")}<i className="out" />{t("ngoài mùa (tưới, nuôi trồng…)", "off-season (irrigation, ponds…)")}</span>
+      )}
     </span>
   );
 }
@@ -51,61 +70,61 @@ export default function PlotSummary({ lat, lon, terra, onVerify }: {
   const last = w && w.events.length ? w.events[w.events.length - 1].start : null;
 
   return (
-    <section className="ps" aria-label={t("Bức tranh nhanh về thửa", "Quick picture of the plot")}>
-      <div className="ps-head">
-        <span className="ps-eyebrow">{t("Bức tranh nhanh", "Quick picture")}</span>
-        {head ? <p className="ps-verdict">{head}</p> : (
-          <p className="ps-verdict ps-wait">{water?.state === "error"
+    <section className="qp" aria-label={t("Bức tranh nhanh về thửa", "Quick picture of the plot")}>
+      <div className="qp-head">
+        <span className="qp-eyebrow">{t("Bức tranh nhanh", "Quick picture")}</span>
+        {head ? <p className="qp-verdict">{head}</p> : (
+          <p className="qp-verdict qp-wait">{water?.state === "error"
             ? t("Chưa đọc được lịch sử nước — xem phần bên dưới.", "Couldn't read the water history — see below.")
             : water?.state === "off" ? t("Lịch sử nước radar đang tắt trên máy chủ.", "Radar water history is off on the server.")
             : t("Đang đọc ảnh radar của đúng thửa này từ 2017…", "Reading this exact plot's radar images since 2017…")}</p>
         )}
       </div>
 
-      <div className="ps-grid">
-        <button type="button" className={`ps-tile ps-big tone-${wTone}`} onClick={() => go(".wh")}>
-          <span className="ps-ic"><Waves size={18} aria-hidden="true" /></span>
-          <span className="ps-lab">{t("Nước phủ thửa — radar, đo thật", "Water on the plot — radar, measured")}</span>
+      <div className="qp-grid">
+        <button type="button" className={`qp-tile qp-big tone-${wTone}`} onClick={() => go(".wh")}>
+          <span className="qp-ic"><Waves size={18} aria-hidden="true" /></span>
+          <span className="qp-lab">{t("Nước phủ thửa — radar, đo thật", "Water on the plot — radar, measured")}</span>
           {w?.available ? (
             <>
-              <span className="ps-num">{nShown}<small>{w.n_in != null ? t(" đợt trong mùa lũ", " in flood season") : t(" đợt", " events")}</small></span>
-              <span className="ps-sub">
+              <span className="qp-num">{nShown}<small>{w.n_in != null ? t(" đợt trong mùa lũ", " in flood season") : t(" đợt", " events")}</small></span>
+              <span className="qp-sub">
                 {t(`từ ${w.first.slice(0, 4)}`, `since ${w.first.slice(0, 4)}`)}
                 {w.n_out ? t(` · thêm ${w.n_out} đợt ngoài mùa`, ` · +${w.n_out} off-season`) : ""}
-                {last ? t(` · gần nhất ${last}`, ` · latest ${last}`) : ""}
+                {last ? t(` · gần nhất ${dmy(last, false)}`, ` · latest ${dmy(last, true)}`) : ""}
               </span>
               <YearStrip r={w} />
             </>
-          ) : w ? <span className="ps-sub">{w.message ?? t("Không có ảnh radar cho điểm này.", "No radar imagery here.")}</span>
-            : water?.state ? <span className="ps-sub">{t("Xem phần Lịch sử nước bên dưới.", "See Water history below.")}</span>
-            : <span className="tt-skel ps-skel" />}
+          ) : w ? <span className="qp-sub">{w.message ?? t("Không có ảnh radar cho điểm này.", "No radar imagery here.")}</span>
+            : water?.state ? <span className="qp-sub">{t("Xem phần Lịch sử nước bên dưới.", "See Water history below.")}</span>
+            : <span className="tt-skel qp-skel" />}
         </button>
 
-        <button type="button" className="ps-tile" onClick={() => go(".terra-7d")}
+        <button type="button" className="qp-tile" onClick={() => go(".terra-7d")}
                 style={c7 ? ({ "--tone": c7 } as CSSProperties) : undefined}>
-          <span className="ps-ic"><CloudSun size={18} aria-hidden="true" /></span>
-          <span className="ps-lab">{t("7 ngày tới — dự báo thời tiết", "Next 7 days — weather forecast")}</span>
-          {h7 ? <span className="ps-txt ps-tone">{h7.replace(/^7 ngày tới: |^Next 7 days: /, "")}</span> : <span className="tt-skel ps-skel" />}
+          <span className="qp-ic"><CloudSun size={18} aria-hidden="true" /></span>
+          <span className="qp-lab">{t("7 ngày tới — dự báo thời tiết", "Next 7 days — weather forecast")}</span>
+          {h7 ? <span className="qp-txt qp-tone">{h7.replace(/^7 ngày tới: |^Next 7 days: /, "")}</span> : <span className="tt-skel qp-skel" />}
         </button>
 
-        <button type="button" className="ps-tile" onClick={() => go(".cl50")}>
-          <span className="ps-ic"><ThermometerSun size={18} aria-hidden="true" /></span>
-          <span className="ps-lab">{t("Khí hậu 2041–2050 — 3 mô hình", "Climate 2041–2050 — 3 models")}</span>
+        <button type="button" className="qp-tile" onClick={() => go(".cl50")}>
+          <span className="qp-ic"><ThermometerSun size={18} aria-hidden="true" /></span>
+          <span className="qp-lab">{t("Khí hậu 2041–2050 — 3 mô hình", "Climate 2041–2050 — 3 models")}</span>
           {hot ? (
             <>
-              <span className="ps-txt">{t(`Ngày ≥ 35 °C: ${Math.round(hot.base)} → ${Math.round(hot.future)} ngày/năm`,
+              <span className="qp-txt">{t(`Ngày ≥ 35 °C: ${Math.round(hot.base)} → ${Math.round(hot.future)} ngày/năm`,
                                           `Days ≥ 35 °C: ${Math.round(hot.base)} → ${Math.round(hot.future)} per year`)}</span>
-              {wet && <span className="ps-sub">{t(`Mưa ngày lớn nhất ${wet.delta > 0 ? "+" : ""}${wet.delta}%${wet.agree ? "" : " — mô hình chưa thống nhất"}`,
+              {wet && <span className="qp-sub">{t(`Mưa ngày lớn nhất ${wet.delta > 0 ? "+" : ""}${wet.delta}%${wet.agree ? "" : " — mô hình chưa thống nhất"}`,
                                                    `Wettest day ${wet.delta > 0 ? "+" : ""}${wet.delta}%${wet.agree ? "" : " — models disagree"}`)}</span>}
             </>
-          ) : clim ? <span className="ps-sub">{t("Chưa có số khí hậu cho điểm này.", "No climate figures for this point.")}</span>
-            : <span className="tt-skel ps-skel" />}
+          ) : clim ? <span className="qp-sub">{t("Chưa có số khí hậu cho điểm này.", "No climate figures for this point.")}</span>
+            : <span className="tt-skel qp-skel" />}
         </button>
 
-        <button type="button" className="ps-tile ps-cta" onClick={onVerify}>
-          <span className="ps-ic"><FileSearch size={18} aria-hidden="true" /></span>
-          <span className="ps-lab">{t("Định mua thửa này?", "Buying this plot?")}</span>
-          <span className="ps-txt">{t("Dán tin rao — từng câu được đặt cạnh số đo →", "Paste the listing — each claim set against data →")}</span>
+        <button type="button" className="qp-tile qp-cta qp-wide" onClick={onVerify}>
+          <span className="qp-ic"><FileSearch size={18} aria-hidden="true" /></span>
+          <span className="qp-lab">{t("Định mua thửa này?", "Buying this plot?")}</span>
+          <span className="qp-txt">{t("Dán tin rao — từng câu được đặt cạnh số đo →", "Paste the listing — each claim set against data →")}</span>
         </button>
       </div>
     </section>
