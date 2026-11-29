@@ -706,7 +706,7 @@ def answer(question: str, loc: Location) -> CopilotAnswer:
         # A2 — cưỡng chế "LLM chỉ dịch, không sinh số": ẩn mọi số model bịa ra
         # ngoài dữ liệu thật đã đưa cho nó (facts + lịch sử + kiến thức + system).
         from app.services import guard
-        text, _ = guard.guard_llm(text, system + NL + prompt + NL + tool_ctx)
+        text, redacted = guard.guard_llm(text, system + NL + prompt + NL + tool_ctx)
         text = _plain(text)
         if reqlang.cur_lang() != "en":
             text = _viet_hoa(text)
@@ -717,7 +717,10 @@ def answer(question: str, loc: Location) -> CopilotAnswer:
             radar = None
         text = _han_che(text, question, assessed, radar if (radar or {}).get("available") else None)
         out = CopilotAnswer(answer=text, used_modules=routes, llm=True, knowledge_used=cites, tools=trace)
-        cache_store.put(akey, out.model_dump(), ttl_seconds=3 * 3600)
+        # Kiểm trên Chrome 29/11/2026: câu có số bị che từng được nhớ đệm 3 giờ — sửa rào chắn xong người dùng vẫn nhận
+        # câu khuyết số. Câu có số bị che thì KHÔNG nhớ đệm: lần hỏi sau có câu trả lời mới.
+        if not redacted:
+            cache_store.put(akey, out.model_dump(), ttl_seconds=3 * 3600)
         return out
 
     # Bộ chấm 24/11/2026: khi LLM bị chặn hạn mức, người dùng từng nhận "[Trợ lý rule-based. Đặt TERRATWIN_LLM_API_KEY…]"

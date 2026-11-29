@@ -164,3 +164,21 @@ def test_cau_khi_hau_tuong_lai_nap_chac_chan_khong_cho_llm(tools_on, monkeypatch
     out = copilot.answer("Mưa và nắng nóng ở đây đến giữa thế kỷ thay đổi thế nào?", LOC)
     assert "+11.3 ngày" in seen["prompt"] and "11.3" in out.answer
     assert "climate_2050" in out.used_modules and out.tools[0]["tool"] == "khi_hau_2050"
+
+
+def test_cau_co_so_bi_che_khong_nho_dem(tools_on, monkeypatch):
+    """Kiểm trên Chrome 29/11/2026: câu khuyết số bị nhớ đệm 3 giờ. Nay chỉ nhớ đệm câu KHÔNG có số bị che."""
+    from app.services import cache_store, realdata, water_history
+    put = []
+    monkeypatch.setattr(cache_store, "get", lambda k: None)
+    monkeypatch.setattr(cache_store, "put", lambda k, v, ttl_seconds=0: put.append(k) if k.startswith("copilot-ans") else None)
+    monkeypatch.setattr(copilot, "_history_facts", lambda loc, routes: "")
+    monkeypatch.setattr(copilot, "_knowledge", lambda q, loc: ([], ""))
+    monkeypatch.setattr(realdata, "weather_7d", lambda lat, lon: None)
+    monkeypatch.setattr(water_history, "summary", lambda lat, lon: {"available": False})
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: {"role": "assistant", "content": "Có tới 987 ngày nắng nóng."})
+    copilot.answer("Ở đây có hay bị hạn không?", LOC)
+    assert put == []
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: {"role": "assistant", "content": "Chưa thấy dấu hiệu hạn bất thường."})
+    copilot.answer("Ở đây có hay bị hạn không?", LOC)
+    assert len(put) == 1
