@@ -375,7 +375,11 @@ def cards() -> list[dict]:
             "id": "copilot_eval", "kind": tr("trợ lý AI (LLM + luật)", "AI assistant (LLM + rules)"),
             "name": tr("Trợ lý hỏi đáp về thửa — bộ chấm trung thành với số đo", "Plot Q&A assistant — faithfulness-to-measurements test"),
             "status": "accepted" if ce.get("passed") else "rejected",
-            "status_label": ((tr(f"v2 cổng ĐẠT (câu hỏi mới) · sau v1 TRƯỢT {v1_txt} → sửa", f"v2 gate PASSED (new questions) · after v1 FAILED {v1_txt} → fixed")
+            # Kiểm trên Chrome 29/11/2026: nhãn còn dừng ở v2 dù v4 (trợ lý tự gọi công cụ) đã chạy và đạt.
+            "status_label": (tr("v4 ĐẠT 161/170 (95%) — trợ lý tự gọi công cụ · v1, v3 TRƯỢT (công bố) · v2 ĐẠT",
+                                "v4 PASSED 161/170 (95%) — assistant calls tools · v1, v3 FAILED (published) · v2 PASSED")
+                             if (_load("eval", "copilot_eval_v4_result.json") or {}).get("passed") else
+                             (tr(f"v2 cổng ĐẠT (câu hỏi mới) · sau v1 TRƯỢT {v1_txt} → sửa", f"v2 gate PASSED (new questions) · after v1 FAILED {v1_txt} → fixed")
                               if ce2 else tr("cổng đạt", "gate passed")) if ce.get("passed") else
                              tr("v1 TRƯỢT · đã sửa (trả lời theo năm bằng luật, dự phòng không lộ cấu hình, thử lại khi bị chặn hạn mức) · chấm lại ở v2 với câu hỏi mới",
                                 "v1 FAILED · fixed (rule-based per-year answers, fallback without config text, retry on rate limit) · re-test as v2 with new questions")),
