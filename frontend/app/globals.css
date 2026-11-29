@@ -4737,7 +4737,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
   font-weight: 700; font-size: .86rem; cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
 .pw-tabs button:hover { color: var(--text); }
 .pw-tabs button.on { color: var(--on-accent); background: linear-gradient(135deg, #5fcb8e, #3ecb83); box-shadow: 0 8px 22px -12px var(--tt-glow); }
-.pw-body { display: grid; gap: 14px; min-width: 0; }
+.pw-body { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); }  /* 29/11/2026: không khai cột thì một con rộng (biểu đồ) làm CẢ cột phình 430 px trên màn 390 px */
 .pw-loading .tt-skel { height: 64px; }
 .pw-err { margin: 0; }
 .pw-mods { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
@@ -5543,3 +5543,11 @@ details.pw-basemap[open] > summary { margin-bottom: 3px; }
   .drawbar .db-hint { font-size: .78rem; line-height: 1.35; }
   .drawbar .db-primary { padding: 8px 12px; font-size: .85rem; }
 }
+.pw-body > * { min-width: 0; }
+/* 29/11/2026 — đo bằng khung điện thoại 390 px: hai khối CŨ tự tràn ngang và kéo cả cột thẻ thửa phình theo.
+   Hàng nút "Kế hoạch thửa" (577 px, không xuống dòng) và lưới ô mũi nhọn (1fr = tối thiểu bằng nội dung). */
+.plan-head-btns { flex-wrap: wrap; max-width: 100%; }
+.ans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ans-grid.rich { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ans-cell { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .plan-head-btns { flex: 1 1 100%; } }
