@@ -68,7 +68,10 @@ export default function PlotSummary({ lat, lon, terra, onVerify }: {
   const wTone = !w ? "load" : lvl === "water" ? (nShown >= 3 ? "bad" : "warn") : lvl === "dry" ? "ok" : lvl === "water_body" ? "info" : "muted";
   const head = w?.available ? (w.plain?.text ?? null) : null;
 
-  const [c7, h7] = terra && terra.grade !== "—" ? badgeHead(terra, t) : [null, null];
+  const [c7raw, h7] = terra && terra.grade !== "—" ? badgeHead(terra, t) : [null, null];
+  // badgeHead trả màu ghi cứng cho nền sáng của thẻ cũ (#B07A2E chỉ 4,26:1 trên nền thẻ tối — soát axe 30/11/2026) → biến trạng
+  // thái theo giao diện đang dùng.
+  const c7 = c7raw ? ({ "#C2412E": "var(--bad)", "#B07A2E": "var(--warn)", "#2E9E67": "var(--ok)" } as Record<string, string>)[c7raw] ?? c7raw : null;
   const ind = (id: string) => (clim?.state === "ok" ? clim.data?.indicators?.find((i) => i.id === id) : undefined);
   const hot = ind("tx35"), wet = ind("rx1day");
   const last = w && w.events.length ? w.events[w.events.length - 1].start : null;

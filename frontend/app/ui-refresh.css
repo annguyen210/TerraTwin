@@ -217,3 +217,11 @@ details.tm-group .tm-table { margin: 0; }
   .pw-card-actions .pw-ws-btn { display: none; }
   .pw-card-actions .bat-btn { padding: 9px 14px; font-size: .88rem; }
 }
+
+/* Soát trợ năng axe-core (30/11/2026, WCAG 2.1 AA) — màu trạng thái ghi cứng #2E9E67/#C2412E/#B07A2E chỉ 3,3–3,7 trên nền thẻ
+   (tối lẫn sáng); dùng biến trạng thái để mỗi giao diện tự đủ ≥ 4,5. */
+.mc-ok .mc-status { color: var(--ok); }
+.mc-bad .mc-status { color: var(--bad); }
+.mc-mid .mc-status { color: var(--warn); }
+/* Liên kết ghi công trên bản đồ (MapLibre) chỉ khác chữ quanh nó bằng màu → gạch chân */
+.maplibregl-ctrl-attrib a { text-decoration: underline; }
