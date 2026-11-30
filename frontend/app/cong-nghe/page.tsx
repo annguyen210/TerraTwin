@@ -9,7 +9,10 @@ import AppShell from "@/components/AppShell";
 import { getTechMap, type TechMap, type TechMapItem } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
-const ST = { used: { cls: "tm-used", vi: "Đang dùng" }, platform: { cls: "tm-plat", vi: "Nền tảng" }, no: { cls: "tm-no", vi: "Không dùng" } };
+const ST = { used: { cls: "tm-used", vi: "Đang dùng", en: "In use" }, platform: { cls: "tm-plat", vi: "Nền tảng", en: "Platform" },
+             no: { cls: "tm-no", vi: "Không dùng", en: "Not used" } };
+// 30/11/2026 — trang dài 42 000 px trên điện thoại: mọi nhóm mở hết. Nay nhóm GẬP, tiêu đề nhóm đếm dùng/nền tảng/không;
+// đang tìm hoặc lọc thì tự mở (người dùng đang tìm một mục cụ thể). Điện thoại: mỗi dòng thành một thẻ xếp dọc.
 
 export default function TechMapPage() {
   const { t } = useLang();
@@ -46,28 +49,40 @@ export default function TechMapPage() {
               {(["all", "used", "platform", "no"] as const).map((k) => (
                 <button key={k} type="button" className={f === k ? "on" : ""} aria-pressed={f === k} onClick={() => setF(k)}>
                   {k === "all" ? t(`Tất cả (${d.items.length})`, `All (${d.items.length})`)
-                    : `${ST[k].vi} (${d.counts[k] ?? 0})`}
+                    : `${t(ST[k].vi, ST[k].en)} (${d.counts[k] ?? 0})`}
                 </button>
               ))}
               <input className="bat-input" placeholder={t("Tìm: A*, Bloom, ONNX…", "Search: A*, Bloom, ONNX…")} value={q}
                      onChange={(e) => setQ(e.target.value)} aria-label={t("Tìm công nghệ", "Search technologies")} />
             </div>
-            {groups.map(([g, rows]) => (
-              <section key={g} className="tm-group">
-                <h2>{g}</h2>
+            {groups.length === 0 && <p className="doc-note">{t("Không có mục nào khớp.", "No matching items.")}</p>}
+            {groups.map(([g, rows]) => {
+              const n = { used: 0, platform: 0, no: 0 };
+              for (const r of rows) n[r.status]++;
+              return (
+              <details key={`${g}-${f}-${q ? 1 : 0}`} className="tm-group" open={f !== "all" || !!q.trim()}>
+                <summary>
+                  <span className="tm-g-name">{g}</span>
+                  <span className="tm-g-counts">
+                    {n.used > 0 && <span className="tm-badge tm-used">{n.used} {t("dùng", "used")}</span>}
+                    {n.platform > 0 && <span className="tm-badge tm-plat">{n.platform} {t("nền tảng", "platform")}</span>}
+                    {n.no > 0 && <span className="tm-badge tm-no">{n.no} {t("không", "not used")}</span>}
+                  </span>
+                </summary>
                 <table className="mc-table tm-table">
                   <tbody>
                     {rows.map((r, i) => (
                       <tr key={`${r.item}-${i}`}>
                         <td className="tm-item"><b>{r.item}</b><small>{r.category}</small></td>
-                        <td><span className={`tm-badge ${ST[r.status].cls}`}>{ST[r.status].vi}</span></td>
+                        <td><span className={`tm-badge ${ST[r.status].cls}`}>{t(ST[r.status].vi, ST[r.status].en)}</span></td>
                         <td className="tm-note">{r.note}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </section>
-            ))}
+              </details>
+              );
+            })}
             <p className="doc-note">{d.source}</p>
           </>
         )}

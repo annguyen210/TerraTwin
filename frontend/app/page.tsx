@@ -246,6 +246,8 @@ export default function Home() {
     setTab("detail");
     setChapter("tools");
     if (coord) run(id, coord.lat, coord.lon, area);
+    // 30/11/2026 — kết quả hiện bên dưới lưới 18 công cụ mà trang không cuộn tới: người dùng tưởng bấm không ăn.
+    window.setTimeout(() => document.querySelector(".pw-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
   }
 
   const loadPlot = useCallback(
@@ -426,8 +428,10 @@ export default function Home() {
                     <span className="pw-mod-h">{GROUPS[g] ? t(GROUPS[g][0], GROUPS[g][1]) : g}</span>
                     <div className="pw-mod-row">
                       {grouped[g].map((m) => (
-                        <button key={m.id} className={`pw-mod ${m.id === active ? "on" : ""}`} onClick={() => selectModule(m.id)}>
-                          <span className="ic"><ModuleIcon id={m.id} fallback={m.icon} /></span>{m.name}
+                        <button key={m.id} className={`pw-mod ${m.id === active ? "on" : ""}`} onClick={() => selectModule(m.id)}
+                                aria-pressed={m.id === active} title={m.description}>
+                          <span className="ic"><ModuleIcon id={m.id} fallback={m.icon} /></span>
+                          <span className="pw-mod-txt"><b>{m.name}</b>{m.description && <small>{m.description}</small>}</span>
                         </button>
                       ))}
                     </div>

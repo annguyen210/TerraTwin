@@ -286,6 +286,8 @@ with sync_playwright() as p:
         for path in ("/", "/mo-hinh", "/dung-thu", "/thi-diem", "/kiem"):
             page.goto(WEB + path, wait_until="networkidle", timeout=120_000)
             page.wait_for_timeout(1500)
+            # 30/11/2026: thẻ mô hình thu gọn bằng <details> — mở hết để chữ ẩn trong thẻ vẫn được kiểm.
+            page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
             txt = page.locator("body").inner_text()
             bad += [f"{path}: {w}" for w in ("giám khảo", "cuộc thi", "Claude") if w.lower() in txt.lower()]
         page.goto(WEB + "/", wait_until="networkidle", timeout=120_000)
@@ -578,7 +580,7 @@ with sync_playwright() as p:
             assert not errs, f"lỗi trang ở {where}: {errs[:2]}"
 
         def open_mod(rx):
-            pg.locator(".pw-mod", has_text=rx).first.click()
+            pg.locator(".pw-mod", has=pg.locator("b", has_text=rx)).first.click()   # 30/11/2026: khớp TÊN, không khớp dòng mô tả
             pg.locator(".insights .in-tabs button").first.wait_for(timeout=180_000)
             ok(f"mở mô-đun {rx.pattern}")
 
