@@ -214,6 +214,8 @@ with sync_playwright() as p:
     def cards():
         page.goto(WEB + "/mo-hinh", wait_until="networkidle")
         page.get_by_text("Nước trong ảnh thực địa").first.wait_for(timeout=30_000)
+        # 30/11/2026: thẻ thu gọn — bảng số/dữ liệu/lịch sử nhãn nằm trong <details>; mở hết rồi mới tìm (chữ vẫn trên trang).
+        page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
         page.get_by_text("Tách câu khẳng định trong tin đăng bán đất").first.wait_for(timeout=30_000)
         page.get_by_text("KHÔNG phải nhãn người").first.wait_for(timeout=30_000)
 
