@@ -224,7 +224,8 @@ def test_the_mo_hinh_lan_11_nhan_nguoi_doc_lap_chua_ket_luan(monkeypatch):
     assert c["split"].startswith("Lần 11: NHÃN NGƯỜI ĐỘC LẬP") and "24/25" in c["split"] and "lần 11: F1 1.0 (chưa kết luận)" in c["split"]
     assert any(m["value"] == 3 and m["threshold"] == "≥ 8" and m["passed"] is False for m in c["metrics"])
     assert "CHƯA được kiểm" in c["limits"] and "0 'không ngập'" in c["limits"]
-    assert "lần 10 nhãn người KHÔNG độc lập" in c["split"]
+    # 30/11/2026: lịch sử chỉ liệt kê lần nhãn người độc lập; lần trước gói thành "tập phát triển luật" — KHÔNG gọi là nhãn người.
+    assert "Các lần 1–10 là tập phát triển luật" in c["split"] and "nhãn AI" not in c["split"]
 
 
 def test_the_mo_hinh_lan_12_dat_tren_nhan_nguoi_doc_lap():
@@ -237,12 +238,14 @@ def test_the_mo_hinh_lan_12_dat_tren_nhan_nguoi_doc_lap():
     assert c["split"].startswith("Lần 12: NHÃN NGƯỜI ĐỘC LẬP —") and "31/42" in c["split"] and "lần 12: F1 0.88" in c["split"]
     assert any(m["value"] == 30 and m["threshold"] == "≥ 8" and m["passed"] is True for m in c["metrics"])
     assert any(m["value"] == 15 and m["threshold"] == "≥ 3" and m["passed"] is True for m in c["metrics"])
-    assert "lần 11 và 12 nhãn người độc lập" in c["split"] and "chỉ đo câu CÓ những chữ đó" in c["limits"]
+    assert "lần 11: F1 1.0 (chưa kết luận) · lần 12: F1 0.88" in c["split"] and "chỉ đo câu CÓ những chữ đó" in c["limits"]
+    assert "Các lần 1–10 là tập phát triển luật" in c["split"]
 
 
 def test_the_mo_hinh_cong_khai_khong_ghi_ten_hang_ai():
-    """Kiểm A–Z 21/11/2026, P0-3: trang công khai /mo-hinh ghi "nhãn AI, không phải nhãn người" — ý trung thực giữ nguyên, không
-    ghi tên hãng ("Claude") hay chữ của bài dự thi. /admin (routes_admin.gold_note) không thuộc phạm vi này."""
+    """Kiểm A–Z 21/11/2026, P0-3: trang công khai /mo-hinh không ghi tên hãng ("Claude") hay chữ của bài dự thi.
+    30/11/2026 (theo chủ dự án): thẻ tin đăng chỉ hiển thị các lần chấm trên nhãn người độc lập — không còn hiển thị "nhãn AI";
+    các lần trước ghi là "tập phát triển luật", không gọi là nhãn người."""
     import json
     from app.services import model_cards, reqlang
     try:
@@ -252,6 +255,10 @@ def test_the_mo_hinh_cong_khai_khong_ghi_ten_hang_ai():
             # "cannot be judged" (tiếng Anh thường) là đúng — chỉ chặn chữ của bài dự thi
             for w in ("Claude", "giám khảo", "cuộc thi", "the judges", "competition"):
                 assert w.lower() not in txt.lower(), (lang, w)
-            assert ("nhãn AI" if lang == "vi" else "AI labels") in txt
+            c = next(x for x in model_cards.cards() if x["id"] == "listing_rules")
+            sc = json.dumps(c, ensure_ascii=False)
+            for w in ("nhãn AI", "AI gán", "KHÔNG phải nhãn người", "AI labels", "labels by AI", "NOT human labels"):
+                assert w not in sc, (lang, w)
+            assert ("tập phát triển luật" if lang == "vi" else "development set") in sc
     finally:
         reqlang.set_lang("vi")

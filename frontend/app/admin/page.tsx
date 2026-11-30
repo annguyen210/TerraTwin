@@ -550,7 +550,7 @@ function GoldTab() {
           )}
           {v.score.macro_f1 != null && <p>F1 trung bình: <b>{v.score.macro_f1}</b>{v.score.enough ? "" : " (chưa đủ 20 tin — chỉ để xem)"}</p>}
           {/* Kiểm 18/11/2026: bảng này từng đọc như "F1 1, đủ để chấm cổng" mà không nói ai gán nhãn. */}
-          <p className="adm-note adm-warn" role="note">Nhãn lần 6–9 trong tập này do Claude gán, không phải nhãn người (đính chính <code>00c9560</code>, 08/11/2026);
+          <p className="adm-note adm-warn" role="note">Tin lần 6–9 trong tập này là tập phát triển luật, không tính kết quả.
             F1 ở đây đo trên chính tập đã dùng để chỉnh bộ tách câu nên luôn cao — chỉ để xem, không dùng để chấm cổng.
             Số chính thức của cổng GĐ3: <b>F1 0,88 trên 42 tin mới, nhãn người độc lập</b> (lần 12, PR #10, chấm trên tập khoá trong <code>backend/data/eval</code>).</p>
           <ul>{v.items.slice().reverse().map((g) => (

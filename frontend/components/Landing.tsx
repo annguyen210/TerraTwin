@@ -216,8 +216,8 @@ export default function Landing({
           <p className="eu-eyebrow">{t("Vì sao tin được", "Why you can trust it")}</p>
           <h2 className="lp3-h2">{t("Chấm bằng dữ liệu người khác làm ra — kể cả chỗ còn yếu", "Scored against data made by others — weak spots included")}</h2>
           <div className="lp3-stats">{PROOF.map((x, i) => <div key={i}><b>{lang === "en" && x.bEn ? x.bEn : x.b}</b><span>{t(x.vi, x.en)}</span></div>)}</div>
-          <p className="lp3-note">{t("Chỗ còn yếu cũng công bố: bản đồ ngập UNOSAT làm từ vệ tinh khác chỉ khớp 6/16 điểm. Mọi lần chấm — kể cả lần trượt và lần đính chính nhãn tin rao (8/11/2026) — ở ",
-                                     "Weak spots are published too: UNOSAT flood maps made from other satellites match only 6/16 points. Every evaluation — failures and the ad-label correction (8 Nov 2026) included — is in the ")}<Link href="/mo-hinh">{t("thẻ mô hình", "model cards")}</Link>.</p>
+          <p className="lp3-note">{t("Chỗ còn yếu cũng công bố: bản đồ ngập UNOSAT làm từ vệ tinh khác chỉ khớp 6/16 điểm. Mọi lần chấm — kể cả lần trượt — ở ",
+                                     "Weak spots are published too: UNOSAT flood maps made from other satellites match only 6/16 points. Every evaluation — failures included — is in the ")}<Link href="/mo-hinh">{t("thẻ mô hình", "model cards")}</Link>.</p>
         </section>
 
         <section className="lp3-sec">

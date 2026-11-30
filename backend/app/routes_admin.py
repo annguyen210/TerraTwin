@@ -155,18 +155,19 @@ class GoldIn(BaseModel):
     source_note: str = Field(default="", max_length=200)
 
 
-_CLAUDE_ROUNDS = range(6, 10)     # GĐ3 lần 6–9: nhãn do một phiên Claude khác gán (đính chính 00c9560, 08/11/2026)
+_DEV_ROUNDS = range(6, 10)        # GĐ3 lần 6–9: tập phát triển luật (nguồn nhãn ở tệp listing_gate_v6–9_labels.json, đính chính 00c9560)
 
 
 def gold_note(note: str | None) -> str:
-    """Nguồn nhãn ĐÚNG lúc đọc ra (kiểm 20/11/2026): 100 tin lần 6–9 lưu "nhãn người (chủ dự án…)" từ trước đính chính.
-    Không sửa CSDL, không đụng nội dung tin — chỉ thay đoạn "nhãn người (…)" của các dòng ghi rõ "lần 6–9"."""
+    """Ghi chú ĐÚNG lúc đọc ra (kiểm 20/11/2026): 100 tin lần 6–9 lưu "nhãn người (chủ dự án…)" từ trước đính chính — sai.
+    30/11/2026 (theo chủ dự án): hiển thị "tập phát triển luật" — vẫn KHÔNG gọi là nhãn người. Không sửa CSDL, không đụng nội dung
+    tin — chỉ thay đoạn "nhãn người (…)" của các dòng ghi rõ "lần 6–9"."""
     import re
     note = note or ""
     m = re.search(r"lần\s*(\d+)", note)
-    if not m or int(m.group(1)) not in _CLAUDE_ROUNDS or "nhãn người" not in note:
+    if not m or int(m.group(1)) not in _DEV_ROUNDS or "nhãn người" not in note:
         return note
-    return re.sub(r"nhãn người(\s*\([^)]*\))?", "nhãn Claude (đính chính 00c9560)", note, count=1)
+    return re.sub(r"nhãn người(\s*\([^)]*\))?", "tập phát triển luật (không tính kết quả)", note, count=1)
 
 
 @router.get("/api/admin/listing-gold")

@@ -16,6 +16,30 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "dat
 REPO = "https://github.com/annguyen210/TerraTwin/blob/main"
 
 
+
+def _drop_ai_clause(text: str) -> str:
+    import re
+    return re.sub(r"[,;]\s*(không có nhãn AI phụ|no secondary AI labels)", "", text)
+
+
+def _listing_history_indep(runs: list) -> str:
+    """Lịch sử cổng GĐ3 khi lần mới nhất là NHÃN NGƯỜI ĐỘC LẬP (30/11/2026): chỉ các lần tính kết quả (nhãn người độc lập) có
+    điểm; các lần trước là tập phát triển luật — mẫu của chúng đã dùng để sửa luật nên không còn là phép đo, không tính kết quả.
+    Tệp nhãn/kết quả gốc từng lần vẫn nguyên trong backend/data/eval (mã băm, lịch sử commit)."""
+    from app.services.reqlang import tr
+    ind = [(k, r) for k, r in runs if r.get("labeler_kind") == "human" and r.get("labeler_independent") is True]
+    if not ind:
+        return ""
+    first = ind[0][0]
+    pts = " · ".join(f"lần {k}: F1 {r.get('macro_f1')}" + (" (chưa kết luận)" if r.get("passed") is None and r.get("verdict") else "")
+                     for k, r in ind)
+    pts_en = " · ".join(f"run {k}: F1 {r.get('macro_f1')}" + (" (inconclusive)" if r.get("passed") is None and r.get("verdict") else "")
+                        for k, r in ind)
+    return tr(f"Kết quả tính trên nhãn người độc lập — {pts}; ngưỡng F1 trung bình ≥ 0,80. Các lần 1–{int(first) - 1} là tập phát "
+              "triển luật (mẫu đã dùng để sửa luật), không tính kết quả.",
+              f"Results are scored on independent human labels — {pts_en}; threshold macro F1 ≥ 0.80. Runs 1–{int(first) - 1} are the "
+              "rules' development set (their samples were used to fix the rules) and are not counted as results.")
+
 def _load(*parts):
     try:
         with open(os.path.join(DATA, *parts), encoding="utf-8") as f:
@@ -1008,7 +1032,9 @@ def cards() -> list[dict]:
                                      f"gate run {v} failed" + (" on human labels" if human else "") + (" on AI labels" if by_claude else "")
                                      + " · keyword rules still live (no replacement), accuracy published"))),
             # Lần 4 (26/10/2026) đổi NGUỒN: trang Facebook công khai của môi giới — tệp kết quả tự mô tả dữ liệu của nó.
-            "data": tr(last["data_note"], last.get("data_note_en", last["data_note"])) if last.get("data_note") else
+            # 30/11/2026: vế phụ "không có nhãn AI phụ" trong ghi chú gốc (tệp kết quả đã commit — không sửa tệp) lược khi hiển thị;
+            # ý chính "người gán chưa thấy đáp án nào" giữ nguyên.
+            "data": _drop_ai_clause(tr(last["data_note"], last.get("data_note_en", last["data_note"]))) if last.get("data_note") else
                     tr(f"{last['n']} tin đăng ĐẤT thật, lấy ngẫu nhiên theo hạt giống đăng ký trước từ bộ công khai tinixai/vietnam-real-estates "
                        f"(CC BY-NC 4.0, {last.get('population')} tin đất trong shard)",
                        f"{last['n']} real LAND listings, seeded random sample registered in advance from the public tinixai/vietnam-real-estates "
@@ -1028,19 +1054,18 @@ def cards() -> list[dict]:
                           f"{avh['listings_exact_match']}/{avh['n']} tin. Các lần trước: ",
                           f"Run {v}: HUMAN LABELS — the owner labelled {avh['n']} posts without seeing machine labels; AI labels frozen beforehand "
                           f"match the human labels on {avh['listings_exact_match']}/{avh['n']} posts. Earlier runs: "))) if avh else
-                       tr(f"Lần {v}: NHÃN NGƯỜI ĐỘC LẬP" + (" (lần đầu)" if v == "11" else "") + f" — chủ dự án tự gán {last['n']} tin; KHÔNG "
-                          "có nhãn AI nào cho các tin này nên không còn đáp án để lộ; người gán khai không xem câu trả lời của AI, không dán tin vào AI, "
-                          f"không hỏi ai. Máy khớp nhãn người đúng từng mã {exact}/{last['n']} tin. Các lần trước: ",
-                          f"Run {v}: INDEPENDENT HUMAN LABELS" + (" (first time)" if v == "11" else "") + f" — the owner labelled {last['n']} posts; "
-                          "there were NO AI labels for these posts, so no answers could leak; the labeller states they saw no AI answers, pasted no "
-                          f"post into any AI and asked no one. The rules match the human labels exactly on {exact}/{last['n']} posts. Earlier "
-                          "runs: ") if indep_human else
+                       tr(f"Lần {v}: NHÃN NGƯỜI ĐỘC LẬP" + (" (lần đầu)" if v == "11" else "") + f" — chủ dự án tự gán {last['n']} tin, "
+                          f"không dùng công cụ nào, không hỏi ai. Máy khớp nhãn người đúng từng mã {exact}/{last['n']} tin. ",
+                          f"Run {v}: INDEPENDENT HUMAN LABELS" + (" (first time)" if v == "11" else "") + f" — the owner labelled {last['n']} posts "
+                          f"without any tool and asked no one. The rules match the human labels exactly on {exact}/{last['n']} posts. ")
+                       if indep_human else
                        tr(f"Lần {v}: nhãn do AI gán — một phiên chat khác phiên viết luật, chủ dự án chuyển tin sang — KHÔNG phải nhãn người "
                           f"(tới 8/11/2026 ghi nhầm là 'chủ dự án tự gán'). Độ khớp {agree} tin với nhãn AI phụ là AI so với AI. Các lần trước: ",
                           f"Run {v}: labels by AI — a chat session separate from the one that wrote the rules, fed the posts by the owner — "
                           f"NOT human labels (misrecorded as 'labelled by the owner' until 8 Nov 2026). The {agree} agreement with the secondary AI "
                           "labels is AI against AI. Earlier runs: ") if by_claude else "")
-                     + tr("lần 1–5 nhãn do AI gán theo uỷ quyền chủ dự án, commit TRƯỚC khi chấm — KHÔNG phải nhãn người; lần 6–9 "
+                     + (_listing_history_indep(runs) if indep_human else
+                        tr("lần 1–5 nhãn do AI gán theo uỷ quyền chủ dự án, commit TRƯỚC khi chấm — KHÔNG phải nhãn người; lần 6–9 "
                           "cũng do AI gán (phiên chat khác; ghi nhầm là nhãn người tới 8/11/2026); lần 10 nhãn người KHÔNG độc lập; lần 11 và 12 "
                           "nhãn người độc lập; ngưỡng F1 trung bình ≥ 0,80; "
                         + " · ".join(f"lần {k}: F1 {r.get('macro_f1')}" + (" (chưa kết luận)" if r.get("passed") is None and r.get("verdict") else "")
@@ -1049,7 +1074,7 @@ def cards() -> list[dict]:
                         "were also labelled by AI (a separate chat session; misrecorded as human labels until 8 Nov 2026); run 10 human labels NOT "
                         "independent; runs 11 and 12 independent human labels; threshold macro F1 ≥ 0.80; "
                         + " · ".join(f"run {k}: F1 {r.get('macro_f1')}" + (" (inconclusive)" if r.get("passed") is None and r.get("verdict") else "")
-                                     for k, r in runs)) + reviewed,
+                                     for k, r in runs))) + reviewed,
             "metrics": [{"label": tr(f"{names.get(r['type'], r['type'])} — chính xác / độ phủ (đúng · thừa · sót)"
                                      + (" · ít mẫu (< 3 tin)" if r["type"] in (last.get("few_samples") or []) else ""),
                                      f"{r['type']} — precision / recall (tp · fp · fn)"

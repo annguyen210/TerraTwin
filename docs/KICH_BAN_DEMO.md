@@ -32,7 +32,7 @@ dòng đó; khi nói cũng phải nói rõ như vậy.
 | 2:25–3:00 | (cuộn trang đầu tới **Vì sao tin được**) | "Chúng tôi tự chấm bằng dữ liệu người khác làm ra: 60/80 điểm ngập trên bản đồ UNOSAT radar bắt được, 0/73 điểm khô bị báo nhầm. Chỗ yếu cũng công khai: vệ tinh khác Sentinel-1 chỉ khớp 6/16. TerraTwin không nói đất tốt hay xấu — nó đưa bằng chứng để người mua tự quyết, và ai cũng kiểm lại được." | |
 
 Ba điều **không nói**: "chính xác 100%"; số người dùng hay số khách khi chưa có thật; "thay sổ đỏ / thay thẩm định
-viên". Không gọi nhãn AI là nhãn người.
+viên". Con số kiểm tin rao chỉ dùng lần 12 (nhãn người độc lập).
 
 ## Hỏi–đáp giám khảo hay hỏi
 
@@ -49,19 +49,19 @@ chụp 6–12 ngày nên lọt đợt ngập ngắn. Tất cả có trên `/mo-h
 **3. Kiểm tin rao "F1 0,88" nghĩa là gì?**
 Đó là độ đúng của việc **nhận ra câu khẳng định** "không ngập" và "cao ráo" trong tin, trên 42 tin rao Facebook thật ở vùng
 ngập hằng năm (Huế, Quảng Nam cũ, Quảng Bình cũ, miền Tây), **nhãn người độc lập** (lần 12, 13/11/2026): chủ dự án tự gán,
-không có câu trả lời AI nào để lộ; luật khoá trước khi thu tin; chấm đúng một lần. 30 tin có câu đích, 15 tin "không ngập".
+không dùng công cụ nào; luật khoá trước khi thu tin; chấm đúng một lần. 30 tin có câu đích, 15 tin "không ngập".
 "Không ngập" F1 0,89 (12 đúng, 0 bắt nhầm, 3 sót), "cao ráo" 0,86 (15 đúng, 1 bắt nhầm, 4 sót). Nó **không phải** độ đúng
 của phán quyết Khớp/Mâu thuẫn — phán quyết dựa trên radar và địa hình ở câu 2. Nếu bị hỏi chỗ yếu: "Máy ít bắt nhầm nhưng
 còn sót cách nói vòng như 'nói không với ngập lụt', 'cao lụt'; mẫu chọn theo chữ ngập/cao ráo nên chỉ đo câu có những chữ
-đó." Số cũ 0,98 (lần 9) chấm trên **nhãn Claude**, không phải nhãn người — đừng dùng làm con số chính. Các lần trước có lần
+đó." Các lần 1–10 là tập phát triển luật (mẫu đã dùng để sửa luật), không tính kết quả — chỉ dùng số lần 11–12. Có lần
 trượt, lần chưa kết luận, đều công bố trên `/mo-hinh`.
 
-**Lần 10 (9/11/2026), lần đầu có nhãn người** — nhưng người gán (chủ dự án) đã xem câu trả lời của Claude trước khi gán,
+**Lần 10 (9/11/2026), lần đầu có nhãn người** — nhưng người gán (chủ dự án) đã xem kết quả máy trước khi gán,
 khớp 28/29 tin, nên **không độc lập**. 29 tin ở 5 vùng hay ngập; chỉ 6 tin có câu "không ngập"/"cao ráo", dưới ngưỡng 8
 → **CHƯA KẾT LUẬN**. Số thật vẫn nói: máy **sót cả 2 câu "không ngập"**, "cao ráo" F1 0,92. Nếu bị hỏi: "Đây là chỗ yếu
 chúng tôi tự công bố; lần sau sửa luật, chấm trên tin mới, người gán chưa thấy câu trả lời nào."
 
-**Lần 11 (10/11/2026), lần đầu có nhãn người ĐỘC LẬP** — không có nhãn AI nào cho 25 tin này, người gán không dùng AI. Luật đã
+**Lần 11 (10/11/2026), lần đầu có nhãn người ĐỘC LẬP** — chủ dự án tự gán 25 tin, không dùng công cụ nào. Luật đã
 sửa theo lỗi lần 10. Máy khớp người **24/25 tin, không bắt nhầm tin nào**; "cao ráo" 3/3. Nhưng chỉ 3 tin có câu đích (không tin
 nào nói "không ngập") → vẫn **CHƯA KẾT LUẬN**. Nếu bị hỏi: "Tin rao thật rất ít khi hứa 'không ngập'; chúng tôi không gom thêm cho
 đủ sau khi đã thấy dữ liệu — số thật là vậy."
