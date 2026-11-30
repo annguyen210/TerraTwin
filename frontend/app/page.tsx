@@ -335,7 +335,8 @@ export default function Home() {
                   onKeyDown={(e) => { if (e.key === "ArrowUp") setSheet(SNAPS[Math.min(2, SNAPS.indexOf(sheet) + 1)]); if (e.key === "ArrowDown") setSheet(SNAPS[Math.max(0, SNAPS.indexOf(sheet) - 1)]); }}
                   aria-label={t(`Kéo hoặc bấm để đổi cỡ thẻ thửa (đang: ${{ peek: "thu gọn", half: "nửa màn", full: "toàn màn" }[sheet]})`,
                                 `Drag or tap to resize the plot card (now: ${sheet})`)}><span /></button>
-          <div className="pw-card tt-reveal">
+          {/* 30/11/2026: ch-<tab> — bản điện thoại ẩn ô "7 ngày tới" ở tab Hồ sơ (Bức tranh nhanh đã có ô này) cho thẻ đầu gọn. */}
+          <div className={`pw-card tt-reveal ch-${chapter}`}>
             {outside && <p className="bat-err" role="alert">{outside}</p>}
             <p className="eu-eyebrow">{areaPick ? t("Khu vực đang xem", "Area in view") : t("Thửa đang xem", "Current plot")}</p>
             <h1>{placeLabel ?? t("Thửa đã chọn", "Selected plot")}</h1>
@@ -367,7 +368,7 @@ export default function Home() {
                 };
                 window.setTimeout(seek, 200);
               }}>💾 {t("Lưu thửa", "Save plot")}</button>
-              <button className="bat-btn ghost" onClick={() => setWorkspace(true)}>{t("Khu làm việc", "Workspace")}</button>
+              <button className="bat-btn ghost pw-ws-btn" onClick={() => setWorkspace(true)}>{t("Khu làm việc", "Workspace")}</button>
             </div>
             <small className="pw-tip">{t("Bấm vào bản đồ để đổi thửa, hoặc vẽ một vùng.", "Click the map to change plot, or draw an area.")}</small>
           </div>

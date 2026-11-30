@@ -209,3 +209,11 @@ details.tm-group .tm-table { margin: 0; }
 .gp-cta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gp-cta .bat-btn { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
 .gp-why { margin: 0; font-size: .82rem; color: var(--dim); }
+
+/* Thẻ đầu thửa đất trên điện thoại gọn lại (30/11/2026): ô 7 ngày đã có trong Bức tranh nhanh ở tab Hồ sơ; nút Khu làm việc
+   có ở tab Canh đất — hai nút còn lại vừa một hàng. */
+@media (max-width: 860px) {
+  .pw-card.ch-plan .terra-7d { display: none; }
+  .pw-card-actions .pw-ws-btn { display: none; }
+  .pw-card-actions .bat-btn { padding: 9px 14px; font-size: .88rem; }
+}

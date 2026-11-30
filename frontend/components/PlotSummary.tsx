@@ -13,8 +13,12 @@ import { usePlotFact } from "@/lib/plotFacts";
 import { badgeHead } from "@/lib/terraBadge";
 import { useLang } from "@/lib/i18n";
 
-function go(sel: string) {
-  document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+/** Cuộn tới phần chi tiết đầu tiên ĐANG HIỆN trong danh sách (vd. ô 7 ngày ở thẻ đầu bị ẩn trên điện thoại → sang Kế hoạch thửa). */
+function go(...sels: string[]) {
+  for (const sel of sels) {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (el && el.offsetParent !== null) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  }
 }
 
 /** "2026-09-16" → "16/9/2026" (vi) — ngày đọc như người, không như máy. */
@@ -100,7 +104,7 @@ export default function PlotSummary({ lat, lon, terra, onVerify }: {
             : <span className="tt-skel qp-skel" />}
         </button>
 
-        <button type="button" className="qp-tile" onClick={() => go(".terra-7d")}
+        <button type="button" className="qp-tile" onClick={() => go(".terra-7d", ".plan-head")}
                 style={c7 ? ({ "--tone": c7 } as CSSProperties) : undefined}>
           <span className="qp-ic"><CloudSun size={18} aria-hidden="true" /></span>
           <span className="qp-lab">{t("7 ngày tới — dự báo thời tiết", "Next 7 days — weather forecast")}</span>
