@@ -149,7 +149,10 @@ function OnePlot() {
     <>
       <section className="bat-card">
         <h2>1 · {t("Ranh vườn", "Plot boundary")}</h2>
-        <WhenVisible minHeight="calc(min(460px, 62vh) + 84px)" label={t("Bản đồ vẽ ranh đang chờ nạp…", "Boundary map loading…")}>
+        <WhenVisible minHeight="calc(min(460px, 62vh) + 84px)" label={t("Bản đồ vẽ ranh vườn", "Plot boundary map")}
+                     hint={t("Chạm lần lượt từng góc vườn trên ảnh vệ tinh — hoặc đi bộ quanh vườn với GPS điện thoại. Xong là có diện tích và tệp ranh đúng chuẩn EU.",
+                             "Tap each corner of the plot on the satellite image — or walk around it with your phone's GPS. You get the area and an EU-format boundary file.")}
+                     cta={t("🗺️ Mở bản đồ vẽ ranh", "🗺️ Open the boundary map")}>
           <PlotDraw initial={initial} onChange={onDraw} />
         </WhenVisible>
         <div className="bat-row">

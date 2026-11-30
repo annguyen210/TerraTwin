@@ -5593,3 +5593,17 @@ a.hn-sample:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px
 .kv-plain li { font-size: .95rem; }
 .kv-tech { margin-top: 10px; }
 .kv-tech summary { cursor: pointer; color: var(--dim); font-size: .85rem; }
+
+/* Ô chờ nạp bản đồ thành lời mời (30/11/2026, components/WhenVisible hint/cta) — nền lưới CSS, không tải ảnh */
+.wv-invite { display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px 18px;
+  border-radius: 14px; border: 1px solid var(--line-2);
+  background:
+    radial-gradient(420px 260px at 50% 45%, rgba(95, 203, 142, .16), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(140, 168, 184, .07) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, rgba(140, 168, 184, .07) 0 1px, transparent 1px 34px),
+    linear-gradient(160deg, #13261d, #0f1a24 60%); }
+.wv-invite .wv-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; color: var(--terra);
+  background: rgba(95, 203, 142, .14); box-shadow: 0 0 0 6px rgba(95, 203, 142, .06); }
+.wv-invite b { font-size: 1.1rem; }
+.wv-invite .wv-hint { max-width: 460px; color: var(--dim); font-size: .92rem; line-height: 1.55; }
+.wv-invite .bat-btn { margin-top: 4px; padding: 11px 20px; font-size: .98rem; }

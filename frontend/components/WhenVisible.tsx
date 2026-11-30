@@ -7,9 +7,14 @@
  * "Mở ngay" cho người dùng bàn phím/đọc màn hình.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MapPinned } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
-export default function WhenVisible({ children, minHeight, label }: { children: ReactNode; minHeight: number | string; label: string }) {
+// 30/11/2026: hint + cta — ô chờ trống trơn bị đọc như trang lỗi (kiểm /eudr: khung đứt nét chiếm cả màn với một dòng chữ nhỏ).
+// Có hint thì ô chờ thành lời mời: nền lưới vẽ bằng CSS (không tải ảnh — giữ nguyên lý do hoãn nạp), biểu tượng, cách dùng, nút lớn.
+export default function WhenVisible({ children, minHeight, label, hint, cta }: {
+  children: ReactNode; minHeight: number | string; label: string; hint?: string; cta?: string;
+}) {
   const { t } = useLang();
   const [on, setOn] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -31,6 +36,16 @@ export default function WhenVisible({ children, minHeight, label }: { children: 
   }, [on]);
 
   if (on) return <>{children}</>;
+  if (hint) {
+    return (
+      <div ref={ref} className="wv-ph wv-invite" style={{ minHeight }}>
+        <span className="wv-ic"><MapPinned size={26} aria-hidden="true" /></span>
+        <b>{label}</b>
+        <span className="wv-hint">{hint}</span>
+        <button type="button" className="bat-btn" onClick={() => setOn(true)}>{cta ?? t("Mở ngay", "Open now")}</button>
+      </div>
+    );
+  }
   return (
     <div ref={ref} className="wv-ph" style={{ minHeight }}>
       <span>{label}</span>
