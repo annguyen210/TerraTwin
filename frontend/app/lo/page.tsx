@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Download, Package, Trash2 } from "lucide-react";
+import GuestPreview from "@/components/GuestPreview";
 import AppShell from "@/components/AppShell";
 import BizTabs from "@/components/BizTabs";
 import {
@@ -95,8 +96,22 @@ export default function LotsPage() {
             "Each delivery is a plot dossier ID and a quantity in kg. TerraTwin blocks plots that didn't pass screening and plots declared above the yield cap (summed across every lot in the season, including other companies' — a plot sold twice still has one capacity), then issues a signed lot certificate and a draft DDS.")}</p>
         </div>
         {!user ? (
-          <p className="doc-note">{t("Đăng nhập (nút trên cùng) để ghép lô hàng — danh sách nhà cung cấp là bí mật kinh doanh, chỉ bạn xem được.",
-            "Sign in (top button) to build lots — the supplier list is a trade secret, visible only to you.")}</p>
+          <GuestPreview
+            why={{ vi: "Cần tài khoản (miễn phí) vì danh sách nhà cung cấp là bí mật kinh doanh — chỉ bạn xem được.",
+                   en: "An account (free) is needed because the supplier list is a trade secret — visible only to you." }}
+            steps={[
+              { vi: "Thêm từng đợt nhập: mã hồ sơ vườn (vườn đã được sàng lọc EUDR) và số kg.", en: "Add each delivery: the plot dossier ID (a plot already screened for EUDR) and the kg." },
+              { vi: "TerraTwin chặn vườn chưa đạt sàng lọc và vườn khai vượt năng suất trần — cộng dồn mọi lô cùng vụ.",
+                en: "TerraTwin blocks plots that failed screening and plots declared above the yield cap — summed across every lot in the season." },
+              { vi: "Phát hành chứng thư lô hàng ký số + tờ khai DDS nháp; bên mua tự kiểm ở /kiem.",
+                en: "Issue a signed lot certificate + a draft DDS; the buyer checks it themselves at /kiem." },
+            ]}
+            gets={[
+              { vi: "Chứng thư Merkle cho từng lô — sửa một số kg là bị phát hiện", en: "A Merkle certificate per lot — changing one kg figure is detected" },
+              { vi: "Tờ khai DDS nháp và GeoJSON đúng mẫu EU", en: "A draft DDS and EU-format GeoJSON" },
+            ]}
+            extra={<Link className="bat-btn ghost" href="/eudr">{t("Chưa có hồ sơ vườn? Làm ở Hồ sơ EUDR", "No plot dossier yet? Make one in EUDR dossier")}</Link>}
+          />
         ) : (
           <>
             <section className="bat-card">

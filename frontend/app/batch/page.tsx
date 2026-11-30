@@ -8,6 +8,7 @@
  * khoản để mở lại, tải CSV (mở được bằng Excel), hoặc xoá.
  */
 
+import GuestPreview from "@/components/GuestPreview";
 import AppShell from "@/components/AppShell";
 import BizTabs from "@/components/BizTabs";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -101,9 +102,23 @@ export default function BatchPage() {
           `Paste or upload a table of plot coordinates (up to ${maxRows} per run). Each plot gets its real land type (ESA WorldCover), current risk from real data and ten years of hazards — then everything is rolled up into a portfolio risk table.`)}</p>
 
         {authed === false && (
-          <p className="doc-note">{t("Cần đăng nhập — kết quả là danh mục của tổ chức bạn, chỉ bạn xem được. ",
-                                     "Sign in required — results are your organisation's portfolio, visible only to you. ")}
-            <Link href="/">{t("Về trang chính để đăng nhập", "Go to the home page to sign in")}</Link></p>
+          <GuestPreview
+            why={{ vi: "Cần tài khoản (miễn phí) vì kết quả là danh mục của tổ chức bạn — chỉ bạn xem được.",
+                   en: "An account (free) is needed because the result is your organisation's portfolio — visible only to you." }}
+            steps={[
+              { vi: `Dán hoặc tải lên bảng CSV: mã thửa, vĩ độ, kinh độ, diện tích (tối đa ${maxRows} thửa mỗi lần).`,
+                en: `Paste or upload a CSV: plot ID, latitude, longitude, area (up to ${maxRows} plots per run).` },
+              { vi: "TerraTwin kiểm từng thửa: loại đất thật (ESA WorldCover), rủi ro hiện tại, mười năm hiểm hoạ.",
+                en: "TerraTwin checks every plot: real land type (ESA WorldCover), current risk, ten years of hazards." },
+              { vi: "Nhận bảng rủi ro cả danh mục, tải về CSV để đưa vào hồ sơ tín dụng / bảo hiểm.",
+                en: "Get a portfolio risk table and download it as CSV for credit / insurance files." },
+            ]}
+            gets={[
+              { vi: "Thửa nào rủi ro cao nhất, vì sao, kèm nguồn dữ liệu từng cột", en: "Which plots carry the most risk, why, with the data source of every column" },
+              { vi: "Lưu từng lượt thẩm định để so lại sau", en: "Each run saved so you can compare later" },
+            ]}
+            extra={<a className="bat-btn ghost" href={batchTemplateUrl()}>{t("Tải tệp CSV mẫu", "Download the CSV template")}</a>}
+          />
         )}
 
         {authed && (

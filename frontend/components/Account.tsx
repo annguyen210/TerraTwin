@@ -38,6 +38,16 @@ export default function Account({
   const [err, setErr] = useState<string | null>(null);
   const [otpNeeded, setOtpNeeded] = useState(false);   // GĐ7 — tài khoản bật hai lớp
   const [otp, setOtp] = useState("");
+  // 30/11/2026: nút "Tạo tài khoản / Đăng nhập" trong trang (components/GuestPreview) mở thẳng form này.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const m = (e as CustomEvent<string>).detail;
+      setMode(m === "login" ? "login" : "register");
+      setOpen(true);
+    };
+    window.addEventListener("tt-open-login", on);
+    return () => window.removeEventListener("tt-open-login", on);
+  }, []);
   const [pkOk, setPkOk] = useState(false);              // 29/11/2026 — đăng nhập bằng vân tay / khuôn mặt
   useEffect(() => { setPkOk(passkeySupported()); }, []);
 

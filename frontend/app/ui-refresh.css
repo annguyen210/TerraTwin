@@ -195,3 +195,17 @@ details.tm-group .tm-table { margin: 0; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pw-mod.on .ic { background: var(--terra); color: var(--on-accent); }
 .pw-detail { scroll-margin-top: 12px; }
+
+/* Khách chưa đăng nhập ở công cụ cần tài khoản (30/11/2026, components/GuestPreview) */
+.gp { display: grid; gap: 16px; margin: 8px 0 24px; padding: 20px; border-radius: 16px; border: 1px solid var(--line-2);
+  background: linear-gradient(160deg, rgba(95, 203, 142, .08), transparent 55%), var(--panel); }
+.gp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.gp-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--card);
+  border: 1px solid var(--line); line-height: 1.45; font-size: .92rem; }
+.gp-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: .85rem;
+  background: var(--terra); color: var(--on-accent); }
+.gp-gets b { font-size: .85rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.gp-gets ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.gp-cta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gp-cta .bat-btn { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.gp-why { margin: 0; font-size: .82rem; color: var(--dim); }
