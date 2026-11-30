@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./ui-refresh.css";      // kiểu mới từ 29/11/2026 — KHÔNG thêm vào globals.css
+import "./theme-light.css";
 import RegisterSW from "@/components/RegisterSW";
 import WakeBanner from "@/components/WakeBanner";
 import { LangProvider } from "@/lib/i18n";
@@ -64,7 +66,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
+    // suppressHydrationWarning: data-theme do đoạn script dưới đặt TRƯỚC khi React nhận trang (giao diện sáng, 30/11/2026).
+    <html lang="vi" suppressHydrationWarning>
+      <head>
+        {/* Đặt giao diện đã chọn trước khi vẽ — không nháy tối→sáng khi tải lại. CSP cho phép script nội tuyến. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('tt-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
+      </head>
       <body>
         <LangProvider>
           {children}

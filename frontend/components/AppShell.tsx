@@ -18,6 +18,7 @@ import Account from "@/components/Account";
 import InstallApp from "@/components/InstallApp";
 import { fetchMeRetry, getToken, type AuthUser } from "@/lib/api";
 import { LangToggle, useLang } from "@/lib/i18n";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV = [
   { href: "/hom-nay", vi: "Hôm nay", en: "Today", icon: CalendarCheck },
@@ -83,6 +84,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
                     aria-label={t("Mở thanh lệnh (Ctrl+K)", "Open command palette (Ctrl+K)")} title="Ctrl+K">
               <Search size={15} aria-hidden="true" /><kbd>Ctrl K</kbd>
             </button>
+            <ThemeToggle />
             <LangToggle />
             <Account user={user} onAuth={setUser} />
           </div>
