@@ -5607,3 +5607,4 @@ a.hn-sample:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px
 .wv-invite b { font-size: 1.1rem; }
 .wv-invite .wv-hint { max-width: 460px; color: var(--dim); font-size: .92rem; line-height: 1.55; }
 .wv-invite .bat-btn { margin-top: 4px; padding: 11px 20px; font-size: .98rem; }
+.wv-invite b { color: var(--text); }
