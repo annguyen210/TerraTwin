@@ -266,8 +266,8 @@ with sync_playwright() as p:
             page.evaluate("localStorage.removeItem('terratwin_token')")
         page.goto(WEB + "/hom-nay", wait_until="networkidle", timeout=120_000)
         page.locator(".hn-quick").first.wait_for(timeout=60_000)
-        page.locator(".wh-samples li").first.wait_for(timeout=60_000)
-        n = page.locator(".wh-samples li").count()
+        page.locator(".hn-sample").first.wait_for(timeout=60_000)          # 30/11/2026: lưới thẻ thay danh sách .wh-samples li
+        n = page.locator(".hn-sample").count()
         rings = page.locator(".hn-ring").count()
         page.wait_for_timeout(800)
         shot(page, "13-today")

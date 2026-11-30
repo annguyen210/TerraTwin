@@ -7,6 +7,7 @@
  *
  * Nguồn danh sách: ?p=lat,lon,tên|lat,lon,tên (từ "Thửa của tôi") hoặc danh sách đã thêm từ Sổ tay thửa.
  */
+import { DEMO_PLOT } from "@/lib/demo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
@@ -119,8 +120,20 @@ export default function ComparePage() {
           <button className="bat-btn" onClick={addPoint} disabled={(pts?.length ?? 0) >= 4 || !add.trim()}>{t("Thêm thửa", "Add plot")}</button>
         </div>
 
-        {pts && pts.length < 2 && <p className="doc-note">{t("Cần ít nhất 2 thửa. Chọn trong \"Thửa của tôi\" hoặc bấm \"So sánh\" ở Sổ tay thửa.",
-                                                            "Need at least 2 plots. Pick them in \"My plots\" or press \"Compare\" on a Land Passport.")}</p>}
+        {/* 30/11/2026 — người mới vào chỉ thấy một ô trống, không biết công cụ làm gì. Cho thử ngay bằng 2 thửa mẫu CÓ THẬT đã được
+            hâm sẵn lịch sử nước (backend demo_plots.DEMO_PLOTS): ruộng ngập bão Yagi (UNOSAT ghi) cạnh ruộng ven đô Đông Anh. */}
+        {pts && pts.length < 2 && (
+          <div className="cmp-empty">
+            <p>{t("Cần ít nhất 2 thửa. Chọn trong \"Thửa của tôi\" hoặc bấm \"So sánh\" ở Sổ tay thửa — hoặc xem thử ngay:",
+                  "Need at least 2 plots. Pick them in \"My plots\" or press \"Compare\" on a Land Passport — or try it now:")}</p>
+            <button type="button" className="bat-btn" onClick={() => setPts([
+              { lat: DEMO_PLOT.lat, lon: DEMO_PLOT.lon, name: t("Ruộng Tuệ Tĩnh (ngập bão Yagi)", "Tuệ Tĩnh field (Yagi flood)") },
+              { lat: 21.1405, lon: 105.8468, name: t("Ruộng ven đô Đông Anh, Hà Nội", "Đông Anh peri-urban field, Hanoi") },
+            ])}>{t("So sánh thử 2 thửa mẫu", "Compare 2 sample plots")}</button>
+            <small>{t("Ruộng Tuệ Tĩnh: bản đồ ngập UNOSAT 10/9/2024 ghi ngập. Hai thửa là thửa thật, số đo thật.",
+                      "Tuệ Tĩnh: the UNOSAT flood map of 10/9/2024 marks it flooded. Both are real plots with real measurements.")}</small>
+          </div>
+        )}
         {busy && <p className="doc-note">{t("Đang lấy số đo cho từng thửa…", "Fetching measurements for each plot…")}</p>}
         {reading && <p className="doc-note" aria-live="polite">{reading}</p>}
         {err && <p className="bat-err">{err}</p>}

@@ -117,21 +117,35 @@ export default function TodayPage() {
         {plots && plots.length === 0 && samples && samples.plots.length > 0 && (
           <section className="hn-plots" aria-label={t(`Nhật ký sống ${nSamples} thửa mẫu`, `Live journal of ${nSamples} sample plots`)}>
             <h2>{t(`${nSamples} thửa mẫu được canh mỗi ngày — ${samples.n_days} ngày nhật ký sống`, `${nSamples} sample plots watched daily — ${samples.n_days} days of live journal`)}</h2>
-            <div className="wh-samples">
-              <ul>
-                {samples.plots.map((p) => (
-                  <li key={p.name}>
-                    <div><b>{p.name}</b>
-                      <small>{p.rain_total_mm == null ? t("mưa: không lấy được", "rain: unavailable") : t(`mưa 24 giờ ${p.rain_total_mm} mm`, `24 h rain ${p.rain_total_mm} mm`)}
-                        {" · "}{p.n_significant ? t(`${p.n_significant} thay đổi thật`, `${p.n_significant} real change(s)`) : t("yên", "quiet")}</small>
-                    </div>
-                    {p.lat != null && <Link prefetch={false} className="bat-btn ghost" href={`/plot/${p.lat},${p.lon}`}>{t("Mở", "Open")}</Link>}
-                  </li>
-                ))}
-              </ul>
-              <small className="pj-note">{t(`Cập nhật ${new Date(samples.at).toLocaleString("vi-VN")} · `, `Updated ${new Date(samples.at).toLocaleString("en-GB")} · `)}
-                <a href={samples.branch} target="_blank" rel="noreferrer">{t("nhật ký công khai", "public log")}</a></small>
-            </div>
+            {/* 30/11/2026 — lưới thẻ thay danh sách chữ phẳng: chấm trạng thái + thanh mưa 24 giờ (so với thửa mưa nhiều nhất trong
+                nhóm), bấm cả thẻ để mở. Số vẫn lấy nguyên từ nhật ký (không làm tròn, không tô "an toàn"). */}
+            {(() => {
+              const maxRain = Math.max(1, ...samples.plots.map((p) => p.rain_total_mm ?? 0));
+              return (
+                <div className="hn-samples">
+                  {samples.plots.map((p) => {
+                    const body = (
+                      <>
+                        <span className={`hn-s-dot ${p.n_significant ? "chg" : "calm"}`} aria-hidden="true" />
+                        <span className="hn-s-name">{p.name}</span>
+                        <span className={`hn-s-chip ${p.n_significant ? "chg" : "calm"}`}>
+                          {p.n_significant ? t(`${p.n_significant} thay đổi thật`, `${p.n_significant} real change(s)`) : t("yên", "quiet")}
+                        </span>
+                        <span className="hn-s-rain">
+                          <span className="hn-s-bar"><i style={{ width: `${Math.round(100 * (p.rain_total_mm ?? 0) / maxRain)}%` }} /></span>
+                          <small>{p.rain_total_mm == null ? t("mưa: không lấy được", "rain: unavailable") : t(`mưa 24 giờ ${p.rain_total_mm} mm`, `24 h rain ${p.rain_total_mm} mm`)}</small>
+                        </span>
+                      </>
+                    );
+                    return p.lat != null
+                      ? <Link key={p.name} prefetch={false} className="hn-sample" href={`/plot/${p.lat},${p.lon}`} aria-label={t(`Mở ${p.name}`, `Open ${p.name}`)}>{body}</Link>
+                      : <div key={p.name} className="hn-sample">{body}</div>;
+                  })}
+                </div>
+              );
+            })()}
+            <small className="pj-note">{t(`Cập nhật ${new Date(samples.at).toLocaleString("vi-VN")} · `, `Updated ${new Date(samples.at).toLocaleString("en-GB")} · `)}
+              <a href={samples.branch} target="_blank" rel="noreferrer">{t("nhật ký công khai", "public log")}</a></small>
           </section>
         )}
 

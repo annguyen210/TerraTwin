@@ -5551,3 +5551,45 @@ details.pw-basemap[open] > summary { margin-bottom: 3px; }
 .ans-grid.rich { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ans-cell { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { .plan-head-btns { flex: 1 1 100%; } }
+
+/* 30/11/2026 — liên kết không có lớp riêng từng rơi về màu xanh dương/tím mặc định của trình duyệt trên nền tối
+   (kiểm /hom-nay: "nhật ký công khai"). Mặc định chung: màu thương hiệu. */
+a:not([class]), a:not([class]):visited { color: var(--terra); text-underline-offset: 2px; }
+a:not([class]):hover { color: #8be0b1; }
+
+/* /hom-nay — lưới thẻ thửa mẫu */
+.hn-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin: 10px 0 8px; }
+.hn-sample { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "dot name" ". chip" ". rain"; gap: 4px 9px;
+  padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--text);
+  text-decoration: none; transition: transform .18s var(--tt-ease), border-color .18s, box-shadow .18s; animation: tt-rise .4s var(--tt-ease) both; }
+a.hn-sample:hover { transform: translateY(-2px); border-color: rgba(95, 203, 142, .45); box-shadow: 0 12px 26px -18px rgba(95, 203, 142, .6); }
+a.hn-sample:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.hn-s-dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; }
+.hn-s-dot.calm { background: var(--ok); box-shadow: 0 0 0 4px rgba(62, 203, 131, .14); }
+.hn-s-dot.chg { background: var(--warn); box-shadow: 0 0 0 4px rgba(224, 164, 74, .18); animation: ans-pulse 1.6s ease-in-out infinite; }
+.hn-s-name { grid-area: name; font-weight: 700; line-height: 1.35; }
+.hn-s-chip { grid-area: chip; justify-self: start; font-size: .74rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.hn-s-chip.calm { color: var(--ok); background: rgba(62, 203, 131, .12); }
+.hn-s-chip.chg { color: var(--warn); background: rgba(224, 164, 74, .14); }
+.hn-s-rain { grid-area: rain; display: grid; gap: 4px; margin-top: 4px; }
+.hn-s-rain small { color: var(--dim); font-size: .76rem; }
+.hn-s-bar { display: block; height: 6px; border-radius: 3px; background: rgba(140, 168, 184, .16); overflow: hidden; }
+.hn-s-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3b82c4, #5aa9e6); }
+@media (prefers-reduced-motion: reduce) { .hn-sample, .hn-s-dot.chg { animation: none; transition: none; } }
+
+/* /so-sanh — chỗ trống có lối thử ngay (30/11/2026) */
+.cmp-empty { display: grid; gap: 10px; justify-items: start; margin: 14px 0; padding: 18px; border-radius: 14px;
+  border: 1px dashed var(--line-2); background: linear-gradient(160deg, rgba(95, 203, 142, .08), transparent 55%), var(--panel); }
+.cmp-empty p { margin: 0; color: var(--dim); }
+.cmp-empty small { color: var(--dim); font-size: .78rem; }
+
+/* /kiem — nút chọn tệp tiếng Việt thay "Choose File" gốc (30/11/2026) */
+.eu-drop.has-btn { position: relative; cursor: pointer; }
+.eu-drop.has-btn input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.eu-drop.has-btn:focus-within { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(95, 203, 142, .2); }
+.eu-drop.over { border-color: var(--terra); background: rgba(95, 203, 142, .08); }
+.eu-drop-btn { margin-top: 6px; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: .9rem;
+  background: var(--terra); color: var(--on-accent); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-plain li { font-size: .95rem; }
+.kv-tech { margin-top: 10px; }
+.kv-tech summary { cursor: pointer; color: var(--dim); font-size: .85rem; }

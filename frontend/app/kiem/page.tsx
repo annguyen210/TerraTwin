@@ -17,6 +17,8 @@ type Result = { kind: "dossier" | "lot_proof"; title: string; lines: CheckLine[]
 
 export default function OfflineVerify() {
   const { t } = useLang();
+  const [dragOver, setDragOver] = useState(false);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [res, setRes] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [cert, setCert] = useState<DossierFile | null>(null);
@@ -92,11 +94,17 @@ export default function OfflineVerify() {
             "Drop a dossier file (.json downloaded from a dossier page) or a lot inclusion proof. Your browser hashes with SHA-256 and checks the Ed25519 signature and Merkle audit path. The file never leaves your device; it works offline.")}</p>
         </div>
         <section className="bat-card">
-          <label className="eu-drop">
+          {/* 30/11/2026 — nút chọn tệp gốc của trình duyệt hiện "Choose File / No file chosen" bằng tiếng Anh giữa giao diện tiếng
+              Việt. Ô gốc ẩn đi (vẫn bấm/Tab tới được), nút tự vẽ + tự nhận kéo thả (trước đây kéo thả chỉ chạy nhờ ô gốc). */}
+          <label className={`eu-drop has-btn${dragOver ? " over" : ""}`}
+                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
+                 onDrop={(e) => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files?.[0]; if (f) { setFileName(f.name); onFile(f); } }}>
             <Upload size={22} aria-hidden="true" />
             <b>{t("Chọn hoặc thả tệp .json", "Choose or drop a .json file")}</b>
             <small>{t("Hồ sơ vườn, hồ sơ đất số, chứng thư lô hàng, bằng chứng thuộc lô", "Plot dossier, land dossier, lot certificate, lot inclusion proof")}</small>
-            <input id="verify-file" type="file" accept="application/json,.json" onChange={(e) => onFile(e.target.files?.[0])} />
+            <span className="eu-drop-btn" aria-hidden="true">{fileName ? `📄 ${fileName}` : t("Chọn tệp trên máy", "Choose a file")}</span>
+            <input id="verify-file" type="file" accept="application/json,.json"
+                   onChange={(e) => { const f = e.target.files?.[0]; setFileName(f?.name ?? null); onFile(f); }} />
           </label>
           {err && <p className="bat-err">{err}</p>}
           <form className="kv-code" onSubmit={(e) => { e.preventDefault(); openCode(); }}>
@@ -125,12 +133,22 @@ export default function OfflineVerify() {
         )}
         <section className="bat-card">
           <h2>{t("Kiểm thế nào", "How it checks")}</h2>
+          {/* 30/11/2026: lời thường trước; công thức băm cho người kiểm kỹ thuật gập lại bên dưới. */}
+          <ul className="eu-reasons kv-plain">
+            <li>{t("Nội dung KHÔNG bị sửa — dù chỉ một chữ hay một con số.", "The content has NOT been edited — not even one letter or number.")}</li>
+            <li>{t("Hồ sơ nằm đúng chỗ trong sổ công khai của TerraTwin, nối với hồ sơ trước nó — không ai lén chèn hay rút ra được.",
+                   "The dossier sits in its place in TerraTwin's public log, chained to the one before — nobody can slip one in or pull one out.")}</li>
+            <li>{t("Chữ ký số đúng là của TerraTwin — không làm giả được.", "The digital signature really is TerraTwin's — it can't be forged.")}</li>
+          </ul>
+          <details className="kv-tech">
+            <summary>{t("Chi tiết kỹ thuật (cho người kiểm độc lập)", "Technical details (for independent auditors)")}</summary>
           <ul className="eu-reasons">
             <li>{t("Nội dung: SHA-256 của đúng chuỗi đã băm lúc phát hành phải bằng facts_hash.", "Content: SHA-256 of the exact string hashed at issuance must equal facts_hash.")}</li>
             <li>{t("Mục sổ: SHA-256(lược đồ | số thứ tự | mã | thời điểm | facts_hash | prev_hash) phải bằng entry_hash; prev_hash nối vào hồ sơ trước.", "Registry entry: SHA-256(schema | seq | ID | time | facts_hash | prev_hash) must equal entry_hash; prev_hash links to the previous dossier.")}</li>
             <li>{t("Chữ ký: Ed25519 trên entry_hash bằng khoá công khai kèm tệp.", "Signature: Ed25519 over entry_hash with the public key in the file.")}</li>
             <li>{t("Bằng chứng thuộc lô: băm lá (tiền tố 0x00), đi theo đường kiểm toán (tiền tố 0x01) tới gốc Merkle — RFC 6962/9162.", "Lot inclusion: hash the leaf (0x00 prefix), follow the audit path (0x01 prefix) to the Merkle root — RFC 6962/9162.")}</li>
           </ul>
+          </details>
         </section>
       </main>
     </AppShell>
