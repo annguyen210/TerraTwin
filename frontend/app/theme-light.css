@@ -104,3 +104,7 @@
 :root[data-theme="light"] .wh-season.out { color: #5c6620; background: rgba(120, 130, 50, 0.14); }
 :root[data-theme="light"] .lp4-cap-go { color: var(--terra); }
 :root[data-theme="light"] .lp4-want button.on { color: #0f5c37; background: rgba(23, 120, 74, 0.12); border-color: var(--terra); }
+/* Soát axe lượt 2 (30/11/2026): số trong ô lưới mũi nhọn ghi cứng màu nhạt cho nền tối (#66c795 2,06:1; #d3a253 2,31:1 trên trắng) */
+:root[data-theme="light"] .ans-cell.bad .ans-cell-data b, :root[data-theme="light"] .ans-cell.bad .ans-cell-hl b { color: var(--bad); }
+:root[data-theme="light"] .ans-cell.warn .ans-cell-data b, :root[data-theme="light"] .ans-cell.warn .ans-cell-hl b { color: var(--warn); }
+:root[data-theme="light"] .ans-cell.ok .ans-cell-data b, :root[data-theme="light"] .ans-cell.ok .ans-cell-hl b { color: var(--ok); }

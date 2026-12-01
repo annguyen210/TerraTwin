@@ -224,4 +224,5 @@ details.tm-group .tm-table { margin: 0; }
 .mc-bad .mc-status { color: var(--bad); }
 .mc-mid .mc-status { color: var(--warn); }
 /* Liên kết ghi công trên bản đồ (MapLibre) chỉ khác chữ quanh nó bằng màu → gạch chân */
-.maplibregl-ctrl-attrib a { text-decoration: underline; }
+/* CSS của MapLibre nạp SAU tệp này và đặt text-decoration:none cùng độ ưu tiên → tăng độ ưu tiên (soát axe lượt 2) */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a { text-decoration: underline; }
