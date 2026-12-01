@@ -279,7 +279,9 @@ export default function DossierPage() {
                           <td className="dos-th-cell">{h.name}</td>
                           <td className="num" data-label={t("Số đợt vượt ngưỡng", "Episodes over threshold")}>{h.events}</td>
                           <td className="num" data-label={t("Tháng nhiều nhất", "Peak month")}>{h.peak_month ?? "—"}</td>
-                          <td className="num" data-label={t("Nặng nhất", "Most severe")}>{fmtDate(h.worst_date)}</td>
+                          {/* 0 đợt vượt ngưỡng thì không có "đợt nặng nhất" — worst_date chỉ là ngày cao nhất, vẫn dưới ngưỡng (kiểm 1/12/2026).
+                              Chỉ đổi phần hiển thị; dữ kiện đã ký giữ nguyên trong tệp JSON. */}
+                          <td className="num" data-label={t("Nặng nhất", "Most severe")}>{h.events ? fmtDate(h.worst_date) : "—"}</td>
                           <td className="num" data-label={t("Gần nhất", "Latest")}>{fmtDate(h.latest)}</td>
                         </tr>
                       ))}
