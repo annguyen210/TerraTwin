@@ -41,6 +41,29 @@ jobs:
       - name: Song ngữ VI/EN trên điện thoại
         run: python ops/e2e_lang.py "$WEB"
 
+  a11y:
+    # 30/11/2026: axe-core (WCAG 2.1 A/AA) trên 13 trang × giao diện tối + sáng — Lighthouse bên dưới chỉ chấm 3 trang, giao diện tối.
+    # Lượt đầu tìm 61 chỗ chữ thiếu tương phản ở giao diện sáng; cổng cứng: 0 lỗi mức serious/critical (ops/a11y_axe.py).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: pip install "playwright>=1.48,<2" && python -m playwright install --with-deps chromium
+      - run: npm install --no-save --no-audit --no-fund axe-core@4.10.2
+      - name: Đánh thức web + api (gói miễn phí ngủ sau 15 phút)
+        run: |
+          for u in "$API/api/health" "$WEB/help"; do
+            for i in 1 2 3 4 5 6; do curl -fsS -o /dev/null --max-time 60 "$u" && break; sleep 20; done
+          done
+      - name: Soát trợ năng (chỉ đọc)
+        run: python ops/a11y_axe.py "$WEB" node_modules/axe-core/axe.min.js
+
   lighthouse:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

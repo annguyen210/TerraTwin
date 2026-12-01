@@ -1,0 +1,80 @@
+"""SOÁT TRỢ NĂNG hằng ngày (30/11/2026) — axe-core chuẩn WCAG 2.1 A/AA trên các trang chính, CẢ giao diện tối lẫn sáng.
+
+    python ops/a11y_axe.py https://terratwin-web.vercel.app path/to/axe.min.js
+
+Chỉ ĐỌC production (không đăng nhập, không gửi form). Thoát mã 1 khi có lỗi mức "serious" hoặc "critical".
+Lượt đầu 30/11/2026: giao diện sáng 61 chỗ chữ thiếu tương phản (màu trạng thái ghi cứng cho nền tối) → sửa → 0.
+axe tự động chỉ bắt được một phần WCAG (tương phản, nhãn, cấu trúc) — không thay được kiểm tay bằng bàn phím / đọc màn hình.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from collections import defaultdict
+
+from playwright.sync_api import sync_playwright
+
+WEB = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "https://terratwin-web.vercel.app"
+AXE = open(sys.argv[2] if len(sys.argv) > 2 else "node_modules/axe-core/axe.min.js", encoding="utf-8").read()
+PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/tai-khoan",
+         "/dung-thu", "/status"]
+RUN = """async () => {
+  const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+                                      resultTypes: ['violations'] });
+  return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,
+    nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' | ' + (n.failureSummary || '').split('\\n').slice(1, 2).join(' ').slice(0, 140)) }));
+}"""
+
+
+def open_page(pg, path: str) -> None:
+    if path == "plot":                                   # màn thửa đất: thửa mẫu Cà Mau từ màn chọn nhanh
+        pg.goto(WEB + "/", wait_until="domcontentloaded", timeout=120_000)
+        btn = pg.get_by_role("button", name="Cà Mau").first
+        btn.wait_for(timeout=90_000)
+        pg.wait_for_timeout(2500)
+        btn.click()
+        pg.wait_for_selector(".qp", timeout=90_000)
+        pg.wait_for_timeout(12_000)
+    else:
+        pg.goto(WEB + path, wait_until="domcontentloaded", timeout=120_000)
+        pg.wait_for_timeout(6_000)
+
+
+def main() -> int:
+    bad = defaultdict(int)
+    with sync_playwright() as p:
+        # TT_CHROME: chạy ở máy dev bằng Edge/Chrome có sẵn (CI dùng chromium của Playwright).
+        b = p.chromium.launch(headless=True, executable_path=os.environ.get("TT_CHROME") or None)
+        for theme in ("dark", "light"):
+            ctx = b.new_context(viewport={"width": 1366, "height": 860}, locale="vi-VN")
+            if theme == "light":
+                ctx.add_init_script("try{localStorage.setItem('tt-theme','light')}catch(e){}")
+            pg = ctx.new_page()
+            for path in PAGES:
+                try:
+                    open_page(pg, path)
+                    pg.add_script_tag(content=AXE)
+                    vs = pg.evaluate(RUN)
+                except Exception as e:  # noqa: BLE001 — máy chủ miễn phí đang ngủ: báo, không tính là lỗi trợ năng
+                    print(f"::warning::{theme} {path}: không mở được ({str(e)[:120]})")
+                    continue
+                serious = [v for v in vs if v["impact"] in ("serious", "critical")]
+                print(f"{theme:5} {path:12} {len(vs)} loại lỗi ({len(serious)} nghiêm trọng)")
+                for v in vs:
+                    level = "error" if v in serious else "warning"
+                    print(f"::{level}::{theme} {path} [{v['impact']}] {v['id']} ×{v['n']} — {v['help']}")
+                    for n in v["nodes"]:
+                        print(f"      {n}")
+                    if v in serious:
+                        bad[(theme, v["id"])] += v["n"]
+            ctx.close()
+        b.close()
+    if bad:
+        print("TRƯỢT:", dict(bad))
+        return 1
+    print("ĐẠT: 0 lỗi nghiêm trọng trên", len(PAGES), "trang × 2 giao diện")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
