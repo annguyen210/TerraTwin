@@ -266,7 +266,9 @@ export default function DossierPage() {
               <h2>{t("Mười năm hiểm hoạ tại chính thửa này", "Ten years of hazards at this exact plot")}</h2>
               {hist.length ? (
                 <div className="dos-table-wrap">
-                  <table className="dos-table">
+                  {/* 1/12/2026 — kiểm điện thoại 390 px: 5 cột bị cắt, cột đầu bóp 4 dòng. "stack": màn ≤ 600 px mỗi dòng thành một
+                      thẻ, nhãn ô lấy từ data-label; bản in vẫn là bảng. */}
+                  <table className="dos-table stack">
                     <thead><tr>
                       <th>{t("Hiểm hoạ", "Hazard")}</th><th>{t("Số đợt vượt ngưỡng", "Episodes over threshold")}</th>
                       <th>{t("Tháng nhiều nhất", "Peak month")}</th><th>{t("Nặng nhất", "Most severe")}</th><th>{t("Gần nhất", "Latest")}</th>
@@ -274,10 +276,11 @@ export default function DossierPage() {
                     <tbody>
                       {hist.map(([mid, h]) => (
                         <tr key={mid}>
-                          <td>{h.name}</td><td className="num">{h.events}</td>
-                          <td className="num">{h.peak_month ?? "—"}</td>
-                          <td className="num">{fmtDate(h.worst_date)}</td>
-                          <td className="num">{fmtDate(h.latest)}</td>
+                          <td className="dos-th-cell">{h.name}</td>
+                          <td className="num" data-label={t("Số đợt vượt ngưỡng", "Episodes over threshold")}>{h.events}</td>
+                          <td className="num" data-label={t("Tháng nhiều nhất", "Peak month")}>{h.peak_month ?? "—"}</td>
+                          <td className="num" data-label={t("Nặng nhất", "Most severe")}>{fmtDate(h.worst_date)}</td>
+                          <td className="num" data-label={t("Gần nhất", "Latest")}>{fmtDate(h.latest)}</td>
                         </tr>
                       ))}
                     </tbody>

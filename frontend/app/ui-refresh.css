@@ -226,3 +226,13 @@ details.tm-group .tm-table { margin: 0; }
 /* Liên kết ghi công trên bản đồ (MapLibre) chỉ khác chữ quanh nó bằng màu → gạch chân */
 /* CSS của MapLibre nạp SAU tệp này và đặt text-decoration:none cùng độ ưu tiên → tăng độ ưu tiên (soát axe lượt 2) */
 .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a { text-decoration: underline; }
+
+/* Trang hồ sơ /h/… — bảng hiểm hoạ thành thẻ trên điện thoại (1/12/2026); bản in giữ dạng bảng */
+@media screen and (max-width: 600px) {
+  .dos-table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dos-table.stack, .dos-table.stack tbody { display: block; }
+  .dos-table.stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+  .dos-table.stack td { display: block; padding: 0; border: 0; }
+  .dos-table.stack td.dos-th-cell { grid-column: 1 / -1; font-weight: 700; }
+  .dos-table.stack td[data-label]::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--ink2); font-weight: 600; }
+}

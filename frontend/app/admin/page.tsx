@@ -95,7 +95,8 @@ function Spark({ vals, color, kind, unit, label }: {
 }) {
   const W = 840, H = 120, pad = 4;
   const nums = vals.filter((v): v is number => v != null);
-  const max = Math.max(1, ...nums);
+  const peak = nums.length ? Math.max(...nums) : 0;
+  const max = Math.max(1, peak);          // trục vẽ ≥ 1 (không chia 0); NHÃN ghi số thật — kiểm Chrome 1/12/2026: "cao nhất 1 lỗi" khi 0 lỗi
   const x = (i: number) => pad + (i * (W - 2 * pad)) / Math.max(1, vals.length - 1);
   const y = (v: number) => H - pad - (v / max) * (H - 2 * pad);
   const bw = Math.max(1, (W - 2 * pad) / Math.max(1, vals.length) - 1);
@@ -103,7 +104,7 @@ function Spark({ vals, color, kind, unit, label }: {
   vals.forEach((v, i) => { if (v != null) path += `${path && vals[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; });
   return (
     <figure className="ops-fig">
-      <figcaption>{label} <span className="ws-hint">· cao nhất {Math.round(max)} {unit}</span></figcaption>
+      <figcaption>{label} <span className="ws-hint">· {peak > 0 ? `cao nhất ${Math.round(peak)} ${unit}` : "không có"}</span></figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
         <line x1={0} x2={W} y1={H - pad} y2={H - pad} stroke="var(--line-2)" />
         {kind === "bar"
@@ -152,7 +153,7 @@ function OpsTab() {
       <table className="ws-table">
         <thead><tr><th>Route</th><th>Lượt</th><th>5xx</th><th>TB</th><th>p95 ≤</th></tr></thead>
         <tbody>{m.top_routes.map((r) => (
-          <tr key={r.route}><td><code>{r.route}</code></td><td>{r.n}</td><td>{r.c5 || ""}</td>
+          <tr key={r.route}><td>{r.route === "unmatched" ? <span title="unmatched">Không khớp đường dẫn nào (404, yêu cầu kiểm CORS)</span> : <code>{r.route}</code>}</td><td>{r.n}</td><td>{r.c5 || ""}</td>
             <td>{r.mean_ms != null ? `${r.mean_ms} ms` : "—"}</td>
             <td>{r.p95_over_max ? "> 60 s" : r.p95_le_s != null ? `${r.p95_le_s} s` : "—"}</td></tr>))}</tbody>
       </table>
@@ -309,7 +310,7 @@ function PilotTab() {
   );
 }
 
-function UsersTab() {
+function UsersTab({ meId }: { meId?: number }) {
   const [q, setQ] = useState("");
   const [d, setD] = useState<Awaited<ReturnType<typeof adminUsers>> | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -366,9 +367,10 @@ function UsersTab() {
                         Cấp quyền quản trị</button><br />
                       <button className="ws-link" style={{ color: "var(--warn, #e0a44a)" }} onClick={() => remove(u)}>Xoá tài khoản…</button>
                     </>}
-                    {u.role === "admin" && (
+                    {u.role === "admin" && u.id !== meId && (
                       <button className="ws-link" onClick={() => { if (window.confirm(`Bỏ quyền quản trị của ${u.email}?`)) act(u, { role: "user" }); }}>Bỏ quyền quản trị</button>
                     )}
+                    {u.role === "admin" && u.id === meId && <span className="ws-hint">(tài khoản của bạn)</span>}
                   </td>
                 </tr>
               ))}
@@ -898,7 +900,7 @@ export default function AdminPage() {
               ))}
             </div>
             <div style={{ marginTop: 18 }}>
-              {tab === "users" && isAdmin && <UsersTab />}
+              {tab === "users" && isAdmin && <UsersTab meId={user?.id} />}
               {tab === "upgrades" && isAdmin && <UpgradesTab />}
               {tab === "health" && <HealthTab />}
               {tab === "ops" && isAdmin && <OpsTab />}
