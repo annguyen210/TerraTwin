@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, CheckCircle2, ClipboardList, RefreshCw } from "lucide-react";
 
 /**
  * U04 vòng khép kín + S05 quan sát thực địa — CÔNG TẮC KHỞI ĐỘNG CỦA CẢ MOAT.
@@ -140,7 +141,7 @@ export default function Feedback({
   if (!user) {
     return (
       <div className="pan">
-        <div className="pan-head">🔁 {t("Cho phần mềm biết thực tế", "Tell the app what really happened")}</div>
+        <div className="pan-head"><RefreshCw size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cho phần mềm biết thực tế", "Tell the app what really happened")}</div>
         <p className="pan-sub">
           {t("Đăng nhập để báo lại chuyện đã thực sự xảy ra trên thửa. Đây là thứ duy nhất làm cảnh báo chuẩn dần lên cho chính vùng của bạn.",
              "Log in to report what actually happened on your plot. This is the only thing that makes alerts more accurate for your specific area.")}
@@ -151,22 +152,22 @@ export default function Feedback({
 
   return (
     <div className="pan">
-      <div className="pan-head">🔁 {t("Cho phần mềm biết thực tế", "Tell the app what really happened")}</div>
+      <div className="pan-head"><RefreshCw size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cho phần mềm biết thực tế", "Tell the app what really happened")}</div>
       <p className="pan-sub">
         {t("Cảnh báo chỉ chuẩn lên được khi biết nó đã đúng hay sai. Hai câu hỏi thôi.",
            "Alerts only get more accurate once we know if they were right or wrong. Just two questions.")}
       </p>
 
       {msg && <p className="fb-ok">✓ {msg}</p>}
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       <button className="pan-go" disabled={busy} onClick={markDone}>
-        ✅ {t("Tôi đã làm theo khuyến nghị này", "I followed this recommendation")}
+        <CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Tôi đã làm theo khuyến nghị này", "I followed this recommendation")}
       </button>
 
       {!obsOpen ? (
         <button className="pan-ghost" onClick={() => setObsOpen(true)}>
-          📋 {t(`Ghi nhận chuyện đã xảy ra (${moduleName})`, `Report what happened (${moduleName})`)}
+          <ClipboardList size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`Ghi nhận chuyện đã xảy ra (${moduleName})`, `Report what happened (${moduleName})`)}
         </button>
       ) : (
         <div className="fb-obs">

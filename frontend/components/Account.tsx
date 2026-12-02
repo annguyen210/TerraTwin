@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getToken, login, register, setToken, type AuthUser, type LoginError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { isCancel, loginWithPasskey, passkeySupported } from "@/lib/passkey";
-import { ChevronDown, LayoutDashboard, LogIn, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogIn, LogOut, UserRound, KeyRound } from "lucide-react";
 
 const ROLE_VI: Record<string, string> = { admin: "Quản trị", coop: "Hợp tác xã", user: "Người dùng" };
 const ROLE_EN: Record<string, string> = { admin: "Admin", coop: "Co-op", user: "User" };
@@ -184,7 +184,7 @@ export default function Account({
       {err && <p className="acct-err">{err}</p>}
       {mode === "login" && pkOk && (
         <button type="button" className="acct-passkey" onClick={withPasskey} disabled={busy}>
-          🔑 {t("Đăng nhập bằng vân tay / khuôn mặt", "Sign in with fingerprint / face")}
+          <KeyRound size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đăng nhập bằng vân tay / khuôn mặt", "Sign in with fingerprint / face")}
         </button>
       )}
       <div className="acct-actions">

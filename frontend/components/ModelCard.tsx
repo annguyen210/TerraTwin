@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Brain } from "lucide-react";
 
 /**
  * Thẻ mô hình — bằng chứng nhìn thấy được của phần huấn luyện.
@@ -30,14 +31,14 @@ export default function ModelCard() {
     getModelCard().then(setD).catch((e) => setErr(e.message));
   }, []);
 
-  if (err) return <div className="pan"><p className="pan-err">⚠️ {err}</p></div>;
+  if (err) return <div className="pan"><p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p></div>;
   if (!d) return <div className="pan"><p className="pan-sub">{t("Đang tải…", "Loading…")}</p></div>;
 
   if (!d.available) {
     return (
       <div className="pan">
-        <div className="pan-head">🧠 {t("Mô hình đã huấn luyện", "Trained model")}</div>
-        <p className="pan-err">⚠️ {d.message}</p>
+        <div className="pan-head"><Brain size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Mô hình đã huấn luyện", "Trained model")}</div>
+        <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {d.message}</p>
       </div>
     );
   }
@@ -49,7 +50,7 @@ export default function ModelCard() {
 
   return (
     <div className="pan">
-      <div className="pan-head">🧠 {t("Mô hình đã huấn luyện — và chỗ nó chưa hơn", "Trained model — and where it doesn't yet win")}</div>
+      <div className="pan-head"><Brain size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Mô hình đã huấn luyện — và chỗ nó chưa hơn", "Trained model — and where it doesn't yet win")}</div>
 
       <p className="pan-sub">
         {t("Hệ thống cũ xét ", "The old system looks at ")}<b>{t("từng biến một", "one variable at a time")}</b>

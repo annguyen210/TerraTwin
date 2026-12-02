@@ -1,4 +1,5 @@
 "use client";
+import { CheckCircle2 } from "lucide-react";
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
@@ -38,7 +39,7 @@ export default function ResetPage() {
         <h1>{t("Đặt lại mật khẩu", "Reset password")}</h1>
         {done ? (
           <>
-            <p className="auth-msg">✅ {msg}</p>
+            <p className="auth-msg"><CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {msg}</p>
             <div className="doc-cta"><Link href="/" className="doc-btn">{t("Đăng nhập", "Sign in")}</Link></div>
           </>
         ) : (

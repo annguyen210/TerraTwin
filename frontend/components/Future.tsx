@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, TrendingUp } from "lucide-react";
 
 /**
  * S10 ③ — ẢNH "TƯƠNG LAI", bản TRUNG THỰC không cần model sinh.
@@ -70,7 +71,7 @@ export default function Future({
   if (busy) {
     return (
       <div className="fut">
-        <div className="fut-head">🔮 {t("Ảnh tương lai theo kịch bản", "Future imagery by scenario")}</div>
+        <div className="fut-head"><TrendingUp size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh tương lai theo kịch bản", "Future imagery by scenario")}</div>
         <p className="hint">{t("Đang ghép ảnh vệ tinh thật với dự phóng…", "Combining real satellite imagery with the projection…")}</p>
       </div>
     );
@@ -78,7 +79,7 @@ export default function Future({
   if (!d || d.available === false || !d.scenarios?.length) {
     return (
       <div className="fut">
-        <div className="fut-head">🔮 {t("Ảnh tương lai theo kịch bản", "Future imagery by scenario")}</div>
+        <div className="fut-head"><TrendingUp size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh tương lai theo kịch bản", "Future imagery by scenario")}</div>
         <p className="hint">{d?.message ?? t("Chưa dựng được ảnh tương lai.", "Couldn't build a future projection.")}</p>
       </div>
     );
@@ -90,7 +91,7 @@ export default function Future({
 
   return (
     <div className="fut">
-      <div className="fut-head">🔮 {t("Ảnh tương lai — thửa của bạn nếu kịch bản xảy ra", "Future imagery — your plot if this scenario happens")}</div>
+      <div className="fut-head"><TrendingUp size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh tương lai — thửa của bạn nếu kịch bản xảy ra", "Future imagery — your plot if this scenario happens")}</div>
 
       <div className="fut-scen">
         {scenarios.map((sc, i) => (
@@ -154,7 +155,7 @@ export default function Future({
         </p>
       )}
 
-      <p className="fut-disc">⚠️ {d.disclaimer}</p>
+      <p className="fut-disc"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {d.disclaimer}</p>
       {d.source && <p className="fut-src">{d.source}</p>}
     </div>
   );

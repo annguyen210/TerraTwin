@@ -40,8 +40,8 @@ export default function TermsPage() {
 
         <h2>{t("Độ chính xác & trung thực", "Accuracy & honesty")}</h2>
         <p>
-          {t("Chúng tôi gắn cờ rõ 🛰️ đo được / 🧪 ước lượng / chưa đủ dữ liệu, và công bố sổ điểm tự chấm gồm cả tỉ lệ báo bừa lẫn số lần bỏ sót. Chúng tôi không đảm bảo mọi cảnh báo đều đúng, và cam kết không tô hồng số liệu.",
-             "We clearly flag 🛰️ measured / 🧪 estimated / insufficient data, and publish a self-scorecard including both the false-alarm rate and the miss count. We do not guarantee every alert is correct, and we commit to never gloss over the numbers.")}
+          {t("Chúng tôi gắn cờ rõ đo được / ước lượng / chưa đủ dữ liệu, và công bố sổ điểm tự chấm gồm cả tỉ lệ báo bừa lẫn số lần bỏ sót. Chúng tôi không đảm bảo mọi cảnh báo đều đúng, và cam kết không tô hồng số liệu.",
+             "We clearly flag measured / estimated / insufficient data, and publish a self-scorecard including both the false-alarm rate and the miss count. We do not guarantee every alert is correct, and we commit to never gloss over the numbers.")}
         </p>
 
         <h2>{t("Tài khoản của bạn", "Your account")}</h2>

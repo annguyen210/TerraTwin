@@ -1,4 +1,5 @@
 "use client";
+import { FileLock2, MailOpen, Search } from "lucide-react";
 
 /**
  * H4 + A5 — DÒNG THỜI GIAN CỦA MỘT THỬA, dùng chung cho Portfolio và MyLand.
@@ -30,7 +31,7 @@ function LineageView({ alertId }: { alertId: number }) {
       <div><b>{t("Nguồn dữ liệu:", "Data sources:")}</b> {d.sources.join(" · ")}</div>
       <div><b>{t("Ngưỡng:", "Thresholds:")}</b> {t("chú ý", "caution")} {d.model.thresholds.safe} · {t("nguy hiểm", "danger")} {d.model.thresholds.warning} {t("(hiệu chuẩn theo chính điểm này)", "(calibrated to this exact point)")}</div>
       {d.reproduce && <div><b>{t("Chạy lại:", "Reproduce:")}</b> <span style={{ fontFamily: "monospace" }}>{d.reproduce.verify_api}</span></div>}
-      <div style={{ color: "var(--dim, #66716a)", marginTop: 2 }}>🔏 {d.lineage_short}</div>
+      <div style={{ color: "var(--dim, #66716a)", marginTop: 2 }}><FileLock2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {d.lineage_short}</div>
     </div>
   );
 }
@@ -39,8 +40,8 @@ function LineageView({ alertId }: { alertId: number }) {
 const OUTCOME: Record<string, [string, string, string]> = {
   hit: ["✓ báo đúng", "✓ correct", "var(--ok, #3ecb83)"],
   false_alarm: ["✗ báo bừa", "✗ false alarm", "var(--bad, #e5705a)"],
-  miss: ["⚠ bỏ sót", "⚠ missed", "var(--clay, #a0522c)"],
-  pending: ["⏳ đang chờ chấm", "⏳ awaiting result", "var(--dim, #66716a)"],
+  miss: ["bỏ sót", "missed", "var(--clay, #a0522c)"],
+  pending: ["đang chờ chấm", "awaiting result", "var(--dim, #66716a)"],
   expired: ["— hết hạn", "— expired", "var(--dim, #66716a)"],
 };
 
@@ -102,7 +103,7 @@ export default function PlotHistory({ plotId }: { plotId: number }) {
                   style={{ display: "block", marginTop: 3, padding: 0, border: "none",
                     background: "none", cursor: "pointer", fontSize: 11,
                     color: "var(--terra, #1f5137)", fontWeight: 600 }}>
-                  🔍 {lineageOf === e.alert_id ? t("ẩn nguồn gốc", "hide lineage") : t("nguồn gốc & cách kiểm chứng", "lineage & how to verify")}
+                  <Search size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {lineageOf === e.alert_id ? t("ẩn nguồn gốc", "hide lineage") : t("nguồn gốc & cách kiểm chứng", "lineage & how to verify")}
                 </button>
                 {lineageOf === e.alert_id && <LineageView alertId={e.alert_id} />}
               </li>
@@ -112,7 +113,7 @@ export default function PlotHistory({ plotId }: { plotId: number }) {
       )}
       {tl.questions.length > 0 && (
         <p className="pf-empty" style={{ margin: "8px 0 0", color: "var(--clay, #a0522c)" }}>
-          📩 {t(`${tl.questions.length} câu đang chờ bạn xác nhận — mở thửa (bấm vào để phân tích) để trả lời.`,
+          <MailOpen size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`${tl.questions.length} câu đang chờ bạn xác nhận — mở thửa (bấm vào để phân tích) để trả lời.`,
                 `${tl.questions.length} question(s) awaiting your confirmation — open this plot (click to analyze) to answer.`)}
         </p>
       )}

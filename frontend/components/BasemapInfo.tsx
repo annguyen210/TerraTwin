@@ -1,4 +1,5 @@
 "use client";
+import { Satellite } from "lucide-react";
 
 /**
  * Ảnh nền độ phân giải cao dưới thửa là ảnh THẬT (Esri World Imagery — Vantor/Maxar ~0,3 m), nhưng KHÔNG phải ảnh hôm nay.
@@ -27,7 +28,7 @@ export default function BasemapInfo({ lat, lon }: { lat: number; lon: number }) 
   return (
     <details className={`pw-basemap${old ? " old" : ""}`}>
       <summary>
-        🛰️ {t("Ảnh nền", "Base image")}{d ? t(` chụp ${d}`, ` taken ${d}`) : t(" không rõ ngày chụp", ": capture date unknown")}
+        <Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh nền", "Base image")}{d ? t(` chụp ${d}`, ` taken ${d}`) : t(" không rõ ngày chụp", ": capture date unknown")}
         {old && t(` — đã ${m.age_years} năm, không phải hiện trạng`, ` — ${m.age_years} years old, not current`)}
       </summary>
       <span className="pw-basemap-src">{[m.source, res].filter(Boolean).join(" · ")} ({m.service})</span>

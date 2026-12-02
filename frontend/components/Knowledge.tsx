@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Handshake, ThumbsUp } from "lucide-react";
 
 /**
  * U02 Chợ tri thức — kinh nghiệm từ vùng có CÙNG BỘ GEN ĐẤT, không phải cùng tỉnh.
@@ -88,10 +89,10 @@ export default function Knowledge({
 
   return (
     <div className="pan">
-      <div className="pan-head">🤝 {t("Kinh nghiệm từ vùng giống thửa của bạn", "Experience from areas similar to your plot")}</div>
+      <div className="pan-head"><Handshake size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Kinh nghiệm từ vùng giống thửa của bạn", "Experience from areas similar to your plot")}</div>
 
       {busy && !data && <p className="pan-sub">{t("Đang tìm…", "Searching…")}</p>}
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {data && data.notes.length === 0 && (
         <p className="pan-sub">
@@ -119,7 +120,7 @@ export default function Knowledge({
                   {n.author_name} · {n.topic}
                 </span>
                 <button onClick={() => helpful(n.id)} disabled={!user}>
-                  👍 {t(`hữu ích (${n.helpful_count})`, `helpful (${n.helpful_count})`)}
+                  <ThumbsUp size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`hữu ích (${n.helpful_count})`, `helpful (${n.helpful_count})`)}
                 </button>
               </div>
             </div>

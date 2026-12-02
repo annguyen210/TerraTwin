@@ -1,4 +1,5 @@
 "use client";
+import { FileLock2, Folder, Save, Waves, ScrollText } from "lucide-react";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -127,15 +128,15 @@ export default function Portfolio({
 
   return (
     <div className="portfolio">
-      <div className="pf-head">📁 {t("Danh mục thửa đất", "Plot portfolio")}</div>
+      <div className="pf-head"><Folder size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Danh mục thửa đất", "Plot portfolio")}</div>
 
       {coord && (
         <div className="pf-actions">
           <button onClick={addCurrent} disabled={!terra || !user || busy}>
-            💾 {t("Lưu thửa đang xem", "Save current plot")}
+            <Save size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Lưu thửa đang xem", "Save current plot")}
           </button>
           <button className="ghost" onClick={exportReport} disabled={exporting}>
-            {exporting ? t("Đang tạo…", "Generating…") : t("🖨️ Xuất báo cáo", "🖨️ Export report")}
+            {exporting ? t("Đang tạo…", "Generating…") : t("Xuất báo cáo", "Export report")}
           </button>
         </div>
       )}
@@ -174,7 +175,7 @@ export default function Portfolio({
                 </span>
                 {floods && (
                   <span className={`pf-meta fc-line${(floods.get(floodKey(p.lat, p.lon))?.n_events ?? 0) > 0 ? " has" : ""}`}>
-                    🌊 {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
+                    <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
                   </span>
                 )}
                 <span className="pf-meta">
@@ -190,7 +191,7 @@ export default function Portfolio({
               title={openId === p.id ? "Ẩn lịch sử" : "Lịch sử thửa (đã báo gì, đúng/hụt)"}
               style={{ opacity: openId === p.id ? 1 : 0.75 }}
             >
-              📜
+              <ScrollText size={16} strokeWidth={1.9} aria-hidden="true" />
             </button>
             <button
               className="pf-del"
@@ -226,10 +227,10 @@ function buildReportHtml(scan: any, area?: number, signed?: SignedReport | null,
         }</td>
         <td>${
           m.is_real
-            ? "🛰️ Dữ liệu thật"
+            ? "Dữ liệu thật"
             : m.risk_level === "unknown"
-              ? "⏳ Chưa đưa số"
-              : "🧪 Ước lượng vật lý"
+              ? "Chưa đưa số"
+              : "Ước lượng vật lý"
         }</td>
         <td>${esc(m.headline)}</td>
       </tr>`,
@@ -257,22 +258,22 @@ function buildReportHtml(scan: any, area?: number, signed?: SignedReport | null,
   } · lập ${new Date(scan.generated_at).toLocaleString("vi-VN")}</p>
   <div><span class="score">${t.score ?? "—"}</span><span class="sum"><b>TerraScore hạng ${t.grade} — hiểm hoạ 7 ngày tới, không phải lịch sử ngập</b><br>${esc(
     t.summary,
-  )}${flood ? `<br><b>🌊 ${esc(flood)}</b>` : ""}</span></div>
+  )}${flood ? `<br><b><Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> ${esc(flood)}</b>` : ""}</span></div>
   <h3>Cảnh báo cần chú ý (từ dữ liệu thật)</h3>
   <ul>${alerts || "<li>Không có cảnh báo từ dữ liệu thật.</li>"}</ul>
   <h3>Toàn cảnh mọi mũi nhọn</h3>
   <table><thead><tr><th>Module</th><th>Mức</th><th>Nguồn</th><th>Nhận định</th></tr></thead>
   <tbody>${rows}</tbody></table>
   ${signed ? `<div style="margin-top:18px;padding:10px 14px;border:1px solid #cbd;border-radius:6px;background:#f7f9fb;font-size:12px">
-    <b>🔏 Mã xác thực bản in (SHA-256)</b><br>
+    <b><FileLock2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> Mã xác thực bản in (SHA-256)</b><br>
     <span style="font-family:monospace;word-break:break-all">${esc(signed.hash)}</span><br>
     <span>Mã ngắn: <b style="font-family:monospace">${esc(signed.short)}</b> · Ký lúc: ${esc(String(signed.signed_at))}</span><br>
     <span style="color:#567">Bên nhận kiểm bản in không bị sửa: gửi lại đúng các trường (toạ độ, TerraScore, danh sách mức rủi ro theo module, thời điểm) tới <span style="font-family:monospace">POST /api/report/verify</span>. Khớp mã băm = bản gốc.</span>
   </div>` : ""}
   <p class="foot">Nguồn dữ liệu thật: Open-Meteo (dự báo + lịch sử ERA5), GloFAS lưu lượng sông,
   Open-Meteo Marine, NASA POWER, DEM Open-Meteo.
-  🧪 = ước lượng vật lý có tham số giải thích được, chờ hiệu chỉnh bằng số đo thực địa.
-  ⏳ = chưa đưa con số (chờ ảnh Sentinel, hoặc vị trí ngoài phạm vi vùng của mô-đun).
+  "Ước lượng vật lý": có tham số giải thích được, chờ hiệu chỉnh bằng số đo thực địa.
+  "Chưa đưa số": chờ ảnh Sentinel, hoặc vị trí ngoài phạm vi vùng của mô-đun.
   Kết quả kèm sai số, không đảm bảo 100%.</p>
   </body></html>`;
 }

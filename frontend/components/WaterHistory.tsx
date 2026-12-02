@@ -24,7 +24,7 @@ function PressLine({ m }: { m?: PressMatch | null }) {
   const where = rp.via || rp.area;
   return (
     <span className={`wh-press ${m.level}`}>
-      {"📰 "}{m.level === "district"
+      {""}{m.level === "district"
         ? t(`Báo ghi ngập cùng huyện cũ${where ? ` (${where})` : ""}:`, `News reports flooding in the same former district${where ? ` (${where})` : ""}:`)
         : t("Báo chỉ ghi tỉnh ngập, chưa nêu huyện:", "News only reports the province flooding, not the district:")}{" "}
       <a href={rp.url} target="_blank" rel="noopener noreferrer">{rp.publisher} {rp.published}</a>{" — "}{rp.summary}
@@ -392,7 +392,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
             <ul className="wh-points">{r.plain_points.map((x, k) => <li key={k}>{x}</li>)}</ul>
           )}
           {r.press && r.events.length > 0 && !invite && (
-            <p className={`wh-press-sum${r.press.n_district ? " has" : ""}`}>{"📰 "}{r.press.text} <small>{r.press.limits}</small></p>
+            <p className={`wh-press-sum${r.press.n_district ? " has" : ""}`}>{""}{r.press.text} <small>{r.press.limits}</small></p>
           )}
           {/* câu lời thường đã nói "không kết luận được vì nhà cửa/tán cây" thì không lặp lại ô ghi chú cùng ý */}
           {r.urban && r.plain?.level !== "blind" && <p className="wh-surface" role="note"><b>{t("Khu đô thị — radar không thấy được ngập giữa nhà cửa.", "Urban area — radar can't see flooding between buildings.")}</b> {r.urban.note}</p>}

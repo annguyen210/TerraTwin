@@ -1,4 +1,5 @@
 "use client";
+import { TreePine } from "lucide-react";
 
 /**
  * A7 — phát hiện mất tán cây bền vững trên chuỗi NDVI theo tháng (BFAST/CUSUM
@@ -35,7 +36,7 @@ export default function ChangeDetect({ lat, lon }: { lat: number; lon: number })
   if (!d.available) {
     return (
       <div className="pan">
-        <div className="pan-head">🌲 {t("Biến động tán cây (A7)", "Canopy change (A7)")}</div>
+        <div className="pan-head"><TreePine size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Biến động tán cây (A7)", "Canopy change (A7)")}</div>
         <p className="pan-sub">{d.message}</p>
       </div>
     );
@@ -43,7 +44,7 @@ export default function ChangeDetect({ lat, lon }: { lat: number; lon: number })
 
   return (
     <div className="pan">
-      <div className="pan-head">🌲 {t("Biến động tán cây (A7)", "Canopy change (A7)")}</div>
+      <div className="pan-head"><TreePine size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Biến động tán cây (A7)", "Canopy change (A7)")}</div>
       <p className="pan-sub">
         {t("Phân tích", "Analyzed")} <b>{d.n_scenes}</b> {t("tháng có ảnh quang mây", "months with clear imagery")}
         {d.window && <> ({d.window[0]} → {d.window[1]})</>}.

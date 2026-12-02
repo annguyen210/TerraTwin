@@ -1,4 +1,5 @@
 "use client";
+import { Camera, Satellite } from "lucide-react";
 
 /**
  * CHO NGƯỜI TA THẤY MẢNH ĐẤT CỦA HỌ.
@@ -70,12 +71,12 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
   if (defer) {
     return (
       <div className="pv">
-        <div className="pv-head">🛰️ Ảnh thửa đất</div>
+        <div className="pv-head"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> Ảnh thửa đất</div>
         <button className="pv-load" onClick={loadNow} style={{
           width: "100%", padding: "14px", borderRadius: 8, cursor: "pointer",
           border: "1px dashed var(--line, #d7ddd8)", background: "var(--surface-2,#f8faf7)",
           color: "var(--ink, #0f1411)", fontWeight: 600 }}>
-          📷 {t("Bấm để tải ảnh vệ tinh (~0,5 MB)", "Tap to load satellite image (~0.5 MB)")}
+          <Camera size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bấm để tải ảnh vệ tinh (~0,5 MB)", "Tap to load satellite image (~0.5 MB)")}
           <br /><small style={{ fontWeight: 400, color: "var(--muted,#66716a)" }}>
             {t("Đang ở chế độ tiết kiệm dữ liệu — ảnh không tự tải.", "Data-saver on — images don't auto-load.")}
           </small>
@@ -97,7 +98,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
   if (!d.available) {
     return (
       <div className="pv">
-        <div className="pv-head">🛰️ {t("Ảnh thửa đất", "Plot imagery")}</div>
+        <div className="pv-head"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh thửa đất", "Plot imagery")}</div>
         <p className="pv-none">{d.message}</p>
       </div>
     );
@@ -114,7 +115,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
   return (
     <div className="pv">
       <div className="pv-head">
-        🛰️ {t("Thửa đất của bạn, nhìn từ vệ tinh", "Your plot, seen from satellite")}
+        <Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Thửa đất của bạn, nhìn từ vệ tinh", "Your plot, seen from satellite")}
       </div>
 
       <div className="pv-tabs">

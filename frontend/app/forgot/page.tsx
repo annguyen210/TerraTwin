@@ -47,9 +47,9 @@ export default function ForgotPage() {
         </p>
         {smtpDown && (
           <p className="auth-dev" role="alert">
-            {t("⚠️ Máy chủ hiện CHƯA gửi được email. Nút dưới vẫn bấm được nhưng sẽ " +
+            {t("Máy chủ hiện CHƯA gửi được email. Nút dưới vẫn bấm được nhưng sẽ " +
                "không có thư nào tới hộp thư của bạn. Dùng đường liên hệ dự phòng: ",
-               "⚠️ The server currently CANNOT send email. The button below still " +
+               "The server currently CANNOT send email. The button below still " +
                "works but no message will reach your inbox. Use this fallback contact: ")}
             <a href={SUPPORT_URL} target="_blank" rel="noreferrer">{SUPPORT_URL}</a>
           </p>

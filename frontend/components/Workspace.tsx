@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Clock, Handshake, Lock, Package, SlidersHorizontal, Waves } from "lucide-react";
 
 /**
  * Khu làm việc cấp tài khoản — bốn luồng trước đây chỉ có API mà không có UI:
@@ -105,7 +106,7 @@ function TwinsPanel({
         {t("Twin là ảnh chụp ĐẦY ĐỦ của thửa tại một thời điểm — địa hình, khí hậu, cả 18 mô-đun và TerraScore — lưu lại để về sau đối chiếu xem mọi thứ đã đổi thế nào. Khác với “thửa đã lưu” ở cột trái: cái kia chỉ nhớ toạ độ.",
            "A Twin is a FULL snapshot of a plot at one point in time — terrain, climate, all 18 modules and TerraScore — saved so you can later compare how things changed. Different from a “saved plot” in the left column, which only remembers the coordinates.")}
       </p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {coord ? (
         <div className="ws-row">
@@ -135,7 +136,7 @@ function TwinsPanel({
             </p>
             {floods && (
               <p className={`fc-line${(floods.get(floodKey(tw.lat, tw.lon))?.n_events ?? 0) > 0 ? " has" : ""}`}>
-                🌊 {floodLine(floods.get(floodKey(tw.lat, tw.lon)), t)}
+                <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(floods.get(floodKey(tw.lat, tw.lon)), t)}
               </p>
             )}
             <p className="ws-when">{t("Dựng lúc", "Built at")} {when(tw.built_at, lang)}</p>
@@ -190,7 +191,7 @@ function DataPanel({ user }: { user: AuthUser | null }) {
         {t(", hoặc GeoJSON) rồi chấm TerraScore hàng loạt. Hợp tác xã 200 thửa không phải bấm 200 lần.",
            ", or GeoJSON) then score TerraScore in bulk. A co-op with 200 plots doesn't have to click 200 times.")}
       </p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       <label className="ws-file">
         <input
@@ -278,11 +279,11 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
           thay vì hứa "1 chạm cắm là chạy". */}
       <div className="ws-recipes">
         {[
-          ["ntfy", "🔔 ntfy — điện thoại, miễn phí", "🔔 ntfy — phone, free", "ntfy"],
-          ["email", "📧 Email", "📧 Email", "email"],
-          ["zalo", "📱 Zalo OA", "📱 Zalo OA", "webhook"],
-          ["telegram", "✈️ Telegram", "✈️ Telegram", "webhook"],
-          ["webhook", "🔗 Webhook riêng", "🔗 Custom webhook", "webhook"],
+          ["ntfy", "ntfy — điện thoại, miễn phí", "ntfy — phone, free", "ntfy"],
+          ["email", "Email", "Email", "email"],
+          ["zalo", "Zalo OA", "Zalo OA", "webhook"],
+          ["telegram", "Telegram", "Telegram", "webhook"],
+          ["webhook", "Webhook riêng", "Custom webhook", "webhook"],
         ].map(([id, labelVi, labelEn, k]) => {
           // H5 — kênh này máy chủ đã cấu hình chưa (● xanh = gửi được, ○ = chưa).
           const ready = status?.ready?.[id as keyof ChannelStatus["ready"]];
@@ -313,7 +314,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {/* H5 — nói thẳng nếu kênh đang chọn chưa gửi được phía máy chủ, kèm việc cần làm. */}
       {status && recipe && status.ready?.[recipe as keyof ChannelStatus["ready"]] === false && (
         <p className="ws-mini" style={{ color: "var(--clay, #a0522c)" }}>
-          ⚠️ {t("Máy chủ chưa cấu hình kênh này nên tin sẽ KHÔNG gửi được dù bạn thêm.",
+          <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Máy chủ chưa cấu hình kênh này nên tin sẽ KHÔNG gửi được dù bạn thêm.",
                 "The server hasn't configured this channel, so messages will NOT send even if you add it.")}
           {status.note?.[recipe] ? ` ${status.note[recipe]}` : ""}
         </p>
@@ -370,7 +371,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
         </div>
       )}
 
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {msg && <p className="ws-ok">✓ {msg}</p>}
 
       <div className="ws-row">
@@ -406,7 +407,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {rows.map((c) => (
         <div key={c.id} className="ws-item">
           <div>
-            <b>{c.kind === "email" ? "📧" : "🔗"} {c.target}</b>
+            <b>{c.kind === "email" ? "" : ""} {c.target}</b>
             <p>{t("Gửi từ mức", "Sends from")} {c.min_level === "danger" ? t("nguy hiểm", "danger") : t("cảnh báo", "warning")}</p>
             <p className="ws-when">
               {t("Gửi lần cuối", "Last sent")} {when(c.last_sent_at, lang)}
@@ -481,8 +482,8 @@ function ConsentBlock({ user }: { user: AuthUser | null }) {
 
   return (
     <div className="ws-privacy" style={{ marginTop: 16 }}>
-      <h4>🎛️ {t("Đồng ý theo mục đích", "Consent by purpose")}</h4>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      <h4><SlidersHorizontal size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đồng ý theo mục đích", "Consent by purpose")}</h4>
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       <label className="ws-check">
         <input type="checkbox" checked={alerts} disabled={busy}
                onChange={(e) => toggle("consent_alerts", e.target.checked, setAlerts)} />
@@ -534,7 +535,7 @@ function CoopShareBlock({ user }: { user: AuthUser | null }) {
   return (
     <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--line-2, #e8ece8)" }}>
       <p className="ws-hint" style={{ marginBottom: 8 }}>
-        🤝 <b>{t("Hợp tác xã", "Cooperative")}</b> — {t('gõ cùng một mã với các thành viên khác để vào chung nhóm. Người có vai trò coop trong nhóm chỉ xem được thửa của bạn nếu bạn BẬT RIÊNG "chia sẻ với nhóm" bên dưới — đặt mã thôi chưa lộ gì.',
+        <Handshake size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Hợp tác xã", "Cooperative")}</b> — {t('gõ cùng một mã với các thành viên khác để vào chung nhóm. Người có vai trò coop trong nhóm chỉ xem được thửa của bạn nếu bạn BẬT RIÊNG "chia sẻ với nhóm" bên dưới — đặt mã thôi chưa lộ gì.',
               'type the same code as other members to join a shared group. Someone with the coop role in your group can only see your plot if you separately turn ON "share with group" below — just setting the code doesn\'t expose anything.')}
       </p>
       <div className="ws-row">
@@ -546,7 +547,7 @@ function CoopShareBlock({ user }: { user: AuthUser | null }) {
         </label>
         <button onClick={save} disabled={busy}>{t("Lưu", "Save")}</button>
       </div>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {ok && <p className="ws-ok">✓ {t("Đã lưu.", "Saved.")}</p>}
     </div>
   );
@@ -591,8 +592,8 @@ function DataPrivacyBlock() {
 
   return (
     <div className="ws-privacy">
-      <h4>🔒 {t("Dữ liệu & quyền riêng tư", "Data & privacy")}</h4>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      <h4><Lock size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Dữ liệu & quyền riêng tư", "Data & privacy")}</h4>
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       <div className="ws-row">
         <button onClick={download} disabled={busy}>⬇️ {t("Tải toàn bộ dữ liệu của tôi (JSON)", "Download all my data (JSON)")}</button>
       </div>
@@ -602,7 +603,7 @@ function DataPrivacyBlock() {
       {audit.length > 0 && (
         <div style={{ margin: "12px 0 4px" }}>
           <p className="ws-hint" style={{ marginBottom: 6 }}>
-            🕒 <b>{t("Hoạt động tài khoản gần đây", "Recent account activity")}</b> — {t("nếu thấy lần đăng nhập bạn không nhận ra, hãy đổi mật khẩu ngay.",
+            <Clock size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Hoạt động tài khoản gần đây", "Recent account activity")}</b> — {t("nếu thấy lần đăng nhập bạn không nhận ra, hãy đổi mật khẩu ngay.",
                   "if you see a login you don't recognize, change your password right away.")}
           </p>
           <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 12.5 }}>
@@ -624,7 +625,7 @@ function DataPrivacyBlock() {
       {/* N8 — chính sách lưu trữ hiện NGAY tại nơi quyết định xoá, không chỉ ở
           trang /privacy xa xôi mà lúc này không ai còn muốn bấm sang đọc. */}
       <p className="ws-hint" style={{ borderTop: "1px solid var(--line-2, #e8ece8)", paddingTop: 10, marginTop: 6 }}>
-        📦 <b>{t("Chính sách lưu trữ:", "Retention policy:")}</b> {t("dữ liệu thửa/quan sát/cảnh báo được giữ trong lúc tài khoản còn hoạt động. Xoá tài khoản xoá NGAY khỏi ứng dụng; bản sao trong sao lưu mã hoá định kỳ tự hết hạn sau tối đa 7 ngày (sao lưu hằng ngày) hoặc 4 tuần (sao lưu hằng tuần) — xem chi tiết ở",
+        <Package size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Chính sách lưu trữ:", "Retention policy:")}</b> {t("dữ liệu thửa/quan sát/cảnh báo được giữ trong lúc tài khoản còn hoạt động. Xoá tài khoản xoá NGAY khỏi ứng dụng; bản sao trong sao lưu mã hoá định kỳ tự hết hạn sau tối đa 7 ngày (sao lưu hằng ngày) hoặc 4 tuần (sao lưu hằng tuần) — xem chi tiết ở",
               "plot/observation/alert data is kept while the account stays active. Deleting your account removes it from the app IMMEDIATELY; a copy in the encrypted periodic backups auto-expires after at most 7 days (daily backups) or 4 weeks (weekly backups) — see details at the")}{" "}
         <a href="/privacy">{t("trang quyền riêng tư", "privacy page")}</a>.
       </p>
@@ -675,7 +676,7 @@ function KeysPanel({ user }: { user: AuthUser | null }) {
            "A key lets another system call straight into your Twin — this is where TerraTwin stops being just an app and starts being infrastructure. Full docs at")}{" "}
         <code>/docs</code>, {t("SDK Python một tệp trong thư mục", "a single-file Python SDK in the folder")} <code>sdk/</code>.
       </p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       <div className="ws-plan">
         {cat.map((p) => (

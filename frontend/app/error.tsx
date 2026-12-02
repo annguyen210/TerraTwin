@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle } from "lucide-react";
 
 /**
  * P5 — RANH GIỚI LỖI (500). Khi một trang ném lỗi lúc render, Next thay toàn bộ
@@ -31,7 +32,7 @@ export default function Error({ error, reset }: {
       <Link href="/" style={{ fontWeight: 700, fontSize: 18, textDecoration: "none", color: "var(--pine, #1f5137)" }}>
         ◵ TerraTwin
       </Link>
-      <div style={{ fontSize: 52, lineHeight: 1 }}>⚠️</div>
+      <div style={{ lineHeight: 1, color: "var(--warn)" }}><AlertTriangle size={48} strokeWidth={1.6} aria-hidden="true" /></div>
       <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
         {t("Có gì đó trục trặc", "Something went wrong")}
       </h1>

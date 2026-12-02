@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 /**
  * Đ11 — trang quản trị. Trước đây "coop" chỉ là một dòng bình luận trong code,
@@ -44,14 +45,14 @@ function HealthTab() {
     return () => { live = false; };
   }, []);
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!h) return <p className="ws-hint">Đang tải…</p>;
 
   return (
     <div>
       <p>
         Trạng thái: <b style={{ color: h.status === "ok" ? "var(--ok, #3ecb83)" : h.status === "fallback" ? "#7fc0ea" : "var(--warn, #e0a44a)" }}>
-          {h.status === "ok" ? "✅ bình thường" : h.status === "fallback" ? "🔁 dùng nguồn dự phòng — số liệu vẫn thật" : "⚠️ suy giảm"}
+          {h.status === "ok" ? "bình thường" : h.status === "fallback" ? "dùng nguồn dự phòng — số liệu vẫn thật" : "suy giảm"}
         </b>
         {" · "}{h.modules} mô-đun · {h.service}
       </p>
@@ -77,8 +78,8 @@ function HealthTab() {
       <h4 style={{ marginTop: 18 }}>Email</h4>
       <p>
         Gửi email{h.email.transport ? ` (${h.email.transport})` : ""}:{" "}
-        {!h.email.smtp_configured ? "⚠️ CHƯA cấu hình"
-          : h.email.email_verification_works ? "✅ đã cấu hình" : "❌ đã cấu hình nhưng gửi HỎNG"}
+        {!h.email.smtp_configured ? "CHƯA cấu hình"
+          : h.email.email_verification_works ? "đã cấu hình" : "đã cấu hình nhưng gửi HỎNG"}
         {h.email.message && <span className="ws-hint"> — {h.email.message}</span>}
       </p>
 
@@ -126,7 +127,7 @@ function OpsTab() {
     const id = window.setInterval(load, 30_000);               // tự làm mới 30 giây
     return () => { live = false; window.clearInterval(id); };
   }, [mins]);
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!m) return <p className="ws-hint">Đang tải…</p>;
   const up = m.uptime_s >= 3600 ? `${Math.floor(m.uptime_s / 3600)} giờ ${Math.floor((m.uptime_s % 3600) / 60)} phút`
     : `${Math.floor(m.uptime_s / 60)} phút`;
@@ -178,7 +179,7 @@ function FunnelTab() {
     return () => { live = false; };
   }, []);
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!data) return <p className="ws-hint">Đang tải…</p>;
 
   return (
@@ -257,7 +258,7 @@ function PilotTab() {
     } catch (e) { setErr((e as Error).message); }
   }
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!data) return <p className="ws-hint">Đang tải…</p>;
   const ROLE: Record<string, string> = { farmer: "Nông hộ", coop: "Cán bộ HTX", exporter: "Xuất khẩu", buyer: "Người định mua đất",
     broker: "Môi giới", other: "Khác" };
@@ -341,7 +342,7 @@ function UsersTab({ meId }: { meId?: number }) {
         <label className="ws-hint">Thời hạn gói cấp: <select value={months} onChange={(e) => setMonths(Number(e.target.value))}>
           {[1, 3, 6, 12, 0].map((m) => <option key={m} value={m}>{m ? `${m} tháng` : "không hạn"}</option>)}</select></label>
       </div>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {msg && <p className="ws-hint">✓ {msg}</p>}
       {d && <p className="ws-hint">{d.total} tài khoản · {d.pending_requests} yêu cầu nâng cấp đang chờ</p>}
       {d && (
@@ -421,7 +422,7 @@ function UpgradesTab() {
         <label className="ws-hint">Thời hạn khi duyệt: <select value={months} onChange={(e) => setMonths(Number(e.target.value))}>
           {[1, 3, 6, 12, 0].map((m) => <option key={m} value={m}>{m ? `${m} tháng` : "không hạn"}</option>)}</select></label>
       </div>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {list && list.length === 0 && <p className="ws-hint">Không có yêu cầu nào.</p>}
       {list?.map((r) => (
         <div key={r.id} className="adm-note">
@@ -459,7 +460,7 @@ function LabelTab() {
     <div>
       <p className="ws-hint">Kiểm định EUDR v3: hai người ĐỘC LẬP gán nhãn ảnh 2020 ở <Link href="/gan-nhan">/gan-nhan</Link>. Trang này
         chỉ hiện tiến độ và độ đồng thuận — KHÔNG có kết quả máy; chỉ chấm một lần sau khi khoá nhãn.</p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       <h4>Người được gán nhãn (ngoài quản trị viên)</h4>
       <ul>{list.map((l) => <li key={l.email}>{l.email}{" "}
         <button className="ws-link" onClick={() => adminRemoveLabeler(l.email).then(load).catch((e) => setErr(e.message))}>gỡ</button></li>)}
@@ -519,7 +520,7 @@ function GoldTab() {
         Không ô nào tích sẵn: máy gợi ý sẽ làm lệch nhãn, vì bộ tách câu chính là thứ đang được chấm.</p>
       <p className="ws-hint">Làm thẳng trên điện thoại được: đăng nhập trang này trên điện thoại → mở tin trong Zalo/Facebook → giữ ngón tay để chép
         chữ → dán vào ô dưới → tích loại câu → Thêm tin. Tin chỉ có ảnh thì gõ lại phần chữ trong ảnh.</p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {saved && <p className="ws-hint" role="status">✓ Đã lưu tin với nhãn: <b>{saved}</b></p>}
       <textarea rows={4} style={{ width: "100%" }} placeholder="Dán nội dung tin đăng…" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="ws-row" style={{ flexWrap: "wrap", gap: 10 }}>
@@ -578,7 +579,7 @@ function TruthTab() {
     <div>
       <p className="ws-hint">Người dùng trả lời &quot;ruộng có ngập đợt này không&quot; ngay trên lịch sử nước của thửa. Toạ độ làm tròn 0,01°;
         không hiện ai trả lời gì. Dùng làm ca kiểm cho bộ phát hiện đợt nước và lớp mùa lũ v4 — chỉ sau khi đăng ký trước.</p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {w && (
         <>
           <h4>Xác nhận từng đợt nước</h4>
@@ -628,14 +629,14 @@ function BackupTab() {
     return () => { live = false; };
   }, []);
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!data) return <p className="ws-hint">Đang tải…</p>;
 
   const num = (v?: number | null) => (v == null ? "—" : v.toLocaleString("vi-VN"));
   return (
     <div>
       <p style={{ color: data.stale ? "var(--warn, #e0a44a)" : "var(--ok, #3ecb83)" }}>
-        {data.stale ? "⚠️" : "✅"} {data.message}
+        {data.stale ? "" : ""} {data.message}
       </p>
       {data.via === "github-actions" && (
         <>
@@ -684,7 +685,7 @@ function DriftTab() {
     return () => { live = false; };
   }, []);
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!data) return <p className="ws-hint">Đang tải…</p>;
 
   const o = data.overall;
@@ -697,8 +698,8 @@ function DriftTab() {
         ? <p className="ws-hint"><b>Chưa đủ dữ liệu ({scored.toLocaleString("vi-VN")} kết quả chấm).</b> Trôi hiệu năng chỉ đo được khi
             sổ điểm có cảnh báo đã chấm đúng/sai ở CẢ 30 ngày gần đây lẫn 90 ngày trước đó.</p>
         : data.degraded_modules.length
-          ? <p style={{ color: "var(--warn, #e0a44a)" }}>⚠️ Kém đi rõ (CSI tụt quá 10 điểm %): {data.degraded_modules.map((m) => DRIFT_NAME[m] ?? m).join(", ")}</p>
-          : <p style={{ color: "var(--ok, #3ecb83)" }}>✅ Không mô-đun nào kém đi rõ so với 90 ngày trước.</p>}
+          ? <p style={{ color: "var(--warn, #e0a44a)" }}><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> Kém đi rõ (CSI tụt quá 10 điểm %): {data.degraded_modules.map((m) => DRIFT_NAME[m] ?? m).join(", ")}</p>
+          : <p style={{ color: "var(--ok, #3ecb83)" }}><CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> Không mô-đun nào kém đi rõ so với 90 ngày trước.</p>}
       <table className="ws-table">
         <thead><tr><th>Mô-đun</th><th>CSI 30 ngày gần</th><th>CSI 90 ngày trước</th><th>Tụt</th><th>Kết quả chấm (gần / trước)</th><th>Trạng thái</th></tr></thead>
         <tbody>
@@ -708,7 +709,7 @@ function DriftTab() {
               <td>{pct(d.csi_recent_pct)}</td><td>{pct(d.csi_prior_pct)}</td>
               <td>{d.csi_drop_pct == null ? "—" : `${d.csi_drop_pct.toLocaleString("vi-VN")} điểm %`}</td>
               <td>{d.recent_scored} / {d.prior_scored}</td>
-              <td>{!d.enough ? `Chưa đủ dữ liệu (${d.recent_scored + d.prior_scored} kết quả chấm)` : d.degraded ? "⚠️ Kém đi" : "Ổn"}</td>
+              <td>{!d.enough ? `Chưa đủ dữ liệu (${d.recent_scored + d.prior_scored} kết quả chấm)` : d.degraded ? "Kém đi" : "Ổn"}</td>
             </tr>
           ))}
         </tbody>
@@ -753,7 +754,7 @@ function CoopTab({ user }: { user: AuthUser }) {
         </label>
         <button onClick={save} disabled={busy}>Lưu</button>
       </div>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {data && (
         <>
@@ -860,7 +861,7 @@ export default function AdminPage() {
         )}
         {user && (
           <p className="adm-who">{t("Đang đăng nhập", "Signed in as")}: <b>{user.email}</b> · {t("vai trò", "role")}: <b>{user.role ?? "user"}</b>
-            {user.totp_enabled ? " · 🔐 " + t("hai lớp: bật", "2FA: on") : " · " + t("hai lớp: chưa bật", "2FA: off")}</p>
+            {user.totp_enabled ? " · " + t("hai lớp: bật", "2FA: on") : " · " + t("hai lớp: chưa bật", "2FA: off")}</p>
         )}
         {user && !isAdmin && !isCoop && (
           // Quét 23/11/2026 (P2): câu cũ lộ tên biến môi trường + nơi cấu hình trên Render cho MỌI tài khoản thường. Hướng

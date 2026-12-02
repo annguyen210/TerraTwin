@@ -52,7 +52,7 @@ const REPO = "https://github.com/annguyen210/TerraTwin";
 function AnchorLine({ a, t }: { a: DossierAnchor; t: (vi: string, en: string) => string }) {
   if (a.status === "confirmed") return (
     <div className="dos-anchor ok">
-      <b>{t("⚓ Đã neo vào Bitcoin", "⚓ Anchored in Bitcoin")}</b>
+      <b>{t("Đã neo vào Bitcoin", "Anchored in Bitcoin")}</b>
       <p>{t(`Hồ sơ nằm trong gốc cây ${a.tree_size} hồ sơ, ghi vào khối Bitcoin #${a.bitcoin_height} lúc ${a.bitcoin_time ? fmtTime(a.bitcoin_time) : "—"}. Từ thời điểm đó không ai — kể cả TerraTwin — lùi ngày hồ sơ này được.`,
              `This dossier is inside the root of a ${a.tree_size}-dossier tree recorded in Bitcoin block #${a.bitcoin_height} at ${a.bitcoin_time ? fmtTime(a.bitcoin_time) : "—"}. From then on nobody — TerraTwin included — can backdate it.`)}</p>
       <p className="dos-src">{a.sth_url && <a href={a.sth_url} target="_blank" rel="noreferrer">{t("tệp đầu cây", "tree-head file")}</a>}
@@ -62,7 +62,7 @@ function AnchorLine({ a, t }: { a: DossierAnchor; t: (vi: string, en: string) =>
   );
   if (a.status === "pending") return (
     <div className="dos-anchor wait">
-      <b>{t("⏳ Đang neo vào Bitcoin", "⏳ Anchoring in Bitcoin")}</b>
+      <b>{t("Đang neo vào Bitcoin", "Anchoring in Bitcoin")}</b>
       <p>{t(`Gốc cây ${a.tree_size} hồ sơ (có chứa hồ sơ này) đã gửi lên OpenTimestamps${a.submitted_at ? " lúc " + fmtTime(a.submitted_at) : ""}; chờ Bitcoin xác nhận, thường vài giờ.`,
              `The root of the ${a.tree_size}-dossier tree (which contains this dossier) was sent to OpenTimestamps${a.submitted_at ? " at " + fmtTime(a.submitted_at) : ""}; awaiting Bitcoin confirmation, usually a few hours.`)}</p>
     </div>

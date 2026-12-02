@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Hourglass } from "lucide-react";
 
 /**
  * Trang trạng thái 26 luồng + trạng thái ảnh vệ tinh.
@@ -34,7 +35,7 @@ export default function Roadmap() {
     getSatellite().then(setSat).catch(() => setSat(null));
   }, []);
 
-  if (err) return <p className="ws-err">⚠️ {err}</p>;
+  if (err) return <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>;
   if (!d) return <p className="ws-hint">{t("Đang tải…", "Loading…")}</p>;
 
   const tiers = ["signature", "core", "upgrade"] as const;
@@ -58,8 +59,8 @@ export default function Roadmap() {
 
       {sat && (
         <div className={`rm-sat ${sat.configured ? "on" : "off"}`}>
-          <b>{sat.configured ? t("🛰️ Ảnh vệ tinh đã nối", "🛰️ Satellite imagery connected")
-                             : t("🛰️ Chưa nối ảnh vệ tinh", "🛰️ Satellite imagery not connected")}</b>
+          <b>{sat.configured ? t("Ảnh vệ tinh đã nối", "Satellite imagery connected")
+                             : t("Chưa nối ảnh vệ tinh", "Satellite imagery not connected")}</b>
           <p>{sat.message}</p>
           {!sat.configured && (
             <p className="ws-note">
@@ -120,7 +121,7 @@ export default function Roadmap() {
                 </div>
                 <p className="rm-note">{f.note}</p>
                 {f.awaiting_note && (
-                  <p className="rm-wait">⏳ {f.awaiting_note}</p>
+                  <p className="rm-wait"><Hourglass size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {f.awaiting_note}</p>
                 )}
               </div>
             ))}

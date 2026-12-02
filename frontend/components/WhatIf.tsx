@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, TrendingUp } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import {
@@ -57,7 +58,7 @@ export default function WhatIf({
 
   return (
     <div className="whatif">
-      <div className="wi-head">🔮 {t("Kịch bản song song — điều gì xảy ra NẾU…?", "Parallel scenarios — what happens IF…?")}</div>
+      <div className="wi-head"><TrendingUp size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Kịch bản song song — điều gì xảy ra NẾU…?", "Parallel scenarios — what happens IF…?")}</div>
       {loading && <p className="hint">{t("Đang mô phỏng các tương lai…", "Simulating futures…")}</p>}
       {data && (
         <>
@@ -94,7 +95,7 @@ export default function WhatIf({
                   </div>
                   {s.first_danger_date && (
                     <div className="wi-sc-danger">
-                      ⚠️ {t("Vượt ngưỡng nguy hiểm từ", "Crosses the danger threshold from")} {s.first_danger_date.slice(5)}
+                      <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Vượt ngưỡng nguy hiểm từ", "Crosses the danger threshold from")} {s.first_danger_date.slice(5)}
                     </div>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import { MapPin, Mountain, Waves } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
 import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
@@ -465,15 +466,15 @@ export default function MapView({
       {/* BẢN SAO SỐ 3D (nâng cấp 24/11/2026) */}
       <div className="twin-sim" role="group" aria-label={t("Bản sao số 3D", "3D digital twin")}>
         <button type="button" className={is3d ? "on" : ""} aria-pressed={is3d} onClick={() => setIs3d((v) => !v)}>
-          🏔️ {t("Địa hình 3D", "3D terrain")}
+          <Mountain size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Địa hình 3D", "3D terrain")}
         </button>
         <button type="button" className={level != null ? "on" : ""} aria-pressed={level != null}
                 onClick={() => setLevel((v) => (v == null ? 2 : null))}>
-          🌊 {t("Mô phỏng nước dâng", "Water-rise simulation")}
+          <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Mô phỏng nước dâng", "Water-rise simulation")}
         </button>
         {plot && (
           <button type="button" className={hg?.found ? "on" : ""} onClick={findHigh} disabled={hgBusy}>
-            ⛰️ {hgBusy ? t("Đang tìm…", "Searching…") : t("Chỗ cao gần nhất", "Nearest high ground")}
+            <Mountain size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {hgBusy ? t("Đang tìm…", "Searching…") : t("Chỗ cao gần nhất", "Nearest high ground")}
           </button>
         )}
         {hg && (
@@ -507,7 +508,7 @@ export default function MapView({
                 `${count} point(s)${count >= 3 ? " · field area created" : ""}`)}
         </span>
         <button className="db-primary" onClick={analyzeCenter}>
-          📍 {t("Phân tích đúng thửa ở giữa", "Analyze the plot at center")}
+          <MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Phân tích đúng thửa ở giữa", "Analyze the plot at center")}
         </button>
         {/* A8 — TẠM ẨN. watershed_from_seed() luôn lan tới đúng trần an toàn
             MAX_AREA_PX_RATIO bất kể kích cỡ khung (đo thật: 500m→85.0ha,
@@ -522,7 +523,7 @@ export default function MapView({
           <button onClick={autoDraw} disabled={autoDrawing}>
             {autoDrawing
               ? t("Đang tự vẽ ranh…", "Auto-drawing boundary…")
-              : `🪄 ${t("Tự vẽ ranh thửa", "Auto-draw plot boundary")}`}
+              : `${t("Tự vẽ ranh thửa", "Auto-draw plot boundary")}`}
           </button>
         )}
         {count > 0 && (

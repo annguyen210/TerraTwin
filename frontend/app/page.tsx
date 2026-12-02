@@ -1,4 +1,5 @@
 "use client";
+import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -75,14 +76,14 @@ const BasemapInfo = dynamic(() => import("@/components/BasemapInfo"));
 // hết ra: mỗi cái tốn từ vài giây tới hai phút để chạy, mở tất cả cùng lúc vừa
 // chậm vừa đốt hạn mức của các nguồn dữ liệu miễn phí.
 const DEEP = [
-  { id: "playback", icon: "🎬", label: "Diễn tiến", flow: "C02+C06 trên bản đồ" },
-  { id: "timelapse", icon: "⏳", label: "Tua 10 năm", flow: "C04 Time-Lapse" },
-  { id: "genome", icon: "🧬", label: "Vùng giống", flow: "S04 Twin Genome" },
-  { id: "design", icon: "🎨", label: "Trồng gì", flow: "U03 Design Studio" },
-  { id: "knowledge", icon: "🤝", label: "Kinh nghiệm", flow: "U02 Marketplace" },
-  { id: "mrv", icon: "🌲", label: "Carbon", flow: "C07 MRV" },
-  { id: "provenance", icon: "📜", label: "Truy xuất", flow: "SUP-12 Chuỗi cung ứng" },
-  { id: "model", icon: "🧠", label: "Mô hình", flow: "S09 Model đã huấn luyện" },
+  { id: "playback", icon: Clapperboard, label: "Diễn tiến", flow: "C02+C06 trên bản đồ" },
+  { id: "timelapse", icon: Hourglass, label: "Tua 10 năm", flow: "C04 Time-Lapse" },
+  { id: "genome", icon: Dna, label: "Vùng giống", flow: "S04 Twin Genome" },
+  { id: "design", icon: Palette, label: "Trồng gì", flow: "U03 Design Studio" },
+  { id: "knowledge", icon: Handshake, label: "Kinh nghiệm", flow: "U02 Marketplace" },
+  { id: "mrv", icon: TreePine, label: "Carbon", flow: "C07 MRV" },
+  { id: "provenance", icon: ScrollText, label: "Truy xuất", flow: "SUP-12 Chuỗi cung ứng" },
+  { id: "model", icon: Brain, label: "Mô hình", flow: "S09 Model đã huấn luyện" },
 ] as const;
 
 // Nhóm theo THỨ NGƯỜI DÙNG ĐANG LO, không theo loại cảm biến.
@@ -367,7 +368,7 @@ export default function Home() {
                   else if (++tries < 20) window.setTimeout(seek, 200);
                 };
                 window.setTimeout(seek, 200);
-              }}>💾 {t("Lưu thửa", "Save plot")}</button>
+              }}><Save size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Lưu thửa", "Save plot")}</button>
               <button className="bat-btn ghost pw-ws-btn" onClick={() => setWorkspace(true)}>{t("Khu làm việc", "Workspace")}</button>
             </div>
             <small className="pw-tip">{t("Bấm vào bản đồ để đổi thửa, hoặc vẽ một vùng.", "Click the map to change plot, or draw an area.")}</small>
@@ -465,7 +466,7 @@ export default function Home() {
                       <div className="deep-tabs">
                         {DEEP.map((d) => (
                           <button key={d.id} className={deep === d.id ? "on" : ""} onClick={() => setDeep(deep === d.id ? "none" : d.id)} title={d.flow}>
-                            {d.icon} {d.label}
+                            <d.icon size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {d.label}
                           </button>
                         ))}
                       </div>

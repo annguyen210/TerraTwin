@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import "./design-system.css";   // hệ thiết kế v7 (2/12/2026): biến màu A/B, thang chữ, bo góc, phông — nạp NGAY sau globals
 import "./ui-refresh.css";      // kiểu mới từ 29/11/2026 — KHÔNG thêm vào globals.css
 import "./theme-light.css";
+
+// Phông thương hiệu, tự host lúc build (không gọi Google khi người dùng mở trang). Có bộ chữ tiếng Việt.
+const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 import RegisterSW from "@/components/RegisterSW";
 import WakeBanner from "@/components/WakeBanner";
 import { LangProvider } from "@/lib/i18n";
@@ -67,10 +73,11 @@ export default function RootLayout({
 }) {
   return (
     // suppressHydrationWarning: data-theme do đoạn script dưới đặt TRƯỚC khi React nhận trang (giao diện sáng, 30/11/2026).
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <head>
         {/* Đặt giao diện đã chọn trước khi vẽ — không nháy tối→sáng khi tải lại. CSP cho phép script nội tuyến. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('tt-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
+        {/* 2/12/2026: chưa chọn thì THEO MÁY (sáng = hướng A, tối = hướng B); đã bấm ☀/🌙 thì theo lựa chọn đã lưu. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tt-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
       </head>
       <body>
         <LangProvider>

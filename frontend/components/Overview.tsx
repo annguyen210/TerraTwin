@@ -1,4 +1,5 @@
 "use client";
+import DataMark from "@/components/DataMark";
 
 import { useState } from "react";
 import { scanAll, type ScanResult, type ScanModule } from "@/lib/api";
@@ -52,7 +53,7 @@ export default function Overview({
   return (
     <div className="overview">
       <button className="scan-btn" onClick={run} disabled={loading}>
-        {loading ? t("Đang quét…", "Scanning…") : t("🛰️ Quét toàn cảnh thửa đất", "🛰️ Full scan of this plot")}
+        {loading ? t("Đang quét…", "Scanning…") : t("Quét toàn cảnh thửa đất", "Full scan of this plot")}
       </button>
       {err && <p className="err">{err}</p>}
 
@@ -61,9 +62,9 @@ export default function Overview({
           <div className="ov-alerts">
             <div className="ov-alerts-head">
               {data.alerts.length > 0
-                ? t(`⚠️ ${data.alerts.length} cảnh báo (dữ liệu thật) cần chú ý`,
-                    `⚠️ ${data.alerts.length} alert(s) (real data) to note`)
-                : t("✅ Không có cảnh báo từ dữ liệu thật", "✅ No alerts from real data")}
+                ? t(`${data.alerts.length} cảnh báo (dữ liệu thật) cần chú ý`,
+                    `${data.alerts.length} alert(s) (real data) to note`)
+                : t("Không có cảnh báo từ dữ liệu thật", "No alerts from real data")}
             </div>
             {data.alerts.map((m) => (
               <div
@@ -88,8 +89,8 @@ export default function Overview({
           </div>
 
           <div className="ov-grid-head">
-            {t("🛰️ dữ liệu thật · 🧪 ước lượng vật lý · ⏳ chưa đưa số (chờ ảnh Sentinel / ngoài phạm vi vùng)",
-               "🛰️ real data · 🧪 physical estimate · ⏳ no number yet (awaiting Sentinel / out of region)")}
+            <DataMark kind="real" label /> · <DataMark kind="est" label /> · <DataMark kind="wait" label />
+            {t(" (chờ ảnh Sentinel / ngoài phạm vi vùng)", " (awaiting Sentinel / out of region)")}
           </div>
           <div className="ov-grid">
             {data.modules.map((m) => (
@@ -112,7 +113,7 @@ export default function Overview({
                   {t(levelOf(m.risk_level, m.threat).vi, levelOf(m.risk_level, m.threat).en)}
                 </span>
                 <span className="ov-tile-src">
-                  {m.is_real ? "🛰️" : m.risk_level === "unknown" ? "⏳" : "🧪"}
+                  <DataMark kind={m.is_real ? "real" : m.risk_level === "unknown" ? "wait" : "est"} />
                 </span>
               </button>
             ))}

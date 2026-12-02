@@ -7,7 +7,7 @@
  * Tự chạy khi mở thửa; vùng mới lần đầu ~15–30 s, mỗi vùng chỉ tính một lần.
  */
 import { useEffect, useRef, useState } from "react";
-import { ThermometerSun } from "lucide-react";
+import { ThermometerSun, Waves } from "lucide-react";
 import { climate2050, type Climate2050 as C } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { publishFact } from "@/lib/plotFacts";
@@ -93,7 +93,7 @@ export default function Climate2050({ lat, lon }: { lat: number; lon: number }) 
               </tbody>
             </table>
           </div>
-          {r.sea_level && <p className="cl50-sea">🌊 {r.sea_level.text}</p>}
+          {r.sea_level && <p className="cl50-sea"><Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {r.sea_level.text}</p>}
           <details className="cl50-why">
             <summary>{t("Đọc số này thế nào — và giới hạn", "How to read this — and its limits")}</summary>
             <ul>{(r.caveats ?? []).map((c) => <li key={c}>{c}</li>)}</ul>

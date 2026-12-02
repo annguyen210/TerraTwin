@@ -1,4 +1,5 @@
 "use client";
+import { Mic } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
 import { runAsk, type AskResult } from "@/lib/api";
@@ -92,7 +93,7 @@ export default function FieldMode({
 
   return (
     <div className="field">
-      <div className="fm-head">🎤 {t("Chế độ ngoài đồng — hỏi bằng lời", "Field mode — ask out loud")}</div>
+      <div className="fm-head"><Mic size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Chế độ ngoài đồng — hỏi bằng lời", "Field mode — ask out loud")}</div>
 
       <div className="fm-row">
         <button
@@ -101,7 +102,7 @@ export default function FieldMode({
           disabled={!supported || busy}
           title={supported ? t("Bấm rồi nói", "Tap and speak") : t("Trình duyệt không hỗ trợ giọng nói", "This browser doesn't support voice input")}
         >
-          {listening ? "⏹" : "🎤"}
+          {listening ? "" : ""}
         </button>
         <input
           value={text}

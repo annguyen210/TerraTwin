@@ -1,4 +1,5 @@
 "use client";
+import { Link2, CheckCircle2 } from "lucide-react";
 
 /**
  * MỘT CHẠM — trang công khai mở từ link trong tin cảnh báo (Zalo/email).
@@ -91,7 +92,7 @@ export default function TapPage() {
 
         {err && !loading && (
           <div className="tap-err">
-            <div className="tap-emoji">🔗</div>
+            <div className="tap-emoji"><Link2 size={44} strokeWidth={1.6} aria-hidden="true" /></div>
             <p>{err}</p>
             <a className="tap-home" href="/">Mở TerraTwin</a>
           </div>
@@ -101,7 +102,7 @@ export default function TapPage() {
           <>
             {done ? (
               <div className="tap-thanks">
-                <div className="tap-emoji">✅</div>
+                <div className="tap-emoji" style={{ color: "var(--ok)" }}><CheckCircle2 size={44} strokeWidth={1.6} aria-hidden="true" /></div>
                 <p className="tap-thanks-msg">{done}</p>
                 {/* M5 — cho người đóng góp thấy đóng góp có ích: quan sát thứ mấy,
                     còn mấy lần nữa là chỉnh được ngưỡng cho cả vùng. */}
@@ -111,7 +112,7 @@ export default function TapPage() {
                     background: "var(--pine-soft, #dfede5)", color: "var(--pine, #1f5137)",
                     fontSize: 13.5, fontWeight: 600,
                   }}>
-                    {contrib.enough ? "🌾 " : "🌱 "}{contrib.message}
+                    {contrib.enough ? "" : ""}{contrib.message}
                     {!contrib.enough && (
                       <div style={{
                         marginTop: 6, height: 6, borderRadius: 99,

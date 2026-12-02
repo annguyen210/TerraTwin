@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Lock, Ruler, SatelliteDish, TreePine, TrendingDown } from "lucide-react";
 
 /**
  * C07 — Báo cáo MRV carbon/ESG.
@@ -44,7 +45,7 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
 
   return (
     <div className="pan">
-      <div className="pan-head">🌲 {t("Báo cáo carbon / ESG (MRV)", "Carbon / ESG report (MRV)")}</div>
+      <div className="pan-head"><TreePine size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Báo cáo carbon / ESG (MRV)", "Carbon / ESG report (MRV)")}</div>
 
       <div className="mrv-form">
         <input
@@ -64,16 +65,16 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
         </button>
       </div>
 
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
-      {r && !r.available && <p className="pan-err">⚠️ {r.message}</p>}
+      {r && !r.available && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {r.message}</p>}
 
       {r?.available && (
         <>
           <p className="pan-line" style={r.is_forest === false ? { fontWeight: 600 } : undefined}>{r.headline}</p>
 
           <div className="mrv-block measured">
-            <div className="mrv-b-h">📡 {t("Đo được từ vệ tinh", "Measured from satellite")}</div>
+            <div className="mrv-b-h"><SatelliteDish size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đo được từ vệ tinh", "Measured from satellite")}</div>
             <div className="mrv-kv"><span>{t("Diện tích xét", "Area assessed")}</span><b>{num(m, "aoi_ha")} ha</b></div>
             <div className="mrv-kv"><span>{t("Che phủ tán", "Canopy cover")}</span><b>{num(m, "canopy_pct")}%</b></div>
             <div className="mrv-kv"><span>{t("Diện tích có rừng", "Forested area")}</span><b>{num(m, "forest_ha")} ha</b></div>
@@ -82,7 +83,7 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
           </div>
 
           <div className="mrv-block estimated">
-            <div className="mrv-b-h">📐 {t("Ước lượng bằng hệ số — không phải số đo", "Estimated via factors — not a direct measurement")}</div>
+            <div className="mrv-b-h"><Ruler size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ước lượng bằng hệ số — không phải số đo", "Estimated via factors — not a direct measurement")}</div>
             <div className="mrv-tier">{num(e, "tier_label")}</div>
             <div className="mrv-kv">
               <span>{t("Trữ lượng", "Stock")}</span>
@@ -97,7 +98,7 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
 
           {ch && (
             <div className="mrv-block change">
-              <div className="mrv-b-h">📉 {t("So với cùng kỳ năm trước", "Compared to the same period last year")}</div>
+              <div className="mrv-b-h"><TrendingDown size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("So với cùng kỳ năm trước", "Compared to the same period last year")}</div>
               <div className="mrv-kv">
                 <span>{t("Che phủ", "Cover")}</span>
                 <b>{String(ch.previous_canopy_pct)}% → {String(ch.current_canopy_pct)}%</b>
@@ -111,7 +112,7 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
 
           <div className="mrv-warn">
             {r.limitations?.map((l, i) => (
-              <p key={i}>{i === 0 ? "⚠️ " : "· "}{l}</p>
+              <p key={i}>{i === 0 ? "" : "· "}{l}</p>
             ))}
           </div>
 
@@ -129,7 +130,7 @@ export default function Mrv({ lat, lon }: { lat: number; lon: number }) {
 
           {r.integrity && (
             <div className="mrv-hash">
-              <b>🔒 {t(`Mã toàn vẹn ${String(r.integrity.algorithm)}`, `Integrity hash ${String(r.integrity.algorithm)}`)}</b>
+              <b><Lock size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`Mã toàn vẹn ${String(r.integrity.algorithm)}`, `Integrity hash ${String(r.integrity.algorithm)}`)}</b>
               <code>{String(r.integrity.hash)}</code>
               <p>{String(r.integrity.note)}</p>
               <p className="ws-note">{String(r.integrity.not_a_signature)}</p>

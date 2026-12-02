@@ -1,4 +1,5 @@
 "use client";
+import { Bot, Satellite, Search, Wheat, Wrench } from "lucide-react";
 
 /**
  * TRỢ LÝ RAG CÓ DẪN NGUỒN.
@@ -100,7 +101,7 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
 
   return (
     <div className="copilot">
-      <div className="chead">🤖 {t("Hỏi trợ lý về vị trí này", "Ask the assistant about this location")}</div>
+      <div className="chead"><Bot size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Hỏi trợ lý về vị trí này", "Ask the assistant about this location")}</div>
 
       {!ans && (
         <div className="csuggest">
@@ -121,7 +122,7 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
           <button type="button" className={`cmic${listening ? " on" : ""}`} onClick={talk} disabled={loading}
                   aria-label={listening ? t("Dừng nghe", "Stop listening") : t("Hỏi bằng giọng nói", "Ask by voice")}
                   title={listening ? t("Đang nghe… bấm để dừng", "Listening… click to stop") : t("Hỏi bằng giọng nói", "Ask by voice")}>
-            {listening ? "⏺" : "🎤"}
+            {listening ? "⏺" : ""}
           </button>
         )}
         <button onClick={() => ask()} disabled={loading}>
@@ -135,14 +136,14 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
           {canRead && (
             <button type="button" className={`cread${reading ? " on" : ""}`} onClick={() => readAloud(ans.answer)}
                     aria-label={reading ? t("Dừng đọc", "Stop reading") : t("Đọc to câu trả lời", "Read the answer aloud")}>
-              {reading ? t("⏹ Dừng đọc", "⏹ Stop") : t("🔊 Đọc to", "🔊 Read aloud")}
+              {reading ? t("Dừng đọc", "Stop") : t("Đọc to", "Read aloud")}
             </button>
           )}
 
           {/* NGUỒN DẪN — làm cái grounding hiện lên */}
           <div className="csrc">
             <span className="csrc-cap">
-              🔎 {t("Dựa trên", "Based on")}
+              <Search size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Dựa trên", "Based on")}
               <span className={`cbadge ${ans.llm ? "llm" : "rule"}`}>
                 {ans.llm ? t("diễn đạt bằng AI · số liệu đo được", "AI-phrased · measured data")
                          : t("trả lời thẳng từ số đo (không qua AI)", "answered directly from measurements (no AI)")}
@@ -152,7 +153,7 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
             {ans.used_modules.length > 0 && (
               <div className="csrc-mods">
                 {ans.used_modules.map((m) => (
-                  <span key={m} className="csrc-chip">🛰️ {MOD_NAME[m] ? t(MOD_NAME[m][0], MOD_NAME[m][1]) : m}</span>
+                  <span key={m} className="csrc-chip"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {MOD_NAME[m] ? t(MOD_NAME[m][0], MOD_NAME[m][1]) : m}</span>
                 ))}
               </div>
             )}
@@ -160,7 +161,7 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
             {/* Công cụ trợ lý TỰ gọi thêm (nâng cấp 25/11/2026) — để thấy nó đã tra gì, không chỉ đọc dữ kiện có sẵn. */}
             {(ans.tools?.length ?? 0) > 0 && (
               <div className="csrc-mods csrc-tools">
-                <span className="csrc-sub">🧰 {t("Trợ lý đã tự tra thêm:", "The assistant also looked up:")}</span>
+                <span className="csrc-sub"><Wrench size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Trợ lý đã tự tra thêm:", "The assistant also looked up:")}</span>
                 {ans.tools!.map((x, i) => (
                   <span key={`${x.tool}-${i}`} className={`csrc-chip${x.ok ? "" : " off"}`}
                         title={x.ms != null ? `${x.ms} ms` : undefined}>
@@ -174,7 +175,7 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
 
             {cites.length > 0 && (
               <div className="csrc-cites">
-                <span className="csrc-sub">🌾 {t("Kinh nghiệm vùng cùng “gen đất” (không phải số đo):", "Experience from same-“soil-genome” regions (not measurements):")}</span>
+                <span className="csrc-sub"><Wheat size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Kinh nghiệm vùng cùng “gen đất” (không phải số đo):", "Experience from same-“soil-genome” regions (not measurements):")}</span>
                 {cites.map((c) => (
                   <div key={c.id} className="csrc-cite">
                     <b>{c.title}</b>

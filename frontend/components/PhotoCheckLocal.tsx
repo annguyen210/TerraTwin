@@ -67,7 +67,7 @@ export default function PhotoCheckLocal() {
           </button>
         )}
         <label className="bat-btn">
-          {busy === "run" ? t("Đang phân tích…", "Analysing…") : t("📷 Chụp / chọn ảnh", "📷 Take / choose photo")}
+          {busy === "run" ? t("Đang phân tích…", "Analysing…") : t("Chụp / chọn ảnh", "Take / choose photo")}
           <input type="file" accept="image/*" capture="environment" hidden disabled={!!busy}
                  onChange={(e) => { const f = e.target.files?.[0]; if (f) run(f); e.target.value = ""; }} />
         </label>

@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Map as MapIcon } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import { runHeatmap, WHATIF_MODULES, type HeatmapResult } from "@/lib/api";
@@ -55,7 +56,7 @@ export default function Heatmap({
 
   return (
     <div className="heat">
-      <div className="heat-head">🗺️ {t("Bản đồ nhiệt rủi ro quanh thửa", "Risk heatmap around this plot")}</div>
+      <div className="heat-head"><MapIcon size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bản đồ nhiệt rủi ro quanh thửa", "Risk heatmap around this plot")}</div>
 
       <div className="heat-controls">
         <label>
@@ -115,7 +116,7 @@ export default function Heatmap({
           </div>
           {!data.calibrated && (
             <p className="heat-warn">
-              ⚠️ {t("Chưa hiệu chuẩn được theo khí hậu vùng — con số có thể báo động nhiều hơn thực tế.",
+              <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Chưa hiệu chuẩn được theo khí hậu vùng — con số có thể báo động nhiều hơn thực tế.",
                     "Not yet calibrated to regional climate — numbers may over-alarm compared to reality.")}
             </p>
           )}

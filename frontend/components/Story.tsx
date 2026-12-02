@@ -1,4 +1,5 @@
 "use client";
+import { Satellite, Target } from "lucide-react";
 
 /**
  * Chế độ "Câu chuyện" — 90 giây cho người mở lần đầu / ban giám khảo.
@@ -104,7 +105,7 @@ export default function Story({ onClose, onExplore }: {
           {step === 0 && img?.available && (
             <div className="story-imgwrap">
               <img className="story-img" src={img.now.true_color} alt={`Ảnh vệ tinh Huế ${img.now.date}`} />
-              <span className="story-tag">🛰️ {t("Ảnh thật", "Real image")} {img.now.date} · {t("mây", "cloud")} {img.now.cloud_scene_pct}%</span>
+              <span className="story-tag"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh thật", "Real image")} {img.now.date} · {t("mây", "cloud")} {img.now.cloud_scene_pct}%</span>
             </div>
           )}
           {step === 0 && img && !img.available && (
@@ -141,12 +142,12 @@ export default function Story({ onClose, onExplore }: {
             }}>
               {sc.enough ? (
                 <p className="story-note" style={{ margin: 0 }}>
-                  🎯 <b>{t("Sổ điểm tự chấm toàn hệ thống", "System-wide self-scorecard")}</b> {t("(90 ngày, không chỉ ví dụ này): bắt được", "(90 days, not just this example): caught")} <b>{sc.pod_pct}%</b> {t("số đợt thật · báo bừa", "of real events · false alarms")}{" "}
+                  <Target size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Sổ điểm tự chấm toàn hệ thống", "System-wide self-scorecard")}</b> {t("(90 ngày, không chỉ ví dụ này): bắt được", "(90 days, not just this example): caught")} <b>{sc.pod_pct}%</b> {t("số đợt thật · báo bừa", "of real events · false alarms")}{" "}
                   <b>{sc.far_pct}%</b>. {t("Phần mềm tự chấm về chính mình, không sửa được từ giao diện.", "The software scores itself and can't be edited from the UI.")}
                 </p>
               ) : (
                 <p className="story-note" style={{ margin: 0 }}>
-                  🎯 <b>{t("Sổ điểm tự chấm toàn hệ thống:", "System-wide self-scorecard:")}</b> {t("chưa đủ cảnh báo thật để công bố tỉ lệ — nên backtest trên thảm họa lịch sử THẬT (ở trên) là bằng chứng hiện có. Con số sẽ tự hiện khi cảnh báo thật đầu tiên đủ tuổi để chấm.", "not enough real alerts to publish rates yet — so the backtest on a REAL historical disaster (above) is the evidence for now. Numbers appear once the first real alerts are old enough to score.")} <b>{t("Không bịa số để trông đẹp.", "No fabricated numbers to look good.")}</b>
+                  <Target size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Sổ điểm tự chấm toàn hệ thống:", "System-wide self-scorecard:")}</b> {t("chưa đủ cảnh báo thật để công bố tỉ lệ — nên backtest trên thảm họa lịch sử THẬT (ở trên) là bằng chứng hiện có. Con số sẽ tự hiện khi cảnh báo thật đầu tiên đủ tuổi để chấm.", "not enough real alerts to publish rates yet — so the backtest on a REAL historical disaster (above) is the evidence for now. Numbers appear once the first real alerts are old enough to score.")} <b>{t("Không bịa số để trông đẹp.", "No fabricated numbers to look good.")}</b>
                 </p>
               )}
             </div>

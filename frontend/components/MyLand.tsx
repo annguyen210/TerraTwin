@@ -39,7 +39,7 @@ import PlotJournal from "@/components/PlotJournal";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { floodKey, floodLine, useFloodSummaries } from "@/components/FloodCount";
-import { Bell, CircleCheck, Inbox, ScrollText, ShieldCheck, Sprout, Sun, TriangleAlert } from "lucide-react";
+import { Bell, CircleCheck, Inbox, ScrollText, ShieldCheck, Sprout, Sun, TriangleAlert, Waves } from "lucide-react";
 
 const GRADE_COLOR: Record<string, string> = {
   A: "#2E9E67", B: "#3aa0a0", C: "#B07A2E", D: "#C2412E",
@@ -415,7 +415,7 @@ export default function MyLand({
                   </span>
                   {floods && (
                     <span className={`ml-plot-meta fc-line${(floods.get(floodKey(p.lat, p.lon))?.n_events ?? 0) > 0 ? " has" : ""}`}>
-                      🌊 {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
+                      <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
                     </span>
                   )}
                   <span className="ml-plot-meta">

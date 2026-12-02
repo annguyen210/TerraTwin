@@ -1,4 +1,5 @@
 "use client";
+import { Waves } from "lucide-react";
 
 /**
  * M3 — WIDGET NHÚNG. Một thẻ rủi ro gọn cho website khác nhúng qua <iframe>:
@@ -124,7 +125,7 @@ export default function EmbedPage() {
         )}
         {floods && (
           <div style={{ fontSize: 13, fontWeight: 600, color: (flood?.n_events ?? 0) > 0 ? "#1F5F8B" : "#33403a" }}>
-            🌊 {floodLine(flood, vi)}
+            <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(flood, vi)}
           </div>
         )}
         <div style={{ marginTop: "auto", fontSize: 11, color: "#66716a" }}>

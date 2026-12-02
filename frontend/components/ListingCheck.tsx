@@ -104,8 +104,8 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
           {/* Dấu vân tay tin rao (25/11/2026): cùng bài đã được kiểm ở NƠI KHÁC → dấu hiệu tin chép / đăng cho nhiều thửa. */}
           {(r.fingerprint?.reuse?.length ?? 0) > 0 && (
             <p className="lc-head lc-head-bad" role="alert">
-              {t(`⚠️ Tin này giống ${Math.round(100 * r.fingerprint!.reuse[0].similarity)}% một tin đã được kiểm cho thửa ở ${r.fingerprint!.reuse[0].province || "nơi khác"} (cách ~${r.fingerprint!.reuse[0].km} km, ngày ${r.fingerprint!.reuse[0].date.split("-").reverse().join("/")}) — dấu hiệu cùng một bài rao được dán cho nhiều mảnh đất. Hỏi người bán đúng thửa nào, xem sổ đỏ tận nơi.`,
-                 `⚠️ This listing is ${Math.round(100 * r.fingerprint!.reuse[0].similarity)}% similar to one already checked for a plot in ${r.fingerprint!.reuse[0].province || "another place"} (~${r.fingerprint!.reuse[0].km} km away, ${r.fingerprint!.reuse[0].date}) — a sign the same ad text is pasted for several plots. Ask the seller which plot exactly and see the title deed on site.`)}
+              {t(`Tin này giống ${Math.round(100 * r.fingerprint!.reuse[0].similarity)}% một tin đã được kiểm cho thửa ở ${r.fingerprint!.reuse[0].province || "nơi khác"} (cách ~${r.fingerprint!.reuse[0].km} km, ngày ${r.fingerprint!.reuse[0].date.split("-").reverse().join("/")}) — dấu hiệu cùng một bài rao được dán cho nhiều mảnh đất. Hỏi người bán đúng thửa nào, xem sổ đỏ tận nơi.`,
+                 `This listing is ${Math.round(100 * r.fingerprint!.reuse[0].similarity)}% similar to one already checked for a plot in ${r.fingerprint!.reuse[0].province || "another place"} (~${r.fingerprint!.reuse[0].km} km away, ${r.fingerprint!.reuse[0].date}) — a sign the same ad text is pasted for several plots. Ask the seller which plot exactly and see the title deed on site.`)}
             </p>
           )}
           {r.fingerprint?.anomaly?.unusual && (

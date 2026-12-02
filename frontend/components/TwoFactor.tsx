@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, LockKeyhole } from "lucide-react";
 
 /**
  * GĐ7 — XÁC THỰC HAI LỚP (TOTP). Quét QR bằng Google Authenticator / Microsoft Authenticator / 2FAS…, nhập
@@ -36,10 +37,10 @@ export default function TwoFactor({ user }: { user: AuthUser }) {
 
   return (
     <div className="tf" style={{ marginTop: 16 }}>
-      <h4>🔐 {t("Xác thực hai lớp", "Two-factor authentication")} — {on ? t("ĐANG BẬT", "ON") : t("đang tắt", "off")}</h4>
+      <h4><LockKeyhole size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Xác thực hai lớp", "Two-factor authentication")} — {on ? t("ĐANG BẬT", "ON") : t("đang tắt", "off")}</h4>
       <p className="tf-note">{t("Đăng nhập cần thêm mã 6 số đổi mỗi 30 giây trên điện thoại. Bắt buộc với tài khoản quản trị; nên bật với tài khoản doanh nghiệp.",
                                 "Logging in also needs a 6-digit code that changes every 30 seconds on your phone. Required for admin accounts; recommended for business accounts.")}</p>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {codes && (
         <div className="tf-codes" role="status">

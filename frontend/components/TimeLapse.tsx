@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Hourglass } from "lucide-react";
 
 /**
  * C04 Time-Lapse — rủi ro của chính thửa này đã đổi thế nào qua 10 năm.
@@ -69,7 +70,7 @@ export default function TimeLapse({
 
   return (
     <div className="pan">
-      <div className="pan-head">⏳ {t("Tua 10 năm — rủi ro thửa này đã đổi thế nào", "10-year rewind — how this plot's risk has changed")}</div>
+      <div className="pan-head"><Hourglass size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Tua 10 năm — rủi ro thửa này đã đổi thế nào", "10-year rewind — how this plot's risk has changed")}</div>
 
       <div className="pan-controls">
         <select value={mid} onChange={(e) => setMid(e.target.value)}>
@@ -84,7 +85,7 @@ export default function TimeLapse({
         </button>
       </div>
 
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {data?.available && data.frames && (
         <>

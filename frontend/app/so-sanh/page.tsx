@@ -147,7 +147,7 @@ export default function ComparePage() {
                 <div key={i} className="cmp-col" role="columnheader">
                   <b>{c.name}</b>
                   <Link prefetch={false} href={`/plot/${c.lat},${c.lon}`}>{c.lat.toFixed(4)}, {c.lon.toFixed(4)}</Link>
-                  {c.on_water && <small className="cmp-water">{t("⚠ Điểm nằm trên mặt nước thường xuyên — dời ô ngắm vào đúng thửa", "⚠ Point is on permanent water — move it onto the plot")}</small>}
+                  {c.on_water && <small className="cmp-water">{t("Điểm nằm trên mặt nước thường xuyên — dời ô ngắm vào đúng thửa", "Point is on permanent water — move it onto the plot")}</small>}
                   {!c.water_read && <small>{reading ? t("Đang đọc lịch sử nước…", "Reading water history…") : t("Chưa đọc được lịch sử nước", "Water history not available yet")}</small>}
                   <button type="button" className="cmp-x" aria-label={t(`Bỏ ${c.name}`, `Remove ${c.name}`)}
                           onClick={() => setPts((pts ?? []).filter((_, j) => j !== i))}>×</button>

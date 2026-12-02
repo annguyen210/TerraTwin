@@ -23,7 +23,7 @@ export default function TerraBadge({ t }: { t: TerraScore }) {
         {obs && <div className="terra-obs">{obs}</div>}
         <div className="terra-real">
           TerraScore {t.score}/100 · {tr("hạng", "grade")} {t.grade} {tr("(5 hiểm hoạ thời tiết)", "(5 weather hazards)")}
-          {t.real_data_ratio != null && ` · 🛰️ ${Math.round(t.real_data_ratio * 100)}% ${tr("hiểm họa dùng dữ liệu thật", "of hazards use real data")}`}
+          {t.real_data_ratio != null && ` · ${Math.round(t.real_data_ratio * 100)}% ${tr("hiểm họa dùng dữ liệu thật", "of hazards use real data")}`}
         </div>
       </div>
     </div>

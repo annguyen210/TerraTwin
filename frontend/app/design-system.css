@@ -1,0 +1,89 @@
+/*
+ * HỆ THIẾT KẾ TerraTwin v7 (2/12/2026) — kết hợp hai hướng chủ dự án chọn:
+ *   A "Hồ sơ địa chính"  → giao diện SÁNG (theme-light.css): giấy khảo sát, xanh nước sông, son đất cho cảnh báo.
+ *   B "Trạm quan trắc"   → giao diện TỐI (tệp này, :root): xanh than, ngọc lam, hổ phách; số đo phông đơn cách.
+ * Dùng chung: Be Vietnam Pro (chữ) + IBM Plex Mono (số đo, toạ độ) — tự host qua next/font (app/layout.tsx);
+ * thang chữ 9 bậc; bo góc 4 bậc; KHÔNG chữ gradient, KHÔNG phát sáng, KHÔNG emoji làm biểu tượng.
+ * Đo trước khi làm: 346 emoji, 84 cỡ chữ, 117 mã màu, 31 kiểu bo góc — kiểu "nền gần đen + một màu neon" là mẫu
+ * giao diện do AI sinh phổ biến nhất, người xem nhận ra ngay.
+ * Nạp NGAY SAU globals.css: biến ở đây thay biến cũ; các mã màu ghi cứng cũ đã đổi sang biến (ops: D:/tt-scratch/ds).
+ */
+:root {
+  --font-sans-stack: var(--font-sans, "Be Vietnam Pro"), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono-stack: var(--font-mono, "IBM Plex Mono"), ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Thang chữ (px) — mọi font-size trong CSS đã quy về các bậc này */
+  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 17px; --fs-lg: 20px;
+  --fs-xl: 24px; --fs-2xl: 30px; --fs-3xl: 40px; --fs-4xl: 52px;
+  /* Bo góc */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px;
+
+  /* B — Trạm quan trắc (giao diện tối) */
+  --bg: #0d1620;
+  --panel: #121e2a;
+  --card: #172533;
+  --line: #22313f;
+  --line-2: #2e3e4e;
+  --text: #e6edf3;
+  --fg: #e6edf3;
+  --dim: #97a7b7;
+  --terra: #3aa3a0;
+  --accent: #3aa3a0;
+  --accent-2: #5fc4c0;
+  --on-accent: #052120;
+  --water: #4aa6e0;
+  --ok: #4fbf87;
+  --warn: #e1a23a;
+  --bad: #f0736a;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  --tt-glow: rgba(0, 0, 0, .22);
+  --surface: var(--card); --surface-2: var(--panel); --ink: var(--text); --ink-2: var(--dim); --muted: var(--dim);
+  --pine: var(--accent); --pine-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+html, body { font-family: var(--font-sans-stack); }
+body { font-size: var(--fs-base); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { letter-spacing: -.015em; text-wrap: balance; }
+code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
+  font-family: var(--font-mono-stack); font-variant-numeric: tabular-nums;
+}
+:focus-visible { outline-color: var(--accent) !important; }
+
+/* Bỏ chữ gradient: chữ đặc màu nhấn (đọc rõ, không "AI") */
+.lp3-h1 span, .lp-h1 span, .start-h {
+  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important; color: var(--accent) !important;
+}
+.start-h { color: var(--text) !important; }
+
+/* Bỏ phát sáng */
+.qp-years .on i, .hn-s-dot.calm, .hn-s-dot.chg { box-shadow: none !important; }
+.tt-tabbar a.on svg { filter: none !important; }
+
+/* Logo: ô vuông màu chính + ô ngắm (bỏ chuyển màu nhiều sắc + vệt sáng chạy) */
+.tt-logo { background: var(--accent) !important; box-shadow: none !important; border-radius: var(--r-sm) !important; }
+.tt-logo::after { display: none !important; }
+.tt-logo span { inset: 7px !important; border: 2px solid var(--on-accent) !important; border-radius: 50% !important; }
+
+/* Thanh điều hướng: mục đang chọn gạch chân màu chính (hướng B), không nền phát sáng */
+.tt-nav a.on { background: transparent !important; color: var(--text) !important; }
+.tt-nav a.on::after { background: var(--accent) !important; box-shadow: none !important; }
+
+/* Nút chính: màu đặc, không chuyển màu, không bóng phát sáng */
+.bat-btn:not(.ghost), .lp3-btn:not(.ghost), .start-gps, .pw-tabs button.on, .eu-drop-btn, .db-primary {
+  background: var(--accent) !important; color: var(--on-accent) !important; box-shadow: none !important;
+}
+.lp3-btn:hover, .bat-btn:hover { box-shadow: none !important; }
+
+/* Kết luận đầu thẻ (hướng A): vạch màu bên trái thay khung */
+.qp-verdict { border-left: 3px solid var(--warn); padding-left: 12px; }
+.qp-verdict.qp-wait { border-left-color: var(--line-2); }
+
+/* Thanh điều hướng dưới (điện thoại): nhãn một dòng */
+.tt-tabbar a span { white-space: nowrap; font-size: var(--fs-xs); letter-spacing: -.01em; }
+
+/* Biểu tượng nét mảnh (lucide) thay emoji — thẳng hàng với chữ */
+.ui-ic { flex: none; vertical-align: -2px; }
+.dmark { display: inline-flex; align-items: center; gap: 4px; vertical-align: -2px; font-weight: 600; }
+.dmark svg { flex: none; }
+.tap-emoji { display: grid; place-items: center; color: var(--accent); }

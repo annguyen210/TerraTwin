@@ -1,4 +1,5 @@
 "use client";
+import { Dices, Microscope } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import {
@@ -20,10 +21,10 @@ import { probTone } from "@/lib/riskScale";
 type Tab = "explain" | "goal" | "time" | "anomaly";
 
 const TABS: { id: Tab; label_vi: string; label_en: string; hazardOnly: boolean }[] = [
-  { id: "explain", label_vi: "🧠 Vì sao", label_en: "🧠 Why", hazardOnly: true },
-  { id: "goal", label_vi: "🎯 Cần gì để an toàn", label_en: "🎯 What it takes to be safe", hazardOnly: true },
-  { id: "time", label_vi: "⏳ Xác suất từ lịch sử", label_en: "⏳ Probability from history", hazardOnly: true },
-  { id: "anomaly", label_vi: "📈 Bất thường", label_en: "📈 Anomalies", hazardOnly: false },
+  { id: "explain", label_vi: "Vì sao", label_en: "Why", hazardOnly: true },
+  { id: "goal", label_vi: "Cần gì để an toàn", label_en: "What it takes to be safe", hazardOnly: true },
+  { id: "time", label_vi: "Xác suất từ lịch sử", label_en: "Probability from history", hazardOnly: true },
+  { id: "anomaly", label_vi: "Bất thường", label_en: "Anomalies", hazardOnly: false },
 ];
 
 const LEVEL_COLOR: Record<string, string> = {
@@ -208,7 +209,7 @@ function ForecastProbability({ moduleId, lat, lon }: {
     <div style={{ margin: "0 0 12px", padding: "11px 14px", borderRadius: 8,
       background: "var(--surface-2, #f8faf7)", border: "1px solid var(--line, #d7ddd8)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-        <b style={{ fontSize: 13.5 }}>🎲 {t("Xác suất 7 ngày tới", "7-day probability")}</b>
+        <b style={{ fontSize: 13.5 }}><Dices size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Xác suất 7 ngày tới", "7-day probability")}</b>
         <span style={{ fontSize: 11, color: "var(--muted,#66716a)" }}>{d.members} {t("thành viên tổ hợp", "ensemble members")}</span>
       </div>
       <p style={{ margin: "5px 0 8px", fontSize: 14, fontWeight: 600, color: tone }}>{d.sentence}</p>
@@ -279,7 +280,7 @@ export default function Insights({
 
   return (
     <div className="insights">
-      <div className="in-head-row">🔬 {t("Phân tích sâu", "Deep analysis")}</div>
+      <div className="in-head-row"><Microscope size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Phân tích sâu", "Deep analysis")}</div>
       {/* A3 — xác suất 7 ngày tới, nổi bật trên cùng vì đó là số quyết định. */}
       {isHazard && <ForecastProbability moduleId={moduleId} lat={lat} lon={lon} />}
       <div className="in-tabs">

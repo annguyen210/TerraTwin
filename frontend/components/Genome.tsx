@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Dna } from "lucide-react";
 
 /**
  * S04 Twin Genome — tìm những vùng có "bộ gen" đất đai giống thửa của bạn.
@@ -32,7 +33,7 @@ export default function Genome({ lat, lon }: { lat: number; lon: number }) {
 
   return (
     <div className="pan">
-      <div className="pan-head">🧬 {t("Bộ gen thửa đất — tìm vùng “song sinh”", "Plot genome — find “twin” regions")}</div>
+      <div className="pan-head"><Dna size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bộ gen thửa đất — tìm vùng “song sinh”", "Plot genome — find “twin” regions")}</div>
 
       {!data && !busy && (
         <>
@@ -51,10 +52,10 @@ export default function Genome({ lat, lon }: { lat: number; lon: number }) {
       )}
 
       {busy && <p className="pan-sub">{t("Đang quét lưới toàn quốc…", "Scanning the nationwide grid…")}</p>}
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {data && !data.available && (
-        <p className="pan-err">⚠️ {data.message}</p>
+        <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {data.message}</p>
       )}
 
       {data?.available && (

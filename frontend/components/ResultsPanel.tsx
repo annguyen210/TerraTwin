@@ -1,4 +1,5 @@
 "use client";
+import { Ban, FlaskConical, Hourglass, Satellite } from "lucide-react";
 
 import type { Assessment } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -119,13 +120,13 @@ export default function ResultsPanel({ a, threat = true }: { a: Assessment; thre
           {t(r.label, r.en)}
         </span>
         {a.is_real ? (
-          <span className="databadge real">🛰️ {t("Dữ liệu thật", "Real data")}</span>
+          <span className="databadge real"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Dữ liệu thật", "Real data")}</span>
         ) : a.status === "need_data" ? (
-          <span className="databadge need">⏳ {t("Chờ dữ liệu", "Awaiting data")}</span>
+          <span className="databadge need"><Hourglass size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Chờ dữ liệu", "Awaiting data")}</span>
         ) : a.status === "out_of_scope" ? (
-          <span className="databadge need">🚫 {t("Ngoài phạm vi", "Out of scope")}</span>
+          <span className="databadge need"><Ban size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ngoài phạm vi", "Out of scope")}</span>
         ) : (
-          <span className="databadge model">🧪 {t("Ước lượng vật lý", "Physical estimate")}</span>
+          <span className="databadge model"><FlaskConical size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ước lượng vật lý", "Physical estimate")}</span>
         )}
       </div>
       <h2>{a.module_name}</h2>

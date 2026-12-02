@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Waves } from "lucide-react";
 
 /**
  * C08 — nhìn cả danh mục như một VÙNG, không phải một danh sách.
@@ -77,7 +78,7 @@ export default function PortfolioOverview({
         {busy ? t("Đang quét cả danh mục…", "Scanning the whole portfolio…") : t("Quét toàn cảnh danh mục", "Scan portfolio overview")}
       </button>
 
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {d && !d.available && <p className="ws-hint">{d.message}</p>}
 
       {d?.available && (
@@ -136,7 +137,7 @@ export default function PortfolioOverview({
               </button>
               {floods && (
                 <div className={`po-flood fc-line${(floods.get(floodKey(p.lat, p.lon))?.n_events ?? 0) > 0 ? " has" : ""}`}>
-                  🌊 {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
+                  <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
                 </div>
               )}
               {p.drivers.length > 0 && (

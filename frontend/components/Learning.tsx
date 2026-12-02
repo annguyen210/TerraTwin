@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle } from "lucide-react";
 
 /**
  * S05 Federated + S09 Model Engine + U04 Vòng khép kín — cả ba trên một trang,
@@ -50,7 +51,7 @@ export default function Learning({ user }: { user: AuthUser | null }) {
 
   return (
     <>
-      {err && <p className="ws-err">⚠️ {err}</p>}
+      {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {/* ---------------------------------------------------------- U04 */}
       {loop && (

@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, MapPin, Ruler, Scale } from "lucide-react";
 
 /**
  * SỔ TAY THỬA SỐNG (Land Passport) — trang công khai, chia sẻ được.
@@ -84,12 +85,12 @@ export default function PlotPassportPage() {
         <h1>{t("Sổ tay thửa đất", "Land Passport")}</h1>
         {valid && (
           <div className="pp-head-row">
-            <p className="pp-coord">📍 {lat.toFixed(4)}, {lon.toFixed(4)}</p>
+            <p className="pp-coord"><MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {lat.toFixed(4)}, {lon.toFixed(4)}</p>
             {/* Nút của TRANG này nằm trong trang, không chen lên thanh điều hướng (trước đây "So sánh" lặp với mục
                 So sánh trên thanh và đẩy "Doanh nghiệp" chạm vào nút). */}
             <div className="pp-actions">
               <button className="pp-share" onClick={toCompare}>{t("⇄ Thêm vào so sánh", "⇄ Add to compare")}</button>
-              <button className="pp-share" onClick={share}>{copied ? t("✓ Đã sao chép", "✓ Copied") : t("🔗 Chia sẻ", "🔗 Share")}</button>
+              <button className="pp-share" onClick={share}>{copied ? t("✓ Đã sao chép", "✓ Copied") : t("Chia sẻ", "Share")}</button>
             </div>
           </div>
         )}
@@ -164,8 +165,8 @@ export default function PlotPassportPage() {
                 {/* T1 — hai điều giám khảo ngành SẼ hỏi, giải thích ngay cạnh bảng số. */}
                 {pp.method && (
                   <div className="doc-note" style={{ fontSize: 13, lineHeight: 1.5 }}>
-                    <p style={{ margin: "0 0 6px" }}>📐 {t("Cách đếm", "Counting")}: {pp.method.counting}</p>
-                    <p style={{ margin: 0 }}>⚖️ {t("So sánh", "Comparison")}: {pp.method.cross_module}</p>
+                    <p style={{ margin: "0 0 6px" }}><Ruler size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cách đếm", "Counting")}: {pp.method.counting}</p>
+                    <p style={{ margin: 0 }}><Scale size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("So sánh", "Comparison")}: {pp.method.cross_module}</p>
                   </div>
                 )}
               </>
@@ -179,7 +180,7 @@ export default function PlotPassportPage() {
                  "Measured from real satellite & climate data, calibrated to this exact point. Verify the model's accuracy at ")}
               <Link href="/about">{t("trang giới thiệu", "the about page")}</Link>.
             </p>
-            {pp.caveat && <p className="doc-note">⚠️ {pp.caveat}</p>}
+            {pp.caveat && <p className="doc-note"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {pp.caveat}</p>}
 
             <div className="doc-cta">
               <Link href={`/?lat=${lat}&lon=${lon}`} className="doc-btn">

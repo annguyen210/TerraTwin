@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Clapperboard } from "lucide-react";
 
 /**
  * C02 + C06 — diễn tiến rủi ro theo NGÀY trên bản đồ, cho cả 4 kịch bản.
@@ -169,7 +170,7 @@ export default function Timeline({
 
   return (
     <div className="pan">
-      <div className="pan-head">🎬 {t("Diễn tiến trên bản đồ — khi nào, kéo dài bao lâu", "Timeline on the map — when, and for how long")}</div>
+      <div className="pan-head"><Clapperboard size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Diễn tiến trên bản đồ — khi nào, kéo dài bao lâu", "Timeline on the map — when, and for how long")}</div>
 
       {!d && (
         <>
@@ -189,8 +190,8 @@ export default function Timeline({
         </>
       )}
 
-      {err && <p className="pan-err">⚠️ {err}</p>}
-      {d && !d.available && <p className="pan-err">⚠️ {d.message}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
+      {d && !d.available && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {d.message}</p>}
 
       {d?.available && s && (
         <>
@@ -199,7 +200,7 @@ export default function Timeline({
           {/* ② cảnh báo độ phân giải — ngay trên khung, không giấu xuống dưới */}
           {d.resolution?.oversampled && (
             <div className="tl-res">
-              <b>⚠️ {t("Bản đồ mịn hơn dữ liệu", "Map is finer than the data")}</b>
+              <b><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bản đồ mịn hơn dữ liệu", "Map is finer than the data")}</b>
               <p>{d.resolution.note}</p>
             </div>
           )}

@@ -1,4 +1,5 @@
 "use client";
+import { CheckCircle2, XCircle } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -31,13 +32,13 @@ export default function VerifyEmailPage() {
         {ok === null && <p className="doc-lede">{t("Đang xác thực…", "Verifying…")}</p>}
         {ok === true && (
           <>
-            <p className="auth-msg">✅ {msg}</p>
+            <p className="auth-msg"><CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {msg}</p>
             <div className="doc-cta"><Link href="/" className="doc-btn">{t("Về trang chính", "Go home")}</Link></div>
           </>
         )}
         {ok === false && (
           <>
-            <p className="auth-msg">❌ {msg}</p>
+            <p className="auth-msg"><XCircle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {msg}</p>
             <p className="doc-lede">
               {t("Liên kết có thể đã hết hạn (24 giờ) hoặc đã dùng rồi. Đăng nhập rồi mở trang tài khoản để gửi lại.",
                  "The link may have expired (24 hours) or was already used. Sign in and open the account page to resend it.")}

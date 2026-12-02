@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle } from "lucide-react";
 
 /**
  * P5 — trạng thái hệ thống CÔNG KHAI, không cần đăng nhập. /api/health đã có
@@ -51,7 +52,7 @@ export default function StatusPage() {
 
         {err && (
           <p className="ws-err">
-            ⚠️ {t("Không tải được trạng thái — có thể máy chủ đang khởi động lại (gói miễn phí ngủ sau 15 phút không dùng).",
+            <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Không tải được trạng thái — có thể máy chủ đang khởi động lại (gói miễn phí ngủ sau 15 phút không dùng).",
                   "Couldn't load status — the server may be cold-starting (free tier sleeps after 15 min idle).")}
           </p>
         )}
@@ -65,7 +66,7 @@ export default function StatusPage() {
               background: ok ? "rgba(62,203,131,.08)" : fb ? "rgba(61,143,196,.10)" : "rgba(224,164,74,.08)",
               border: `1px solid ${ok ? "rgba(62,203,131,.3)" : fb ? "rgba(61,143,196,.35)" : "rgba(224,164,74,.3)"}`,
             }}>
-              <span style={{ fontSize: 22 }} aria-hidden="true">{ok ? "✅" : fb ? "🔁" : "⚠️"}</span>
+              <span style={{ fontSize: 22 }} aria-hidden="true">{ok ? "" : fb ? "" : ""}</span>
               <b style={{ fontSize: "1.05rem" }}>
                 {ok ? t("Mọi thứ bình thường", "All systems normal")
                   : fb ? (fbVerified
@@ -84,10 +85,10 @@ export default function StatusPage() {
                 <tr>
                   <td>{t("Gửi email (quên mật khẩu, xác thực)", "Email delivery (reset, verification)")}</td>
                   <td>{!h.email.smtp_configured
-                    ? t("⚠️ chưa cấu hình — xem /forgot", "⚠️ not configured — see /forgot")
+                    ? t("chưa cấu hình — xem /forgot", "not configured — see /forgot")
                     : h.email.email_verification_works
-                      ? t("✅ hoạt động", "✅ working")
-                      : t("❌ lần gửi gần nhất bị lỗi", "❌ last send failed")}</td>
+                      ? t("hoạt động", "working")
+                      : t("lần gửi gần nhất bị lỗi", "last send failed")}</td>
                 </tr>
                 {/* Kiểm A–Z 21/11/2026, P1-2: ghi rõ gói thời tiết đang dùng — gói miễn phí Open-Meteo chỉ cho phi thương mại;
                     phải có khoá thương mại trước khi thu tiền (chủ dự án hoãn mua — không tự mua). */}
@@ -115,22 +116,22 @@ export default function StatusPage() {
                   <tr>
                     <td>{t("Khoá ký Hồ sơ đất số", "Land dossier signing key")}</td>
                     <td>{h.signing.source === "env"
-                      ? t("✅ từ biến môi trường (không nằm trong CSDL)", "✅ from environment (not in the database)")
+                      ? t("từ biến môi trường (không nằm trong CSDL)", "from environment (not in the database)")
                       : h.signing.source === "auto-db"
-                        ? t("⚠️ tự sinh, lưu trong CSDL — ai sửa được CSDL cũng ký lại được", "⚠️ auto-generated, stored in the database — anyone who can edit the database can re-sign")
-                        : t("⚠️ chưa có — hồ sơ đầu tiên sẽ tự sinh khoá trong CSDL", "⚠️ none yet — the first dossier will auto-generate a key in the database")}</td>
+                        ? t("tự sinh, lưu trong CSDL — ai sửa được CSDL cũng ký lại được", "auto-generated, stored in the database — anyone who can edit the database can re-sign")
+                        : t("chưa có — hồ sơ đầu tiên sẽ tự sinh khoá trong CSDL", "none yet — the first dossier will auto-generate a key in the database")}</td>
                   </tr>
                 )}
                 {h.llm && (
                   <tr>
                     <td>{t("Trợ lý LLM", "LLM assistant")}</td>
                     <td>{h.llm.available
-                      ? t(`✅ bật · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · đọc ảnh sổ: ${h.llm.vision ? `bật (${h.llm.vision_model ?? h.llm.model})` : "tắt"}`,
-                          `✅ on · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · document photo reading: ${h.llm.vision ? `on (${h.llm.vision_model ?? h.llm.model})` : "off"}`)
+                      ? t(`bật · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · đọc ảnh sổ: ${h.llm.vision ? `bật (${h.llm.vision_model ?? h.llm.model})` : "tắt"}`,
+                          `on · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · document photo reading: ${h.llm.vision ? `on (${h.llm.vision_model ?? h.llm.model})` : "off"}`)
                       : t("tắt — trợ lý trả lời theo luật viết sẵn, mọi con số do mô hình đo", "off — rule-based assistant; every number comes from the measured models")}
                       {h.llm.available && h.llm.last_call && (h.llm.last_call.ok
-                        ? t(" · lần gọi gần nhất: ✅", " · last call: ✅")
-                        : t(` · ⚠️ lần gọi gần nhất lỗi: ${h.llm.last_call.error ?? ""}`, ` · ⚠️ last call failed: ${h.llm.last_call.error ?? ""}`))}</td>
+                        ? t(" · lần gọi gần nhất: thành công", " · last call: succeeded")
+                        : t(` · lần gọi gần nhất lỗi: ${h.llm.last_call.error ?? ""}`, ` · last call failed: ${h.llm.last_call.error ?? ""}`))}</td>
                   </tr>
                 )}
                 {h.field_photos && (

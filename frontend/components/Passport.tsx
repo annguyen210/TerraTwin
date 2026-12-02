@@ -24,7 +24,7 @@ import { useLang } from "@/lib/i18n";
 
 // Icon theo MODULE ID (ổn định giữa hai ngôn ngữ, không theo tên hiển thị).
 const ICON: Record<string, string> = {
-  flood: "🌊", landslide: "⛰️", drought: "🌵", wildfire: "🔥",
+  flood: "", landslide: "", drought: "", wildfire: "",
 };
 
 export default function Passport({ lat, lon }: { lat: number; lon: number }) {

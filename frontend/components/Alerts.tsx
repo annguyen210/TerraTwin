@@ -1,4 +1,5 @@
 "use client";
+import { BellRing } from "lucide-react";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -89,7 +90,7 @@ export default function Alerts({ user }: { user: AuthUser | null }) {
   return (
     <div className="alerts">
       <div className="al-head">
-        🛎️ {t("Rà soát chủ động", "Proactive sweep")}
+        <BellRing size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Rà soát chủ động", "Proactive sweep")}
         {unread.length > 0 && <span className="al-badge">{unread.length}</span>}
       </div>
       <p className="al-sub">

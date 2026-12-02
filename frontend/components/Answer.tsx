@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, MapPin, WifiOff } from "lucide-react";
 
 /**
  * MỘT CÂU TRẢ LỜI, trước mọi thứ khác.
@@ -349,7 +350,7 @@ export default function Answer({
   if (busy) {
     return (
       <div className="ans">
-        {label && <p className="ans-where">📍 {label}</p>}
+        {label && <p className="ans-where"><MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {label}</p>}
         <div className="ans-scanning">
           <span className="ans-spin sm" />
           <b>{t(`Đang quét ${modules?.length ?? 18} mũi nhọn cho thửa này`,
@@ -382,7 +383,7 @@ export default function Answer({
   if (err) {
     return (
       <div className="ans">
-        <p className="ans-err">⚠️ {err}</p>
+        <p className="ans-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>
       </div>
     );
   }
@@ -395,10 +396,10 @@ export default function Answer({
         <div className="ans-head off">
           <b>
             {d.region.kind === "sea"
-              ? t("🌊 Chỗ này là mặt nước", "🌊 This is open water")
+              ? t("Chỗ này là mặt nước", "This is open water")
               : d.region.kind === "inland_water"
-                ? t("🌊 Điểm này nằm trên mặt nước thường xuyên (sông/kênh/ao)", "🌊 This point is on permanent water (river/canal/pond)")
-                : t("🗺️ Ngoài phạm vi phục vụ", "🗺️ Outside service area")}
+                ? t("Điểm này nằm trên mặt nước thường xuyên (sông/kênh/ao)", "This point is on permanent water (river/canal/pond)")
+                : t("Ngoài phạm vi phục vụ", "Outside service area")}
           </b>
           {/* Thẻ thửa phía trên đã in đủ lý do + căn cứ — ở đây chỉ nhắc, không lặp nguyên đoạn. */}
           <p>{t("Không chấm điểm và không phát hành hồ sơ cho điểm này — lý do và căn cứ ở khung phía trên. Dời ô ngắm vào đúng thửa đất rồi bấm nút xanh.",
@@ -416,7 +417,7 @@ export default function Answer({
 
   return (
     <div className="ans">
-      {label && <p className="ans-where">📍 {label}</p>}
+      {label && <p className="ans-where"><MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {label}</p>}
 
       {/* N10 — đang xem kết quả ĐÃ LƯU (mất mạng). Nói thẳng đã cũ, đừng để ai
           tưởng là cảnh báo mới — với app thiên tai, nhầm chỗ này là nguy hiểm. */}
@@ -426,7 +427,7 @@ export default function Answer({
           background: "var(--clay-soft, #f7e9df)", color: "var(--clay, #a0522c)",
           fontSize: 13, fontWeight: 600, border: "1px solid var(--clay, #a0522c)",
         }}>
-          📴 {t(`Đang xem kết quả đã lưu lúc ${stale}`, `Showing result saved at ${stale}`)} — <b>{t("có thể đã cũ", "may be stale")}</b>. {t("Mở lại khi có mạng để cập nhật (cảnh báo mới KHÔNG hiện khi offline).", "Reopen when online to refresh (new alerts do NOT show offline).")}
+          <WifiOff size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`Đang xem kết quả đã lưu lúc ${stale}`, `Showing result saved at ${stale}`)} — <b>{t("có thể đã cũ", "may be stale")}</b>. {t("Mở lại khi có mạng để cập nhật (cảnh báo mới KHÔNG hiện khi offline).", "Reopen when online to refresh (new alerts do NOT show offline).")}
         </p>
       )}
 
@@ -532,7 +533,7 @@ export default function Answer({
       {dangChay.length > 0 && deepSkipped && (
         <div className="ans-pending">
           <div>
-            <b>{t("📶 Đang tiết kiệm dữ liệu", "📶 Data saver is on")}</b>
+            <b>{t("Đang tiết kiệm dữ liệu", "Data saver is on")}</b>
             <p>
               {t(`${dangChay.length} mục nặng (ảnh vệ tinh hoặc nhiều điểm quanh thửa — phần nặng nhất của lượt quét) chưa tự tải — bật tiết kiệm dữ liệu thì TerraTwin chờ bạn chủ động bấm.`,
                  `${dangChay.length} heavy items (satellite imagery or many points around the plot — the heaviest part of the scan) haven't auto-loaded — with data saver on, TerraTwin waits for you to tap.`)}

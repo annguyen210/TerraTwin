@@ -102,7 +102,7 @@ export default function OfflineVerify() {
             <Upload size={22} aria-hidden="true" />
             <b>{t("Chọn hoặc thả tệp .json", "Choose or drop a .json file")}</b>
             <small>{t("Hồ sơ vườn, hồ sơ đất số, chứng thư lô hàng, bằng chứng thuộc lô", "Plot dossier, land dossier, lot certificate, lot inclusion proof")}</small>
-            <span className="eu-drop-btn" aria-hidden="true">{fileName ? `📄 ${fileName}` : t("Chọn tệp trên máy", "Choose a file")}</span>
+            <span className="eu-drop-btn" aria-hidden="true">{fileName ? `${fileName}` : t("Chọn tệp trên máy", "Choose a file")}</span>
             <input id="verify-file" type="file" accept="application/json,.json"
                    onChange={(e) => { const f = e.target.files?.[0]; setFileName(f?.name ?? null); onFile(f); }} />
           </label>

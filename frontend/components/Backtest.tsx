@@ -1,4 +1,5 @@
 "use client";
+import { Microscope } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import {
@@ -43,7 +44,7 @@ export default function Backtest() {
 
   return (
     <div className="backtest">
-      <div className="bt-head">🔬 {t("Bằng chứng “biết trước” — kiểm chứng bằng thiên tai lịch sử THẬT",
+      <div className="bt-head"><Microscope size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bằng chứng “biết trước” — kiểm chứng bằng thiên tai lịch sử THẬT",
                                      "“Early warning” evidence — validated on REAL historical disasters")}</div>
       <p className="bt-sub">
         {t("Chạy đúng mô hình cảnh báo trên dữ liệu thời tiết quá khứ (Open-Meteo Archive/ERA5). Xem model có báo trước trận thật hay không, và trước mấy ngày.",

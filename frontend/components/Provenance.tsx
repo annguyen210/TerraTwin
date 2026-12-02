@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Lock, MapPin, SatelliteDish, ScrollText } from "lucide-react";
 
 /**
  * SUP-12 — Hồ sơ truy xuất nguồn gốc.
@@ -56,7 +57,7 @@ export default function Provenance({ lat, lon }: { lat: number; lon: number }) {
 
   return (
     <div className="pan">
-      <div className="pan-head">📜 {t("Hồ sơ truy xuất — điều kiện cả vụ", "Provenance record — whole-season conditions")}</div>
+      <div className="pan-head"><ScrollText size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Hồ sơ truy xuất — điều kiện cả vụ", "Provenance record — whole-season conditions")}</div>
       <p className="pan-sub">
         {t("Điều kiện môi trường THẬT tại đúng toạ độ này suốt vụ, lấy từ ERA5. Kèm mã băm để bên mua tự kiểm hồ sơ chưa bị sửa.",
            "REAL environmental conditions at this exact coordinate for the whole season, from ERA5. Includes a hash so buyers can verify the record hasn't been altered.")}
@@ -88,15 +89,15 @@ export default function Provenance({ lat, lon }: { lat: number; lon: number }) {
         </button>
       </div>
 
-      {err && <p className="pan-err">⚠️ {err}</p>}
-      {r && !r.available && <p className="pan-err">⚠️ {r.message}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
+      {r && !r.available && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {r.message}</p>}
 
       {r?.available && (
         <>
           <p className="pan-line">{r.headline}</p>
 
           <div className="mrv-block measured">
-            <div className="mrv-b-h">📡 {t("Đo được (ERA5 / ECMWF)", "Measured (ERA5 / ECMWF)")}</div>
+            <div className="mrv-b-h"><SatelliteDish size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đo được (ERA5 / ECMWF)", "Measured (ERA5 / ECMWF)")}</div>
             <div className="mrv-kv"><span>{t("Tổng mưa cả vụ", "Total season rainfall")}</span><b>{val(m, "rain_total_mm")} mm</b></div>
             <div className="mrv-kv"><span>{t("Mưa lớn nhất một ngày", "Heaviest single-day rain")}</span><b>{val(m, "rain_max_day_mm")} mm</b></div>
             <div className="mrv-kv"><span>{t("Số ngày khô", "Dry days")}</span><b>{val(m, "dry_days")}</b></div>
@@ -106,7 +107,7 @@ export default function Provenance({ lat, lon }: { lat: number; lon: number }) {
           </div>
 
           <div className="mrv-block change">
-            <div className="mrv-b-h">📍 {t("Bối cảnh thửa", "Plot context")}</div>
+            <div className="mrv-b-h"><MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bối cảnh thửa", "Plot context")}</div>
             <div className="mrv-kv"><span>{t("Cao độ", "Elevation")}</span><b>{val(r.context, "elevation_m")} m</b></div>
             <div className="mrv-kv"><span>{t("Cách biển", "Distance to sea")}</span><b>{val(r.context, "coast_km")} km</b></div>
             <div className="mrv-kv"><span>{t("Vùng mặn", "Salinity zone")}</span><b>{val(r.context, "salinity_zone")}</b></div>
@@ -114,13 +115,13 @@ export default function Provenance({ lat, lon }: { lat: number; lon: number }) {
 
           {r.integrity && (
             <div className="mrv-hash">
-              <b>🔒 {t("Mã toàn vẹn", "Integrity hash")} {String(r.integrity.algorithm)}</b>
+              <b><Lock size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Mã toàn vẹn", "Integrity hash")} {String(r.integrity.algorithm)}</b>
               <code>{String(r.integrity.hash)}</code>
               <p>{String(r.integrity.note)}</p>
             </div>
           )}
 
-          <p className="mrv-warn">⚠️ {r.scope}</p>
+          <p className="mrv-warn"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {r.scope}</p>
         </>
       )}
     </div>

@@ -57,7 +57,7 @@ export default function SpeakButton({ text, lang = "vi-VN" }: {
         color: speaking ? "var(--on-accent)" : "var(--pine, #1f5137)",
       }}
     >
-      {speaking ? "⏹ " + t("Dừng", "Stop") : "🔊 " + t("Đọc", "Listen")}
+      {speaking ? "" + t("Dừng", "Stop") : "" + t("Đọc", "Listen")}
     </button>
   );
 }

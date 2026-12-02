@@ -1,4 +1,5 @@
 "use client";
+import DataMark from "@/components/DataMark";
 
 /**
  * KẾ HOẠCH THỬA CỦA BẠN — tầng "vậy tôi PHẢI LÀM GÌ" mà trước đây thiếu.
@@ -20,7 +21,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Brain, CalendarDays, Camera, Coins, Compass, FileSignature, FileText, Printer, Satellite, ShieldCheck,
+  Brain, CalendarDays, Camera, Coins, Compass, FileSignature, FileText, Printer, Satellite, ShieldCheck, Info, AlertTriangle, CheckCircle2, FlaskConical, Wheat,
 } from "lucide-react";
 import {
   getMyQuestions,
@@ -350,13 +351,13 @@ export default function PlotPlan({
           </div>
         </div>
       )}
-      {issueErr && <p className="plan-assume">⚠️ {issueErr}</p>}
+      {issueErr && <p className="plan-assume"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {issueErr}</p>}
 
       {/* CÂU HỎI CHO BẠN — đóng vòng khép kín. Chỉ hiện khi đã đăng nhập và có
           cảnh báo cũ tới hạn kiểm chứng. Trả lời ngay tại đây → /api/tap → quan sát. */}
       {questions.length > 0 && (
         <section className="plan-sec plan-ask">
-          <h4 className="plan-h">🌾 {t(`Giúp chỉnh mô hình — ${questions.length} câu hỏi cho bạn`,
+          <h4 className="plan-h"><Wheat size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`Giúp chỉnh mô hình — ${questions.length} câu hỏi cho bạn`,
                                        `Help tune the model — ${questions.length} question(s) for you`)}</h4>
           <p className="plan-note" style={{ marginTop: 0 }}>
             {t("Cảnh báo cũ đã tới lúc kiểm chứng. Bạn ở trên thửa — câu trả lời của bạn được ưu tiên hơn số liệu vệ tinh, và giúp chỉnh ngưỡng cho cả vùng.",
@@ -369,7 +370,7 @@ export default function PlotPlan({
                 <li key={q.alert_id}>
                   <p className="pq-q">{q.question}</p>
                   {done && done !== "sending" ? (
-                    <p className="pq-done">✅ {done}</p>
+                    <p className="pq-done"><CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {done}</p>
                   ) : (
                     <div className="pq-btns">
                       {q.options.map((o) => (
@@ -396,8 +397,8 @@ export default function PlotPlan({
         <h4 className="plan-h">▶ {t("Việc cần làm", "To do")}{actions.length ? ` (${actions.length})` : ""}</h4>
         {actions.length === 0 ? (
           <p className="plan-clear">
-            {t("✅ 7 ngày tới không có mối đe doạ nào dùng dữ liệu thật. Không phải làm gì gấp — TerraTwin vẫn canh nền cho bạn (xem mục Tự canh bên dưới).",
-               "✅ No real-data threats in the next 7 days. Nothing urgent — TerraTwin keeps watching in the background (see Auto-watch below).")}
+            {t("7 ngày tới không có mối đe doạ nào dùng dữ liệu thật. Không phải làm gì gấp — TerraTwin vẫn canh nền cho bạn (xem mục Tự canh bên dưới).",
+               "No real-data threats in the next 7 days. Nothing urgent — TerraTwin keeps watching in the background (see Auto-watch below).")}
           </p>
         ) : (
           <ul className="plan-actions">
@@ -511,7 +512,7 @@ export default function PlotPlan({
           <p className={`plan-value-head${value.applicable === false ? " na" : value.at_risk ? "" : " safe"}`}>
             {value.headline}
           </p>
-          {value.land_use_note && <p className="plan-assume">⚠️ {value.land_use_note}</p>}
+          {value.land_use_note && <p className="plan-assume"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {value.land_use_note}</p>}
           {value.items.length > 0 && (
             <ul className="plan-value">
               {value.items.map((it) => (
@@ -527,8 +528,8 @@ export default function PlotPlan({
               ))}
             </ul>
           )}
-          {/* ℹ️ = lý do từ dữ liệu thật (loại đất); 🧪 = con số ước lượng theo giả định */}
-          <p className="plan-assume">{value.applicable === false ? "ℹ️" : "🧪"} {value.assumption}</p>
+          {/* Info = lý do từ dữ liệu thật (loại đất); bình thí nghiệm = con số ước lượng theo giả định */}
+          <p className="plan-assume">{value.applicable === false ? <Info size={14} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <DataMark kind="est" />} {value.assumption}</p>
         </section>
       )}
 
@@ -553,7 +554,7 @@ export default function PlotPlan({
               ))}
             </div>
             <p className="plan-note">{genome.why_useful}</p>
-            {genome.caveat && <p className="plan-assume">⚠️ {genome.caveat}</p>}
+            {genome.caveat && <p className="plan-assume"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {genome.caveat}</p>}
           </>
         ) : (
           <p className="plan-note">{genome.message || t("Không tìm được vùng tương đồng.", "No similar region found.")}</p>
@@ -581,7 +582,7 @@ export default function PlotPlan({
               ))}
             </div>
           )}
-          <p className="plan-assume">🧪 {aml.role}{aml.caveat ? ` ${aml.caveat}` : ""}</p>
+          <p className="plan-assume"><FlaskConical size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {aml.role}{aml.caveat ? ` ${aml.caveat}` : ""}</p>
         </section>
       )}
 
@@ -597,7 +598,7 @@ export default function PlotPlan({
       {/* N7 — câu miễn trừ luôn đi kèm cảnh báo, kèm link sổ điểm để nó là sự
           thật đo được chứ không phải một dòng chối bỏ trách nhiệm. */}
       <p className="plan-disclaimer">
-        ⚠️ {t("Dự báo tham khảo, có sai số — không thay thế bản tin chính thức của Trung tâm Dự báo KTTV quốc gia (nchmf.gov.vn) và chỉ đạo của cơ quan phòng chống thiên tai địa phương.",
+        <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Dự báo tham khảo, có sai số — không thay thế bản tin chính thức của Trung tâm Dự báo KTTV quốc gia (nchmf.gov.vn) và chỉ đạo của cơ quan phòng chống thiên tai địa phương.",
                "A reference forecast with error margins — not a substitute for official bulletins from Vietnam's national forecasting centre (nchmf.gov.vn) or local disaster-authority guidance.")}{" "}
         <a href="/about">{t("Xem tỉ lệ đúng/sai của chúng tôi", "See our accuracy record")}</a>.
       </p>

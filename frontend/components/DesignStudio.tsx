@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Palette } from "lucide-react";
 
 /**
  * U03 Generative Design Studio — trồng gì trên thửa này, làm hạ tầng nào trước.
@@ -46,7 +47,7 @@ export default function DesignStudio({ lat, lon }: { lat: number; lon: number })
 
   return (
     <div className="pan">
-      <div className="pan-head">🎨 {t("Phương án canh tác — trồng gì, làm gì trước", "Farming plan — what to grow, what to build first")}</div>
+      <div className="pan-head"><Palette size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Phương án canh tác — trồng gì, làm gì trước", "Farming plan — what to grow, what to build first")}</div>
 
       {!data && (
         <>
@@ -60,7 +61,7 @@ export default function DesignStudio({ lat, lon }: { lat: number; lon: number })
         </>
       )}
 
-      {err && <p className="pan-err">⚠️ {err}</p>}
+      {err && <p className="pan-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
 
       {data && (
         <>
