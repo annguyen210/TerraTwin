@@ -46,9 +46,10 @@ def main() -> int:
         # TT_CHROME: chạy ở máy dev bằng Edge/Chrome có sẵn (CI dùng chromium của Playwright).
         b = p.chromium.launch(headless=True, executable_path=os.environ.get("TT_CHROME") or None)
         for theme in ("dark", "light"):
-            ctx = b.new_context(viewport={"width": 1366, "height": 860}, locale="vi-VN")
-            if theme == "light":
-                ctx.add_init_script("try{localStorage.setItem('tt-theme','light')}catch(e){}")
+            # Từ 2/12/2026 trang theo giao diện của MÁY khi chưa chọn → đặt rõ cả hai (máy + lựa chọn đã lưu),
+            # nếu không lượt "tối" chạy trên trình duyệt không đầu (mặc định sáng) sẽ thành soát giao diện sáng hai lần.
+            ctx = b.new_context(viewport={"width": 1366, "height": 860}, locale="vi-VN", color_scheme=theme)
+            ctx.add_init_script(f"try{{localStorage.setItem('tt-theme','{theme}')}}catch(e){{}}")
             pg = ctx.new_page()
             for path in PAGES:
                 try:

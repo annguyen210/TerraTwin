@@ -87,3 +87,6 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 .dmark { display: inline-flex; align-items: center; gap: 4px; vertical-align: -2px; font-weight: 600; }
 .dmark svg { flex: none; }
 .tap-emoji { display: grid; place-items: center; color: var(--accent); }
+
+/* Chữ phụ trong nút chính: không làm mờ (mờ 80% trên nền ngọc lam chỉ còn 4,05:1 — axe 2/12/2026) */
+.start-gps small { opacity: 1 !important; }
