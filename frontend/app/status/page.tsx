@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 
 /**
  * P5 — trạng thái hệ thống CÔNG KHAI, không cần đăng nhập. /api/health đã có
@@ -66,7 +66,7 @@ export default function StatusPage() {
               background: ok ? "rgba(62,203,131,.08)" : fb ? "rgba(61,143,196,.10)" : "rgba(224,164,74,.08)",
               border: `1px solid ${ok ? "rgba(62,203,131,.3)" : fb ? "rgba(61,143,196,.35)" : "rgba(224,164,74,.3)"}`,
             }}>
-              <span style={{ fontSize: 22 }} aria-hidden="true">{ok ? "" : fb ? "" : ""}</span>
+              <span aria-hidden="true" style={{ display: "inline-flex", color: ok ? "var(--ok)" : fb ? "var(--water)" : "var(--warn)" }}>{ok ? <CheckCircle2 size={22} strokeWidth={1.9} /> : fb ? <RefreshCw size={22} strokeWidth={1.9} /> : <AlertTriangle size={22} strokeWidth={1.9} />}</span>
               <b style={{ fontSize: "1.05rem" }}>
                 {ok ? t("Mọi thứ bình thường", "All systems normal")
                   : fb ? (fbVerified
@@ -126,8 +126,8 @@ export default function StatusPage() {
                   <tr>
                     <td>{t("Trợ lý LLM", "LLM assistant")}</td>
                     <td>{h.llm.available
-                      ? t(`bật · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · đọc ảnh sổ: ${h.llm.vision ? `bật (${h.llm.vision_model ?? h.llm.model})` : "tắt"}`,
-                          `on · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · document photo reading: ${h.llm.vision ? `on (${h.llm.vision_model ?? h.llm.model})` : "off"}`)
+                      ? t(`bật · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · đọc ảnh sổ: ${h.llm.vision ? `bật (${h.llm.vision_model ?? h.llm.model})` : "tắt"} · micro dự phòng: ${h.llm.asr ? `bật (${h.llm.asr_model})` : "tắt"}`,
+                          `on · ${h.llm.vendor ?? h.llm.provider} · ${h.llm.model} · document photo reading: ${h.llm.vision ? `on (${h.llm.vision_model ?? h.llm.model})` : "off"} · fallback voice input: ${h.llm.asr ? `on (${h.llm.asr_model})` : "off"}`)
                       : t("tắt — trợ lý trả lời theo luật viết sẵn, mọi con số do mô hình đo", "off — rule-based assistant; every number comes from the measured models")}
                       {h.llm.available && h.llm.last_call && (h.llm.last_call.ok
                         ? t(" · lần gọi gần nhất: thành công", " · last call: succeeded")

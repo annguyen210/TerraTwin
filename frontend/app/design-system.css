@@ -98,3 +98,16 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 /* Thanh dưới điện thoại: cột theo độ dài nhãn ("Doanh nghiệp" dài hơn "Kiểm"), không chia đều 5 cột cứng */
 .tt-tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-evenly; }
 .tt-tabbar a { min-width: 52px; padding: 0 2px; }
+
+/* /kiem — kết nối trợ lý AI (MCP) */
+.kv-mcp h2 { display: flex; align-items: center; }
+.kv-mcp-url { display: block; margin: 10px 0 6px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  background: var(--panel); color: var(--text); font-size: var(--fs-sm); overflow-wrap: anywhere; user-select: all; }
+.kv-mcp-note { font-size: var(--fs-sm); }
+
+/* /cong-nghe — trạng thái "Có kế hoạch" (điều kiện ghi rõ trong ghi chú) */
+.tm-plan { color: var(--water); border-color: color-mix(in srgb, var(--water) 45%, transparent); background: color-mix(in srgb, var(--water) 8%, transparent); }
+
+/* Trợ lý — micro dự phòng (ghi âm gửi máy chủ chuyển chữ): báo rõ âm thanh rời máy */
+.cmic-note { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--dim); }
+.cmic-err { color: var(--bad); }

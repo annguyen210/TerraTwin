@@ -64,7 +64,10 @@ def enforce_quota(kind: str, request: Request, user) -> None:
                    "Today's dossier issuance quota for guests is used up — sign in to continue (the log can't be erased, so issuance needs an accountable account)."),
                "screen": reqlang.tr(
                    "Đã hết lượt sàng lọc trong giờ này — đăng nhập để có hạn mức cao hơn, hoặc thử lại sau.",
-                   "Screening quota for this hour is used up — sign in for a higher quota, or try later.")}[kind]
+                   "Screening quota for this hour is used up — sign in for a higher quota, or try later."),
+               "asr": reqlang.tr(
+                   "Đã hết lượt nói bằng micro trong giờ này — gõ câu hỏi, hoặc thử lại sau.",
+                   "Voice input quota for this hour is used up — type your question, or try later.")}[kind]
         raise HTTPException(429, msg, headers={"Retry-After": str(wait)})
 
 

@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, Clock, Handshake, Lock, Package, SlidersHorizontal, Waves } from "lucide-react";
+import { AlertTriangle, Clock, Handshake, Lock, Package, SlidersHorizontal, Waves, Mail, Link2 } from "lucide-react";
 
 /**
  * Khu làm việc cấp tài khoản — bốn luồng trước đây chỉ có API mà không có UI:
@@ -407,7 +407,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {rows.map((c) => (
         <div key={c.id} className="ws-item">
           <div>
-            <b>{c.kind === "email" ? "" : ""} {c.target}</b>
+            <b>{c.kind === "email" ? <Mail size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Link2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {c.target}</b>
             <p>{t("Gửi từ mức", "Sends from")} {c.min_level === "danger" ? t("nguy hiểm", "danger") : t("cảnh báo", "warning")}</p>
             <p className="ws-when">
               {t("Gửi lần cuối", "Last sent")} {when(c.last_sent_at, lang)}

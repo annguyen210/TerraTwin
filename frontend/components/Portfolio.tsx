@@ -258,7 +258,7 @@ function buildReportHtml(scan: any, area?: number, signed?: SignedReport | null,
   } · lập ${new Date(scan.generated_at).toLocaleString("vi-VN")}</p>
   <div><span class="score">${t.score ?? "—"}</span><span class="sum"><b>TerraScore hạng ${t.grade} — hiểm hoạ 7 ngày tới, không phải lịch sử ngập</b><br>${esc(
     t.summary,
-  )}${flood ? `<br><b><Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> ${esc(flood)}</b>` : ""}</span></div>
+  )}${flood ? `<br><b>${esc(flood)}</b>` : ""}</span></div>
   <h3>Cảnh báo cần chú ý (từ dữ liệu thật)</h3>
   <ul>${alerts || "<li>Không có cảnh báo từ dữ liệu thật.</li>"}</ul>
   <h3>Toàn cảnh mọi mũi nhọn</h3>

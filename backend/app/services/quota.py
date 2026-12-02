@@ -50,6 +50,9 @@ LIMITS = {
     # Khí hậu 2050 (nâng cấp 24/11/2026): mỗi VÙNG mới tốn ~450 lượt Open-Meteo (gói miễn phí 10.000/ngày) — chỉ tính khi
     # vùng chưa có trong nhớ đệm; vùng đã tính thì đọc tự do.
     "climate": (12, 60, 3600),
+    # Micro dự phòng (2/12/2026, services/asr.py): mỗi lượt là một lần gọi Whisper của gói LLM miễn phí.
+    "asr": (int(os.environ.get("TERRATWIN_ANON_ASR_PER_HOUR", "30")),
+            int(os.environ.get("TERRATWIN_USER_ASR_PER_HOUR", "120")), 3_600),
     "feedback": (int(os.environ.get("TERRATWIN_ANON_FEEDBACK_PER_DAY", "10")),
                  int(os.environ.get("TERRATWIN_USER_FEEDBACK_PER_DAY", "300")), 86_400),
 }

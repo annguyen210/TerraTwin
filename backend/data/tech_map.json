@@ -1,15 +1,17 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-11-29",
+ "updated": "2026-12-02",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
-  "no": "Không dùng — kèm lý do"
+  "no": "Không dùng — kèm lý do",
+  "plan": "Có kế hoạch — điều kiện ghi rõ (tài khoản của chủ dự án, GPU Kaggle, hay nâng máy chủ)"
  },
  "counts": {
-  "platform": 43,
-  "used": 106,
-  "no": 264
+  "platform": 45,
+  "used": 114,
+  "no": 246,
+  "plan": 8
  },
  "items": [
   {
@@ -233,8 +235,8 @@
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "Quadtree",
-   "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm."
+   "status": "platform",
+   "note": "Lưới ô bản đồ Web Mercator XYZ là cây tứ phân (mỗi mức zoom chia một ô thành 4): MapLibre tự xử lý; backend chỉ tính chỉ số ô theo mức zoom — backend/app/services/high_ground.py, backend/app/services/label_v3.py."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -337,8 +339,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "BFS",
-   "status": "no",
-   "note": "Đã dùng Dijkstra/A* có trọng số cho lưới; BFS/DFS không đủ (không có trọng số)."
+   "status": "used",
+   "note": "Loang theo chiều rộng (hàng đợi deque) từ điểm chạm để lấy vùng liền khối khi dò ranh thửa tự động — backend/app/services/autoboundary.py."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -593,8 +595,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Zstandard (Zstd)",
-   "status": "no",
-   "note": "Không có nhu cầu nén riêng; gzip/Brotli của nền tảng đủ."
+   "status": "used",
+   "note": "Giải nén ô ảnh nền AlphaEarth (shard 256×256 nén zstd, bảng chỉ mục ở cuối) bằng thư viện zstandard — backend/app/services/aef.py; không kéo GDAL lên máy chủ free."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -850,7 +852,7 @@
    "category": "Mạng & Truyền tải",
    "item": "Server-Sent Events (SSE)",
    "status": "no",
-   "note": "Không dùng cho câu trả lời AI: rào chắn phải đọc TRỌN câu trả lời trước khi hiện. Tiến độ việc dài dùng hỏi định kỳ."
+   "note": "Đã cân nhắc để trợ lý trả chữ dần: KHÔNG làm vì mọi câu trả lời LLM phải qua bước hậu kiểm (_han_che trong backend/app/services/copilot.py — gắn giới hạn, ẩn con số không có nguồn) trước khi hiện; truyền dần sẽ để người dùng đọc chữ chưa qua kiểm. Việc chạy lâu (radar) dùng hỏi lại theo mã việc."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -961,8 +963,8 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Đại số tuyến tính",
    "item": "Singular Value Decomposition (SVD)",
-   "status": "no",
-   "note": "Không cần: mô hình bất thường chỉ cần nghịch đảo hiệp phương sai có ridge, không cần phân rã SVD."
+   "status": "platform",
+   "note": "np.linalg.lstsq giải bình phương tối thiểu bằng phân rã SVD (LAPACK gelsd) — dùng gián tiếp ở backend/app/services/change_detect.py và s2_sharpen.py; không tự viết SVD."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1289,8 +1291,8 @@
    "section": "2. Kỹ thuật Dữ liệu & Big Data (Data Engineering)",
    "category": "In-Memory",
    "item": "Redis",
-   "status": "no",
-   "note": "Bộ nhớ đệm hai tầng (RAM + bảng kv_cache) thay Redis — gói miễn phí không có Redis bền."
+   "status": "plan",
+   "note": "Khi chạy từ 2 máy chủ trở lên: giới hạn tần suất và hạn mức hiện nằm trong bộ nhớ một tiến trình (backend/app/main.py, backend/app/services/quota.py) → cần kho dùng chung (Redis/Upstash). Một máy chủ như hiện nay thì chưa cần."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1385,8 +1387,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Làm sạch & Chuẩn hóa",
    "item": "Missing Value Imputation (KNN Imputer, MICE)",
-   "status": "no",
-   "note": "CỐ Ý không điền giá trị thiếu: thiếu số đo thì ghi 'chưa đủ dữ liệu' (nguyên tắc trung thực)."
+   "status": "used",
+   "note": "Nội suy tuyến tính theo thời gian lấp các tháng bị mây che trong chuỗi Sentinel-2 trước khi đưa vào mô hình rừng/vườn — backend/app/ml/forest_or_crop.py. Không dùng KNN Imputer/MICE: dữ liệu là chuỗi thời gian, nội suy theo thời gian hợp hơn."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1513,8 +1515,8 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "Linear Regression",
-   "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic."
+   "status": "used",
+   "note": "Bình phương tối thiểu (np.linalg.lstsq): khớp xu hướng + chu kỳ mùa để tách thay đổi thật khỏi mùa vụ (backend/app/services/change_detect.py); hồi quy từng khung để làm nét kênh 20 m của Sentinel-2 (backend/app/services/s2_sharpen.py)."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1953,8 +1955,8 @@
    "section": "2. Học sâu (Deep Learning)",
    "category": "Segmentation",
    "item": "Segment Anything Model (SAM 2)",
-   "status": "no",
-   "note": "SegFormer-b0 đạt cổng với 16 MB; SAM 2 nặng hàng trăm MB, không chạy được trên điện thoại/máy chủ 512 MB."
+   "status": "plan",
+   "note": "Thử cho 'chạm một điểm là có ranh vườn' — U-Net và quy tắc v1/v2 đã TRƯỢT (thẻ mô hình). Chạy chấm trên GPU Kaggle với bộ nhãn sẵn có, chỉ bật nếu đạt ngưỡng ghi trước. Điều kiện: Kaggle (như mục huấn luyện lại); suy luận cần GPU hoặc chạy trên máy người dùng — máy chủ free không chạy được."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2081,8 +2083,8 @@
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Whisper (ASR)",
-   "status": "no",
-   "note": "Nhận giọng nói bằng Web Speech API của trình duyệt (miễn phí, âm thanh không tới máy chủ TerraTwin) thay Whisper."
+   "status": "used",
+   "note": "Micro DỰ PHÒNG khi trình duyệt không tự nhận giọng nói (trình duyệt trong Zalo/Facebook, Firefox): ghi ≤ 20 giây → máy chủ chuyển cho Whisper của nhà cung cấp LLM (Groq whisper-large-v3-turbo) → chữ, không lưu. Đường chính vẫn là nhận dạng ngay trong trình duyệt. backend/app/services/asr.py, frontend/lib/speech.ts, backend/tests/test_asr.py; trang /privacy ghi rõ."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2305,8 +2307,8 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Qwen 2.5/3",
-   "status": "no",
-   "note": "Không dùng (bản thị giác-ngôn ngữ, xem Qwen-VL)."
+   "status": "used",
+   "note": "Mô hình Qwen 3 (qua Groq) đọc ảnh sổ đỏ khi người dùng tải lên — đặt bằng TERRATWIN_LLM_VISION_MODEL, backend/app/services/llm.py; trang /status hiện tên mô hình đang bật."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2617,8 +2619,8 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "AI Agents & Suy luận",
    "item": "Model Context Protocol (MCP)",
-   "status": "no",
-   "note": "Chưa có máy chủ MCP; Twin API REST có khoá đã cho bên ngoài tra dữ liệu."
+   "status": "used",
+   "note": "Máy chủ MCP chỉ đọc POST /mcp (chuẩn 2025-06-18, HTTP không phiên): 4 công cụ get_dossier, verify_dossier_document, check_listing, water_history — trợ lý AI của ngân hàng/bên mua tự kiểm hồ sơ. backend/app/routes_mcp.py; kiểm bằng máy khách MCP chính thức (SDK python) + backend/tests/test_mcp.py; hướng dẫn kết nối ở trang /kiem."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2977,8 +2979,8 @@
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Mật mã học",
    "item": "Symmetric Encryption (AES-256-GCM, ChaCha20)",
-   "status": "no",
-   "note": "Mật khẩu băm Argon2id, khoá ký trong biến môi trường; chưa lưu trường nhạy cảm cần mã hoá đối xứng."
+   "status": "used",
+   "note": "AES-256-GCM mã hoá bí mật xác thực hai lớp trước khi ghi CSDL (khoá 32 byte dẫn xuất HKDF-SHA256 từ bí mật máy chủ) — backend/app/services/totp.py; bản sao lưu CSDL mã hoá gpg AES256 — ops/backup.sh. Không dùng ChaCha20."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3025,16 +3027,16 @@
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OAuth 2.0",
-   "status": "no",
-   "note": "Đăng nhập email + mật khẩu + 2FA TOTP; OAuth (Google/Zalo) cần đăng ký ứng dụng với nhà cung cấp."
+   "status": "plan",
+   "note": "Đăng nhập bằng Google/Zalo cho nông hộ khỏi nhớ mật khẩu. Điều kiện: chủ dự án tạo OAuth client (Google Cloud Console / Zalo Developers) — tài khoản của chủ dự án, không tự tạo thay. Hiện có mật khẩu Argon2id + passkey + xác thực hai lớp."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OpenID Connect (OIDC)",
-   "status": "no",
-   "note": "Đăng nhập email + mật khẩu + 2FA TOTP; OAuth (Google/Zalo) cần đăng ký ứng dụng với nhà cung cấp."
+   "status": "plan",
+   "note": "Đi cùng OAuth 2.0 (đăng nhập Google là OIDC): kiểm id_token theo khoá JWKS của nhà cung cấp. Điều kiện: như mục OAuth 2.0 — chủ dự án tạo OAuth client."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3257,16 +3259,16 @@
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "Grafana",
-   "status": "no",
-   "note": "Không dựng Grafana (thêm một dịch vụ phải trả/giữ): thay bằng bảng giám sát tự vẽ ở /admin → Vận hành (lượt gọi, lỗi 5xx, p50/p95 theo phút — services/metrics.py); /metrics Prometheus vẫn sẵn để Grafana kéo khi cần."
+   "status": "plan",
+   "note": "Chỉ số đã xuất đúng định dạng Prometheus (backend/app/services/metrics.py, bảng giám sát trong trang quản trị); Grafana Cloud bản miễn phí cho biểu đồ dài hạn + báo động. Điều kiện: chủ dự án tạo tài khoản Grafana Cloud và khoá đẩy số liệu."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "OpenTelemetry",
-   "status": "no",
-   "note": "Dùng /metrics Prometheus tự cài; chưa gắn OpenTelemetry."
+   "status": "plan",
+   "note": "Truy vết từng yêu cầu qua các nguồn dữ liệu ngoài (Open-Meteo, Sentinel, Groq). Điều kiện: có nơi nhận (Grafana Cloud, cùng điều kiện mục Grafana) và máy chủ ≥ 1 GB RAM — bộ OTel Python thêm vài chục MB, máy free 512 MB đang sát trần."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3297,8 +3299,8 @@
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "Langfuse / Arize Phoenix (LLM Tracing & Evaluation)",
-   "status": "no",
-   "note": "Thay bằng bộ chấm trợ lý v1–v4 đăng ký trước, lưu nguyên văn từng câu trả lời (data/eval/copilot_eval_*)."
+   "status": "plan",
+   "note": "Truy vết lời gọi trợ lý LLM trên production. Hiện chấm offline bằng ops/copilot_eval.py (bộ chấm v2 đạt 44/45). Điều kiện: chủ dự án tạo tài khoản Langfuse Cloud (miễn phí) và chấp nhận gửi câu hỏi người dùng sang bên thứ ba — phải ghi vào chính sách riêng tư trước."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3313,8 +3315,9 @@
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "Automated Retraining Pipelines",
-   "status": "no",
-   "note": "Cố ý KHÔNG tự huấn luyện lại: mọi bản mô hình mới phải qua cổng đăng ký trước rồi mới bật."
+   "status": "plan",
+   "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
- ]
+ ],
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách."
 }

@@ -1,0 +1,108 @@
+"""Máy chủ MCP (routes_mcp.py): giao thức JSON-RPC đúng chuẩn + bốn công cụ chỉ đọc."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from tests.test_dossier import _issue, env  # noqa: F401 — dùng lại fixture hồ sơ (CSDL SQLite tạm, khoá ký tạm)
+
+H = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+
+
+def _rpc(c, method, params=None, id_=1, headers=None):
+    msg = {"jsonrpc": "2.0", "method": method, **({"params": params} if params is not None else {})}
+    if id_ is not None:
+        msg["id"] = id_
+    return c.post("/mcp", content=json.dumps(msg), headers={**H, **(headers or {})})
+
+
+def _tool(c, name, args):
+    r = _rpc(c, "tools/call", {"name": name, "arguments": args})
+    assert r.status_code == 200, r.text
+    return r.json()["result"]
+
+
+def test_bat_tay_va_danh_sach_cong_cu(env):  # noqa: F811
+    c, _ = env
+    r = _rpc(c, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}})
+    res = r.json()["result"]
+    assert res["protocolVersion"] == "2025-06-18" and res["capabilities"] == {"tools": {"listChanged": False}}
+    assert res["serverInfo"]["name"] == "terratwin" and res["instructions"]
+    # phiên bản lạ → máy chủ đưa bản nó hỗ trợ
+    assert _rpc(c, "initialize", {"protocolVersion": "1999-01-01"}).json()["result"]["protocolVersion"] == "2025-06-18"
+    assert _rpc(c, "notifications/initialized", id_=None).status_code == 202
+    assert _rpc(c, "ping").json()["result"] == {}
+    tools = _rpc(c, "tools/list").json()["result"]["tools"]
+    assert {t["name"] for t in tools} == {"get_dossier", "verify_dossier_document", "check_listing", "water_history"}
+    assert all(t["annotations"]["readOnlyHint"] and t["inputSchema"]["type"] == "object" for t in tools)
+
+
+def test_loi_giao_thuc(env):  # noqa: F811
+    c, _ = env
+    assert c.post("/mcp", content="{not json", headers=H).json()["error"]["code"] == -32700
+    assert c.post("/mcp", content=json.dumps([{"jsonrpc": "2.0", "id": 1, "method": "ping"}]), headers=H).json()["error"]["code"] == -32600
+    assert _rpc(c, "resources/list").json()["error"]["code"] == -32601
+    assert _rpc(c, "tools/call", {"name": "xoa_ho_so", "arguments": {}}).json()["error"]["code"] == -32602
+    assert c.get("/mcp").status_code == 405
+    # trang lạ trong trình duyệt gọi vào: chặn (chống DNS rebinding); máy chủ gọi máy chủ (không Origin) và claude.ai: cho
+    from app import main
+    if "*" not in main._ORIGINS:
+        assert _rpc(c, "ping", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert _rpc(c, "ping", headers={"Origin": "https://claude.ai"}).status_code == 200
+
+
+def test_tra_ho_so_theo_ma_hoac_link(env):  # noqa: F811
+    c, _ = env
+    d = _issue(c)
+    for ref in (d["id"], d["id"].upper(), f"https://terratwin-web.vercel.app/h/{d['id']}?d=x"):
+        res = _tool(c, "get_dossier", {"dossier_id": ref})
+        assert res["isError"] is False, (ref, res["content"][0]["text"][:300])
+        sc = res["structuredContent"]
+        assert sc["id"] == d["id"] and sc["verification"]["valid"] is True and "qr" not in sc
+        assert json.loads(res["content"][0]["text"])["id"] == d["id"]
+    miss = _tool(c, "get_dossier", {"dossier_id": "KHONGCOMA123"})
+    assert miss["isError"] is True and "khongcoma123" in miss["content"][0]["text"]
+
+
+def test_kiem_tep_ho_so(env):  # noqa: F811
+    c, _ = env
+    d = _issue(c)
+    doc = c.get(f"/api/dossier/{d['id']}").json()
+    ok = _tool(c, "verify_dossier_document", {"document": doc})["structuredContent"]
+    assert ok == c.post("/api/dossier/verify", json=doc).json()        # cùng một phép kiểm với trang /kiem
+    doc["facts"]["location"]["area_ha"] = 99                           # sửa một con số
+    bad = _tool(c, "verify_dossier_document", {"document": doc})["structuredContent"]
+    assert bad != ok
+    assert _tool(c, "verify_dossier_document", {"document": "abc"})["isError"] is True
+
+
+def test_kiem_tin_rao_khong_ghi_dau_van_tay(env, monkeypatch):  # noqa: F811
+    c, _ = env
+    from app.services import listing_check, listing_print
+    monkeypatch.setattr(listing_check, "check", lambda text, lat, lon: {"claims": [{"text": text}], "lat": lat, "lon": lon})
+    called = []
+    monkeypatch.setattr(listing_print, "record_and_compare", lambda *a, **k: called.append(a))
+    res = _tool(c, "check_listing", {"text": "Đất cao ráo, không bao giờ ngập", "lat": 16.46, "lon": 107.59})
+    assert res["isError"] is False and res["structuredContent"]["claims"][0]["text"].startswith("Đất cao ráo")
+    assert called == []                                                 # MCP chỉ đọc: không lưu MinHash
+    assert _tool(c, "check_listing", {"text": "x", "lat": 16.4, "lon": 107.5})["isError"] is True
+    assert _tool(c, "check_listing", {"text": "Đất cao", "lat": 40.0, "lon": 107.5})["isError"] is True   # ngoài VN
+
+
+def test_lich_su_nuoc_chi_doc_bo_nho_dem(env, monkeypatch):  # noqa: F811
+    c, _ = env
+    from app import routes_water
+    from app.services import water_history
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": True})
+    monkeypatch.setattr(water_history, "summary", lambda lat, lon: {"lat": lat, "lon": lon, "cached": False})
+    sc = _tool(c, "water_history", {"lat": 16.46, "lon": 107.59})["structuredContent"]
+    assert sc == {"enabled": True, "lat": 16.46, "lon": 107.59, "cached": False}
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": False})
+    assert _tool(c, "water_history", {"lat": 16.46, "lon": 107.59})["structuredContent"]["enabled"] is False
+
+
+@pytest.mark.parametrize("args", [{}, {"lat": "16", "lon": 107.5}, {"lat": 16.4}])
+def test_toa_do_sai(env, args):  # noqa: F811
+    c, _ = env
+    assert _tool(c, "water_history", args)["isError"] is True

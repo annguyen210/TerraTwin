@@ -13,8 +13,16 @@ PATH = re.compile(r"((?:backend/|frontend/|ops/|app/|services/|components/|lib/|
 
 def test_du_muc_va_co_ly_do():
     assert len(D["items"]) == 413
-    assert all(x["status"] in ("used", "platform", "no") and len(x["note"]) > 15 for x in D["items"])
+    assert all(x["status"] in ("used", "platform", "plan", "no") and len(x["note"]) > 15 for x in D["items"])
     assert sum(D["counts"].values()) == 413
+    from collections import Counter
+    assert D["counts"] == dict(Counter(x["status"] for x in D["items"]))   # số đếm khớp từng mục, không ghi tay
+
+
+def test_co_ke_hoach_phai_ghi_dieu_kien():
+    """2/12/2026: 'Có kế hoạch' không được là lời hứa suông — mỗi mục ghi rõ điều kiện (tài khoản, GPU, máy chủ…)."""
+    plan = [x for x in D["items"] if x["status"] == "plan"]
+    assert plan and all("Điều kiện" in x["note"] or "Khi " in x["note"] for x in plan), [x["item"] for x in plan]
 
 
 def test_tep_duoc_dan_ton_tai():

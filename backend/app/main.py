@@ -38,6 +38,7 @@ from app.routes_admin import router as admin_router
 from app.routes_today import router as today_router
 from app.routes_learn import router as learn_router
 from app.routes_trust import router as trust_router
+from app.routes_mcp import router as mcp_router
 from app.schemas import (
     Assessment, CopilotAnswer, Location, ModuleInfo, ScanResult,
     TerraScoreResult, WhatIfResult,
@@ -601,6 +602,7 @@ app.include_router(admin_router)
 app.include_router(today_router)
 app.include_router(learn_router)
 app.include_router(trust_router)
+app.include_router(mcp_router)        # /mcp — trợ lý AI bên ngoài gọi công cụ chỉ đọc (routes_mcp.py)
 
 
 class CopilotRequest(BaseModel):
@@ -623,10 +625,11 @@ async def live() -> dict:
 
 
 def _llm_status() -> dict:
-    from app.services import llm
+    from app.services import asr, llm
     i = llm.info()
     return {"available": bool(i.get("available")), "provider": i.get("provider"), "vendor": i.get("vendor"), "model": i.get("model"),
-            "vision": bool(i.get("vision")), "vision_model": i.get("vision_model"), "last_call": i.get("last_call")}
+            "vision": bool(i.get("vision")), "vision_model": i.get("vision_model"), "last_call": i.get("last_call"),
+            "asr": asr.available(), "asr_model": asr.model()}
 
 
 @app.get("/api/health")
@@ -1375,10 +1378,32 @@ def ask_endpoint(req: AskRequest, lang: str = "vi") -> dict:
                           req.module_id)
 
 
+@app.post("/api/asr")
+async def asr_transcribe(request: Request, lang: str = "vi", user: User | None = Depends(auth.optional_user)) -> dict:
+    """Micro DỰ PHÒNG cho trình duyệt không có Web Speech API (trình duyệt trong Zalo/Facebook, Firefox): thân yêu cầu là
+    đoạn âm thanh thô (audio/webm, audio/mp4…). Chuyển cho Whisper của nhà cung cấp LLM, trả chữ; không lưu gì (services/asr.py)."""
+    from fastapi.concurrency import run_in_threadpool
+    from app.routes_eudr import enforce_quota
+    from app.services import asr
+    from app.services.reqlang import set_lang, tr
+    set_lang(lang)
+    if not asr.available():
+        raise HTTPException(503, tr("Máy chủ chưa bật nhận giọng nói dự phòng.", "Server-side speech recognition is not enabled."))
+    enforce_quota("asr", request, user)
+    audio = await request.body()
+    try:
+        text = await run_in_threadpool(asr.transcribe, audio, request.headers.get("content-type", ""), lang)
+    except asr.AsrError as e:
+        raise HTTPException(e.status, tr(e.vi, e.en)) from None
+    return {"text": text, "model": asr.model()}
+
+
 @app.get("/api/llm")
 def llm_status() -> dict:
-    """Cấu hình LLM hiện tại (không bao giờ trả về khóa)."""
-    return llm.info()
+    """Cấu hình LLM hiện tại (không bao giờ trả về khóa). asr: micro dự phòng có bật không (services/asr.py) — trang gọi
+    khi trình duyệt không tự nhận giọng nói, để quyết định có hiện nút micro hay không."""
+    from app.services import asr
+    return {**llm.info(), "asr": asr.available()}
 
 
 @app.get("/api/guard/stats")

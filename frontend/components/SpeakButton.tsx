@@ -1,4 +1,5 @@
 "use client";
+import { Square, Volume2 } from "lucide-react";
 
 /**
  * A10 — ĐỌC KẾT QUẢ RA TIẾNG. Đúng nhóm người dùng TerraTwin nhắm tới — nông dân,
@@ -57,7 +58,7 @@ export default function SpeakButton({ text, lang = "vi-VN" }: {
         color: speaking ? "var(--on-accent)" : "var(--pine, #1f5137)",
       }}
     >
-      {speaking ? "" + t("Dừng", "Stop") : "" + t("Đọc", "Listen")}
+      {speaking ? <><Square size={14} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Dừng", "Stop")}</> : <><Volume2 size={14} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đọc", "Listen")}</>}
     </button>
   );
 }

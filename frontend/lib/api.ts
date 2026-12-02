@@ -1800,7 +1800,7 @@ export type HealthStatus = {
   // Khoá ký Hồ sơ đất số: "env" (an toàn) / "auto-db" (tự sinh, nằm trong CSDL) / "none".
   signing?: { source: "env" | "auto-db" | "none"; key_id?: string; message: string | null } | null;
   weather_data_plan?: { plan: "commercial" | "free_non_commercial"; key_configured: boolean; note: string | null };
-  llm?: { available: boolean; provider: string | null; vendor?: string | null; model: string | null; vision?: boolean; vision_model?: string | null;
+  llm?: { available: boolean; provider: string | null; vendor?: string | null; model: string | null; vision?: boolean; vision_model?: string | null; asr?: boolean; asr_model?: string | null;
           last_call?: { at: string; ok: boolean; error: string | null } | null };
   field_photos?: { count: number; bytes: number; avg_kb: number | null; max_mb: number;
                    used_pct: number | null; per_user_limit: number } | null;
@@ -3124,8 +3124,29 @@ export type AiModelCard = { id: string; kind: string; name: string; status: stri
   data: string | null; split: string; limits: string | null; not_for: string; code: string;
   metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[] };
 export type AiModelCards = { cards: AiModelCard[]; rule: string };
+/** Micro dự phòng: máy chủ có bật chuyển giọng nói thành chữ không (/api/llm → asr). */
+export async function asrAvailable(): Promise<{ asr: boolean; vendor: string | null }> {
+  try {
+    const r = await fetch(`${BASE}/api/llm`);
+    if (!r.ok) return { asr: false, vendor: null };
+    const j = await r.json();
+    return { asr: !!j.asr, vendor: j.vendor ?? null };
+  } catch {
+    return { asr: false, vendor: null };
+  }
+}
+
+/** Gửi đoạn ghi âm ngắn → chữ (POST /api/asr, thân là âm thanh thô). Máy chủ không lưu âm thanh lẫn chữ. */
+export async function transcribe(blob: Blob, lang: "vi" | "en"): Promise<string> {
+  const r = await fetch(`${BASE}/api/asr?lang=${lang}`, {
+    method: "POST", body: blob, headers: { "Content-Type": blob.type || "audio/webm", ...authHeaders() },
+  });
+  if (!r.ok) throw new Error(await errMessage(r, lang === "en" ? "Could not transcribe" : "Không chuyển được giọng nói thành chữ"));
+  return String((await r.json()).text ?? "");
+}
+
 export type TechMapItem = { part: string; section: string; category: string; item: string;
-                            status: "used" | "platform" | "no"; note: string };
+                            status: "used" | "platform" | "plan" | "no"; note: string };
 export type TechMap = { source: string; updated: string; legend: Record<string, string>; counts: Record<string, number>;
                         items: TechMapItem[] };
 export function getTechMap() {

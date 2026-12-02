@@ -1,10 +1,10 @@
 "use client";
-import { Mic } from "lucide-react";
+import { Mic, Square } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
-import { runAsk, type AskResult } from "@/lib/api";
+import { asrAvailable, runAsk, transcribe, type AskResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { getRecognition, type SpeechRecognitionLike } from "@/lib/speech";
+import { canRecord, getRecognition, startRecording, type Recording, type SpeechRecognitionLike } from "@/lib/speech";
 
 /** C09 Field Mode — hỏi bằng GIỌNG NÓI, dùng được ngay ngoài đồng.
  *
@@ -31,7 +31,7 @@ export default function FieldMode({
   lat: number;
   lon: number;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [text, setText] = useState("");
@@ -40,12 +40,43 @@ export default function FieldMode({
   const [err, setErr] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
 
+  // Micro dự phòng (2/12/2026) — như trợ lý (Copilot.tsx): trình duyệt trong Zalo/Facebook không tự nhận giọng nói.
+  const [viaServer, setViaServer] = useState<string | null>(null);
+  const recording = useRef<Recording | null>(null);
   useEffect(() => {
-    setSupported(getRecognition() !== null);
-    return () => recRef.current?.stop();
+    if (getRecognition() !== null) setSupported(true);
+    else if (canRecord()) asrAvailable().then((a) => { if (a.asr) { setSupported(true); setViaServer(a.vendor ?? "?"); } });
+    return () => { recRef.current?.stop(); recording.current?.stop(); };
   }, []);
 
+  async function micViaServer() {
+    if (recording.current) { recording.current.stop(); return; }
+    setErr(null);
+    setResult(null);
+    try {
+      const r = await startRecording(20_000);
+      recording.current = r;
+      setListening(true);
+      const blob = await r.done;
+      recording.current = null;
+      setListening(false);
+      setBusy(true);
+      const said = (await transcribe(blob, lang === "en" ? "en" : "vi")).trim();
+      setBusy(false);
+      if (said) { setText(said); submit(said); }
+      else setErr(t("Không nghe rõ — nói lại gần micro hơn, hoặc gõ tay.", "Didn't catch that — speak closer to the mic, or type."));
+    } catch (e: any) {
+      recording.current = null;
+      setListening(false);
+      setBusy(false);
+      setErr(e?.name === "NotAllowedError"
+        ? t("Trình duyệt chưa được cấp quyền micro.", "The browser hasn't been granted microphone access.")
+        : (e?.message || t("Không ghi âm được.", "Could not record.")));
+    }
+  }
+
   function toggleMic() {
+    if (viaServer) { micViaServer(); return; }
     if (listening) {
       recRef.current?.stop();
       return;
@@ -102,7 +133,7 @@ export default function FieldMode({
           disabled={!supported || busy}
           title={supported ? t("Bấm rồi nói", "Tap and speak") : t("Trình duyệt không hỗ trợ giọng nói", "This browser doesn't support voice input")}
         >
-          {listening ? "" : ""}
+          {listening ? <Square size={18} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Mic size={18} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />}
         </button>
         <input
           value={text}
@@ -117,6 +148,14 @@ export default function FieldMode({
         </button>
       </div>
 
+      {viaServer && (
+        <p className="fm-note">
+          {listening
+            ? t("Đang ghi âm (tối đa 20 giây) — bấm nút vuông để gửi.", "Recording (20 s max) — tap the square to send.")
+            : t(`Trình duyệt này không tự nhận giọng nói: đoạn ghi âm được gửi qua ${viaServer} để chuyển thành chữ rồi bỏ — không lưu.`,
+                `This browser can't recognise speech itself: the clip goes to ${viaServer} to be transcribed, then discarded — nothing stored.`)}
+        </p>
+      )}
       {!supported && (
         <p className="fm-note">
           {t("Trình duyệt này không hỗ trợ nhập bằng giọng nói — bạn vẫn gõ tay được bình thường. (Chrome và Edge hỗ trợ tốt nhất.)",

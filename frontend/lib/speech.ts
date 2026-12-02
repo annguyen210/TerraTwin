@@ -25,6 +25,35 @@ export function getRecognition(lang: "vi" | "en" = "vi"): SpeechRecognitionLike 
   return r;
 }
 
+/* MICRO DỰ PHÒNG (2/12/2026) — trình duyệt KHÔNG có Web Speech API (trình duyệt nhúng trong Zalo/Facebook/Messenger,
+ * Firefox): ghi một đoạn ngắn bằng MediaRecorder rồi gửi máy chủ chuyển thành chữ (Whisper — backend/app/services/asr.py).
+ * Khác đường chính: âm thanh RỜI MÁY (qua nhà cung cấp LLM), nên nơi gọi phải báo trước cho người dùng. */
+export function canRecord(): boolean {
+  return typeof window !== "undefined" && typeof (window as any).MediaRecorder !== "undefined"
+    && !!navigator.mediaDevices?.getUserMedia;
+}
+
+export type Recording = { stop: () => void; done: Promise<Blob> };
+
+export async function startRecording(maxMs = 20_000): Promise<Recording> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const MR = (window as any).MediaRecorder;
+  // iPhone (Safari) ghi audio/mp4; Chrome/Android/Zalo ghi audio/webm (opus) — máy chủ nhận cả hai.
+  const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((x) => MR.isTypeSupported?.(x));
+  const mr = type ? new MR(stream, { mimeType: type }) : new MR(stream);
+  const chunks: Blob[] = [];
+  mr.ondataavailable = (e: { data: Blob }) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise<Blob>((resolve) => {
+    mr.onstop = () => {
+      stream.getTracks().forEach((tr) => tr.stop());           // tắt đèn micro ngay khi dừng
+      resolve(new Blob(chunks, { type: String(mr.mimeType || type || "audio/webm").split(";")[0] }));
+    };
+  });
+  mr.start();
+  const timer = window.setTimeout(() => { if (mr.state !== "inactive") mr.stop(); }, maxMs);
+  return { stop: () => { window.clearTimeout(timer); if (mr.state !== "inactive") mr.stop(); }, done };
+}
+
 /** Ghép văn bản từ sự kiện onresult (cả phần tạm và phần đã chốt). */
 export function transcriptOf(e: any): { text: string; final: boolean } {
   let text = "";

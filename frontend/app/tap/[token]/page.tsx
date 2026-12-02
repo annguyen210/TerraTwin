@@ -1,5 +1,5 @@
 "use client";
-import { Link2, CheckCircle2 } from "lucide-react";
+import { Link2, CheckCircle2, Wheat, Sprout } from "lucide-react";
 
 /**
  * MỘT CHẠM — trang công khai mở từ link trong tin cảnh báo (Zalo/email).
@@ -112,7 +112,7 @@ export default function TapPage() {
                     background: "var(--pine-soft, #dfede5)", color: "var(--pine, #1f5137)",
                     fontSize: 13.5, fontWeight: 600,
                   }}>
-                    {contrib.enough ? "" : ""}{contrib.message}
+                    {contrib.enough ? <Wheat size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Sprout size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {contrib.message}
                     {!contrib.enough && (
                       <div style={{
                         marginTop: 6, height: 6, borderRadius: 99,

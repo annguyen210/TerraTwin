@@ -636,7 +636,7 @@ function BackupTab() {
   return (
     <div>
       <p style={{ color: data.stale ? "var(--warn, #e0a44a)" : "var(--ok, #3ecb83)" }}>
-        {data.stale ? "" : ""} {data.message}
+        {data.stale ? <AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {data.message}
       </p>
       {data.via === "github-actions" && (
         <>

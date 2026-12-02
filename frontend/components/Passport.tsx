@@ -1,4 +1,5 @@
 "use client";
+import { Waves, Mountain, Sun, Flame, type LucideIcon } from "lucide-react";
 
 /**
  * HỒ SƠ THỬA ĐẤT — câu trả lời cho "phần mềm này hơn app thời tiết ở chỗ nào".
@@ -23,8 +24,8 @@ import { getPassport, type Passport as P } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 // Icon theo MODULE ID (ổn định giữa hai ngôn ngữ, không theo tên hiển thị).
-const ICON: Record<string, string> = {
-  flood: "", landslide: "", drought: "", wildfire: "",
+const ICON: Record<string, LucideIcon> = {
+  flood: Waves, landslide: Mountain, drought: Sun, wildfire: Flame,
 };
 
 export default function Passport({ lat, lon }: { lat: number; lon: number }) {
@@ -86,7 +87,7 @@ export default function Passport({ lat, lon }: { lat: number; lon: number }) {
         <ul className="ps-hz">
           {hz.map(([id, h]) => (
             <li key={id}>
-              <span className="ps-ic">{ICON[id] ?? "•"}</span>
+              <span className="ps-ic">{(() => { const I = ICON[id]; return I ? <I size={16} strokeWidth={1.9} aria-hidden="true" /> : "•"; })()}</span>
               <div>
                 <b>
                   {tr(`${h.events} đợt ${h.name}`, `${h.events} episode(s) of ${h.name}`)}

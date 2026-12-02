@@ -1,5 +1,5 @@
 "use client";
-import { Bot, Satellite, Search, Wheat, Wrench } from "lucide-react";
+import { Bot, Satellite, Search, Wheat, Wrench, Mic, Square } from "lucide-react";
 
 /**
  * TRỢ LÝ RAG CÓ DẪN NGUỒN.
@@ -12,10 +12,10 @@ import { Bot, Satellite, Search, Wheat, Wrench } from "lucide-react";
  */
 
 import { useEffect, useRef, useState } from "react";
-import { askCopilot, type CopilotAnswer } from "@/lib/api";
+import { askCopilot, type CopilotAnswer, asrAvailable, transcribe } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { boldParts } from "@/lib/richtext";
-import { getRecognition, speak, stopSpeaking, transcriptOf, viVoice, type SpeechRecognitionLike } from "@/lib/speech";
+import { canRecord, getRecognition, speak, startRecording, stopSpeaking, transcriptOf, viVoice, type Recording, type SpeechRecognitionLike } from "@/lib/speech";
 
 const MOD_NAME: Record<string, [string, string]> = {
   // Nguồn của câu trả lời thẳng từ số đo (nâng cấp 24/11/2026) — không phải mô-đun hiểm hoạ.
@@ -42,7 +42,15 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
   const [canTalk, setCanTalk] = useState(false);
   const [listening, setListening] = useState(false);
   const rec = useRef<SpeechRecognitionLike | null>(null);
-  useEffect(() => { setCanTalk(getRecognition() !== null); return () => rec.current?.stop(); }, []);
+  // Micro dự phòng (2/12/2026): trình duyệt trong Zalo/Facebook không có nhận dạng giọng nói → ghi âm ngắn, máy chủ chuyển chữ.
+  const [viaServer, setViaServer] = useState<string | null>(null);     // tên nhà cung cấp khi đang dùng đường dự phòng
+  const [micErr, setMicErr] = useState("");
+  const recording = useRef<Recording | null>(null);
+  useEffect(() => {
+    if (getRecognition() !== null) setCanTalk(true);
+    else if (canRecord()) asrAvailable().then((a) => { if (a.asr) { setCanTalk(true); setViaServer(a.vendor ?? "?"); } });
+    return () => { rec.current?.stop(); recording.current?.stop(); };
+  }, []);
   // Đọc to câu trả lời (29/11/2026) — giọng tiếng Việt của máy; danh sách giọng nạp chậm nên nghe sự kiện voiceschanged.
   const [canRead, setCanRead] = useState(false);
   const [reading, setReading] = useState(false);
@@ -59,7 +67,32 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
     if (reading) { stopSpeaking(); setReading(false); return; }
     if (speak(text, lang === "en" ? "en" : "vi", () => setReading(false))) setReading(true);
   }
+  async function talkViaServer() {
+    if (recording.current) { recording.current.stop(); return; }
+    setMicErr("");
+    try {
+      const r = await startRecording(20_000);
+      recording.current = r;
+      setListening(true);
+      const blob = await r.done;
+      recording.current = null;
+      setListening(false);
+      setLoading(true);
+      const text = (await transcribe(blob, lang === "en" ? "en" : "vi")).trim();
+      setLoading(false);
+      if (text) { setQ(text); ask(text); }
+      else setMicErr(t("Không nghe rõ — nói lại gần micro hơn, hoặc gõ câu hỏi.", "Didn't catch that — speak closer to the mic, or type."));
+    } catch (e: any) {
+      recording.current = null;
+      setListening(false);
+      setLoading(false);
+      setMicErr(e?.name === "NotAllowedError"
+        ? t("Chưa cho phép dùng micro — mở quyền micro cho trang này, hoặc gõ câu hỏi.", "Microphone not allowed — enable it for this page, or type.")
+        : (e?.message || t("Không ghi âm được.", "Could not record.")));
+    }
+  }
   function talk() {
+    if (viaServer) { talkViaServer(); return; }
     if (listening) { rec.current?.stop(); return; }
     const r = getRecognition(lang === "en" ? "en" : "vi");
     if (!r) return;
@@ -122,13 +155,22 @@ export default function Copilot({ lat, lon }: { lat: number; lon: number }) {
           <button type="button" className={`cmic${listening ? " on" : ""}`} onClick={talk} disabled={loading}
                   aria-label={listening ? t("Dừng nghe", "Stop listening") : t("Hỏi bằng giọng nói", "Ask by voice")}
                   title={listening ? t("Đang nghe… bấm để dừng", "Listening… click to stop") : t("Hỏi bằng giọng nói", "Ask by voice")}>
-            {listening ? "⏺" : ""}
+            {listening ? <Square size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Mic size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />}
           </button>
         )}
         <button onClick={() => ask()} disabled={loading}>
           {loading ? "…" : t("Hỏi", "Ask")}
         </button>
       </div>
+      {viaServer && (
+        <p className="cmic-note">
+          {listening
+            ? t("Đang ghi âm (tối đa 20 giây) — bấm nút vuông để gửi.", "Recording (20 s max) — tap the square to send.")
+            : t(`Trình duyệt này không tự nhận giọng nói: bấm micro để ghi âm, đoạn ghi được gửi qua ${viaServer} để chuyển thành chữ rồi bỏ — không lưu.`,
+                `This browser can't recognise speech itself: tap the mic to record; the clip goes to ${viaServer} to be transcribed, then discarded — nothing stored.`)}
+        </p>
+      )}
+      {micErr && <p className="cmic-note cmic-err" role="alert">{micErr}</p>}
 
       {ans && (
         <div className="cresult">

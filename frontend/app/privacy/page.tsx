@@ -11,7 +11,7 @@ const LLM_NAME: Record<string, string> = { anthropic: "Anthropic (Claude)", gemi
 export default function PrivacyPage() {
   const { t } = useLang();
   // Kiểm 18/11/2026 (chuẩn bị bật LLM): nói đúng tên nhà cung cấp ĐANG được cấu hình trên máy chủ, không ghi cứng.
-  const [llm, setLlm] = useState<{ available: boolean; provider: string | null; vendor?: string | null; vision?: boolean } | null>(null);
+  const [llm, setLlm] = useState<{ available: boolean; provider: string | null; vendor?: string | null; vision?: boolean; asr?: boolean } | null>(null);
   useEffect(() => { getHealth().then((h) => setLlm(h.llm ?? null)).catch(() => setLlm(null)); }, []);
   // 20/11/2026: máy chủ trả tên nhà cung cấp thật (vd "Groq") — trước chỉ ghi "OpenAI-compatible".
   const who = llm?.available && llm.provider ? (llm.vendor || LLM_NAME[llm.provider] || llm.provider) : null;
@@ -79,6 +79,14 @@ export default function PrivacyPage() {
             : t("Trợ lý LLM đang TẮT: trợ lý trả lời theo luật viết sẵn trên máy chủ của TerraTwin, không gửi câu hỏi ra ngoài. Nếu sau này bật, trang này sẽ ghi tên nhà cung cấp, và chỉ câu hỏi bạn gõ cùng số đo của thửa được gửi đi — không gửi email, mật khẩu hay tên tài khoản. Trạng thái hiện tại xem ở ",
                 "The LLM assistant is OFF: it answers with rules written on TerraTwin's own server and sends no question outside. If it is turned on later, this page will name the provider, and only the question you type plus the plot's measurements are sent — never your email, password or account name. Current status: ")}
           {!who && <Link href="/status">/status</Link>}{!who && "."}
+        </p>
+        {/* 2/12/2026: micro dự phòng (backend/app/services/asr.py) — âm thanh rời máy, phải nói rõ. */}
+        <p>
+          {who && llm?.asr
+            ? t(`Nói bằng micro: trên Chrome, Edge, Safari, giọng nói được nhận NGAY TRONG TRÌNH DUYỆT, không gửi âm thanh đi đâu. Chỉ khi trình duyệt không tự nhận được (trình duyệt trong Zalo, Facebook, Messenger, Firefox), đoạn ghi âm bạn chủ động bấm (tối đa 20 giây) mới được gửi qua TerraTwin tới ${who} để chuyển thành chữ. TerraTwin không lưu âm thanh lẫn chữ; trang báo trước khi ghi.`,
+                `Voice input: on Chrome, Edge and Safari speech is recognised INSIDE THE BROWSER and no audio leaves your device. Only when the browser can't do this (in-app browsers of Zalo, Facebook, Messenger; Firefox) is a clip you choose to record (20 s max) sent through TerraTwin to ${who} to be transcribed. TerraTwin stores neither the audio nor the text; the page tells you before recording.`)
+            : t("Nói bằng micro: giọng nói được nhận ngay trong trình duyệt, không gửi âm thanh đi đâu; trình duyệt không hỗ trợ thì nút micro ẩn đi.",
+                "Voice input: speech is recognised inside the browser and no audio leaves your device; browsers without support simply hide the mic button.")}
         </p>
 
         <h2>{t("Đồng ý theo mục đích", "Purpose-separated consent")}</h2>

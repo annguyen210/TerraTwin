@@ -8,8 +8,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileCheck2, ShieldCheck, Upload } from "lucide-react";
+import { Bot, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { BASE } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { leafHash, verifyDossierOffline, verifyInclusion, type CheckLine, type DossierFile } from "@/lib/verify";
 
@@ -149,6 +150,19 @@ export default function OfflineVerify() {
             <li>{t("Bằng chứng thuộc lô: băm lá (tiền tố 0x00), đi theo đường kiểm toán (tiền tố 0x01) tới gốc Merkle — RFC 6962/9162.", "Lot inclusion: hash the leaf (0x00 prefix), follow the audit path (0x01 prefix) to the Merkle root — RFC 6962/9162.")}</li>
           </ul>
           </details>
+        </section>
+        {/* 2/12/2026: máy chủ MCP (backend/app/routes_mcp.py) — trợ lý AI của ngân hàng/bên mua tự kiểm, không cần viết mã. */}
+        <section className="bat-card kv-mcp">
+          <h2><Bot size={18} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cho trợ lý AI của bạn tự kiểm", "Let your AI assistant check")}</h2>
+          <p className="muted">
+            {t("Ngân hàng, bên mua nông sản, công ty bảo hiểm dùng Claude, ChatGPT hay trợ lý nội bộ: thêm địa chỉ dưới đây làm máy chủ MCP (Model Context Protocol). Trợ lý sẽ tự tra hồ sơ theo mã, kiểm tệp hồ sơ, đối chiếu tin rao với số đo của thửa và đọc lịch sử nước radar. Chỉ đọc, không cần tài khoản, không lưu nội dung.",
+               "Banks, produce buyers and insurers using Claude, ChatGPT or an in-house assistant: add the address below as an MCP (Model Context Protocol) server. The assistant can then look up dossiers by ID, verify dossier files, compare a listing with the plot's measurements and read the radar water history. Read-only, no account, nothing stored.")}
+          </p>
+          <code className="kv-mcp-url">{`${BASE.replace(/\/$/, "")}/mcp`}</code>
+          <p className="muted kv-mcp-note">
+            {t("Bốn công cụ: get_dossier · verify_dossier_document · check_listing · water_history. Chuẩn MCP 2025-06-18 (HTTP, không phiên). Hạn mức như trang web.",
+               "Four tools: get_dossier · verify_dossier_document · check_listing · water_history. MCP 2025-06-18 (HTTP, stateless). Same rate limits as the website.")}
+          </p>
         </section>
       </main>
     </AppShell>
