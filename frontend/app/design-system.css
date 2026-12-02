@@ -90,3 +90,11 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 
 /* Chữ phụ trong nút chính: không làm mờ (mờ 80% trên nền ngọc lam chỉ còn 4,05:1 — axe 2/12/2026) */
 .start-gps small { opacity: 1 !important; }
+
+/* Biểu tượng đứng trước chữ trong khối flex/grid: khoảng trắng bị bỏ → cần gap. :where = độ ưu tiên 0,
+   chỗ nào đã đặt gap riêng thì giữ nguyên. */
+:where(button, a, span, div, p, b, label, summary, h2, h3, li):has(> .ui-ic) { column-gap: 6px; }
+
+/* Thanh dưới điện thoại: cột theo độ dài nhãn ("Doanh nghiệp" dài hơn "Kiểm"), không chia đều 5 cột cứng */
+.tt-tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-evenly; }
+.tt-tabbar a { min-width: 52px; padding: 0 2px; }
