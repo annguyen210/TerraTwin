@@ -15,7 +15,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Copy, Download, FileCheck2, FileSignature, MessageCircleQuestion, Package, ScanSearch, Upload } from "lucide-react";
+import { Copy, Download, FileCheck2, FileSignature, MessageCircleQuestion, Package, ScanSearch, Upload, Printer } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import BizTabs from "@/components/BizTabs";
 import EudrResult, { IssueList, LevelBadge } from "@/components/EudrResult";
@@ -392,6 +392,18 @@ function WholeSet({ user }: { user: AuthUser | null }) {
                   {" · "}{cur.summary.ha_by_level[k] ?? 0} ha</span></div>
             ))}
           </div>
+          {(() => {
+            // 3/12/2026 — tiến độ HTX: hộ đã có hồ sơ, hồ sơ đã được bên mua/nhập khẩu kiểm (services/dossier_checks.py).
+            const ids = Object.values(cur.results).map((r) => r.dossier_id).filter((x): x is string => !!x);
+            if (!ids.length) return null;
+            const checked = ids.filter((i) => (cur.checks?.[i] ?? 0) > 0).length;
+            return (
+              <p className="eu-progress">
+                {t(`Tiến độ: ${ids.length}/${cur.plots.length} hộ đã có hồ sơ ký số · ${checked} hồ sơ đã được bên khác (người mua, bên nhập khẩu) kiểm.`,
+                   `Progress: ${ids.length}/${cur.plots.length} households have a signed dossier · ${checked} dossiers checked by others (buyers, importers).`)}
+              </p>
+            );
+          })()}
           <div className="bat-row">
             <button className="bat-btn" onClick={async () => {
               try { const r = await eudrSetDossiers(cur.id); setIssued(r.issued); setCur(await eudrGetSet(cur.id)); } catch (e) { setErr((e as Error).message); }
@@ -399,6 +411,11 @@ function WholeSet({ user }: { user: AuthUser | null }) {
               <FileSignature size={15} aria-hidden="true" className="ui-ic" /> {t("Phát hành hồ sơ ký số cho từng vườn", "Issue a signed dossier for every plot")}
             </button>
             {issued.length > 0 && <small>{t(`Đã phát hành ${issued.length} hồ sơ — mã từng vườn ở cột cuối bảng và trong báo cáo CSV. Tên chủ hộ được ẩn; đường link đầy đủ của từng vườn lưu trong tài khoản của bạn.`, `Issued ${issued.length} dossiers — each plot's ID is in the last column and in the CSV report. Producer names are hidden; each plot's full link is stored in your account.`)}</small>}
+            {Object.values(cur.results).some((r) => r.dossier_id) && (
+              <Link prefetch={false} className="bat-btn ghost" href={`/eudr/the?set=${cur.id}`}>
+                <Printer size={15} aria-hidden="true" className="ui-ic" /> {t("In thẻ cho từng hộ (4 thẻ / tờ A4)", "Print a card for each household (4 per A4)")}
+              </Link>
+            )}
             {Object.values(cur.results).some((r) => r.dossier_id) && (
               <Link className="bat-btn ghost" href={`/lo?set=${cur.id}`}><Package size={15} aria-hidden="true" className="ui-ic" /> {t("Ghép lô hàng từ các vườn này", "Build a lot from these plots")}</Link>
             )}
@@ -423,7 +440,10 @@ function WholeSet({ user }: { user: AuthUser | null }) {
                         <td className="num">{m.wc2020 != null ? `${(m.wc2020 as number).toFixed(0)}%` : "—"}</td>
                         <td className="num">{m.alos2020 != null ? `${(m.alos2020 as number).toFixed(0)}%` : "—"}</td>
                         <td className="num">{m.io != null ? `${(m.io as number).toFixed(0)}%` : "—"}</td>
-                        <td>{r?.dossier_id ? <Link prefetch={false} href={`/h/${r.dossier_id}`}>{r.dossier_id}</Link> : "—"}</td>
+                        <td>{r?.dossier_id ? <><Link prefetch={false} href={`/h/${r.dossier_id}`}>{r.dossier_id}</Link>
+                          <small>{(cur.checks?.[r.dossier_id] ?? 0) > 0
+                            ? t(`bên khác đã kiểm ${cur.checks![r.dossier_id]} lần`, `checked ${cur.checks![r.dossier_id]}× by others`)
+                            : t("chưa ai khác kiểm", "not checked by others yet")}</small></> : "—"}</td>
                       </tr>
                       {open === k && r && (
                         <tr className="eu-detail"><td colSpan={7}><EudrResult s={r} geometry={p.geometry} areaHa={p.area_ha} /></td></tr>

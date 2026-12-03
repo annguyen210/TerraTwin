@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { Users } from "lucide-react";
 import {
   evidenceThumbSrc, getDossier, verifyDossierFile,
   type Dossier, type DossierAnchor, type DossierFileCheck, type DossierModule,
@@ -21,6 +22,7 @@ import EudrDossierView from "@/components/EudrDossierView";
 import LotCertificateView from "@/components/LotCertificateView";
 import DeliveryConfirm from "@/components/DeliveryConfirm";
 import DossierNarrative from "@/components/DossierNarrative";
+import ListingCard from "@/components/ListingCard";
 import AppShell from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
 import { levelOf } from "@/lib/riskScale";
@@ -193,6 +195,23 @@ export default function DossierPage() {
                         "The server re-ran these four checks when you opened this page.")}</small>
             </section>
 
+            {/* 3/12/2026: lượt BÊN KHÁC kiểm (backend/app/services/dossier_checks.py) — không tính chủ hồ sơ, máy tự động, mở lại. */}
+            {d.checks && (
+              <p className="dos-checks">
+                <Users size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />{" "}
+                {d.checks.others > 0
+                  ? <>{t("Đã được người khác kiểm", "Checked by others")} <b>{d.checks.others}</b> {t("lần", d.checks.others === 1 ? "time" : "times")}
+                      {" · "}{t("gần nhất", "latest")} {fmtDate(d.checks.last)}
+                      <small>{[
+                        d.checks.by_via.web ? t(`${d.checks.by_via.web} mở link/QR`, `${d.checks.by_via.web} via link/QR`) : "",
+                        d.checks.by_via.file ? t(`${d.checks.by_via.file} kiểm tệp`, `${d.checks.by_via.file} file check`) : "",
+                        d.checks.by_via.ai ? t(`${d.checks.by_via.ai} qua trợ lý AI`, `${d.checks.by_via.ai} via AI assistant`) : "",
+                      ].filter(Boolean).join(" · ")} · {t("mỗi thiết bị tính 1 lần/ngày, không tính chủ hồ sơ", "each device counted once a day, owner excluded")}</small></>
+                  : <>{t("Chưa ai khác kiểm hồ sơ này — gửi link hoặc mã QR cho người mua, ngân hàng để họ tự kiểm.",
+                         "Nobody else has checked this dossier yet — send the link or QR to the buyer or bank so they can check it.")}</>}
+              </p>
+            )}
+
             {d.monitor && (
               <section className={`dos-live ${d.monitor.changed ? "bad" : "ok"}`}>
                 <b>{d.monitor.changed
@@ -205,6 +224,8 @@ export default function DossierPage() {
             )}
 
             {!isEudr && !isLot && d.narrative && <DossierNarrative n={d.narrative} />}
+            {/* 3/12/2026: thẻ "Tin rao đã kiểm" — ảnh + chữ + QR để người bán đăng kèm tin rao (components/ListingCard.tsx). */}
+            {!isEudr && !isLot && v.valid && <ListingCard d={d} />}
 
             {isEudr && <EudrDossierView f={f as unknown as EudrDossierFacts} revealed={d.revealed} />}
             {isEudr && tok && <DeliveryConfirm id={d.id} token={tok} />}

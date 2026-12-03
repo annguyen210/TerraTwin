@@ -927,6 +927,20 @@ class LabelerGrant(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
     granted_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
+class DossierCheck(Base):
+    """Một lượt BÊN KHÁC mở/kiểm một hồ sơ (3/12/2026) — để chủ hồ sơ thấy "đã được kiểm X lần" (người mua, ngân hàng, bên
+    nhập khẩu thật sự kiểm). RIÊNG TƯ: không lưu IP hay trình duyệt — chỉ mã băm (bí mật máy chủ + NGÀY + IP + trình duyệt),
+    đổi mỗi ngày nên không nối được một người qua các ngày. Một thiết bị tính tối đa 1 lần/ngày/hồ sơ (UniqueConstraint)."""
+    __tablename__ = "dossier_checks"
+    __table_args__ = (UniqueConstraint("dossier_id", "day", "visitor", name="uq_dossier_check"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    dossier_id: Mapped[str] = mapped_column(String(16), index=True)
+    day: Mapped[str] = mapped_column(String(10))                 # YYYY-MM-DD (UTC)
+    visitor: Mapped[str] = mapped_column(String(32))             # sha256(bí mật|ngày|ip|ua)[:32]
+    via: Mapped[str] = mapped_column(String(8))                  # web | file | ai (máy chủ MCP)
+
+
 # Cột thêm sau khi đã có database chạy thật. `create_all` KHÔNG thêm cột vào
 # bảng sẵn có, nên thiếu bước này thì bản deploy cũ sẽ đổ ngay lần truy vấn đầu
 # — lỗi chỉ lộ ra ở production, không bao giờ lộ trong test trên database sạch.

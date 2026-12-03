@@ -5,8 +5,9 @@ MCP là chuẩn mở để trợ lý gọi công cụ bên ngoài — thêm mộ
 lời rao một thửa, xem lịch sử nước radar, KHÔNG cần ai viết mã tích hợp.
 
 Phạm vi CỐ Ý hẹp:
-  · CHỈ ĐỌC. Không phát hành hồ sơ, không lưu gì (kiểm tin rao qua MCP KHÔNG ghi dấu vân tay MinHash như trang web —
-    trợ lý có thể dán hàng loạt văn bản không phải tin rao thật, ghi vào sẽ làm bẩn bộ phát hiện tin chép lại).
+  · CHỈ ĐỌC. Không phát hành hồ sơ, không lưu nội dung (kiểm tin rao qua MCP KHÔNG ghi dấu vân tay MinHash như trang web —
+    trợ lý có thể dán hàng loạt văn bản không phải tin rao thật, ghi vào sẽ làm bẩn bộ phát hiện tin chép lại). Thứ duy nhất
+    được ghi: một lượt đếm ẩn danh "hồ sơ đã được kiểm" (services/dossier_checks.py, 3/12/2026) khi trợ lý mở/kiểm hồ sơ.
   · Không cần đăng nhập — đúng như các trang công khai /h/…, /kiem; hồ sơ chỉ mở được khi biết mã (~60 bit).
   · Hạn mức như web: giới hạn tần suất theo IP (main.rate_limit) + lượt "screen" cho kiểm tin rao (enforce_quota).
   · Lịch sử nước chỉ đọc BỘ NHỚ ĐỆM (water_history.summary) — không khởi chạy việc đọc radar tốn hạn mức nguồn miễn phí.
@@ -112,8 +113,11 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
         row = db.get(Dossier, did) if did else None
         if row is None:
             raise ToolError(reqlang.tr(f"Không có hồ sơ nào mang mã {did or '(trống)'}.", f"No dossier with ID {did or '(empty)'}."))
+        from app.services import dossier_checks
+        dossier_checks.record(db, row.id, request, "ai", owner_id=row.user_id)   # trợ lý AI của bên mua/ngân hàng kiểm
         out = _payload(db, row, None)
         out.pop("qr", None)          # ảnh QR base64 ~10 KB — vô ích với trợ lý, tốn ngữ cảnh
+        out["checks"] = dossier_checks.summary(db, row.id)
         return out
     if name == "verify_dossier_document":
         from app.services import dossier
@@ -121,7 +125,13 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
         if not isinstance(doc, dict):
             raise ToolError(reqlang.tr("document phải là một đối tượng JSON (nội dung tệp hồ sơ).",
                                        "document must be a JSON object (the dossier file contents)."))
-        return dossier.verify_document(db, doc)
+        out = dossier.verify_document(db, doc)
+        from app.db import Dossier
+        from app.services import dossier_checks
+        row = db.get(Dossier, str(doc.get("id") or ""))
+        if row is not None:
+            dossier_checks.record(db, row.id, request, "ai", owner_id=row.user_id)
+        return out
     lat, lon = args.get("lat"), args.get("lon")
     if not (isinstance(lat, (int, float)) and isinstance(lon, (int, float)) and 8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
         raise ToolError(reqlang.tr("lat/lon phải là số, trong Việt Nam (vĩ độ 8–24, kinh độ 102–110).",

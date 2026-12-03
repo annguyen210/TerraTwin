@@ -2473,6 +2473,7 @@ export type DossierProof = {
 };
 export type DossierDoc = { id: string; seq: number; issued_at: string; facts: DossierFacts & Partial<EudrDossierFacts>; proof: DossierProof };
 export type Dossier = DossierDoc & {
+  checks?: { others: number; by_via: { web: number; file: number; ai: number }; last: string | null };
   url: string; qr: string | null; verification: DossierVerification;
   facts_canonical?: string;
   revealed?: Record<string, { value: string; ok: boolean }>;
@@ -2504,6 +2505,20 @@ export type DossierFileCheck = {
   registry?: DossierVerification; message: string;
 };
 
+/* Hồ sơ TRÌNH DUYỆT NÀY đã phát hành (3/12/2026) — mở lại thì gửi self=1 để máy chủ không đếm chủ hồ sơ là "bên khác kiểm"
+ * (backend/app/services/dossier_checks.py). Chỉ là danh sách mã trên máy; xoá đi thì chỉ làm số đếm hơi cao hơn, không mất gì. */
+const MY_DOSSIERS = "tt-my-dossiers";
+export function rememberMyDossiers(ids: string[]) {
+  try {
+    const cur: string[] = JSON.parse(localStorage.getItem(MY_DOSSIERS) || "[]");
+    const next = [...ids.filter((i) => i && !cur.includes(i)), ...cur].slice(0, 500);
+    localStorage.setItem(MY_DOSSIERS, JSON.stringify(next));
+  } catch { /* trình duyệt chặn bộ nhớ: bỏ qua */ }
+}
+export function isMyDossier(id: string): boolean {
+  try { return (JSON.parse(localStorage.getItem(MY_DOSSIERS) || "[]") as string[]).includes(id); } catch { return false; }
+}
+
 export async function issueDossier(lat: number, lon: number, areaHa?: number | null, evidenceIds: string[] = [],
                                    listingText?: string) {
   // Không bắt buộc đăng nhập (người mua đất thường chưa có tài khoản); có token
@@ -2517,11 +2532,15 @@ export async function issueDossier(lat: number, lon: number, areaHa?: number | n
     body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(await errMessage(r, "Không phát hành được hồ sơ đất số"));
-  return (await r.json()) as Dossier;
+  const d = (await r.json()) as Dossier;
+  rememberMyDossiers([d.id]);
+  return d;
 }
 
-export function getDossier(id: string, token?: string | null) {
-  return getJson<Dossier>(`/api/dossier/${encodeURIComponent(id)}?lang=${curLang()}${token ? `&d=${encodeURIComponent(token)}` : ""}`,
+export function getDossier(id: string, token?: string | null, asOwner = false) {
+  // asOwner: cán bộ HTX in thẻ cho hộ của mình — không được tính là "bên khác kiểm".
+  const self = asOwner || (typeof window !== "undefined" && isMyDossier(id)) ? "&self=1" : "";
+  return getJson<Dossier>(`/api/dossier/${encodeURIComponent(id)}?lang=${curLang()}${token ? `&d=${encodeURIComponent(token)}` : ""}${self}`,
     "Không tải được hồ sơ");
 }
 
@@ -2726,7 +2745,9 @@ export async function eudrIssueDossier(p: EudrPlotInput & { commodity: string; e
     body: JSON.stringify(p),
   });
   if (!r.ok) throw new Error(await errMessage(r, "Không phát hành được hồ sơ vườn"));
-  return (await r.json()) as Dossier;
+  const d = (await r.json()) as Dossier;
+  rememberMyDossiers([d.id]);
+  return d;
 }
 
 export type EudrSetInfo = { id: string; title: string; commodity: string; n_plots: number; state: string;
@@ -2739,6 +2760,7 @@ export type EudrSet = {
   id: string; state: "queued" | "running" | "done"; title: string; commodity: string; producer: string;
   created_at: string; plots: EudrPlot[]; results: Record<string, EudrScreening>; summary: EudrSetSummary;
   progress?: { done: number; total: number; current: string; phase: string }; error?: string;
+  checks?: Record<string, number>;     // mã hồ sơ → số lượt bên khác đã kiểm (bảng tiến độ HTX, 3/12/2026)
 };
 
 export async function eudrSubmitSet(body: { text: string; filename: string; title: string; commodity: string;
@@ -2764,10 +2786,12 @@ export function eudrDeleteSet(id: string) {
   return authed<void>(`/api/eudr/sets/${encodeURIComponent(id)}`, { method: "DELETE" }, "Không xoá được");
 }
 
-export function eudrSetDossiers(id: string) {
-  return authed<{ n: number; issued: { ref: string; id: string; url: string }[] }>(
+export async function eudrSetDossiers(id: string) {
+  const r = await authed<{ n: number; issued: { ref: string; id: string; url: string }[] }>(
     `/api/eudr/sets/${encodeURIComponent(id)}/dossiers?lang=${curLang()}`, { method: "POST" },
     "Không phát hành được hồ sơ");
+  rememberMyDossiers(r.issued.map((x) => x.id));     // cán bộ HTX mở hồ sơ của hộ không tính là "bên khác kiểm"
+  return r;
 }
 
 export async function eudrDownloadSet(id: string, what: "csv" | "geojson-valid" | "geojson-passed") {

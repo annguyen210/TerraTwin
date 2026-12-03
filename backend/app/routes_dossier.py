@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app import auth
 from app.db import Dossier, FieldPhoto, User, get_session
 from app.schemas import Location
-from app.services import anchor, disclosure, dossier, evidence, narrative, onetap, region, reqlang, signing, translog
+from app.services import anchor, disclosure, dossier, dossier_checks, evidence, narrative, onetap, region, reqlang, signing, translog
 
 router = APIRouter(tags=["dossier"])
 
@@ -161,7 +161,8 @@ def evidence_thumb(photo_id: str, db: Session = Depends(get_session)) -> Respons
 
 
 @router.get("/api/dossier/{dossier_id}")
-def get_dossier(dossier_id: str, lang: str = "vi", d: str | None = None,
+def get_dossier(dossier_id: str, request: Request, lang: str = "vi", d: str | None = None,
+                viewer: User | None = Depends(auth.optional_user),
                 db: Session = Depends(get_session)) -> dict:
     """Công khai theo mã — chia sẻ mã (hoặc QR) là chia sẻ quyền xem. Mã 12 ký
     tự ngẫu nhiên (~60 bit) nên không dò ra được hồ sơ của người khác. `d` = chuỗi
@@ -171,7 +172,11 @@ def get_dossier(dossier_id: str, lang: str = "vi", d: str | None = None,
     if row is None:
         raise HTTPException(404, reqlang.tr("Không có hồ sơ nào mang mã này.",
                                             "No dossier with this ID."))
-    return _payload(db, row, d)
+    # 3/12/2026: đếm lượt BÊN KHÁC mở để kiểm (services/dossier_checks.py) — chủ hồ sơ thấy người mua thật sự kiểm.
+    dossier_checks.record(db, row.id, request, "web", owner_id=row.user_id, viewer_id=viewer.id if viewer else None)
+    out = _payload(db, row, d)
+    out["checks"] = dossier_checks.summary(db, row.id)
+    return out
 
 
 @router.get("/api/dossier/{dossier_id}/disclosure")
@@ -211,11 +216,16 @@ def log_consistency(first: int, second: int | None = None, db: Session = Depends
 
 
 @router.post("/api/dossier/verify")
-def verify_dossier_file(doc: dict, lang: str = "vi",
+def verify_dossier_file(doc: dict, request: Request, lang: str = "vi",
+                        viewer: User | None = Depends(auth.optional_user),
                         db: Session = Depends(get_session)) -> dict:
     """Kiểm một TỆP hồ sơ (bản JSON đã tải về) với sổ đăng ký."""
     reqlang.set_lang(lang)
-    return dossier.verify_document(db, doc)
+    out = dossier.verify_document(db, doc)
+    row = db.get(Dossier, str(doc.get("id") or "")) if isinstance(doc, dict) else None
+    if row is not None:
+        dossier_checks.record(db, row.id, request, "file", owner_id=row.user_id, viewer_id=viewer.id if viewer else None)
+    return out
 
 
 @router.get("/api/dossiers/log")

@@ -425,6 +425,9 @@ def get_set(set_id: str, lang: str = "vi", user: User = Depends(auth.current_use
            "created_at": r.created_at.isoformat(timespec="seconds") + "Z", "plots": plots,
            "results": {k: eudr_forest._localize(v) if v.get("forest_2020") else v for k, v in results.items()},
            "summary": eudr.summarize(plots, results)}
+    # 3/12/2026 — bảng tiến độ HTX: mỗi hồ sơ đã được BÊN KHÁC (người mua, bên nhập khẩu) kiểm mấy lần.
+    from app.services import dossier_checks
+    out["checks"] = dossier_checks.counts(db, [v["dossier_id"] for v in results.values() if v.get("dossier_id")])
     if r.state != "done":
         st = jobs_db.status(db, set_id) or {}
         out.update(progress=_progress(db, r), error=st.get("error"))

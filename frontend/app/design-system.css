@@ -249,3 +249,31 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 :root[data-theme="light"] .ws-row > button.ws-link, :root[data-theme="light"] .ws-row > button.doc-btn { border-radius: 999px; }
 /* Nhãn vai trò "Quản trị" trên nút tài khoản: màu theo biến (trước #e4ac52 ghi cứng — mờ trên nền sáng) */
 .acct-role.role-admin { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+
+/* Trang hồ sơ — lượt bên khác kiểm (3/12/2026) */
+.dos-checks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 8px 0 0; font-size: var(--fs-sm); color: var(--text); }
+.dos-checks b { font-family: var(--font-mono-stack); font-size: var(--fs-md); }
+.dos-checks small { flex-basis: 100%; color: var(--dim); font-size: var(--fs-xs); }
+
+/* Trang hồ sơ — thẻ "Tin rao đã kiểm" (ảnh vuông + chữ dán + QR) */
+.lcard h2 { display: flex; align-items: center; }
+.lcard-row { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lcard-canvas { width: 100%; height: auto; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.lcard-side { display: grid; gap: 10px; min-width: 0; }
+.lcard-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--fs-sm)/1.5 var(--font-sans-stack); color: var(--text);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+@media (max-width: 720px) { .lcard-row { grid-template-columns: 1fr; } }
+
+/* /eudr/the — in thẻ A6 cho cả bộ hồ sơ HTX: 4 thẻ / tờ A4 dọc (2 × 2), đường cắt mảnh */
+.a6-sheet-tools { width: min(210mm, 100%); }
+.a6-sheet-head { width: min(210mm, 100%); }
+.a6-sheet-head h1 { font-size: var(--fs-xl); margin: 0 0 4px; }
+.a6-sheet { display: grid; grid-template-columns: repeat(2, min(105mm, 100%)); gap: 10px; justify-content: center; }
+@media (max-width: 720px) { .a6-sheet { grid-template-columns: min(105mm, 100%); } }
+@media print {
+  .a6-sheet { gap: 0; grid-template-columns: repeat(2, 105mm); width: 210mm; }
+  .a6-sheet .a6-card { break-inside: avoid; outline: 0.2mm dashed #b8c0c8; outline-offset: -0.1mm; }
+  .a6-sheet .a6-card:nth-child(4n + 1) { break-before: page; }
+  .a6-sheet .a6-card:first-child { break-before: auto; }
+}
+.eu-progress { margin: 8px 0; font-size: var(--fs-sm); color: var(--text); border-left: 3px solid var(--accent); padding-left: 10px; }
