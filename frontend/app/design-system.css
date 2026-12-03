@@ -229,3 +229,23 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 .cmp-table { border-radius: var(--r-md); }
 .cmp-row:first-child { background: var(--card); }
 :root[data-theme="light"] .cmp-row:first-child { background: transparent; border-bottom: 1px solid var(--line-2); }
+
+/* 7d — trang quản trị (+ hàng tab khu làm việc dùng chung .ws-tabs) */
+.ws-tabs button { font-size: var(--fs-sm); font-weight: 600; }
+.ws-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.adm-note { background: var(--card); border-color: var(--line); }
+.adm-warn { border-color: var(--line); box-shadow: inset 3px 0 0 var(--warn); padding-left: 16px; }
+.adm-help { background: var(--card); }
+.ops-fig svg { background: var(--card); border-color: var(--line); }
+:root[data-theme="light"] .adm-note, :root[data-theme="light"] .adm-help { background: var(--panel); }
+:root[data-theme="light"] .ops-fig svg { background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; }
+/* Nút lọc trong hàng công cụ (quản trị: Đang chờ / Đã duyệt / …): trước bị giãn cao ~55 px + gạch chân như liên kết */
+.ws-row { align-items: center; }
+.ws-row > button.ws-link, .ws-row > button.doc-btn { padding: 6px 12px; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 600;
+  line-height: 1.3; text-decoration: none; box-shadow: none; }
+.ws-row > button.ws-link { background: transparent; border: 1px solid var(--line-2); color: var(--dim); }
+.ws-row > button.ws-link:hover { color: var(--text); border-color: var(--accent); }
+.ws-row > button.doc-btn { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); }
+:root[data-theme="light"] .ws-row > button.ws-link, :root[data-theme="light"] .ws-row > button.doc-btn { border-radius: 999px; }
+/* Nhãn vai trò "Quản trị" trên nút tài khoản: màu theo biến (trước #e4ac52 ghi cứng — mờ trên nền sáng) */
+.acct-role.role-admin { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
