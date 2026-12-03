@@ -1,0 +1,3260 @@
+{
+ "protocol": "terratwin.field_water_int8/1",
+ "ran_at": "2026-12-03",
+ "onnxruntime": "1.29.0",
+ "size_bytes": {
+  "fp32": 16165996,
+  "int8": 4871799
+ },
+ "groups": {
+  "dry": {
+   "n": 200,
+   "errors": 0,
+   "agreement_median": 1.0,
+   "agreement_p05": 1.0,
+   "agreement_min": 0.9897,
+   "ratio_diff_median": 0.0,
+   "ratio_diff_max": 0.0103,
+   "int8_ratio_median": 0.0,
+   "int8_share_over_0_5": 0.005
+  },
+  "wet": {
+   "n": 200,
+   "errors": 0,
+   "agreement_median": 1.0,
+   "agreement_p05": 0.9853,
+   "agreement_min": 0.9619,
+   "ratio_diff_median": 0.0,
+   "ratio_diff_max": 0.0381,
+   "int8_ratio_median": 0.0,
+   "int8_share_over_0_5": 0.01
+  }
+ },
+ "images": [
+  {
+   "group": "dry",
+   "row_idx": 750,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 751,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 752,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 753,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 754,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 755,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 756,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 757,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 758,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 759,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 760,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 761,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 762,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 763,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 764,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 765,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 766,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 767,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 768,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 769,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 770,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 771,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 772,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 773,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 774,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 775,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 776,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 777,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 778,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 779,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 780,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 781,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 782,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 783,
+   "class": "corn field",
+   "agreement": 0.9897,
+   "ratio_fp32": 0.011,
+   "ratio_int8": 0.001
+  },
+  {
+   "group": "dry",
+   "row_idx": 784,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 785,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 786,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 787,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 788,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 789,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 790,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 791,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 792,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 793,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 794,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 795,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 796,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 797,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 798,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 799,
+   "class": "corn field",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2950,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2951,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2952,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2953,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2954,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2955,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2956,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2957,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2958,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2959,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2960,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2961,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2962,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2963,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2964,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2965,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2966,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2967,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2968,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2969,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2970,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2971,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2972,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2973,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2974,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2975,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2976,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2977,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2978,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2979,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2980,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2981,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2982,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2983,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2984,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2985,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2986,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2987,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2988,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2989,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2990,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2991,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2992,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2993,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2994,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2995,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2996,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2997,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2998,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 2999,
+   "class": "field cultivated",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4600,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4601,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4602,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4603,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4604,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4605,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4606,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4607,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4608,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4609,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4610,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4611,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4612,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4613,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4614,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4615,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4616,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4617,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4618,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4619,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4620,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4621,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4622,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4623,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4624,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4625,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4626,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4627,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4628,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4629,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4630,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4631,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4632,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4633,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4634,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4635,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4636,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4637,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4638,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4639,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4640,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4641,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4642,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4643,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4644,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4645,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4646,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4647,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4648,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 4649,
+   "class": "hayfield",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9000,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9001,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9002,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9003,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9004,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9005,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9006,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9007,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9008,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9009,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9010,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9011,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9012,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9013,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9014,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9015,
+   "class": "orchard",
+   "agreement": 0.9999,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9016,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9017,
+   "class": "orchard",
+   "agreement": 0.9985,
+   "ratio_fp32": 0.651,
+   "ratio_int8": 0.652
+  },
+  {
+   "group": "dry",
+   "row_idx": 9018,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9019,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9020,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9021,
+   "class": "orchard",
+   "agreement": 0.9899,
+   "ratio_fp32": 0.357,
+   "ratio_int8": 0.366
+  },
+  {
+   "group": "dry",
+   "row_idx": 9022,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9023,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9024,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9025,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9026,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9027,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9028,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9029,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9030,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9031,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9032,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9033,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9034,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9035,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9036,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9037,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9038,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9039,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9040,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9041,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9042,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9043,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9044,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9045,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9046,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9047,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9048,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "dry",
+   "row_idx": 9049,
+   "class": "orchard",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 250,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 251,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 252,
+   "class": "coast",
+   "agreement": 0.9987,
+   "ratio_fp32": 0.424,
+   "ratio_int8": 0.424
+  },
+  {
+   "group": "wet",
+   "row_idx": 253,
+   "class": "coast",
+   "agreement": 0.9977,
+   "ratio_fp32": 0.083,
+   "ratio_int8": 0.083
+  },
+  {
+   "group": "wet",
+   "row_idx": 254,
+   "class": "coast",
+   "agreement": 0.9955,
+   "ratio_fp32": 0.14,
+   "ratio_int8": 0.144
+  },
+  {
+   "group": "wet",
+   "row_idx": 255,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 256,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 257,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 258,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 259,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 260,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 261,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 262,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 263,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 264,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 265,
+   "class": "coast",
+   "agreement": 0.9852,
+   "ratio_fp32": 0.01,
+   "ratio_int8": 0.025
+  },
+  {
+   "group": "wet",
+   "row_idx": 266,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 267,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 268,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 269,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 270,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 271,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 272,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 273,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 274,
+   "class": "coast",
+   "agreement": 0.9987,
+   "ratio_fp32": 0.008,
+   "ratio_int8": 0.009
+  },
+  {
+   "group": "wet",
+   "row_idx": 275,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 276,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 277,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 278,
+   "class": "coast",
+   "agreement": 0.9857,
+   "ratio_fp32": 0.228,
+   "ratio_int8": 0.217
+  },
+  {
+   "group": "wet",
+   "row_idx": 279,
+   "class": "coast",
+   "agreement": 0.9967,
+   "ratio_fp32": 0.039,
+   "ratio_int8": 0.037
+  },
+  {
+   "group": "wet",
+   "row_idx": 280,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 281,
+   "class": "coast",
+   "agreement": 0.9982,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.002
+  },
+  {
+   "group": "wet",
+   "row_idx": 282,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 283,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 284,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 285,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 286,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 287,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 288,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 289,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 290,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 291,
+   "class": "coast",
+   "agreement": 0.988,
+   "ratio_fp32": 0.027,
+   "ratio_int8": 0.039
+  },
+  {
+   "group": "wet",
+   "row_idx": 292,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 293,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 294,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 295,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 296,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 297,
+   "class": "coast",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 298,
+   "class": "coast",
+   "agreement": 0.9808,
+   "ratio_fp32": 0.269,
+   "ratio_int8": 0.262
+  },
+  {
+   "group": "wet",
+   "row_idx": 299,
+   "class": "coast",
+   "agreement": 0.9938,
+   "ratio_fp32": 0.077,
+   "ratio_int8": 0.073
+  },
+  {
+   "group": "wet",
+   "row_idx": 3200,
+   "class": "fishpond",
+   "agreement": 0.9887,
+   "ratio_fp32": 0.14,
+   "ratio_int8": 0.132
+  },
+  {
+   "group": "wet",
+   "row_idx": 3201,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3202,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3203,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3204,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3205,
+   "class": "fishpond",
+   "agreement": 0.9977,
+   "ratio_fp32": 0.01,
+   "ratio_int8": 0.008
+  },
+  {
+   "group": "wet",
+   "row_idx": 3206,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3207,
+   "class": "fishpond",
+   "agreement": 0.9841,
+   "ratio_fp32": 0.073,
+   "ratio_int8": 0.058
+  },
+  {
+   "group": "wet",
+   "row_idx": 3208,
+   "class": "fishpond",
+   "agreement": 0.9969,
+   "ratio_fp32": 0.017,
+   "ratio_int8": 0.019
+  },
+  {
+   "group": "wet",
+   "row_idx": 3209,
+   "class": "fishpond",
+   "agreement": 0.9872,
+   "ratio_fp32": 0.114,
+   "ratio_int8": 0.126
+  },
+  {
+   "group": "wet",
+   "row_idx": 3210,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3211,
+   "class": "fishpond",
+   "agreement": 0.9979,
+   "ratio_fp32": 0.034,
+   "ratio_int8": 0.034
+  },
+  {
+   "group": "wet",
+   "row_idx": 3212,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3213,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3214,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3215,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3216,
+   "class": "fishpond",
+   "agreement": 0.9921,
+   "ratio_fp32": 0.009,
+   "ratio_int8": 0.001
+  },
+  {
+   "group": "wet",
+   "row_idx": 3217,
+   "class": "fishpond",
+   "agreement": 0.994,
+   "ratio_fp32": 0.126,
+   "ratio_int8": 0.125
+  },
+  {
+   "group": "wet",
+   "row_idx": 3218,
+   "class": "fishpond",
+   "agreement": 0.982,
+   "ratio_fp32": 0.163,
+   "ratio_int8": 0.16
+  },
+  {
+   "group": "wet",
+   "row_idx": 3219,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3220,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3221,
+   "class": "fishpond",
+   "agreement": 0.9988,
+   "ratio_fp32": 0.12,
+   "ratio_int8": 0.119
+  },
+  {
+   "group": "wet",
+   "row_idx": 3222,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3223,
+   "class": "fishpond",
+   "agreement": 0.9883,
+   "ratio_fp32": 0.006,
+   "ratio_int8": 0.018
+  },
+  {
+   "group": "wet",
+   "row_idx": 3224,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3225,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3226,
+   "class": "fishpond",
+   "agreement": 0.9995,
+   "ratio_fp32": 0.001,
+   "ratio_int8": 0.002
+  },
+  {
+   "group": "wet",
+   "row_idx": 3227,
+   "class": "fishpond",
+   "agreement": 0.9888,
+   "ratio_fp32": 0.077,
+   "ratio_int8": 0.071
+  },
+  {
+   "group": "wet",
+   "row_idx": 3228,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3229,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3230,
+   "class": "fishpond",
+   "agreement": 0.9839,
+   "ratio_fp32": 0.276,
+   "ratio_int8": 0.285
+  },
+  {
+   "group": "wet",
+   "row_idx": 3231,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3232,
+   "class": "fishpond",
+   "agreement": 0.9943,
+   "ratio_fp32": 0.028,
+   "ratio_int8": 0.023
+  },
+  {
+   "group": "wet",
+   "row_idx": 3233,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3234,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3235,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3236,
+   "class": "fishpond",
+   "agreement": 0.9905,
+   "ratio_fp32": 0.141,
+   "ratio_int8": 0.146
+  },
+  {
+   "group": "wet",
+   "row_idx": 3237,
+   "class": "fishpond",
+   "agreement": 0.9803,
+   "ratio_fp32": 0.334,
+   "ratio_int8": 0.321
+  },
+  {
+   "group": "wet",
+   "row_idx": 3238,
+   "class": "fishpond",
+   "agreement": 0.9867,
+   "ratio_fp32": 0.096,
+   "ratio_int8": 0.097
+  },
+  {
+   "group": "wet",
+   "row_idx": 3239,
+   "class": "fishpond",
+   "agreement": 0.9968,
+   "ratio_fp32": 0.005,
+   "ratio_int8": 0.004
+  },
+  {
+   "group": "wet",
+   "row_idx": 3240,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3241,
+   "class": "fishpond",
+   "agreement": 0.9951,
+   "ratio_fp32": 0.092,
+   "ratio_int8": 0.097
+  },
+  {
+   "group": "wet",
+   "row_idx": 3242,
+   "class": "fishpond",
+   "agreement": 0.9949,
+   "ratio_fp32": 0.179,
+   "ratio_int8": 0.176
+  },
+  {
+   "group": "wet",
+   "row_idx": 3243,
+   "class": "fishpond",
+   "agreement": 0.9978,
+   "ratio_fp32": 0.005,
+   "ratio_int8": 0.003
+  },
+  {
+   "group": "wet",
+   "row_idx": 3244,
+   "class": "fishpond",
+   "agreement": 0.9966,
+   "ratio_fp32": 0.035,
+   "ratio_int8": 0.038
+  },
+  {
+   "group": "wet",
+   "row_idx": 3245,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3246,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3247,
+   "class": "fishpond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 3248,
+   "class": "fishpond",
+   "agreement": 0.9963,
+   "ratio_fp32": 0.277,
+   "ratio_int8": 0.275
+  },
+  {
+   "group": "wet",
+   "row_idx": 3249,
+   "class": "fishpond",
+   "agreement": 0.9913,
+   "ratio_fp32": 0.028,
+   "ratio_int8": 0.019
+  },
+  {
+   "group": "wet",
+   "row_idx": 6550,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6551,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6552,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6553,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6554,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6555,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6556,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6557,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6558,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6559,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6560,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6561,
+   "class": "lake natural",
+   "agreement": 0.9962,
+   "ratio_fp32": 0.032,
+   "ratio_int8": 0.029
+  },
+  {
+   "group": "wet",
+   "row_idx": 6562,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6563,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6564,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6565,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6566,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6567,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6568,
+   "class": "lake natural",
+   "agreement": 0.9619,
+   "ratio_fp32": 0.092,
+   "ratio_int8": 0.13
+  },
+  {
+   "group": "wet",
+   "row_idx": 6569,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6570,
+   "class": "lake natural",
+   "agreement": 0.9953,
+   "ratio_fp32": 0.01,
+   "ratio_int8": 0.006
+  },
+  {
+   "group": "wet",
+   "row_idx": 6571,
+   "class": "lake natural",
+   "agreement": 0.9943,
+   "ratio_fp32": 0.003,
+   "ratio_int8": 0.009
+  },
+  {
+   "group": "wet",
+   "row_idx": 6572,
+   "class": "lake natural",
+   "agreement": 0.9796,
+   "ratio_fp32": 0.098,
+   "ratio_int8": 0.102
+  },
+  {
+   "group": "wet",
+   "row_idx": 6573,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6574,
+   "class": "lake natural",
+   "agreement": 0.9811,
+   "ratio_fp32": 0.133,
+   "ratio_int8": 0.114
+  },
+  {
+   "group": "wet",
+   "row_idx": 6575,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6576,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6577,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6578,
+   "class": "lake natural",
+   "agreement": 0.9974,
+   "ratio_fp32": 0.419,
+   "ratio_int8": 0.42
+  },
+  {
+   "group": "wet",
+   "row_idx": 6579,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6580,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6581,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6582,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6583,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6584,
+   "class": "lake natural",
+   "agreement": 0.9752,
+   "ratio_fp32": 0.116,
+   "ratio_int8": 0.092
+  },
+  {
+   "group": "wet",
+   "row_idx": 6585,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6586,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6587,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6588,
+   "class": "lake natural",
+   "agreement": 0.9941,
+   "ratio_fp32": 0.509,
+   "ratio_int8": 0.505
+  },
+  {
+   "group": "wet",
+   "row_idx": 6589,
+   "class": "lake natural",
+   "agreement": 0.995,
+   "ratio_fp32": 0.519,
+   "ratio_int8": 0.517
+  },
+  {
+   "group": "wet",
+   "row_idx": 6590,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6591,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6592,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6593,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6594,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6595,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6596,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6597,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 6598,
+   "class": "lake natural",
+   "agreement": 0.9958,
+   "ratio_fp32": 0.149,
+   "ratio_int8": 0.148
+  },
+  {
+   "group": "wet",
+   "row_idx": 6599,
+   "class": "lake natural",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10300,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10301,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10302,
+   "class": "pond",
+   "agreement": 0.9964,
+   "ratio_fp32": 0.057,
+   "ratio_int8": 0.056
+  },
+  {
+   "group": "wet",
+   "row_idx": 10303,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10304,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10305,
+   "class": "pond",
+   "agreement": 0.9941,
+   "ratio_fp32": 0.039,
+   "ratio_int8": 0.036
+  },
+  {
+   "group": "wet",
+   "row_idx": 10306,
+   "class": "pond",
+   "agreement": 0.9883,
+   "ratio_fp32": 0.038,
+   "ratio_int8": 0.027
+  },
+  {
+   "group": "wet",
+   "row_idx": 10307,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10308,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10309,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10310,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10311,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10312,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10313,
+   "class": "pond",
+   "agreement": 0.9972,
+   "ratio_fp32": 0.012,
+   "ratio_int8": 0.009
+  },
+  {
+   "group": "wet",
+   "row_idx": 10314,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10315,
+   "class": "pond",
+   "agreement": 0.988,
+   "ratio_fp32": 0.185,
+   "ratio_int8": 0.184
+  },
+  {
+   "group": "wet",
+   "row_idx": 10316,
+   "class": "pond",
+   "agreement": 0.9982,
+   "ratio_fp32": 0.474,
+   "ratio_int8": 0.473
+  },
+  {
+   "group": "wet",
+   "row_idx": 10317,
+   "class": "pond",
+   "agreement": 0.991,
+   "ratio_fp32": 0.062,
+   "ratio_int8": 0.061
+  },
+  {
+   "group": "wet",
+   "row_idx": 10318,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10319,
+   "class": "pond",
+   "agreement": 0.9957,
+   "ratio_fp32": 0.18,
+   "ratio_int8": 0.18
+  },
+  {
+   "group": "wet",
+   "row_idx": 10320,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10321,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10322,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10323,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10324,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10325,
+   "class": "pond",
+   "agreement": 0.9976,
+   "ratio_fp32": 0.004,
+   "ratio_int8": 0.006
+  },
+  {
+   "group": "wet",
+   "row_idx": 10326,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10327,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10328,
+   "class": "pond",
+   "agreement": 0.9953,
+   "ratio_fp32": 0.164,
+   "ratio_int8": 0.162
+  },
+  {
+   "group": "wet",
+   "row_idx": 10329,
+   "class": "pond",
+   "agreement": 0.9944,
+   "ratio_fp32": 0.015,
+   "ratio_int8": 0.009
+  },
+  {
+   "group": "wet",
+   "row_idx": 10330,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10331,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10332,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10333,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10334,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10335,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10336,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10337,
+   "class": "pond",
+   "agreement": 0.9961,
+   "ratio_fp32": 0.46,
+   "ratio_int8": 0.461
+  },
+  {
+   "group": "wet",
+   "row_idx": 10338,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10339,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10340,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10341,
+   "class": "pond",
+   "agreement": 0.996,
+   "ratio_fp32": 0.386,
+   "ratio_int8": 0.387
+  },
+  {
+   "group": "wet",
+   "row_idx": 10342,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10343,
+   "class": "pond",
+   "agreement": 0.998,
+   "ratio_fp32": 0.449,
+   "ratio_int8": 0.45
+  },
+  {
+   "group": "wet",
+   "row_idx": 10344,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10345,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10346,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10347,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10348,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  },
+  {
+   "group": "wet",
+   "row_idx": 10349,
+   "class": "pond",
+   "agreement": 1.0,
+   "ratio_fp32": 0.0,
+   "ratio_int8": 0.0
+  }
+ ],
+ "checks_python": {
+  "agreement_median_ge_0.995": true,
+  "agreement_p05_ge_0.98": true,
+  "ratio_diff_max_le_0.05": true,
+  "ratio_diff_median_le_0.005": true,
+  "negctrl_dry_still_passes": true,
+  "size_le_half": true
+ },
+ "passed_python": true,
+ "browser": {
+  "runtime": "onnxruntime-web (frontend/public/ort), WASM, Edge/Chromium headless",
+  "passed": false,
+  "error": "Can't create a session. ERROR_CODE: 9, ERROR_MESSAGE: Could not find an implementation for ConvInteger(10) node with name 'node_conv2d_quant'",
+  "meaning": "Lượng tử hoá động mặc định lượng tử cả lớp Conv → sinh ConvInteger; onnxruntime-web (WASM) không có phép này → bản INT8 KHÔNG chạy được trên điện thoại."
+ },
+ "transparency_water_images": {
+  "n_images_fp32_sees_water_gt_5pct": 39,
+  "agreement_median": 0.994,
+  "agreement_min": 0.9619,
+  "ratio_diff_median": 0.003,
+  "ratio_diff_max": 0.038,
+  "note": "KHÔNG phải tiêu chí của cổng (thêm sau khi chấm, để minh bạch): ở nhóm \"có nước\" SUN397, chính FP32 thường không thấy nước (trung vị 0) nên độ khớp chung cao một phần vì cả hai cùng nói khô. Đây là độ khớp riêng trên ảnh FP32 thấy > 5% nước."
+ },
+ "passed": false,
+ "decision": "TRƯỢT tiêu chí trình duyệt → giữ FP32 trên điện thoại (frontend/public/models/field_water.onnx). Theo giao thức: không đổi kiểu lượng tử hoá rồi chấm lại trên cùng 400 ảnh này; lần thử sau (chỉ lượng tử MatMul) phải có giao thức mới + tập ảnh mới."
+}

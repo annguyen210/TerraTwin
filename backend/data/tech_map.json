@@ -2564,7 +2564,7 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "Quantization (FP8, INT8, INT4, AWQ, GPTQ, GGUF)",
    "status": "no",
-   "note": "Mô hình ảnh trên điện thoại giữ FP32 (16 MB) để khớp máy chủ 100% nhãn; lượng tử hoá cần kiểm định lại."
+   "note": "Đã THỬ có kiểm định đăng ký trước (3/12/2026, backend/data/ml/field_water_int8_protocol.json): lượng tử hoá INT8 động mô hình nước trên điện thoại 16,2 → 4,9 MB, khớp FP32 trên 400 ảnh SUN397 (trung vị 100%, vẫn đạt đối chứng âm) nhưng TRƯỢT tiêu chí trình duyệt: onnxruntime-web (WASM) không có phép ConvInteger → không chạy được trên điện thoại. Giữ FP32. Lần sau (chỉ lượng tử MatMul) cần giao thức + tập ảnh mới. backend/data/ml/field_water_int8_result.json."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
