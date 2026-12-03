@@ -1,0 +1,30 @@
+{
+ "id": "terratwin.field_water_int8/1",
+ "registered": "2026-12-03",
+ "registered_before_scoring": true,
+ "purpose": "Thu nhỏ mô hình nhận nước trong ảnh thực địa chạy TRÊN ĐIỆN THOẠI (frontend/public/models/field_water.onnx, FP32 16 MB) bằng lượng tử hoá INT8 động — nông hộ tải qua 3G ngoài ruộng. Mô hình FP32 đã qua cổng (field_water_v2_result.json + đối chứng âm); bản INT8 chỉ được bật trên điện thoại nếu KHỚP bản FP32 đủ chặt để kết quả của cổng không đổi. Máy chủ vẫn dùng FP32.",
+ "candidate": "onnxruntime.quantization.quantize_dynamic trên backend/data/ml/field_water_segformer.onnx (+ .onnx.data), trọng số INT8 (QInt8), mặc định của onnxruntime 1.29 — không tinh chỉnh theo kết quả",
+ "reference": "Cùng mô hình ở FP32, cùng tiền xử lý với production (services/field_water._tensor: 512×512 BILINEAR, chuẩn hoá ImageNet), nhãn = argmax(logits) trên lưới 128×128",
+ "data": {
+  "source": "Hugging Face tanganke/sun397, revision 9c4afd6174afa3974f209a0ef099dbbe244dfd27, phần TEST, tệp data/test-00000-of-00018.parquet trở đi tới khi đủ số ảnh",
+  "dry": "9 lớp đồng ruộng KHÔ như đối chứng âm (corn field, field cultivated, hayfield, orchard, pasture, tree farm, vegetable garden, vineyard, wheat field) — tối đa 200 ảnh ĐẦU TIÊN theo thứ tự tệp",
+  "wet": "Lớp CÓ NƯỚC để kiểm khớp ở phần ảnh có nước: rice paddy, river, lake natural, swamp, pond, coast, fishpond (lớp nào có trong tệp) — tối đa 200 ảnh ĐẦU TIÊN theo thứ tự tệp",
+  "selection": "Không chọn tay; ảnh nào mô hình FP32 lỗi thì ghi lại, không bỏ im lặng",
+  "license": "SUN397 — chỉ dùng kiểm định, không chép ảnh vào repo"
+ },
+ "metrics": {
+  "agreement": "Tỉ lệ điểm ảnh (128×128) mà nhãn INT8 = nhãn FP32, từng ảnh",
+  "ratio_diff": "|water_ratio INT8 − water_ratio FP32|, từng ảnh",
+  "negctrl": "Trên nhóm KHÔ: trung vị water_ratio INT8 và tỉ lệ ảnh > 0,5 (ngưỡng của đối chứng âm gốc)",
+  "browser": "onnxruntime-web (WASM, Chromium) chạy được bản INT8 và khớp bản INT8 Python trên 4 ảnh của ops/edge_ai_parity.py"
+ },
+ "pass_if": [
+  "trung vị agreement ≥ 0,995 trên cả hai nhóm",
+  "phân vị 5% agreement ≥ 0,98 trên cả hai nhóm",
+  "max ratio_diff ≤ 0,05 và trung vị ratio_diff ≤ 0,005",
+  "nhóm KHÔ với INT8 vẫn đạt ngưỡng đối chứng âm gốc: trung vị ≤ 0,10 VÀ tỉ lệ ảnh > 0,5 ≤ 10%",
+  "onnxruntime-web chạy được bản INT8, agreement với INT8 Python ≥ 0,99 trên cả 4 ảnh",
+  "tệp INT8 ≤ 50% dung lượng FP32"
+ ],
+ "if_fail": "Công bố kết quả, giữ FP32 trên điện thoại, ghi lý do vào bản đồ công nghệ (mục Quantization). Không chỉnh ngưỡng hay đổi kiểu lượng tử hoá rồi chấm lại trên cùng tập ảnh."
+}
