@@ -295,6 +295,10 @@ def test_mining_khong_co_mo_gan_thi_khong_bao_dong(monkeypatch):
     monkeypatch.setattr(ds, "forecast_precip_7d_total", lambda la, lo: (10.0, True))
     monkeypatch.setattr(ds, "elevation_proxy", lambda la, lo: 5.0)
 
+    # 3/12/2026: CI trượt cả SQLite lẫn PostgreSQL vì bài này gọi ẢNH SENTINEL-2 THẬT — ảnh mới ở Trà Leng có biến
+    # động thực vật nên mô-đun (đúng) coi là đất trần mở rộng. Bài kiểm phải chạy offline, ổn định theo dữ liệu giả lập.
+    from app.services import optical
+    monkeypatch.setattr(optical, "vegetation_loss", lambda *a, **k: None)
     a = get_module("mining").assess(Location(lat=10.0, lon=106.0))
     assert a.risk_level not in ("danger", "warning")
     assert a.status == "out_of_scope"
@@ -314,6 +318,10 @@ def test_mining_doc_lon_mua_lon_nhung_khong_co_mo_thi_van_khong_bao(monkeypatch)
     monkeypatch.setattr(ds, "forecast_precip_7d_total", lambda la, lo: (1750.0, True))
     monkeypatch.setattr(ds, "elevation_proxy", lambda la, lo: 300.0)
 
+    # 3/12/2026: CI trượt cả SQLite lẫn PostgreSQL vì bài này gọi ẢNH SENTINEL-2 THẬT — ảnh mới ở Trà Leng có biến
+    # động thực vật nên mô-đun (đúng) coi là đất trần mở rộng. Bài kiểm phải chạy offline, ổn định theo dữ liệu giả lập.
+    from app.services import optical
+    monkeypatch.setattr(optical, "vegetation_loss", lambda *a, **k: None)
     a = get_module("mining").assess(Location(lat=15.33, lon=108.05))
     assert a.risk_level not in ("danger", "warning")
 
@@ -329,6 +337,10 @@ def test_mining_doc_lon_mua_lon_gan_mo_thi_bao_dong(monkeypatch):
     monkeypatch.setattr(ds, "forecast_precip_7d_total", lambda la, lo: (400.0, True))
     monkeypatch.setattr(ds, "elevation_proxy", lambda la, lo: 120.0)
 
+    # 3/12/2026: CI trượt cả SQLite lẫn PostgreSQL vì bài này gọi ẢNH SENTINEL-2 THẬT — ảnh mới ở Trà Leng có biến
+    # động thực vật nên mô-đun (đúng) coi là đất trần mở rộng. Bài kiểm phải chạy offline, ổn định theo dữ liệu giả lập.
+    from app.services import optical
+    monkeypatch.setattr(optical, "vegetation_loss", lambda *a, **k: None)
     a = get_module("mining").assess(Location(lat=21.0, lon=107.29))
     assert a.risk_level == "danger"
     assert "Mỏ thử" in a.headline
@@ -341,6 +353,10 @@ def test_mining_overpass_hong_thi_noi_that(monkeypatch):
 
     monkeypatch.setattr(quarries, "nearest", lambda *a, **k: None)
     monkeypatch.setattr(osm, "nearest", lambda *a, **k: None)
+    # 3/12/2026: CI trượt cả SQLite lẫn PostgreSQL vì bài này gọi ẢNH SENTINEL-2 THẬT — ảnh mới ở Trà Leng có biến
+    # động thực vật nên mô-đun (đúng) coi là đất trần mở rộng. Bài kiểm phải chạy offline, ổn định theo dữ liệu giả lập.
+    from app.services import optical
+    monkeypatch.setattr(optical, "vegetation_loss", lambda *a, **k: None)
     a = get_module("mining").assess(Location(lat=10.0, lon=106.0))
     assert a.status == "need_data"
 

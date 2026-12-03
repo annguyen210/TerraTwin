@@ -60,7 +60,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
   return (
     <div className="tt-app">
       <header className="tt-top">
-        <div className={`tt-top-in ${wide ? "wide" : ""}`}>
+        <div className={`tt-top-in ${wide ? "wide" : ""}${extra ? " has-extra" : ""}`}>
           <Link href="/" className="tt-brand" aria-label="TerraTwin">
             <span className="tt-logo" aria-hidden="true"><span /></span>
             <b>TerraTwin</b>
@@ -81,8 +81,8 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
               </Link>
             )}
             <button type="button" className="tt-cmdk" onClick={openCommandPalette}
-                    aria-label={t("Mở thanh lệnh (Ctrl+K)", "Open command palette (Ctrl+K)")} title="Ctrl+K">
-              <Search size={15} aria-hidden="true" /><kbd>Ctrl K</kbd>
+                    aria-label={t("Tìm trang hoặc dán toạ độ (Ctrl+K)", "Find a page or paste coordinates (Ctrl+K)")} title="Ctrl+K">
+              <Search size={15} aria-hidden="true" /><span className="tt-cmdk-ph">{t("Tìm trang hoặc dán toạ độ", "Find a page or paste coordinates")}</span><kbd>Ctrl K</kbd>
             </button>
             <ThemeToggle />
             <LangToggle />
