@@ -65,6 +65,9 @@ export default function ListingCard({ d }: { d: Dossier }) {
         `Satellite radar ${w.first.slice(0, 4)}–${w.last.slice(0, 4)}: no water on the plot in ${w.n_scenes} scenes`)
     : t(`Radar vệ tinh ${w.first.slice(0, 4)}–${w.last.slice(0, 4)}: nước phủ thửa ${w.n_events} đợt (${w.n_scenes} cảnh)`,
         `Satellite radar ${w.first.slice(0, 4)}–${w.last.slice(0, 4)}: water covered the plot ${w.n_events} times (${w.n_scenes} scenes)`));
+  const wa = d.water_annual;
+  if (wa && wa.years_with_water > 0) lines.push(t(`${wa.years_with_water}/${wa.years_observed} ${wa.basis === "season" ? "mùa lũ" : "năm"} có nước phủ thửa (${wa.first_year}–${wa.last_year})`,
+                                                  `${wa.years_with_water}/${wa.years_observed} ${wa.basis === "season" ? "flood seasons" : "years"} with water (${wa.first_year}–${wa.last_year})`));
   if (tr) lines.push(t(`Cao độ ${tr.elevation_m} m · thấp hơn ${tr.lower_than_pct}% đất trong ${tr.radius_km} km`,
                        `Elevation ${tr.elevation_m} m · lower than ${tr.lower_than_pct}% of land within ${tr.radius_km} km`));
   if (lc) {

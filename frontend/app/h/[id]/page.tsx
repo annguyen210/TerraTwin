@@ -271,6 +271,19 @@ export default function DossierPage() {
                       `No water events in ${f.water_history_radar.n_scenes} radar scenes (${f.water_history_radar.first} → ${f.water_history_radar.last}).`)
                   : t(`Nước đã phủ ${f.water_history_radar.n_events} đợt trong ${f.water_history_radar.n_scenes} cảnh radar (${f.water_history_radar.first} → ${f.water_history_radar.last}).`,
                       `Water covered the plot ${f.water_history_radar.n_events} times in ${f.water_history_radar.n_scenes} radar scenes (${f.water_history_radar.first} → ${f.water_history_radar.last}).`)}</b></p>
+                {d.water_annual && (
+                  <p className="dos-annual">
+                    <b>{d.water_annual.years_with_water}/{d.water_annual.years_observed}</b>{" "}
+                    {d.water_annual.basis === "season" ? t("mùa lũ có nước phủ thửa", "flood seasons with water on the plot")
+                      : t("năm có nước phủ thửa", "years with water on the plot")} ({d.water_annual.first_year}–{d.water_annual.last_year})
+                    {d.water_annual.years_with_water > 0
+                      ? t(` · giữ nhịp này, 10 năm tới khả năng gặp ít nhất một năm có nước ${Math.round(d.water_annual.p_10y * 100)}% (khoảng ${Math.round(d.water_annual.p_10y_ci95[0] * 100)}–${Math.round(d.water_annual.p_10y_ci95[1] * 100)}%)`,
+                          ` · at this rate, chance of at least one wet year in the next 10: ${Math.round(d.water_annual.p_10y * 100)}% (range ${Math.round(d.water_annual.p_10y_ci95[0] * 100)}–${Math.round(d.water_annual.p_10y_ci95[1] * 100)}%)`)
+                      : t(` · chưa thấy năm nào, nhưng ${d.water_annual.years_observed} năm chưa đủ để nói "không bao giờ"`,
+                          ` · none seen, but ${d.water_annual.years_observed} years are not enough to say "never"`)}
+                    <small>{t("Tính lại từ chính phần lịch sử nước đã ký ở trên — ai có tệp hồ sơ cũng ra cùng con số. ", "Recomputed from the signed water history above — anyone with the file gets the same figure. ")}{d.water_annual.note}</small>
+                  </p>
+                )}
                 {f.water_history_radar.events.length > 0 && (
                   <ul className="dos-list">
                     {f.water_history_radar.events.map((e) => (

@@ -280,6 +280,7 @@ def _annotate(r: dict, lat: float | None = None, lon: float | None = None) -> di
             r.update(flood_reports.annotate(r, lat, lon))
             r["plain"] = plain(r)
             r["plain_points"] = plain_points(r)
+            r["annual"] = annual_index(r)
     return r
 
 
@@ -413,6 +414,58 @@ def plain(r: dict) -> dict | None:
     return {"level": level, "count": k, "text": text, "short": short}
 
 
+def _wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)
+    return max(0.0, (c - h) / d), min(1.0, (c + h) / d)
+
+
+def annual_index(r: dict) -> dict | None:
+    """CHỈ SỐ NGẬP ĐO THẬT (3/12/2026) — trả lời câu người mua hỏi nhất: "mấy năm thì ngập một lần?".
+
+    Đối thủ quốc tế (First Street Flood Factor) đưa một con số rủi ro 30 năm từ MÔ HÌNH. Đây là con số từ ẢNH ĐO: số mùa lũ
+    radar thấy nước phủ thửa / số mùa lũ radar đã quan sát đủ, kèm khoảng tin cậy 95% (Wilson — chỉ ~9 năm dữ liệu nên khoảng
+    rộng, và phải nói ra). Quy ra khả năng gặp ÍT NHẤT một năm có nước trong 10 / 30 năm NẾU tần suất giữ nguyên.
+    Đây là CẬN DƯỚI: radar 6–12 ngày mới chụp một lần, đợt nước ngắn có thể lọt.
+    KHÔNG tính (trả None) khi: có đợt nước nhưng chưa tách được trong/ngoài mùa lũ (nước tưới sẽ bị đếm thành ngập); thửa
+    giữa nhà/dưới tán cây (radar không nhìn thấy nước — "0 năm" sẽ là nói sai); dưới 3 mùa quan sát đủ.
+    Một năm chỉ được đếm khi khoảng radar phủ ĐỦ mọi tháng mùa lũ năm đó (năm đang dở mùa không tính)."""
+    if not r.get("available") or not r.get("first") or not r.get("last") or r.get("urban") or r.get("canopy"):
+        return None
+    ev = r.get("events") or []
+    months = (r.get("flood_season") or {}).get("months")
+    if ev and not months:
+        return None
+    basis = "season" if months else "any"
+    months = months or list(range(1, 13))
+    f, last = (int(r["first"][:4]), int(r["first"][5:7])), (int(r["last"][:4]), int(r["last"][5:7]))
+    years = [y for y in range(f[0], last[0] + 1) if all(f <= (y, m) <= last for m in months)]
+    if len(years) < 3:
+        return None
+    wet = sorted({int(e["start"][:4]) for e in ev
+                  if (basis == "any" or e.get("season") == "in") and int(e["start"][:4]) in years})
+    n, k = len(years), len(wet)
+    p = k / n
+    lo, hi = _wilson(k, n)
+
+    def atleast(q: float, yrs: int) -> float:
+        return round(1 - (1 - q) ** yrs, 3)
+
+    return {"basis": basis, "years_observed": n, "years_with_water": k, "wet_years": wet,
+            "first_year": years[0], "last_year": years[-1],
+            "p_year": round(p, 3), "p_year_ci95": [round(lo, 3), round(hi, 3)],
+            "p_10y": atleast(p, 10), "p_10y_ci95": [atleast(lo, 10), atleast(hi, 10)],
+            "p_30y": atleast(p, 30), "p_30y_ci95": [atleast(lo, 30), atleast(hi, 30)],
+            "note": tr("Từ ảnh radar đo thật, không phải mô hình. Cận dưới — radar 6–12 ngày chụp một lần, đợt nước ngắn có thể "
+                       "lọt. Con số 10/30 năm giả định tần suất giữ nguyên; khí hậu đổi thì có thể khác.",
+                       "From measured radar images, not a model. A lower bound — radar passes every 6–12 days, short floods "
+                       "can be missed. The 10/30-year figures assume the frequency stays the same; climate change may alter it.")}
+
+
 def seasons(lat: float, lon: float, r: dict) -> dict:
     """LỚP DIỄN GIẢI mùa lũ (services/flood_season.py, cổng đăng ký trước đạt 17/10/2026): gắn nhãn từng đợt trong/ngoài
     mùa lũ của CHÍNH điểm. Bộ phát hiện không đổi — không thêm/bớt đợt. Cổng chưa đạt / không có ERA5 → không gắn gì."""
@@ -462,6 +515,11 @@ def summary(lat: float, lon: float) -> dict:
     if s:
         n_in = sum(1 for e in ev if fs.label(e["start"], s) == "in")
         out.update(n_in=n_in, n_out=len(ev) - n_in)
+        # Chỉ số ngập đo thật — bản tóm tắt chỉ tính khi CÓ đợt nước và tách được mùa (không đọc lớp đô thị/tán cây ở đây,
+        # nên không đưa con số "0 năm" có thể sai ở nơi radar không nhìn thấy nước).
+        out["annual"] = annual_index({"available": True, "first": hit.get("first"), "last": hit.get("last"),
+                                      "events": [{**e, "season": fs.label(e["start"], s)} for e in ev],
+                                      "flood_season": {"months": s["months"]}})
     return out
 
 

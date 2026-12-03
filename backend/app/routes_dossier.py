@@ -38,6 +38,12 @@ def _payload(db: Session, row: Dossier, token: str | None = None) -> dict:
     url = f"{onetap.base_url()}/h/{row.id}"
     out = {**dossier.document(row, db), "url": url, "qr": _qr_data_uri(url),
            "verification": dossier.verify_row(db, row)}
+    # 3/12/2026: chỉ số ngập đo thật TÍNH LẠI TỪ PHẦN ĐÃ KÝ (không phải nội dung ký) — ai có tệp hồ sơ cũng ra cùng con số
+    # bằng water_history.annual_index trên facts.water_history_radar.
+    wsec = (out.get("facts") or {}).get("water_history_radar")
+    if wsec:
+        from app.services import water_history
+        out["water_annual"] = water_history.annual_index({"available": True, **wsec})
     facts = out["facts"]
     commits = (facts.get("disclosure") or {}).get("fields") or {}
     if token and commits:

@@ -17,7 +17,8 @@ def one(lat: float, lon: float) -> dict:
     """Một cột so sánh. Mục nào hỏng ghi None (giao diện ghi "không lấy được"), không đoán."""
     from app.services import datasources as ds, jobs, landuse, listing_check as lc, passport
     # v4: + mùa lũ (17/10/2026). + tháng cuối khung 10 năm (24/11/2026): cùng khung với Sổ tay thửa → cùng số đợt.
-    key = cache_store.make_key("compare", round(lat, 5), round(lon, 5), "v4", passport.window_tag())
+    # v5 (3/12/2026): + chỉ số ngập đo thật (% số mùa lũ có nước — water_history.annual_index).
+    key = cache_store.make_key("compare", round(lat, 5), round(lon, 5), "v5", passport.window_tag())
     hit = cache_store.get(key)
     if hit is not None:
         return hit
@@ -36,6 +37,9 @@ def one(lat: float, lon: float) -> dict:
                          if is_urban and (n := (water or {}).get("n_in", (water or {}).get("n_events"))) is not None
                          else (water or {}).get("n_in", (water or {}).get("n_events"))),
         "water_events_out": (water or {}).get("n_out"),
+        # % số mùa lũ radar thấy nước phủ thửa (None khi không tính trung thực được: đô thị, tán cây, chưa tách mùa, < 3 mùa)
+        "water_years_pct": (round(a["p_year"] * 100) if (a := (water or {}).get("annual")) and not on_water else None),
+        "water_years_txt": (f"{a['years_with_water']}/{a['years_observed']}" if a and not on_water else None),
         "water_scenes": (water or {}).get("n_scenes"),
         "water_last": ((water or {}).get("events") or [{}])[-1].get("start") if water and water.get("events") else None,
         "elevation_m": (terr or {}).get("elevation_m"),
@@ -59,6 +63,7 @@ def one(lat: float, lon: float) -> dict:
 # hàng → (nhãn VI, nhãn EN, đơn vị, hướng thuận lợi: "low" | "high" | None, nguồn)
 ROWS = [
     ("water_events", "Số đợt nước phủ trong mùa lũ (radar, 2017→nay)", "Water events in flood season (radar, 2017→now)", "", "low", "Sentinel-1 RTC · ERA5"),
+    ("water_years_pct", "Mùa lũ có nước phủ thửa (% số mùa radar quan sát đủ)", "Flood seasons with water on the plot (% of fully observed seasons)", "%", "low", "Sentinel-1 RTC · ERA5"),
     ("water_events_out", "Đợt nước ngoài mùa lũ (thường là nước tưới, nuôi trồng)", "Out-of-season water events (usually irrigation, aquaculture)", "", None, "Sentinel-1 RTC · ERA5"),
     ("elevation_m", "Cao độ", "Elevation", " m", "high", "Copernicus DEM"),
     # Kiểm A–Z 24/11/2026: nhãn cũ "trong 5 km" — số đo thật lấy 3 vòng 1–3 km (passport.RINGS_KM), như Sổ tay thửa và Kiểm tin rao.

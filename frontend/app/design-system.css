@@ -277,3 +277,13 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
   .a6-sheet .a6-card:first-child { break-before: auto; }
 }
 .eu-progress { margin: 8px 0; font-size: var(--fs-sm); color: var(--text); border-left: 3px solid var(--accent); padding-left: 10px; }
+
+/* Khung thửa — chỉ số ngập đo thật (năm có nước / năm quan sát, 3/12/2026) */
+.qp-annual { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); font-size: var(--fs-sm);
+  line-height: 1.45; color: var(--text); font-weight: 500; }
+.qp-annual b { font-family: var(--font-mono-stack); font-size: var(--fs-md); color: var(--tone); }
+.qp-annual small { display: block; margin-top: 2px; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
+.dos-annual { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--water); background: color-mix(in srgb, var(--water) 6%, var(--card));
+  font-size: var(--fs-sm); line-height: 1.5; }
+.dos-annual b { font-family: var(--font-mono-stack); font-size: var(--fs-lg); }
+.dos-annual small { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-xs); }

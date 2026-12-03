@@ -2474,6 +2474,7 @@ export type DossierProof = {
 export type DossierDoc = { id: string; seq: number; issued_at: string; facts: DossierFacts & Partial<EudrDossierFacts>; proof: DossierProof };
 export type Dossier = DossierDoc & {
   checks?: { others: number; by_via: { web: number; file: number; ai: number }; last: string | null };
+  water_annual?: FloodAnnualIndex | null;    // chỉ số ngập đo thật, tính lại từ phần nước ĐÃ KÝ (3/12/2026)
   url: string; qr: string | null; verification: DossierVerification;
   facts_canonical?: string;
   revealed?: Record<string, { value: string; ok: boolean }>;
@@ -2905,7 +2906,12 @@ export type PressReport = { id: string; publisher: string; published: string; ur
 export type PressMatch = { level: "district" | "province"; reports: PressReport[]; n_reports: number };
 export type PressSummary = { n_district: number; n_province: number; n_events: number; province: string;
   registry_size: number; text: string; limits: string };
+/** Chỉ số ngập đo thật (backend water_history.annual_index, 3/12/2026): số mùa lũ radar thấy nước / số mùa quan sát đủ. */
+export type FloodAnnualIndex = { basis: "season" | "any"; years_observed: number; years_with_water: number; wet_years: number[];
+  first_year: number; last_year: number; p_year: number; p_year_ci95: [number, number];
+  p_10y: number; p_10y_ci95: [number, number]; p_30y: number; p_30y_ci95: [number, number]; note: string };
 export type WaterHistoryResult = { available: boolean; message?: string; n_scenes: number; first: string; last: string;
+  annual?: FloodAnnualIndex | null;
   // P2-1: ba gạch đầu dòng lời thường (đã từng có nước mấy lần · lần nặng nhất · nên hỏi ai)
   plain_points?: string[] | null;
   track: { orbit: string; relative_orbit: number; collection: string }; events: WaterEvent[]; n_events: number;

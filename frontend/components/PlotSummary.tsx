@@ -8,7 +8,7 @@
  */
 import { CloudSun, FileSearch, ThermometerSun, Waves } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { Climate2050, TerraScore, WaterHistoryResult } from "@/lib/api";
+import type { Climate2050, FloodAnnualIndex, TerraScore, WaterHistoryResult } from "@/lib/api";
 import { usePlotFact } from "@/lib/plotFacts";
 import { badgeHead } from "@/lib/terraBadge";
 import { useLang } from "@/lib/i18n";
@@ -52,6 +52,27 @@ function YearStrip({ r }: { r: WaterHistoryResult }) {
       {seasonal && (
         <span className="qp-legend"><i className="on" />{t("trong mùa lũ", "flood season")}<i className="out" />{t("ngoài mùa (tưới, nuôi trồng…)", "off-season (irrigation, ponds…)")}</span>
       )}
+    </span>
+  );
+}
+
+/** CHỈ SỐ NGẬP ĐO THẬT (3/12/2026) — "mấy năm ngập một lần" từ ảnh radar, kèm khoảng tin cậy và cận dưới. Con số kiểu
+ *  First Street Flood Factor nhưng từ ẢNH ĐO, không từ mô hình; lời thường trước, số kỹ thuật trong title. */
+function AnnualIndex({ a }: { a: FloodAnnualIndex }) {
+  const { t } = useLang();
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
+  const seasonTxt = a.basis === "season" ? t("mùa lũ", "flood seasons") : t("năm", "years");
+  return (
+    <span className="qp-annual" title={t(`Khoảng tin cậy 95%: mỗi năm ${pc(a.p_year_ci95[0])}–${pc(a.p_year_ci95[1])}; 10 năm ${pc(a.p_10y_ci95[0])}–${pc(a.p_10y_ci95[1])}. ${a.note}`,
+                                            `95% interval: per year ${pc(a.p_year_ci95[0])}–${pc(a.p_year_ci95[1])}; 10 years ${pc(a.p_10y_ci95[0])}–${pc(a.p_10y_ci95[1])}. ${a.note}`)}>
+      <b>{a.years_with_water}/{a.years_observed}</b>
+      {t(` ${seasonTxt} có nước (${a.first_year}–${a.last_year})`, ` ${seasonTxt} with water (${a.first_year}–${a.last_year})`)}
+      {a.years_with_water > 0
+        ? t(` · giữ nhịp này thì 10 năm tới khả năng gặp ít nhất một năm có nước: ${pc(a.p_10y)} (khoảng ${pc(a.p_10y_ci95[0])}–${pc(a.p_10y_ci95[1])})`,
+            ` · at this rate, chance of at least one wet year in the next 10: ${pc(a.p_10y)} (range ${pc(a.p_10y_ci95[0])}–${pc(a.p_10y_ci95[1])})`)
+        : t(` · ${a.years_observed} năm chưa thấy, nhưng chưa đủ để nói "không bao giờ": mỗi năm vẫn có thể tới ${pc(a.p_year_ci95[1])}`,
+            ` · none in ${a.years_observed} years, not enough to say "never": up to ${pc(a.p_year_ci95[1])} a year is still possible`)}
+      <small>{t("Đo thật, cận dưới — radar 6–12 ngày chụp một lần.", "Measured, a lower bound — radar passes every 6–12 days.")}</small>
     </span>
   );
 }
@@ -101,6 +122,7 @@ export default function PlotSummary({ lat, lon, terra, onVerify }: {
                 {last ? t(` · gần nhất ${dmy(last, false)}`, ` · latest ${dmy(last, true)}`) : ""}
               </span>
               <YearStrip r={w} />
+              {w.annual && <AnnualIndex a={w.annual} />}
             </>
           ) : w ? <span className="qp-sub">{w.message ?? t("Không có ảnh radar cho điểm này.", "No radar imagery here.")}</span>
             : water?.state ? <span className="qp-sub">{t("Xem phần Lịch sử nước bên dưới.", "See Water history below.")}</span>
