@@ -164,3 +164,68 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
   .tt-top-in:not(.has-extra) .tt-cmdk { min-width: 230px; justify-content: flex-start; background: var(--panel); border: 1px solid var(--line-2); }
   .tt-top-in:not(.has-extra) .tt-cmdk-ph { display: inline; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; margin-right: auto; }
 }
+
+/* ═══════════════ ĐỢT 7c (3/12/2026) — A/B cho các trang còn lại, theo NHÓM thành phần (không sửa từng trang) ═══════════════
+   1) Cụm số liệu: trang đầu (.lp3-stats — "chấm bằng dữ liệu người khác", chương EUDR), sổ điểm (.sc-rates/.sc-counts/.sc-gt-row),
+      ô chỉ số thẻ mô hình (.mc-key).  B = ô nổi, số đơn cách.  A = lưới kẻ mảnh 1 px, số to màu mực.
+   2) Bảng: .mc-table .ws-table .bat-table .sc-table .dos-table .pk-table .pp-table .lp3-vs.
+      B = hàng tiêu đề nổi.  A = kẻ mảnh, tiêu đề chữ hoa nhỏ.
+   3) Nhãn trạng thái: .tm-badge .eu-badge .hn-s-chip .lc-tag .pp-badge.  B = bo 6 px.  A = tròn. */
+
+/* 1 — cụm số liệu */
+.lp3-stats > div, .sc-rate, .sc-counts > div, .sc-gt-row > div {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: none;
+}
+.sc-gt-row > div { padding: 10px 6px; }
+.lp3-stats b, .sc-rate-val, .sc-counts b, .sc-gt-row b, .mc-key b {
+  font-family: var(--font-mono-stack); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -.01em;
+}
+.lp3-stats b { font-size: var(--fs-lg); }
+.sc-counts b, .sc-gt-row b { font-size: var(--fs-lg); }
+.mc-key { background: var(--panel) !important; border: 1px solid var(--line); }
+
+:root[data-theme="light"] .lp3-stats, :root[data-theme="light"] .sc-rates, :root[data-theme="light"] .sc-counts,
+:root[data-theme="light"] .sc-gt-row {
+  gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+}
+:root[data-theme="light"] .lp3-stats > div, :root[data-theme="light"] .sc-rate, :root[data-theme="light"] .sc-counts > div,
+:root[data-theme="light"] .sc-gt-row > div { background: var(--panel); border: 0; border-radius: 0; }
+:root[data-theme="light"] .lp3-stats b, :root[data-theme="light"] .sc-counts b, :root[data-theme="light"] .sc-gt-row b,
+:root[data-theme="light"] .sc-rate-val {
+  font-family: var(--font-sans-stack); font-weight: 700; letter-spacing: -.02em;
+}
+:root[data-theme="light"] .lp3-stats b, :root[data-theme="light"] .sc-counts b { color: var(--text); }
+:root[data-theme="light"] .lp3-stats b { font-size: var(--fs-xl); }
+:root[data-theme="light"] .mc-key { background: transparent !important; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 8px 0; }
+
+/* 2 — bảng */
+.mc-table th, .ws-table th, .bat-table th, .sc-table th, .pk-table th, .pp-table th {
+  background: var(--card); color: var(--dim); font-size: var(--fs-xs); font-weight: 600; border-bottom: 1px solid var(--line-2);
+}
+.mc-table td, .ws-table td, .bat-table td, .sc-table td, .pk-table td, .pp-table td { border-bottom: 1px solid var(--line); }
+.mc-table td.n, .bat-table td.num, .dos-table td.num, .sc-table td:not(:first-child) { font-family: var(--font-mono-stack); }
+.lp3-vs th { background: var(--card); }
+
+:root[data-theme="light"] .mc-table th, :root[data-theme="light"] .ws-table th, :root[data-theme="light"] .bat-table th,
+:root[data-theme="light"] .sc-table th, :root[data-theme="light"] .pk-table th, :root[data-theme="light"] .pp-table th,
+:root[data-theme="light"] .lp3-vs th, :root[data-theme="light"] .dos-table th {
+  background: transparent; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); border-bottom: 1px solid var(--line-2);
+}
+:root[data-theme="light"] .dos-table td { border-bottom: 1px solid var(--line); }
+:root[data-theme="light"] .mc-table tr.op { background: color-mix(in srgb, var(--warn) 6%, transparent); }
+
+/* 3 — nhãn trạng thái */
+.tm-badge, .eu-badge, .hn-s-chip, .pp-badge { border-radius: var(--r-sm); }
+:root[data-theme="light"] .tm-badge, :root[data-theme="light"] .eu-badge, :root[data-theme="light"] .hn-s-chip,
+:root[data-theme="light"] .pp-badge { border-radius: 999px; }
+
+/* 7c — ô tổng hợp kết quả lô / danh mục (/batch, /lo) như cụm số liệu; bảng so sánh thửa (/so-sanh) */
+.bat-tiles > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
+.bat-tiles b { font-family: var(--font-mono-stack); font-weight: 600; letter-spacing: -.01em; }
+:root[data-theme="light"] .bat-tiles { gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+:root[data-theme="light"] .bat-tiles > div { background: var(--panel); border: 0; border-radius: 0; }
+:root[data-theme="light"] .bat-tiles b { font-family: var(--font-sans-stack); font-weight: 700; font-size: var(--fs-xl); letter-spacing: -.02em; }
+.cmp-table { border-radius: var(--r-md); }
+.cmp-row:first-child { background: var(--card); }
+:root[data-theme="light"] .cmp-row:first-child { background: transparent; border-bottom: 1px solid var(--line-2); }
