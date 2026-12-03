@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertOctagon, ArrowRight, Bell, BookOpen, CheckCircle2, Columns2, Radio, ClipboardCheck, FileSearch, Footprints, Map as MapIcon, Package, ShieldCheck, Sparkles } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { floodKey, useFloodSummaries } from "@/components/FloodCount";
 import PlotJournal from "@/components/PlotJournal";
 import { getJournalSamples, getToday, listPlots, type PublicJournal, type ServerPlot, type Today } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -47,6 +48,8 @@ export default function TodayPage() {
   const [plotsErr, setPlotsErr] = useState(false);
   const [samples, setSamples] = useState<PublicJournal["samples"] | undefined>(undefined);
   const nSamples = samples?.plots.length ?? 0;     // MỘT nguồn số cho câu mở đầu, nhãn và tiêu đề
+  const floods = useFloodSummaries((samples?.plots ?? []).filter((p) => p.lat != null && p.lon != null)
+    .map((p) => ({ lat: p.lat as number, lon: p.lon as number })));
   const loadPlots = () => {
     setPlotsErr(false);
     listPlots().then(setPlots).catch(() => { setPlots(null); setPlotsErr(true); });
@@ -121,6 +124,8 @@ export default function TodayPage() {
                 nhóm), bấm cả thẻ để mở. Số vẫn lấy nguyên từ nhật ký (không làm tròn, không tô "an toàn"). */}
             {(() => {
               const maxRain = Math.max(1, ...samples.plots.map((p) => p.rain_total_mm ?? 0));
+              // 3/12/2026 — chỉ số ngập đo thật của từng thửa mẫu (tóm tắt lịch sử nước, chỉ đọc bộ nhớ đệm).
+              const fl = floods;
               return (
                 <div className="hn-samples">
                   {samples.plots.map((p) => {
@@ -135,6 +140,14 @@ export default function TodayPage() {
                           <span className="hn-s-bar"><i style={{ width: `${Math.round(100 * (p.rain_total_mm ?? 0) / maxRain)}%` }} /></span>
                           <small>{p.rain_total_mm == null ? t("mưa: không lấy được", "rain: unavailable") : t(`mưa 24 giờ ${p.rain_total_mm} mm`, `24 h rain ${p.rain_total_mm} mm`)}</small>
                         </span>
+                        {(() => {
+                          const a = p.lat != null && p.lon != null ? fl?.get(floodKey(p.lat, p.lon))?.annual : null;
+                          return a ? (
+                            <span className="hn-s-annual" title={a.note}>
+                              <b>{a.years_with_water}/{a.years_observed}</b> {t(`mùa lũ có nước (${a.first_year}–${a.last_year})`, `flood seasons with water (${a.first_year}–${a.last_year})`)}
+                            </span>
+                          ) : null;
+                        })()}
                       </>
                     );
                     return p.lat != null

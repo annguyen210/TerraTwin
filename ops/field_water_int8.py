@@ -25,9 +25,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services import field_water  # noqa: E402
 
+V2 = "--v2" in sys.argv          # lần 2 (field_water_int8_v2_protocol.json): chỉ lượng tử MatMul, ảnh thứ 201 trở đi
 FP32 = ROOT / "backend" / "data" / "ml" / "field_water_segformer.onnx"
-INT8 = Path("D:/tt-scratch/edgeai/field_water_int8.onnx")
-OUT = ROOT / "backend" / "data" / "ml" / "field_water_int8_result.json"
+INT8 = Path("D:/tt-scratch/edgeai/field_water_int8_matmul.onnx" if V2 else "D:/tt-scratch/edgeai/field_water_int8.onnx")
+OUT = ROOT / "backend" / "data" / "ml" / ("field_water_int8_v2_result.json" if V2 else "field_water_int8_result.json")
+SKIP = 200 if V2 else 0          # lần 2 KHÔNG dùng lại ảnh của lần 1
+SIZE_MAX = 0.60 if V2 else 0.50
 REV = "9c4afd6174afa3974f209a0ef099dbbe244dfd27"
 DRY = {111: "corn field", 151: "field cultivated", 181: "hayfield", 260: "orchard", 270: "pasture", 363: "tree farm",
        370: "vegetable garden", 376: "vineyard", 389: "wheat field"}
@@ -48,13 +51,13 @@ def get_json(url):
             print("  thử lại:", str(e)[:80], flush=True)
 
 
-def rows(labels: dict, n: int):
+def rows(labels: dict, n: int, skip: int = 0):
     """MỌI ảnh của các lớp, theo thứ tự dòng trong phần test (= thứ tự tệp), lấy n ảnh đầu."""
     sha = get_json("https://huggingface.co/api/datasets/tanganke/sun397")["sha"]
     assert sha == REV, f"bộ dữ liệu đã đổi bản ({sha}) — không khớp giao thức"
     where = " OR ".join(f'"label"={k}' for k in sorted(labels))     # dịch vụ không nhận IN (...)
     out, off = [], 0
-    while len(out) < n:
+    while len(out) < skip + n:
         q = urllib.parse.urlencode({"dataset": "tanganke/sun397", "config": "default", "split": "test",
                                     "where": where, "offset": off, "length": 100})
         d = get_json("https://datasets-server.huggingface.co/filter?" + q)
@@ -64,7 +67,7 @@ def rows(labels: dict, n: int):
         out += batch
         off += len(batch)
     out.sort(key=lambda r: r["row_idx"])
-    return out[:n]
+    return out[skip:skip + n]
 
 
 def labels_of(sess, img):
@@ -74,7 +77,7 @@ def labels_of(sess, img):
 
 def main():
     INT8.parent.mkdir(parents=True, exist_ok=True)
-    quantize_dynamic(str(FP32), str(INT8), weight_type=QuantType.QInt8)
+    quantize_dynamic(str(FP32), str(INT8), weight_type=QuantType.QInt8, **({"op_types_to_quantize": ["MatMul"]} if V2 else {}))
     size_fp32 = FP32.stat().st_size + Path(str(FP32) + ".data").stat().st_size
     size_int8 = INT8.stat().st_size
     print(f"FP32 {size_fp32/1e6:.1f} MB → INT8 {size_int8/1e6:.1f} MB", flush=True)
@@ -82,10 +85,10 @@ def main():
     o.intra_op_num_threads = 4
     s32 = ort.InferenceSession(str(FP32), sess_options=o, providers=["CPUExecutionProvider"])
     s8 = ort.InferenceSession(str(INT8), sess_options=o, providers=["CPUExecutionProvider"])
-    res = {"protocol": "terratwin.field_water_int8/1", "ran_at": time.strftime("%Y-%m-%d"), "onnxruntime": ort.__version__,
+    res = {"protocol": "terratwin.field_water_int8/2" if V2 else "terratwin.field_water_int8/1", "ran_at": time.strftime("%Y-%m-%d"), "onnxruntime": ort.__version__,
            "size_bytes": {"fp32": size_fp32, "int8": size_int8}, "groups": {}, "images": []}
     for gname, labels in (("dry", DRY), ("wet", WET)):
-        rs = rows(labels, PER_GROUP)
+        rs = rows(labels, PER_GROUP, SKIP)
         agr, diffs, r8s, errors = [], [], [], 0
         for i, r in enumerate(rs):
             row = r["row"]
@@ -117,7 +120,7 @@ def main():
         "ratio_diff_max_le_0.05": all(g[k]["ratio_diff_max"] <= 0.05 for k in g),
         "ratio_diff_median_le_0.005": all(g[k]["ratio_diff_median"] <= 0.005 for k in g),
         "negctrl_dry_still_passes": g["dry"]["int8_ratio_median"] <= 0.10 and g["dry"]["int8_share_over_0_5"] <= 0.10,
-        "size_le_half": size_int8 <= 0.5 * size_fp32,
+        f"size_le_{SIZE_MAX:g}": size_int8 <= SIZE_MAX * size_fp32,
     }
     res["checks_python"] = checks
     res["passed_python"] = all(checks.values())

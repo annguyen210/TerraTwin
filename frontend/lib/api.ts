@@ -2931,7 +2931,8 @@ export type WaterJob = { state: "queued" | "running" | "done" | "error"; job_id?
   elapsed_s?: number; queued_s?: number };
 // Số đợt nước radar của nhiều thửa, CHỈ từ bộ nhớ đệm máy chủ (không chạy radar) — đặt cạnh điểm hiểm hoạ 7 ngày.
 export type WaterSummary = { lat: number; lon: number; cached: boolean; available?: boolean; n_events?: number;
-  n_in?: number; n_out?: number; first?: string | null; last?: string | null; last_event?: string | null };
+  n_in?: number; n_out?: number; first?: string | null; last?: string | null; last_event?: string | null;
+  annual?: FloodAnnualIndex | null };
 export function waterSummary(points: { lat: number; lon: number }[]) {
   const q = points.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join(";");
   return getJson<{ enabled: boolean; items: WaterSummary[] }>(`/api/water/summary?points=${encodeURIComponent(q)}&lang=${curLang()}`,

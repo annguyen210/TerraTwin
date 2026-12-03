@@ -287,3 +287,6 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
   font-size: var(--fs-sm); line-height: 1.5; }
 .dos-annual b { font-family: var(--font-mono-stack); font-size: var(--fs-lg); }
 .dos-annual small { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-xs); }
+/* /hom-nay — chỉ số ngập đo thật trên thẻ thửa mẫu */
+.hn-s-annual { grid-column: 2; font-size: var(--fs-xs); color: var(--dim); }
+.hn-s-annual b { font-family: var(--font-mono-stack); color: var(--text); font-size: var(--fs-sm); }
