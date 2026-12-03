@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 114,
-  "no": 246,
+  "used": 115,
+  "no": 245,
   "plan": 8
  },
  "items": [
@@ -2203,8 +2203,8 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "NLP Nền tảng",
    "item": "Named Entity Recognition (NER)",
-   "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER."
+   "status": "used",
+   "note": "Nhận dạng địa danh hành chính trong tin rao (huyện/quận/thị xã/tỉnh/TP có tiền tố) bằng LUẬT + TỪ ĐIỂN 708 huyện, 63 tỉnh ranh 2020 và 34 tỉnh sau sáp nhập 2025 — rồi đối chiếu với vị trí thật của thửa (khớp/mâu thuẫn/sát ranh). Không học máy: chưa có nhãn người để học NER. backend/app/services/listing_place.py, backend/tests/test_vi_tri_tin_rao.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",

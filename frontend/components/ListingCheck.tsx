@@ -96,8 +96,8 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       </div>
       {err && <p className="bat-err">{err}</p>}
       {r && (r.claims.length === 0 ? (
-        <p className="doc-note">{t("Không thấy câu khẳng định nào kiểm được (ngập, cao ráo, gần sông/biển, bằng phẳng, sạt lở, thổ cư, nước ngọt).",
-                                   "No checkable claims found (flooding, high ground, near river/sea, flat, landslides, residential, fresh water).")}</p>
+        <p className="doc-note">{t("Không thấy câu khẳng định nào kiểm được (ngập, cao ráo, gần sông/biển, bằng phẳng, sạt lở, thổ cư, nước ngọt, vị trí huyện/tỉnh).",
+                                   "No checkable claims found (flooding, high ground, near river/sea, flat, landslides, residential, fresh water, district/province).")}</p>
       ) : (
         <>
           {r.headline && <p className={`lc-head lc-head-${r.headline.level}`} role="status">{r.headline.text}</p>}

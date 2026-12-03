@@ -447,7 +447,7 @@ def _judge(typ: str, ev: dict) -> tuple[str, str, str]:
     return "insufficient", "", ""
 
 
-_ORDER = {"no_flood": 0, "high_ground": 1, "no_landslide": 2, "flat": 3, "near_river": 4, "near_sea": 5}
+_ORDER = {"location": -1, "no_flood": 0, "high_ground": 1, "no_landslide": 2, "flat": 3, "near_river": 4, "near_sea": 5}
 
 
 def _lower1(s: str) -> str:
@@ -463,6 +463,12 @@ def headline(rows: list[dict], ev: dict, needs_water: bool) -> dict | None:
     bad = sorted((r for r in rows if r["verdict"] == "contradicted"), key=lambda r: _ORDER.get(r["type"], 9))
     if bad:
         top = bad[0]
+        if top["type"] == "location":     # lệch vị trí: mọi câu khác đang được kiểm ở SAI chỗ — nói thẳng, đứng đầu
+            text = top["evidence"]
+            if len(bad) > 1:
+                text += tr(f" (Thêm {len(bad) - 1} câu khác trái với dữ liệu ở điểm đang chọn.)",
+                           f" ({len(bad) - 1} more claim(s) contradict the data at the selected point.)")
+            return {"level": "bad", "text": text}
         p = (ev.get("water") or {}).get("plain") or {}
         why = p["short"] if top["type"] in ("no_flood", "high_ground") and p.get("level") == "water" else top["evidence"]
         text = tr(f"Tin viết “{top['sentence']}” — nhưng {_lower1(why)}", f"The listing says “{top['sentence']}” — but {_lower1(why)}")
@@ -505,6 +511,11 @@ def check(text: str, lat: float, lon: float) -> dict:
             verdict, src = "contradicted", "ESA WorldCover / Sentinel-1"
             msg = tr("Điểm đang chọn nằm trên mặt nước thường xuyên (sông/kênh/ao): ", "The selected point is on permanent water (river/canal/pond): ") + "; ".join(on_water["why"]) + "."
         rows.append({**c, "label": _label(c["type"]), "verdict": verdict, "evidence": msg, "source": src})
+    # 3/12/2026 — câu "vị trí": huyện/tỉnh tin ghi có chứa thửa đang kiểm không (services/listing_place.py).
+    from app.services import listing_place
+    where = listing_place.judge(text, lat, lon)
+    if where:
+        rows.insert(0, {**where, "label": tr("Vị trí (huyện/tỉnh tin ghi)", "Location (district/province in the listing)")})
     count = {v: sum(1 for r in rows if r["verdict"] == v) for v in ("consistent", "contradicted", "insufficient")}
     # Câu về ngập/cao ráo cần lịch sử nước radar; chưa đọc thì giao diện mời đọc (~2 phút) rồi tự đối chiếu lại.
     needs_water = any(r["type"] in ("no_flood", "high_ground") for r in rows) and not ev.get("water")
