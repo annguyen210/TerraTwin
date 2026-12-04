@@ -296,3 +296,5 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 .dos-vc small { flex: 1 1 260px; color: var(--dim); font-size: var(--fs-xs); }
 /* Tiêu đề cột số dùng phông chữ thường (chỉ ô số mới đơn cách) */
 th.num, .bat-table th.num { font-family: var(--font-sans-stack); }
+/* /kiem — dòng lời dẫn ("-info") không phải phép kiểm: chữ mờ, mũi tên thay dấu ✓/✗/? */
+.eu-checks li.info { color: var(--dim); }

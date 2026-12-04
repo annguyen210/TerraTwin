@@ -154,7 +154,7 @@ export default function OfflineVerify() {
           <section className={`bat-card eu-verify ${allOk ? "ok" : "bad"}`}>
             <h2>{allOk ? <ShieldCheck size={18} aria-hidden="true" className="ui-ic" /> : <FileCheck2 size={18} aria-hidden="true" className="ui-ic" />} {res.title}</h2>
             <ul className="eu-checks">
-              {res.lines.map((l) => <li key={l.id} className={l.ok === true ? "ok" : l.ok === false ? "bad" : "unk"}>{l.ok === true ? "✓" : l.ok === false ? "✗" : "?"} {l.label}</li>)}
+              {res.lines.map((l) => <li key={l.id} className={l.id.endsWith("-info") ? "info" : l.ok === true ? "ok" : l.ok === false ? "bad" : "unk"}>{l.id.endsWith("-info") ? "→" : l.ok === true ? "✓" : l.ok === false ? "✗" : "?"} {l.label}</li>)}
             </ul>
             <p className="eu-src">{allOk
               ? t("Mọi phép kiểm đạt, chạy hoàn toàn trong trình duyệt. Còn một bước nên làm khi có mạng: so mã khoá với danh sách khoá công khai của TerraTwin.",
@@ -177,7 +177,7 @@ export default function OfflineVerify() {
           <ul className="eu-reasons">
             <li>{t("Nội dung: SHA-256 của đúng chuỗi đã băm lúc phát hành phải bằng facts_hash.", "Content: SHA-256 of the exact string hashed at issuance must equal facts_hash.")}</li>
             <li>{t("Mục sổ: SHA-256(lược đồ | số thứ tự | mã | thời điểm | facts_hash | prev_hash) phải bằng entry_hash; prev_hash nối vào hồ sơ trước.", "Registry entry: SHA-256(schema | seq | ID | time | facts_hash | prev_hash) must equal entry_hash; prev_hash links to the previous dossier.")}</li>
-            <li>{t("Chữ ký: Ed25519 trên entry_hash bằng khoá công khai kèm tệp.", "Signature: Ed25519 over entry_hash with the public key in the file.")}</li>
+            <li>{t("Chữ ký: Ed25519 trên entry_hash bằng khoá công khai kèm tệp — và khoá đó PHẢI nằm trong danh sách khoá của TerraTwin (ghim sẵn trong trang + /api/dossiers/keys); khoá lạ = có thể giả mạo dù chữ ký tự khớp.", "Signature: Ed25519 over entry_hash with the public key in the file — and that key MUST be in TerraTwin's key list (pinned in the page + /api/dossiers/keys); an unknown key = possibly forged even if the signature self-matches.")}</li>
             <li>{t("Bằng chứng thuộc lô: băm lá (tiền tố 0x00), đi theo đường kiểm toán (tiền tố 0x01) tới gốc Merkle — RFC 6962/9162.", "Lot inclusion: hash the leaf (0x00 prefix), follow the audit path (0x01 prefix) to the Merkle root — RFC 6962/9162.")}</li>
           </ul>
           </details>
