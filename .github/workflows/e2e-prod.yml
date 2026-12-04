@@ -42,7 +42,7 @@ jobs:
         run: python ops/e2e_lang.py "$WEB"
 
   a11y:
-    # 30/11/2026: axe-core (WCAG 2.1 A/AA) trên 13 trang × giao diện tối + sáng — Lighthouse bên dưới chỉ chấm 3 trang, giao diện tối.
+    # 30/11/2026: axe-core (WCAG 2.1 A/AA + 2.2 AA từ 4/12/2026) trên 13 trang × giao diện tối + sáng — Lighthouse bên dưới chỉ chấm 3 trang, giao diện tối.
     # Lượt đầu tìm 61 chỗ chữ thiếu tương phản ở giao diện sáng; cổng cứng: 0 lỗi mức serious/critical (ops/a11y_axe.py).
     runs-on: ubuntu-24.04
     timeout-minutes: 30

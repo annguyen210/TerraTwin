@@ -1,4 +1,4 @@
-"""SOÁT TRỢ NĂNG hằng ngày (30/11/2026) — axe-core chuẩn WCAG 2.1 A/AA trên các trang chính, CẢ giao diện tối lẫn sáng.
+"""SOÁT TRỢ NĂNG hằng ngày (30/11/2026) — axe-core chuẩn WCAG 2.1 A/AA + WCAG 2.2 AA (từ 4/12/2026: vùng bấm ≥ 24 px…) trên các trang chính, CẢ giao diện tối lẫn sáng.
 
     python ops/a11y_axe.py https://terratwin-web.vercel.app path/to/axe.min.js
 
@@ -19,7 +19,7 @@ AXE = open(sys.argv[2] if len(sys.argv) > 2 else "node_modules/axe-core/axe.min.
 PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/tai-khoan",
          "/dung-thu", "/status"]
 RUN = """async () => {
-  const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+  const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
                                       resultTypes: ['violations'] });
   return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,
     nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' | ' + (n.failureSummary || '').split('\\n').slice(1, 2).join(' ').slice(0, 140)) }));
