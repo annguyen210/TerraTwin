@@ -15,7 +15,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Users } from "lucide-react";
 import {
-  evidenceThumbSrc, getDossier, verifyDossierFile,
+  BASE, evidenceThumbSrc, getDossier, verifyDossierFile,
   type Dossier, type DossierAnchor, type DossierFileCheck, type DossierModule,
 } from "@/lib/api";
 import EudrDossierView from "@/components/EudrDossierView";
@@ -224,6 +224,17 @@ export default function DossierPage() {
             )}
 
             {!isEudr && !isLot && d.narrative && <DossierNarrative n={d.narrative} />}
+            {/* 4/12/2026: xuất dạng W3C Verifiable Credential 2.0 (backend/app/services/vc.py) — ví định danh số, hệ thống của
+                ngân hàng / bên nhập khẩu EU tự kiểm được theo chuẩn chung; /kiem cũng kiểm được tệp này ngay trong trình duyệt. */}
+            {v.valid && (
+              <p className="dos-vc">
+                <a className="doc-link-btn" href={`${BASE}/api/dossier/${id}/vc`} download={`terratwin-${id}.vc.json`}>
+                  {t("Tải dạng W3C Verifiable Credential 2.0", "Download as W3C Verifiable Credential 2.0")}
+                </a>
+                <small>{t("Chuẩn chứng chỉ số của W3C (eddsa-jcs-2022, người ký did:key) — ví định danh số và hệ thống của ngân hàng, bên nhập khẩu EU tự kiểm được mà không cần định dạng riêng của TerraTwin.",
+                          "W3C's digital credential standard (eddsa-jcs-2022, did:key signer) — digital identity wallets and bank / EU importer systems can verify it without TerraTwin's own format.")}</small>
+              </p>
+            )}
             {/* 3/12/2026: thẻ "Tin rao đã kiểm" — ảnh + chữ + QR để người bán đăng kèm tin rao (components/ListingCard.tsx). */}
             {!isEudr && !isLot && v.valid && <ListingCard d={d} />}
 

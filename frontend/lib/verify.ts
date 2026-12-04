@@ -140,3 +140,67 @@ export async function verifyDossierOffline(doc: DossierFile, t: (vi: string, en:
   }
   return out;
 }
+
+/* ───────────── W3C Verifiable Credential 2.0 — eddsa-jcs-2022 (4/12/2026) ─────────────
+ * Kiểm tệp hồ sơ dạng VC (tải ở trang /h/… → "Tải dạng W3C VC") NGAY TRONG TRÌNH DUYỆT, không gọi máy chủ:
+ * JCS (RFC 8785) → SHA-256(cấu hình bằng chứng) ‖ SHA-256(tài liệu) → Ed25519 với khoá lấy từ did:key.
+ * Cùng thuật toán với backend/app/services/vc.py (đã tái tạo đúng từng byte bộ ví dụ B.3 của W3C). */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function b58decode(s: string): Uint8Array {
+  let n = 0n;
+  for (const c of s) {
+    const i = B58.indexOf(c);
+    if (i < 0) throw new Error("base58 sai");
+    n = n * 58n + BigInt(i);
+  }
+  const bytes: number[] = [];
+  while (n > 0n) { bytes.unshift(Number(n % 256n)); n /= 256n; }
+  for (const c of s) { if (c === "1") bytes.unshift(0); else break; }
+  return new Uint8Array(bytes);
+}
+
+/** JSON Canonicalization Scheme: khoá sắp theo đơn vị mã UTF-16 (đúng phép sort mặc định của JS), số/chuỗi theo JSON.stringify. */
+export function jcs(v: unknown): string {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(jcs).join(",") + "]";
+  const o = v as Record<string, unknown>;
+  return "{" + Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => JSON.stringify(k) + ":" + jcs(o[k])).join(",") + "}";
+}
+
+export type VcResult = { valid: boolean | null; reason: string; signer?: string; type?: string[]; dossierId?: string };
+
+export async function verifyVc(doc: Record<string, unknown>): Promise<VcResult> {
+  const proof = doc.proof as Record<string, unknown> | undefined;
+  if (!proof || proof.type !== "DataIntegrityProof" || proof.cryptosuite !== "eddsa-jcs-2022")
+    return { valid: false, reason: "no-proof" };
+  if (proof.proofPurpose !== "assertionMethod") return { valid: false, reason: "purpose" };
+  const opts: Record<string, unknown> = { ...proof };
+  delete opts.proofValue;
+  const ctx = opts["@context"] as unknown[] | undefined;
+  const dctx = (doc["@context"] as unknown[] | undefined) ?? [];
+  if (ctx && JSON.stringify(dctx.slice(0, ctx.length)) !== JSON.stringify(ctx)) return { valid: false, reason: "context" };
+  const vm = String(opts.verificationMethod ?? "");
+  if (!vm.startsWith("did:key:z")) return { valid: false, reason: "did" };
+  let pub: Uint8Array, sig: Uint8Array;
+  try {
+    const raw = b58decode(vm.split("#")[0].slice("did:key:z".length));
+    if (raw.length !== 34 || raw[0] !== 0xed || raw[1] !== 0x01) return { valid: false, reason: "did" };
+    pub = raw.slice(2);
+    sig = b58decode(String(proof.proofValue ?? "").replace(/^z/, ""));
+  } catch { return { valid: false, reason: "encoding" }; }
+  const body: Record<string, unknown> = { ...doc };
+  delete body.proof;
+  const data = concat(await sha256(enc.encode(jcs(opts))), await sha256(enc.encode(jcs(body))));
+  const subj = doc.credentialSubject as { dossier?: { id?: string } } | undefined;
+  const meta = { signer: vm.split("#")[0], type: doc.type as string[] | undefined, dossierId: subj?.dossier?.id };
+  try {
+    const key = await crypto.subtle.importKey("raw", ab(pub), { name: "Ed25519" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, ab(sig), ab(data));
+    return { valid: ok, reason: ok ? "ok" : "signature", ...meta };
+  } catch (e) {
+    const name = (e as DOMException)?.name;
+    if (name === "NotSupportedError" || name === "SyntaxError" || name === "TypeError") return { valid: null, reason: "no-ed25519", ...meta };
+    return { valid: false, reason: "signature", ...meta };
+  }
+}

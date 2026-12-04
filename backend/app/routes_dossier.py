@@ -185,6 +185,28 @@ def get_dossier(dossier_id: str, request: Request, lang: str = "vi", d: str | No
     return out
 
 
+@router.get("/api/dossier/{dossier_id}/vc")
+def dossier_vc(dossier_id: str, lang: str = "vi", db: Session = Depends(get_session)) -> Response:
+    """Hồ sơ dạng W3C Verifiable Credential 2.0 (eddsa-jcs-2022, người ký did:key) — services/vc.py. Chỉ xuất khi hồ sơ qua
+    đủ bốn phép kiểm. Ký bằng khoá hiện hành lúc xuất; bên trong giữ mã băm + chữ ký gốc trong sổ để đối chiếu chéo."""
+    from cryptography.hazmat.primitives import serialization
+
+    from app.services import vc
+    reqlang.set_lang(lang)
+    row = db.get(Dossier, dossier_id)
+    if row is None:
+        raise HTTPException(404, reqlang.tr("Không có hồ sơ nào mang mã này.", "No dossier with this ID."))
+    if not dossier.verify_row(db, row).get("valid"):
+        raise HTTPException(409, reqlang.tr("Hồ sơ không qua kiểm chứng — không xuất dạng VC.",
+                                            "The dossier failed verification — no VC export."))
+    priv, _kid, _src = signing.current_key(db)
+    pub = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    cred = vc.dossier_credential(dossier.document(row, db), f"{onetap.base_url()}/h/{row.id}")
+    cred = vc.add_proof({**cred, "issuer": vc.did_key(pub)}, priv)
+    return Response(content=json.dumps(cred, ensure_ascii=False, indent=1), media_type="application/vc",
+                    headers={"Content-Disposition": f'attachment; filename="terratwin-{row.id}.vc.json"'})
+
+
 @router.get("/api/dossier/{dossier_id}/disclosure")
 def dossier_disclosure(dossier_id: str, user: User = Depends(auth.current_user),
                        db: Session = Depends(get_session)) -> dict:

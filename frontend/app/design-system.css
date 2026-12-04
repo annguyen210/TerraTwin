@@ -290,3 +290,6 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 /* /hom-nay — chỉ số ngập đo thật trên thẻ thửa mẫu */
 .hn-s-annual { grid-column: 2; font-size: var(--fs-xs); color: var(--dim); }
 .hn-s-annual b { font-family: var(--font-mono-stack); color: var(--text); font-size: var(--fs-sm); }
+/* Trang hồ sơ — tải dạng W3C VC */
+.dos-vc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
+.dos-vc small { flex: 1 1 260px; color: var(--dim); font-size: var(--fs-xs); }

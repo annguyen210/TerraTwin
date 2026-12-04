@@ -3012,7 +3012,7 @@
    "category": "Mật mã học",
    "item": "Digital Signatures",
    "status": "used",
-   "note": "Chữ ký Ed25519 trên mọi hồ sơ phát hành + nhân chứng minh bạch hằng ngày."
+   "note": "Chữ ký Ed25519 trên mọi hồ sơ phát hành + nhân chứng minh bạch hằng ngày; từ 4/12/2026 hồ sơ xuất được dạng W3C Verifiable Credential 2.0 (Data Integrity eddsa-jcs-2022, người ký did:key) — tái tạo đúng từng byte bộ ví dụ của W3C, kiểm được cả trên máy chủ lẫn trong trình duyệt. backend/app/services/vc.py, backend/tests/test_vc.py."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",

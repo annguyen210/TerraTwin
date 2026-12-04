@@ -12,7 +12,7 @@ import { Bot, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { BASE } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { leafHash, verifyDossierOffline, verifyInclusion, type CheckLine, type DossierFile } from "@/lib/verify";
+import { leafHash, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
 
 type Result = { kind: "dossier" | "lot_proof"; title: string; lines: CheckLine[]; summary?: string };
 
@@ -43,6 +43,28 @@ export default function OfflineVerify() {
     if (!f) return;
     let doc: Record<string, unknown>;
     try { doc = JSON.parse(await f.text()); } catch { setErr(t("Tệp không phải JSON hợp lệ.", "The file is not valid JSON.")); return; }
+    // 4/12/2026 — hồ sơ dạng W3C Verifiable Credential 2.0 (eddsa-jcs-2022): kiểm chữ ký ngay trong trình duyệt.
+    const vproof = doc.proof as { cryptosuite?: string } | undefined;
+    if (doc["@context"] && vproof?.cryptosuite === "eddsa-jcs-2022") {
+      const v = await verifyVc(doc);
+      const why: Record<string, string> = {
+        "no-proof": t("không có bằng chứng eddsa-jcs-2022", "no eddsa-jcs-2022 proof"), purpose: t("mục đích bằng chứng sai", "wrong proof purpose"),
+        context: t("@context của bằng chứng không khớp tài liệu", "proof @context does not match the document"),
+        did: t("người ký không phải did:key Ed25519", "signer is not an Ed25519 did:key"), encoding: t("mã hoá base58 hỏng", "broken base58 encoding"),
+        signature: t("chữ ký KHÔNG khớp nội dung — tệp đã bị sửa hoặc không phải bản gốc", "signature does NOT match the content — the file was edited or is not the original"),
+        "no-ed25519": t("trình duyệt này chưa hỗ trợ Ed25519 (cần Chrome 137+, Firefox 129+, Safari 17+)", "this browser lacks Ed25519 (need Chrome 137+, Firefox 129+, Safari 17+)"),
+      };
+      const lines: CheckLine[] = [
+        // Dấu ✓/✗ do giao diện tự thêm theo `ok` — nhãn không lặp lại.
+        { id: "vc-sig", ok: v.valid, label: v.valid ? t("Chữ ký W3C Verifiable Credential (eddsa-jcs-2022) hợp lệ", "Valid W3C Verifiable Credential signature (eddsa-jcs-2022)")
+            : (why[v.reason] ?? v.reason) },
+        ...(v.signer ? [{ id: "vc-signer", ok: null, label: t(`Người ký: ${v.signer} — đối chiếu với danh sách khoá công khai của TerraTwin (/api/dossiers/keys)`,
+                                                            `Signer: ${v.signer} — compare with TerraTwin's public key list (/api/dossiers/keys)`) }] : []),
+        ...(v.dossierId ? [{ id: "vc-link", ok: null, label: t(`Mở /h/${v.dossierId} để xem hồ sơ gốc trong sổ minh bạch`, `Open /h/${v.dossierId} for the original in the transparency log`) }] : []),
+      ];
+      setRes({ kind: "dossier", lines, title: t(`Hồ sơ dạng W3C VC · ${v.dossierId ?? "—"}`, `W3C VC dossier · ${v.dossierId ?? "—"}`) });
+      return;
+    }
     if (doc.proof && doc.facts) {
       const d = doc as unknown as DossierFile;
       const lines = await verifyDossierOffline(d, t);
