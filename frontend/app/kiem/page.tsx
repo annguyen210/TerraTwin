@@ -6,13 +6,14 @@
  * TerraTwin còn sống. Đây là thứ cho nhà nhập khẩu EU, ngân hàng, kiểm toán viên.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bot, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { BASE } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { leafHash, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
+import { didKeyToB64, leafHash, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
+import { knownKeys, refreshKeys } from "@/lib/trustedKeys";
 
 type Result = { kind: "dossier" | "lot_proof"; title: string; lines: CheckLine[]; summary?: string };
 
@@ -27,6 +28,9 @@ export default function OfflineVerify() {
   // đường link (kể cả link đọc từ QR bằng camera điện thoại) → mở trang hồ sơ, giữ nguyên phần sau dấu # nếu có.
   const [code, setCode] = useState("");
   const [codeErr, setCodeErr] = useState<string | null>(null);
+  // Lúc trang mở mà có mạng: tải danh sách khoá ký của TerraTwin (kể cả khoá mới) và nhớ trên máy — sau đó tắt mạng vẫn
+  // đối chiếu được "khoá ký là của TerraTwin" (lib/trustedKeys.ts). Lỗi mạng: dùng danh sách ghim sẵn.
+  useEffect(() => { refreshKeys().catch(() => {}); }, []);
   function openCode() {
     const raw = code.trim();
     const m = raw.match(/\/h\/([A-Za-z0-9_-]{6,40})(\/the)?([?#].*)?$/) ?? raw.match(/^([A-Za-z0-9_-]{6,40})$/);
@@ -58,16 +62,21 @@ export default function OfflineVerify() {
         // Dấu ✓/✗ do giao diện tự thêm theo `ok` — nhãn không lặp lại.
         { id: "vc-sig", ok: v.valid, label: v.valid ? t("Chữ ký W3C Verifiable Credential (eddsa-jcs-2022) hợp lệ", "Valid W3C Verifiable Credential signature (eddsa-jcs-2022)")
             : (why[v.reason] ?? v.reason) },
-        ...(v.signer ? [{ id: "vc-signer", ok: null, label: t(`Người ký: ${v.signer} — đối chiếu với danh sách khoá công khai của TerraTwin (/api/dossiers/keys)`,
-                                                            `Signer: ${v.signer} — compare with TerraTwin's public key list (/api/dossiers/keys)`) }] : []),
-        ...(v.dossierId ? [{ id: "vc-link", ok: null, label: t(`Mở /h/${v.dossierId} để xem hồ sơ gốc trong sổ minh bạch`, `Open /h/${v.dossierId} for the original in the transparency log`) }] : []),
+        ...(v.signer ? (() => {
+          const kid = knownKeys().get(didKeyToB64(v.signer!) ?? "");
+          return [{ id: "vc-signer", ok: !!kid, label: kid
+            ? t(`Người ký là khoá công khai của TerraTwin (${kid})`, `The signer is TerraTwin's public key (${kid})`)
+            : t(`Người ký ${v.signer.slice(0, 24)}… KHÔNG có trong danh sách khoá của TerraTwin — tệp có thể là giả mạo, dù chữ ký tự khớp`,
+                `Signer ${v.signer.slice(0, 24)}… is NOT in TerraTwin's key list — the file may be forged, even though its signature self-matches`) }];
+        })() : []),
+        ...(v.dossierId ? [{ id: "vc-link-info", ok: null, label: t(`Mở /h/${v.dossierId} để xem hồ sơ gốc trong sổ minh bạch`, `Open /h/${v.dossierId} for the original in the transparency log`) }] : []),
       ];
       setRes({ kind: "dossier", lines, title: t(`Hồ sơ dạng W3C VC · ${v.dossierId ?? "—"}`, `W3C VC dossier · ${v.dossierId ?? "—"}`) });
       return;
     }
     if (doc.proof && doc.facts) {
       const d = doc as unknown as DossierFile;
-      const lines = await verifyDossierOffline(d, t);
+      const lines = await verifyDossierOffline(d, t, knownKeys());
       const facts = d.facts as { kind?: string; plot?: { ref?: string }; lot?: { ref?: string } };
       if (facts.kind === "lot_certificate") setCert(d);
       setRes({ kind: "dossier", lines,
@@ -105,7 +114,7 @@ export default function OfflineVerify() {
     setErr(t("Không nhận ra tệp: cần tệp hồ sơ TerraTwin hoặc bằng chứng thuộc lô.", "Unrecognised file: need a TerraTwin dossier or a lot inclusion proof."));
   }
 
-  const allOk = res?.lines.every((l) => l.ok === true);
+  const allOk = res?.lines.filter((l) => !l.id.endsWith("-info")).every((l) => l.ok === true);   // dòng "-info" chỉ là lời dẫn
   return (
     <AppShell>
       <main className="bat-wrap eu-wrap tt-reveal">

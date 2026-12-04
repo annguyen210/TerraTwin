@@ -103,7 +103,8 @@ export type DossierFile = {
 };
 
 /** Kiểm một tệp hồ sơ hoàn toàn offline. */
-export async function verifyDossierOffline(doc: DossierFile, t: (vi: string, en: string) => string): Promise<CheckLine[]> {
+export async function verifyDossierOffline(doc: DossierFile, t: (vi: string, en: string) => string,
+                                          trusted?: Map<string, string>): Promise<CheckLine[]> {
   const out: CheckLine[] = [];
   const p = doc.proof;
   if (!doc.facts_canonical) {
@@ -137,6 +138,15 @@ export async function verifyDossierOffline(doc: DossierFile, t: (vi: string, en:
       ? t("Trình duyệt này chưa hỗ trợ Ed25519 (cần Chrome 137+, Firefox 129+, Safari 17+).", "This browser lacks Ed25519 support (needs Chrome 137+, Firefox 129+, Safari 17+).")
       : ok ? t(`Chữ ký Ed25519 hợp lệ (khoá ${p.key_id})`, `Valid Ed25519 signature (key ${p.key_id})`)
         : t("Chữ ký KHÔNG hợp lệ", "Signature INVALID") });
+    // 4/12/2026: chữ ký khớp MỘT khoá chưa đủ — khoá đó phải là khoá của TerraTwin (lib/trustedKeys.ts). Không có dòng này
+    // thì ai cũng tự ký được hồ sơ giả bằng khoá của mình và trang vẫn báo hợp lệ.
+    if (trusted) {
+      const kid = trusted.get(p.public_key_b64);
+      out.push({ id: "signer", ok: !!kid, label: kid
+        ? t(`Khoá ký là khoá công khai của TerraTwin (${kid})`, `The signing key is TerraTwin's public key (${kid})`)
+        : t("Khoá ký KHÔNG có trong danh sách khoá của TerraTwin — tệp có thể là giả mạo, dù chữ ký tự khớp",
+            "The signing key is NOT in TerraTwin's key list — the file may be forged, even though its signature self-matches") });
+    }
   }
   return out;
 }
@@ -203,4 +213,15 @@ export async function verifyVc(doc: Record<string, unknown>): Promise<VcResult> 
     if (name === "NotSupportedError" || name === "SyntaxError" || name === "TypeError") return { valid: null, reason: "no-ed25519", ...meta };
     return { valid: false, reason: "signature", ...meta };
   }
+}
+
+/** did:key Ed25519 → khoá công khai base64 (để đối chiếu với danh sách khoá của TerraTwin). */
+export function didKeyToB64(did: string): string | null {
+  try {
+    const raw = b58decode(did.split("#")[0].slice("did:key:z".length));
+    if (raw.length !== 34 || raw[0] !== 0xed || raw[1] !== 0x01) return null;
+    let s = "";
+    for (const b of raw.slice(2)) s += String.fromCharCode(b);
+    return btoa(s);
+  } catch { return null; }
 }
