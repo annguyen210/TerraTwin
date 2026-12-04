@@ -64,3 +64,34 @@ def test_dem_nhieu_ho_so_cho_bang_tien_do_htx(env):  # noqa: F811
     with Session() as s:
         assert dossier_checks.counts(s, [a["id"], b["id"], "khongco"]) == {a["id"]: 2}
         assert dossier_checks.counts(s, []) == {}
+
+
+def test_khong_tinh_tai_khoan_quan_tri(env, monkeypatch):  # noqa: F811
+    c, Session = env
+    d = _issue(c)
+    from app import auth
+    from app.main import app
+
+    class Admin:
+        id, role = 999, "admin"
+
+    app.dependency_overrides[auth.optional_user] = lambda: Admin()
+    try:
+        assert _checks(c, d["id"], headers=UA_A)["others"] == 0          # nhân viên hỗ trợ mở hồ sơ: không đếm
+    finally:
+        app.dependency_overrides.pop(auth.optional_user, None)
+    assert _checks(c, d["id"], headers=UA_A)["others"] == 1              # người ngoài cùng thiết bị: vẫn đếm
+
+
+def test_ho_so_cua_toi_kem_luot_kiem(env):  # noqa: F811
+    c, _ = env
+    tok = c.post("/api/auth/register", json={"email": "ban@terratwin.vn", "password": "MatKhau#2026x", "name": "B"}).json()["access_token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    d = c.post("/api/dossier", json={"lat": 16.46, "lon": 107.59, "area_ha": 0.5}, headers=h).json()
+    _issue(c, lat=16.5, lon=107.6)                                       # hồ sơ ẩn danh — không phải của người này
+    _checks(c, d["id"], headers=UA_A)                                    # một người mua mở
+    _checks(c, d["id"], headers={**UA_A, **h})                           # chủ hồ sơ mở lại: không đếm
+    r = c.get("/api/dossiers/mine", headers=h).json()
+    assert [x["id"] for x in r["items"]] == [d["id"]] and r["items"][0]["checks"] == 1 and r["total_checks"] == 1
+    assert r["items"][0]["title"] == "16.46000, 107.59000" and r["items"][0]["url"].endswith("/h/" + d["id"])
+    assert c.get("/api/dossiers/mine").status_code == 401

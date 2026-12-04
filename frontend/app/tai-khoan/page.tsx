@@ -10,6 +10,7 @@ import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import TwoFactor from "@/components/TwoFactor";
 import Passkeys from "@/components/Passkeys";
+import MyDossiers from "@/components/MyDossiers";
 import {
   changePassword, deleteMyAccount, exportMyData, getAccountAudit, getAccountSummary, getMyPlan, getToken, requestUpgrade, setToken,
   type AccountSummary, type AuditEntry, type AuthUser, type MyPlan,
@@ -18,7 +19,7 @@ import { useLang } from "@/lib/i18n";
 
 const COUNT_LABEL: Record<string, [string, string, string?]> = {
   plots: ["Thửa đã lưu", "Saved plots", "/"],
-  dossiers: ["Hồ sơ đã phát hành", "Dossiers issued"],
+  dossiers: ["Hồ sơ đã phát hành", "Dossiers issued", "#ho-so"],
   alerts: ["Cảnh báo đã nhận", "Alerts received", "/hom-nay"],
   observations: ["Quan sát / câu trả lời", "Observations / answers"],
   field_photos: ["Ảnh thực địa", "Field photos"],
@@ -190,6 +191,8 @@ export default function MyAccountPage() {
                 {reqMsg && <p className="ws-hint">{reqMsg}</p>}
               </section>
             )}
+
+            <MyDossiers />
 
             <section className="tk-card">
               <h2>{t("Dữ liệu của tôi", "My data")}</h2>

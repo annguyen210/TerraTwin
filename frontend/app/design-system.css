@@ -293,3 +293,5 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 /* Trang hồ sơ — tải dạng W3C VC */
 .dos-vc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
 .dos-vc small { flex: 1 1 260px; color: var(--dim); font-size: var(--fs-xs); }
+/* Tiêu đề cột số dùng phông chữ thường (chỉ ô số mới đơn cách) */
+th.num, .bat-table th.num { font-family: var(--font-sans-stack); }

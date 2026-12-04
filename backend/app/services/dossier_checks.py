@@ -5,6 +5,7 @@ khẩu thật sự mở và kiểm hồ sơ. Đây là cơ chế lan truyền: n
 
 Đếm TRUNG THỰC, không thổi phồng:
   · Không tính chủ hồ sơ: tài khoản đã phát hành (user_id) và trình duyệt đã phát hành (frontend gửi self=1).
+  · Không tính tài khoản QUẢN TRỊ (4/12/2026): nhân viên mở hồ sơ để hỗ trợ không phải "bên khác kiểm" — như phễu người dùng.
   · Không tính máy tự động: trình duyệt không đầu, bot, công cụ dòng lệnh, cờ E2E.
   · Một thiết bị tối đa 1 lượt/ngày/hồ sơ — mở lại 10 lần vẫn là 1.
 Riêng tư: chỉ lưu sha256(bí mật | ngày | IP | trình duyệt) cắt 32 ký tự; ngày nằm trong mã băm nên không nối được một người
@@ -45,13 +46,15 @@ def is_automated(request) -> bool:
 
 
 def record(db: Session, dossier_id: str, request, via: str, *, owner_id: int | None = None,
-           viewer_id: int | None = None) -> bool:
+           viewer_id: int | None = None, viewer_role: str | None = None) -> bool:
     """Ghi một lượt kiểm nếu là BÊN KHÁC thật. Trả True khi là lượt mới. Lỗi ghi không bao giờ làm hỏng việc xem hồ sơ."""
     if via not in VIAS:
         raise ValueError(via)
     if request.query_params.get("self") == "1" or is_automated(request):
         return False
     if owner_id is not None and viewer_id is not None and owner_id == viewer_id:
+        return False
+    if viewer_role == "admin":
         return False
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     secret = os.environ.get("TERRATWIN_SECRET") or _FALLBACK

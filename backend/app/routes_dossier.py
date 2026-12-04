@@ -179,7 +179,8 @@ def get_dossier(dossier_id: str, request: Request, lang: str = "vi", d: str | No
         raise HTTPException(404, reqlang.tr("Không có hồ sơ nào mang mã này.",
                                             "No dossier with this ID."))
     # 3/12/2026: đếm lượt BÊN KHÁC mở để kiểm (services/dossier_checks.py) — chủ hồ sơ thấy người mua thật sự kiểm.
-    dossier_checks.record(db, row.id, request, "web", owner_id=row.user_id, viewer_id=viewer.id if viewer else None)
+    dossier_checks.record(db, row.id, request, "web", owner_id=row.user_id, viewer_id=viewer.id if viewer else None,
+                          viewer_role=viewer.role if viewer else None)
     out = _payload(db, row, d)
     out["checks"] = dossier_checks.summary(db, row.id)
     return out
@@ -252,8 +253,31 @@ def verify_dossier_file(doc: dict, request: Request, lang: str = "vi",
     out = dossier.verify_document(db, doc)
     row = db.get(Dossier, str(doc.get("id") or "")) if isinstance(doc, dict) else None
     if row is not None:
-        dossier_checks.record(db, row.id, request, "file", owner_id=row.user_id, viewer_id=viewer.id if viewer else None)
+        dossier_checks.record(db, row.id, request, "file", owner_id=row.user_id, viewer_id=viewer.id if viewer else None,
+                          viewer_role=viewer.role if viewer else None)
     return out
+
+
+@router.get("/api/dossiers/mine")
+def my_dossiers(lang: str = "vi", user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    """HỒ SƠ CỦA TÔI (4/12/2026) — trước đây phát hành xong mà mất link là không tìm lại được, và người bán không có chỗ quay
+    lại xem "đã được người khác kiểm mấy lần" (vòng lan truyền đứt). Chỉ hồ sơ của CHÍNH tài khoản, mới nhất trước, ≤ 200."""
+    reqlang.set_lang(lang)
+    rows = db.execute(select(Dossier).where(Dossier.user_id == user.id).order_by(Dossier.seq.desc()).limit(200)).scalars().all()
+    counts = dossier_checks.counts(db, [r.id for r in rows])
+    base = onetap.base_url()
+    items = []
+    for r in rows:
+        try:
+            f = json.loads(r.facts_json or "{}")
+        except ValueError:
+            f = {}
+        kind = f.get("kind") or "land"
+        title = ((f.get("plot") or {}).get("ref") if kind == "eudr_plot" else
+                 (f.get("lot") or {}).get("ref") if kind == "lot_certificate" else None) or f"{r.lat:.5f}, {r.lon:.5f}"
+        items.append({"id": r.id, "seq": r.seq, "issued_at": r.created_at.isoformat(timespec="seconds") + "Z", "kind": kind,
+                      "title": title, "checks": counts.get(r.id, 0), "url": f"{base}/h/{r.id}"})
+    return {"items": items, "total_checks": sum(counts.values())}
 
 
 @router.get("/api/dossiers/log")

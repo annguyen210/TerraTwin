@@ -3155,6 +3155,12 @@ export type AiModelCard = { id: string; kind: string; name: string; status: stri
   data: string | null; split: string; limits: string | null; not_for: string; code: string;
   metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[] };
 export type AiModelCards = { cards: AiModelCard[]; rule: string };
+/** Hồ sơ của tôi (4/12/2026): hồ sơ tài khoản đã phát hành + số lượt người khác đã kiểm. */
+export type MyDossier = { id: string; seq: number; issued_at: string; kind: string; title: string; checks: number; url: string };
+export function getMyDossiers() {
+  return authed<{ items: MyDossier[]; total_checks: number }>(`/api/dossiers/mine?lang=${curLang()}`, {}, "Không tải được hồ sơ của tôi");
+}
+
 /** Micro dự phòng: máy chủ có bật chuyển giọng nói thành chữ không (/api/llm → asr). */
 export async function asrAvailable(): Promise<{ asr: boolean; vendor: string | null }> {
   try {
