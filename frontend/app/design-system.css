@@ -159,8 +159,9 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 /* ── Ô tìm trên thanh đầu (máy tính): trông như ô nhập, mở thanh lệnh (trang + toạ độ) ── */
 .tt-cmdk-ph { display: none; }
 /* Chữ menu quan trọng hơn ô tìm rộng: menu tự ẩn chữ khi hẹp hơn 560 px (globals.css @container) → chỉ mở rộng ô tìm
-   từ 1360 px và khi trang không gắn thêm liên kết lên thanh đầu (trang hồ sơ /h/… có "Tải JSON đã ký · In · Thẻ in A6"). */
-@media (min-width: 1360px) {
+   từ 1700 px (đã đăng nhập: nút Quản trị + tên tài khoản chiếm thêm chỗ — đo trên Chrome thật 4/12/2026 ở 1536 px
+   menu mất chữ) và khi trang không gắn thêm liên kết lên thanh đầu (trang hồ sơ /h/… có "Tải JSON đã ký · In · Thẻ in A6"). */
+@media (min-width: 1700px) {
   .tt-top-in:not(.has-extra) .tt-cmdk { min-width: 230px; justify-content: flex-start; background: var(--panel); border: 1px solid var(--line-2); }
   .tt-top-in:not(.has-extra) .tt-cmdk-ph { display: inline; color: var(--dim); font-size: var(--fs-sm); font-weight: 400; margin-right: auto; }
 }
