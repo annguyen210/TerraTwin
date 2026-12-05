@@ -161,3 +161,24 @@ def test_api_live_tra_loi_ma_khong_cham_csdl(monkeypatch):
     monkeypatch.setattr(dbmod, "SessionLocal", boom)
     r = TestClient(app).get("/api/live")
     assert r.status_code == 200 and r.json() == {"ok": True}
+
+
+def test_api_version_bao_commit_dang_chay(monkeypatch):
+    """5/12/2026: Render bỏ sót 2 lượt tự triển khai — /api/version cho workflow deploy-api.yml biết bản đang chạy."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "daa6676" + "0" * 33)
+    assert TestClient(app).get("/api/version").json() == {"commit": "daa6676" + "0" * 33}
+    monkeypatch.delenv("RENDER_GIT_COMMIT")
+    assert TestClient(app).get("/api/version").json() == {"commit": None}
+
+
+def test_deploy_api_kich_hoat_dung_ten_workflow():
+    """workflow_run khớp theo TÊN workflow: đổi tên CI/E2E mà quên sửa ở đây thì lớp dự phòng triển khai tắt trong im lặng."""
+    y = _doc(".github/workflows/deploy-api.yml")
+    for wf in ("ci.yml", "e2e-local.yml"):
+        name = re.search(r"^name:\s*(.+)$", _doc(f".github/workflows/{wf}"), re.M).group(1).strip()
+        assert f'"{name}"' in y, f"deploy-api.yml không theo dõi workflow '{name}' ({wf})"
+        assert wf in _doc("ops/ensure_api_deploy.sh")
+    assert "secrets.RENDER_API_DEPLOY_HOOK" in y and "echo \"$HOOK" not in _doc("ops/ensure_api_deploy.sh")

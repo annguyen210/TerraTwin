@@ -624,6 +624,14 @@ async def live() -> dict:
     return {"ok": True}
 
 
+@app.get("/api/version")
+async def version() -> dict:
+    """Commit đang chạy (5/12/2026) — Render tự đặt RENDER_GIT_COMMIT. 4–5/12 Render bỏ sót 2 lượt tự triển khai dù CI đạt
+    hết, backend kẹt bản cũ mà không ai biết; workflow deploy-api.yml đọc số này để phát hiện và gọi Deploy Hook. Repo
+    công khai nên mã commit không phải bí mật."""
+    return {"commit": os.environ.get("RENDER_GIT_COMMIT") or None}
+
+
 def _llm_status() -> dict:
     from app.services import asr, llm
     i = llm.info()

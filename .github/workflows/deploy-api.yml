@@ -1,0 +1,41 @@
+name: Bảo đảm backend lên đúng bản (Render)
+
+# 4–5/12/2026: Render (autoDeployTrigger: checksPass) bỏ sót 2 lượt tự triển khai dù CI + E2E đạt hết → backend kẹt bản cũ
+# hơn một ngày mà không có tín hiệu nào (Render không báo Deployments về GitHub). Workflow này chạy sau khi CI hoặc E2E của
+# một commit trên main xong, và chỉ làm việc khi CẢ HAI đều đạt — xem ops/ensure_api_deploy.sh:
+#   1. commit có đổi backend/ hoặc render.yaml so với bản đang chạy (GET /api/version)? Không → xong.
+#   2. chờ tối đa 6 phút cho Render tự triển khai.
+#   3. vẫn chưa lên → gọi Deploy Hook (secret RENDER_API_DEPLOY_HOOK) rồi chờ tối đa 10 phút.
+#   4. không có hook, hoặc gọi rồi vẫn không lên → báo ĐỎ, để không ai tưởng backend đã lên.
+
+on:
+  workflow_run:
+    workflows: ["CI", "E2E cục bộ đầy đủ (ghi dữ liệu, có tài khoản)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  ensure:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      API: https://terratwin-api.onrender.com
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+      HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kiểm bản đang chạy, triển khai nếu Render bỏ sót
+        run: bash ops/ensure_api_deploy.sh
