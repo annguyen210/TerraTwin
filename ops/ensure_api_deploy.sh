@@ -16,6 +16,13 @@ for wf in ci.yml e2e-local.yml; do
   if [ "$st" != "completed success" ]; then echo "$wf của $SHA: '$st' — chưa đủ điều kiện"; exit 0; fi
 done
 
+# CI và E2E xong gần nhau thì cả hai lượt workflow_run đều thấy "đủ điều kiện" → canh 2 lần, báo đỏ 2 lần (5/12/2026).
+# Lượt sau (xếp hàng nhờ concurrency) bỏ qua nếu commit này đã có một lượt canh chạy xong; chạy tay thì luôn chạy.
+if [ "${GITHUB_EVENT_NAME:-}" = "workflow_run" ]; then
+  prev=$(gh api "repos/$R/actions/workflows/deploy-api.yml/runs?head_sha=$SHA&status=completed&per_page=1" --jq '.total_count')
+  if [ "${prev:-0}" -gt 0 ]; then echo "commit $SHA đã có lượt canh chạy xong — xem lượt đó"; exit 0; fi
+fi
+
 deployed() { curl -fsS --max-time 90 "$API/api/version" 2>/dev/null | jq -r '.commit // empty' 2>/dev/null; }
 
 CUR=$(deployed)
