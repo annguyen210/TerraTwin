@@ -18,6 +18,7 @@ dòng đó; khi nói cũng phải nói rõ như vậy.
 | Ngày trước | Chạy thử toàn bộ kịch bản trên bản thật, ghi lại kết quả thật vào cột "Kết quả thật" bên dưới. Quay màn hình một lượt chạy trơn tru làm **video dự phòng**. |
 | Ngày trước | Mở `/status`: API, CSDL, email đều xanh. Render miễn phí có 750 giờ/tháng cho cả workspace — nếu tháng thi đã dùng gần hết thì cân nhắc gói Starter cho riêng tháng đó. |
 | 15 phút trước | GitHub → Actions → **Keep warm** → Run workflow (mặc định giữ 90 phút, đọc sẵn 3 thửa demo). |
+| (từ 5/12/2026) | Quên Keep warm hoặc giám khảo tự mở trên điện thoại: số liệu trang đầu và kết quả **tin mẫu** vẫn hiện ngay từ bản lưu sẵn (ghi "Kết quả lưu sẵn, tính lúc …") trong lúc máy chủ thức ~45 giây; các bước sau (lịch sử nước, hồ sơ) vẫn cần máy chủ thức — Keep warm vẫn là bước bắt buộc. |
 | 5 phút trước | Mở sẵn 3 tab: trang đầu `terratwin-web.vercel.app`, `/kiem`, `/mo-hinh`. Tắt thông báo máy. Không đăng nhập tài khoản quản trị trên máy trình chiếu. |
 | Nếu API không trả lời | Chiếu video dự phòng, nói thẳng: "máy chủ miễn phí đang ngủ — đây là bản quay lúc nó chạy". |
 

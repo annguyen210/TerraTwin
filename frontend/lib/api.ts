@@ -195,9 +195,7 @@ export type CopilotAnswer = {
 };
 
 export async function getModules(): Promise<ModuleInfo[]> {
-  const r = await getRetry(`${BASE}/api/modules${_lp()}`, undefined, { lang: curLang() });
-  if (!r.ok) throw new Error("Không tải được danh sách mô-đun");
-  return r.json();
+  return publicJson<ModuleInfo[]>(`/api/modules${_lp()}`, "Không tải được danh sách mô-đun");
 }
 
 export async function assess(
@@ -903,6 +901,18 @@ async function getJson<T>(path: string, err: string, timeoutMs?: number): Promis
   // (Vercel) và API (Render) triển khai riêng, có lúc lệch nhau (24/11/2026: web lên, API kẹt bản cũ).
   if (!r.ok) throw Object.assign(new Error(await errMessage(r, err)), { status: r.status });
   return r.json();
+}
+
+// 5/12/2026: số liệu TỔNG HỢP CÔNG KHAI đi qua bộ đệm của web (app/c/[...path]/route.ts) — trả ngay cả lúc máy chủ API
+// đang ngủ (~45 giây để thức); bộ đệm lỗi thì gọi thẳng máy chủ như cũ. Chỉ dùng cho endpoint có trong ALLOW của route đó.
+async function publicJson<T>(path: string, err: string): Promise<T> {
+  if (typeof window !== "undefined") {
+    try {
+      const r = await fetch(`/c${path}`, { signal: AbortSignal.timeout(60_000) });
+      if (r.ok) return r.json();
+    } catch { /* rơi về gọi thẳng máy chủ */ }
+  }
+  return getJson<T>(path, err);
 }
 
 async function postJson<T>(path: string, body: unknown, err: string): Promise<T> {
@@ -2286,7 +2296,7 @@ export type GuardStats = {
   checked: number; redacted_answers: number; numbers_removed: number; note: string;
 };
 export function getGuardStats() {
-  return getJson<GuardStats>("/api/guard/stats", "Không tải được thống kê rào chắn");
+  return publicJson<GuardStats>("/api/guard/stats", "Không tải được thống kê rào chắn");
 }
 
 export type ScorecardBucket = ScorecardRates & {
@@ -2322,7 +2332,7 @@ export type ReliabilityResult = {
 export function getReliability(days = 365, moduleId?: string) {
   const q = new URLSearchParams({ days: String(days) });
   if (moduleId) q.set("module_id", moduleId);
-  return getJson<ReliabilityResult>(`/api/reliability?${q}`,
+  return publicJson<ReliabilityResult>(`/api/reliability?${q}`,
     "Không tải được bản đồ độ tin cậy");
 }
 
@@ -3002,7 +3012,7 @@ export type EudrOverview = { plots: number; invalid: number; by_level: Record<Eu
                              attention: { set: string; ref: string; level: EudrLevel; dossier_id: string | null }[] };
 export function eudrOverview() { return authed<EudrOverview>(`/api/eudr/overview?lang=${curLang()}`, {}, "Không tải được tổng quan"); }
 export function eudrPublicStats() {
-  return getJson<{ log_size: number; plot_dossiers: number; lot_certificates: number }>("/api/eudr/public-stats", "Không tải được số liệu");
+  return publicJson<{ log_size: number; plot_dossiers: number; lot_certificates: number }>("/api/eudr/public-stats", "Không tải được số liệu");
 }
 
 export type TodayItem = { kind: string; priority: "urgent" | "action" | "info"; title: string; body: string; link: string };

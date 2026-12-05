@@ -48,3 +48,26 @@ def test_ghi_va_so_trong_kho(tmp_path, monkeypatch):
     r3 = lp.record_and_compare(A.replace("anh Tâm", "chú Hai"), 10.24, 106.38, {})   # cùng bài, cách ~700 km
     assert r3["reuse"] and r3["reuse"][0]["similarity"] >= 0.8 and r3["reuse"][0]["km"] > 500
     assert r3["anomaly"] is None                                          # < 50 tin → chưa chấm khác thường
+
+
+def test_tin_mau_khong_vao_kho(tmp_path, monkeypatch):
+    """5/12/2026: tin mẫu trang đầu (TerraTwin soạn) không lưu dấu vân tay; bản ghi tin mẫu cũ bị bỏ qua khi so."""
+    from sqlalchemy import create_engine, func, select
+    from sqlalchemy.orm import sessionmaker
+    from app import db as dbmod
+    from app.services.demo_plots import DEMO_LISTING
+    engine = create_engine(f"sqlite:///{tmp_path/'m.db'}")
+    dbmod.Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine, expire_on_commit=False)
+    monkeypatch.setattr(dbmod, "SessionLocal", Session)
+    with Session() as s:                                                   # bản ghi tin mẫu CŨ (trước bản sửa)
+        s.add(dbmod.ListingPrint(sig_json=__import__("json").dumps(lp.minhash(lp.shingles(DEMO_LISTING))),
+                                 feat_json="[]", province="", lat_r=10.0, lon_r=106.0))
+        s.commit()
+    r = lp.record_and_compare(DEMO_LISTING, 20.97, 106.28, {})            # cùng tin, cách xa bản ghi cũ > 500 km
+    assert r["reuse"] == [] and r["n_prints"] == 0                       # bản ghi cũ bị bỏ qua, không "tin bị chép"
+    with Session() as s:
+        assert s.scalar(select(func.count()).select_from(dbmod.ListingPrint)) == 1   # không thêm bản ghi mới
+    lp.record_and_compare(A, 16.46, 107.59, {})                           # tin thật vẫn lưu như cũ
+    with Session() as s:
+        assert s.scalar(select(func.count()).select_from(dbmod.ListingPrint)) == 2

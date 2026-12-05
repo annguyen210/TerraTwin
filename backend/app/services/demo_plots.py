@@ -22,3 +22,8 @@ DEMO_PLOTS: list[tuple[float, float, str]] = [
     # thửa mẫu trang đầu trước 29/10/2026 + thửa demo dự phòng đi thi (lũ 28/10/2020, UNOSAT 29/10/2020)
     (16.5751, 107.4952, "Đồng lúa Quảng Điền, Huế"), (17.6118, 106.5026, "Hoàn Lão, Quảng Trị"),
 ]
+
+# Tin mẫu của trang đầu — GIỐNG HỆT frontend/lib/demo.ts DEMO_LISTING (tests/test_listing_check.py kiểm hai bản khớp).
+# TerraTwin tự soạn, không phải tin rao thật: không được lẫn vào kho dấu vân tay tin rao (services/listing_print.py).
+DEMO_LISTING = ("Bán lô đất 250m2 thổ cư 100%, sổ đỏ chính chủ. Đất cao ráo, không bao giờ ngập, mặt bằng bằng phẳng, "
+                "gần sông mát mẻ. Giá thương lượng.")

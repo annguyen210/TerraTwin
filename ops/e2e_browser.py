@@ -96,6 +96,16 @@ with sync_playwright() as p:
         shot(page, "01b-landing-full")
     landing()
 
+    @step("Bộ đệm số liệu công khai của web: chỉ mở đúng danh sách")
+    def public_cache():
+        # 5/12/2026 (app/c/[...path]/route.ts): số liệu công khai trả ngay cả lúc máy chủ API ngủ; endpoint riêng → 404.
+        for path in ("/c/api/guard/stats", "/c/api/eudr/public-stats", "/c/api/modules?lang=vi"):
+            r = page.request.get(WEB + path, timeout=90_000)
+            assert r.status == 200, (path, r.status)
+        for path in ("/c/api/auth/me", "/c/api/dossiers/mine", "/c/api/admin/users"):
+            assert page.request.get(WEB + path).status == 404, path
+    public_cache()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

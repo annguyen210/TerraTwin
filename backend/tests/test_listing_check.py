@@ -153,6 +153,7 @@ def test_tin_mau_trang_dau_tach_du_5_loai_va_thua_mau_duoc_ham_nong():
     root = os.path.join(os.path.dirname(__file__), "..", "..")
     src = open(os.path.join(root, "frontend", "lib", "demo.ts"), encoding="utf-8").read()
     text = re.search(r'DEMO_LISTING =\s*"([^"]+)"', src).group(1)
+    assert text == demo_plots.DEMO_LISTING        # backend nhận ra tin mẫu để không lưu dấu vân tay (listing_print)
     assert sorted({c["type"] for c in lc.extract(text)}) == ["flat", "high_ground", "near_river", "no_flood", "residential"]
     lat, lon = (float(x) for x in re.search(r"DEMO_PLOT = \{ lat: ([\d.]+), lon: ([\d.]+)", src).groups())
     assert (lat, lon) == demo_plots.DEMO_PLOTS[0][:2]

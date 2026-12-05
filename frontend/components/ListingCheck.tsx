@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
-import { isDemoListing } from "@/lib/demo";
+import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
 import { FileSearch } from "lucide-react";
 import { issueDossier, listingCheck, waterPoll, waterStart, type ListingCheckResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -22,7 +22,7 @@ const V: Record<string, { cls: string; vi: string; en: string }> = {
 };
 
 export default function ListingCheck({ lat, lon }: { lat: number; lon: number }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
   const [text, setText] = useState(() => memo.get(key)?.text ?? "");
   const [r, setR] = useState<ListingCheckResult | null>(() => memo.get(key)?.r ?? null);
@@ -35,6 +35,9 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
   const [issuing, setIssuing] = useState(false);
   const [water, setWater] = useState<string | null>(null);   // tiến độ đọc lịch sử nước radar
   const [fromStart, setFromStart] = useState(false);
+  // 5/12/2026: tin mẫu trên thửa mẫu → hiện ngay kết quả LƯU SẴN (app/c/tin-mau/route.ts) kèm giờ tính trong lúc máy chủ
+  // thức (~34 giây lúc ngủ), rồi thay bằng kết quả của máy chủ. cachedAt ≠ null nghĩa là đang hiện bản lưu sẵn.
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
   useEffect(() => {                                // tin đã dán ở trang đầu → điền sẵn (chỉ khi ô còn trống)
     const d = takeListingDraft();
     if (d) { setText((cur) => cur || d); setFromStart(true); }
@@ -68,10 +71,22 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
   }
 
   async function run() {
-    setBusy(true); setErr(null);
-    try { setR(await listingCheck(text, lat, lon)); clearListingDraft(); setFromStart(false); }
-    catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    setBusy(true); setErr(null); setCachedAt(null);
+    let live = false;
+    if (isDemoListing(text) && key === `${DEMO_PLOT.lat.toFixed(5)},${DEMO_PLOT.lon.toFixed(5)}`) {
+      fetch(`/c/tin-mau?lang=${lang}`).then((x) => (x.ok ? x.json() : null))
+        .then((c: (ListingCheckResult & { cached_at: string }) | null) => { if (c && !live) { setR(c); setCachedAt(c.cached_at); } })
+        .catch(() => { /* không có bản lưu sẵn: chờ máy chủ như thường */ });
+    }
+    try { const x = await listingCheck(text, lat, lon); live = true; setR(x); setCachedAt(null); clearListingDraft(); setFromStart(false); }
+    catch (e) { live = true; setErr((e as Error).message); } finally { setBusy(false); }
   }
+  const cachedLabel = (() => {
+    if (!cachedAt) return "";
+    const d = new Date(cachedAt), p = (n: number) => String(n).padStart(2, "0");
+    return t(`${p(d.getHours())}:${p(d.getMinutes())} ngày ${p(d.getDate())}/${p(d.getMonth() + 1)}`,
+             `${p(d.getHours())}:${p(d.getMinutes())} on ${p(d.getDate())}/${p(d.getMonth() + 1)}`);
+  })();
 
   return (
     <section className="lc">
@@ -100,6 +115,13 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
                                    "No checkable claims found (flooding, high ground, near river/sea, flat, landslides, residential, fresh water, district/province).")}</p>
       ) : (
         <>
+          {cachedAt && (
+            <p className="doc-note lc-cached" role="status">{busy
+              ? t(`Kết quả lưu sẵn, tính lúc ${cachedLabel} — máy chủ đang khởi động, đang đối chiếu lại với số đo mới nhất…`,
+                  `Cached result computed at ${cachedLabel} — the server is starting; re-checking against the latest measurements…`)
+              : t(`Kết quả lưu sẵn, tính lúc ${cachedLabel} — máy chủ chưa trả lời nên lần này chưa đối chiếu lại được.`,
+                  `Cached result computed at ${cachedLabel} — the server did not answer, so it was not re-checked this time.`)}</p>
+          )}
           {r.headline && <p className={`lc-head lc-head-${r.headline.level}`} role="status">{r.headline.text}</p>}
           {/* Dấu vân tay tin rao (25/11/2026): cùng bài đã được kiểm ở NƠI KHÁC → dấu hiệu tin chép / đăng cho nhiều thửa. */}
           {(r.fingerprint?.reuse?.length ?? 0) > 0 && (

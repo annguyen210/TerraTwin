@@ -122,6 +122,17 @@ def _km(a, b, c, d) -> float:
     return ds._haversine_km(a, b, c, d)
 
 
+DEMO_SIM = 0.95          # gần như trùng tin mẫu (MinHash xấp xỉ — chép nguyên văn ra ~1,0)
+_DEMO_SIG: list[int] = []
+
+
+def _demo_sig() -> list[int]:
+    if not _DEMO_SIG:
+        from app.services.demo_plots import DEMO_LISTING
+        _DEMO_SIG.extend(minhash(shingles(DEMO_LISTING)))
+    return _DEMO_SIG
+
+
 def record_and_compare(text: str, lat: float, lon: float, result: dict) -> dict:
     """Lưu dấu vân tay tin (không lưu chữ) và so với kho. → {reuse: [...], anomaly: {...}|None, n_prints}."""
     from sqlalchemy import select
@@ -133,6 +144,12 @@ def record_and_compare(text: str, lat: float, lon: float, result: dict) -> dict:
     out: dict = {"reuse": [], "anomaly": None}
     if not sig:
         return out
+    # 5/12/2026: tin MẪU của trang đầu (TerraTwin soạn) không phải tin rao thật — trước đây mỗi lượt bấm "Kiểm tin mẫu" lưu
+    # thêm một dấu vân tay, kho phát hiện tin chép lại / tin bất thường bị lẫn dữ liệu của chính mình. Nay: không lưu, và
+    # bỏ qua các bản ghi tin mẫu cũ khi so (không xoá gì trong CSDL).
+    from app.services.demo_plots import DEMO_LISTING
+    is_demo = text.strip() == DEMO_LISTING
+    demo_sig = _demo_sig()
     try:
         from app.services import flood_reports
         prov = (flood_reports.locate(lat, lon) or {}).get("province") or ""
@@ -140,6 +157,7 @@ def record_and_compare(text: str, lat: float, lon: float, result: dict) -> dict:
         prov = ""
     with _db.SessionLocal() as s:
         rows = s.execute(select(ListingPrint).order_by(ListingPrint.id.desc()).limit(5000)).scalars().all()
+        rows = [r for r in rows if similarity(demo_sig, json.loads(r.sig_json)) < DEMO_SIM]
         for r in rows:
             sim = similarity(sig, json.loads(r.sig_json))
             if sim >= DUP_SIM and _km(lat, lon, r.lat_r, r.lon_r) > FAR_KM:
@@ -153,7 +171,8 @@ def record_and_compare(text: str, lat: float, lon: float, result: dict) -> dict:
                 _IF_CACHE.update(model=fit_iforest([json.loads(r.feat_json) for r in rows]), at=now, n=len(rows))
             sc = iforest_score(_IF_CACHE["model"], feat)
             out["anomaly"] = {"score": sc, "unusual": sc >= IF_SCORE, "n": len(rows)}
-        s.add(ListingPrint(sig_json=json.dumps(sig), feat_json=json.dumps(feat), province=prov,
-                           lat_r=round(lat, 2), lon_r=round(lon, 2)))
-        s.commit()
+        if not is_demo:
+            s.add(ListingPrint(sig_json=json.dumps(sig), feat_json=json.dumps(feat), province=prov,
+                               lat_r=round(lat, 2), lon_r=round(lon, 2)))
+            s.commit()
     return out
