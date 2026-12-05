@@ -32,18 +32,24 @@ def _qr_data_uri(url: str) -> str | None:
         return None
 
 
-def _payload(db: Session, row: Dossier, token: str | None = None) -> dict:
-    """Bản công khai + bốn phép kiểm + (nếu có) trường được tiết lộ chọn lọc + giám
-    sát sau phát hành (kết quả SỐNG, không phải nội dung đã ký)."""
+def _frozen(db: Session, row: Dossier) -> dict:
+    """PHẦN ĐÓNG BĂNG của hồ sơ: nội dung đã ký + bằng chứng + QR + chỉ số ngập tính lại TỪ PHẦN ĐÃ KÝ — mọi thứ không đổi
+    sau lúc phát hành. Phần SỐNG (bốn phép kiểm, cây Merkle, neo Bitcoin, giám sát, lời kể, lượt kiểm) nằm ở _payload."""
     url = f"{onetap.base_url()}/h/{row.id}"
-    out = {**dossier.document(row, db), "url": url, "qr": _qr_data_uri(url),
-           "verification": dossier.verify_row(db, row)}
+    out = {**dossier.document(row, db), "url": url, "qr": _qr_data_uri(url)}
     # 3/12/2026: chỉ số ngập đo thật TÍNH LẠI TỪ PHẦN ĐÃ KÝ (không phải nội dung ký) — ai có tệp hồ sơ cũng ra cùng con số
     # bằng water_history.annual_index trên facts.water_history_radar.
     wsec = (out.get("facts") or {}).get("water_history_radar")
     if wsec:
         from app.services import water_history
         out["water_annual"] = water_history.annual_index({"available": True, **wsec})
+    return out
+
+
+def _payload(db: Session, row: Dossier, token: str | None = None) -> dict:
+    """Bản công khai + bốn phép kiểm + (nếu có) trường được tiết lộ chọn lọc + giám
+    sát sau phát hành (kết quả SỐNG, không phải nội dung đã ký)."""
+    out = {**_frozen(db, row), "verification": dossier.verify_row(db, row)}
     facts = out["facts"]
     commits = (facts.get("disclosure") or {}).get("fields") or {}
     if token and commits:
@@ -184,6 +190,17 @@ def get_dossier(dossier_id: str, request: Request, lang: str = "vi", d: str | No
     out = _payload(db, row, d)
     out["checks"] = dossier_checks.summary(db, row.id)
     return out
+
+
+@router.get("/api/dossier/{dossier_id}/snapshot")
+def dossier_snapshot(dossier_id: str, db: Session = Depends(get_session)) -> dict:
+    """CHỈ PHẦN ĐÓNG BĂNG (5/12/2026) — cho bộ đệm của trang web (Vercel): người mua quét QR lúc máy chủ miễn phí đang ngủ
+    vẫn thấy hồ sơ ngay và trình duyệt tự kiểm chữ ký số; bốn phép kiểm của máy chủ đến sau qua GET /api/dossier/{id}.
+    KHÔNG đếm lượt kiểm (bộ đệm gọi, không phải người), KHÔNG chạy kiểm, KHÔNG có trường tiết lộ chọn lọc."""
+    row = db.get(Dossier, dossier_id)
+    if row is None:
+        raise HTTPException(404, reqlang.tr("Không có hồ sơ nào mang mã này.", "No dossier with this ID."))
+    return _frozen(db, row)
 
 
 @router.get("/api/dossier/{dossier_id}/vc")

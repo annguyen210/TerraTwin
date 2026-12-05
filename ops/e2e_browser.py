@@ -167,6 +167,9 @@ with sync_playwright() as p:
         assert page.get_by_text("ẩn — chủ hồ sơ giữ đường link đầy đủ").count() == 1
         assert page.get_by_text("Giấy chứng nhận quyền sử dụng đất").count() >= 1
         assert page.get_by_text("Sổ minh bạch (RFC 6962)").count() == 1
+        # 5/12/2026: bản lưu sẵn (Vercel) cho lúc máy chủ ngủ — chỉ phần đóng băng, không kèm kết quả kiểm của máy chủ.
+        snap = page.request.get(f"{WEB}/h/{state['did']}/snap")
+        assert snap.status == 200 and snap.json()["id"] == state["did"] and "verification" not in snap.json(), snap.status
         shot(page, "04-dossier")
     if not READONLY:
         dossier_page()

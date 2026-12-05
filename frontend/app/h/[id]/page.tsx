@@ -18,6 +18,8 @@ import {
   BASE, evidenceThumbSrc, getDossier, verifyDossierFile,
   type Dossier, type DossierAnchor, type DossierFileCheck, type DossierModule,
 } from "@/lib/api";
+import { verifyDossierOffline, type CheckLine } from "@/lib/verify";
+import { refreshKeys } from "@/lib/trustedKeys";
 import EudrDossierView from "@/components/EudrDossierView";
 import LotCertificateView from "@/components/LotCertificateView";
 import DeliveryConfirm from "@/components/DeliveryConfirm";
@@ -88,7 +90,12 @@ export default function DossierPage() {
   const params = useParams();
   const id = String(Array.isArray(params.id) ? params.id[0] : params.id ?? "");
   const { t, lang } = useLang();
-  const [d, setD] = useState<Dossier | null>(null);
+  // 5/12/2026: `snap` = bản lưu sẵn (phần ĐÓNG BĂNG, /h/<mã>/snap trên Vercel) hiện ngay lúc máy chủ còn ngủ; `srv` = bản
+  // của máy chủ kèm bốn phép kiểm. Trang hiện `srv` khi có, không thì `snap` — và KHÔNG nói "máy chủ đã kiểm" khi chưa có.
+  const [srv, setSrv] = useState<Dossier | null>(null);
+  const [snap, setSnap] = useState<Dossier | null>(null);
+  const [local, setLocal] = useState<CheckLine[] | null>(null);   // chữ ký số do trình duyệt tự kiểm trên bản lưu sẵn
+  const d = srv ?? snap;
   const [err, setErr] = useState<string | null>(null);
   const [fileCheck, setFileCheck] = useState<DossierFileCheck | null>(null);
   const [fileErr, setFileErr] = useState<string | null>(null);
@@ -106,7 +113,16 @@ export default function DossierPage() {
       qs.delete("moi");                      // tải lại trang không đóng dấu lần nữa
       window.history.replaceState(null, "", window.location.pathname + (qs.toString() ? `?${qs}` : ""));
     }
-    getDossier(id, token).then((x) => live && setD(x)).catch((e) => live && setErr(e.message));
+    setSrv(null); setSnap(null); setLocal(null); setErr(null);
+    getDossier(id, token).then((x) => live && setSrv(x)).catch((e) => live && setErr(e.message));
+    fetch(`/h/${encodeURIComponent(id)}/snap`).then((r) => (r.ok ? r.json() : null)).then(async (s: Dossier | null) => {
+      if (!live || !s) return;
+      setSnap(s);
+      // Chỉ đưa 6 trường của bản đã ký — url/qr/chỉ số ngập là phần trang thêm, không thuộc chữ ký.
+      const signed = { id: s.id, seq: s.seq, issued_at: s.issued_at, facts: s.facts, facts_canonical: s.facts_canonical, proof: s.proof };
+      const lines = await verifyDossierOffline(signed, t, await refreshKeys(4000));
+      if (live) setLocal(lines);
+    }).catch(() => { /* không có bản lưu sẵn: chờ máy chủ như trước */ });
     return () => { live = false; };
   }, [id, lang]);
 
@@ -136,7 +152,8 @@ export default function DossierPage() {
   }
 
   const f = d?.facts;
-  const v = d?.verification;
+  const v = srv?.verification;
+  const localOk = local && (local.some((c) => c.ok === false) ? false : local.some((c) => c.ok === true) ? true : null);
   const lu = f?.land_use;
   const hist = f?.history_10y ? Object.entries(f.history_10y) : [];
   const cr = f?.current_risk;
@@ -155,10 +172,10 @@ export default function DossierPage() {
         </div>}
 
       <main className="dos-wrap">
-        {err && <p className="doc-note">{err}</p>}
+        {err && !d && <p className="doc-note">{err}</p>}
         {!d && !err && <p className="doc-note">{t("Đang tải và kiểm chứng hồ sơ…", "Loading and verifying the dossier…")}</p>}
 
-        {d && f && v && (
+        {d && f && (
           <article className="dos-paper">
             <div className="dos-head">
               <div>
@@ -173,7 +190,7 @@ export default function DossierPage() {
                   {isLot ? null : isEudr ? <> · {f.plot!.area_ha} ha</> : f.location.area_ha ? <> · {f.location.area_ha} ha</> : null}
                 </p>
               </div>
-              {fresh && v.valid && (
+              {fresh && v?.valid && (
                 <div className="dos-stamp" role="status">{t("ĐÃ KÝ SỐ", "SIGNED")}<small>{fmtTime(d.issued_at)}</small></div>
               )}
               {d.qr && (
@@ -184,16 +201,35 @@ export default function DossierPage() {
               )}
             </div>
 
-            <section className={`dos-verify ${v.valid && d.anchor?.status !== "root_mismatch" ? "ok" : "bad"}`} aria-live="polite">
-              <b>{v.valid && d.anchor?.status !== "root_mismatch"
-                ? t("✓ Bản gốc — đã kiểm chứng", "✓ Original — verified")
-                : t("✗ KHÔNG qua kiểm chứng — đừng tin nội dung dưới đây", "✗ FAILED verification — do not trust the content below")}</b>
-              <ul>
-                {v.checks.map((c) => <li key={c.id} className={c.ok ? "ok" : "bad"}>{c.ok ? "✓" : "✗"} {c.label}</li>)}
-              </ul>
-              <small>{t("Máy chủ vừa chạy lại bốn phép kiểm này khi bạn mở trang.",
-                        "The server re-ran these four checks when you opened this page.")}</small>
+            {v ? (
+              <section className={`dos-verify ${v.valid && d.anchor?.status !== "root_mismatch" ? "ok" : "bad"}`} aria-live="polite">
+                <b>{v.valid && d.anchor?.status !== "root_mismatch"
+                  ? t("✓ Bản gốc — đã kiểm chứng", "✓ Original — verified")
+                  : t("✗ KHÔNG qua kiểm chứng — đừng tin nội dung dưới đây", "✗ FAILED verification — do not trust the content below")}</b>
+                <ul>
+                  {v.checks.map((c) => <li key={c.id} className={c.ok ? "ok" : "bad"}>{c.ok ? "✓" : "✗"} {c.label}</li>)}
+                </ul>
+                <small>{t("Máy chủ vừa chạy lại bốn phép kiểm này khi bạn mở trang.",
+                          "The server re-ran these four checks when you opened this page.")}</small>
+              </section>
+            ) : (
+            <section className={`dos-verify ${localOk === false ? "bad" : localOk ? "ok" : "wait"}`} aria-live="polite">
+              <b>{localOk === false
+                ? (local!.every((c) => c.ok !== false || c.id === "signer")
+                  ? t("✗ Chữ ký KHÔNG phải của khoá TerraTwin — đừng tin nội dung dưới đây", "✗ Not signed by a TerraTwin key — do not trust the content below")
+                  : t("✗ Chữ ký số KHÔNG khớp nội dung — đừng tin nội dung dưới đây", "✗ Digital signature does NOT match the content — do not trust the content below"))
+                : localOk ? t("✓ Chữ ký số hợp lệ — trình duyệt của bạn vừa tự kiểm", "✓ Valid digital signature — checked by your own browser")
+                : t("Đang kiểm chữ ký số…", "Checking the digital signature…")}</b>
+              {local && <ul>
+                {local.map((c) => <li key={c.id} className={c.ok === null ? "info" : c.ok ? "ok" : "bad"}>{c.ok === null ? "→" : c.ok ? "✓" : "✗"} {c.label}</li>)}
+              </ul>}
+              <small>{err
+                ? t(`Máy chủ chưa trả lời (${err}) — lần này chưa đối chiếu được sổ đăng ký và móc xích. Phần chữ ký ở trên kiểm ngay trong trình duyệt, không cần máy chủ.`,
+                    `The server did not answer (${err}) — the registry and chain were not cross-checked this time. The signature above was checked in your browser, no server needed.`)
+                : t("Đang đối chiếu sổ đăng ký và móc xích với máy chủ — máy chủ có thể đang khởi động (tới ~50 giây). Nội dung dưới đây là bản lưu sẵn; chữ ký số ở trên cho biết nó có đúng bản TerraTwin đã ký không.",
+                    "Cross-checking the registry and chain with the server — it may be starting up (up to ~50 seconds). The content below is a cached copy; the signature above tells you whether it is exactly what TerraTwin signed.")}</small>
             </section>
+            )}
 
             {/* 3/12/2026: lượt BÊN KHÁC kiểm (backend/app/services/dossier_checks.py) — không tính chủ hồ sơ, máy tự động, mở lại. */}
             {d.checks && (
@@ -226,7 +262,7 @@ export default function DossierPage() {
             {!isEudr && !isLot && d.narrative && <DossierNarrative n={d.narrative} />}
             {/* 4/12/2026: xuất dạng W3C Verifiable Credential 2.0 (backend/app/services/vc.py) — ví định danh số, hệ thống của
                 ngân hàng / bên nhập khẩu EU tự kiểm được theo chuẩn chung; /kiem cũng kiểm được tệp này ngay trong trình duyệt. */}
-            {v.valid && (
+            {v?.valid && (
               <p className="dos-vc">
                 <a className="doc-link-btn" href={`${BASE}/api/dossier/${id}/vc`} download={`terratwin-${id}.vc.json`}>
                   {t("Tải dạng W3C Verifiable Credential 2.0", "Download as W3C Verifiable Credential 2.0")}
@@ -236,7 +272,7 @@ export default function DossierPage() {
               </p>
             )}
             {/* 3/12/2026: thẻ "Tin rao đã kiểm" — ảnh + chữ + QR để người bán đăng kèm tin rao (components/ListingCard.tsx). */}
-            {!isEudr && !isLot && v.valid && <ListingCard d={d} />}
+            {!isEudr && !isLot && v?.valid && <ListingCard d={d} />}
 
             {isEudr && <EudrDossierView f={f as unknown as EudrDossierFacts} revealed={d.revealed} />}
             {isEudr && tok && <DeliveryConfirm id={d.id} token={tok} />}

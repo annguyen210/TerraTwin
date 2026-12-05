@@ -884,7 +884,7 @@
    "category": "Mạng & Truyền tải",
    "item": "CDN",
    "status": "platform",
-   "note": "Vercel phục vụ web qua HTTP/2–3 + CDN toàn cầu; API qua HTTPS (Render + Cloudflare)."
+   "note": "Vercel phục vụ web qua HTTP/2–3 + CDN toàn cầu; API qua HTTPS (Render + Cloudflare). 5/12/2026: phần đóng băng của hồ sơ (/h/<mã>/snap) lưu trong bộ đệm fetch của Next trên Vercel — người mua quét QR lúc máy chủ API ngủ vẫn thấy hồ sơ ngay, trình duyệt tự kiểm chữ ký số."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",

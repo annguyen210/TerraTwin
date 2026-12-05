@@ -153,6 +153,9 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 .dos-verify.bad { background: color-mix(in srgb, var(--bad) 9%, var(--card)); border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad); }
 .dos-verify li { color: var(--text); } .dos-verify li.bad { color: var(--bad); } .dos-verify small { color: var(--dim); }
 .dos-verify.ok > b, .dos-verify.bad > b { font-family: var(--font-sans-stack); }
+/* 5/12/2026: bản lưu sẵn đang chờ máy chủ — trung tính, không xanh "đã kiểm" cũng không đỏ */
+.dos-verify.wait { background: var(--card); border: 1px dashed var(--line); color: var(--text); }
+.dos-verify.wait > b { font-family: var(--font-sans-stack); } .dos-verify li.info { color: var(--dim); }
 :root[data-theme="light"] .dos-verify.ok { background: #eef5f1; border-color: #b9dcc8; color: #1c5a3b; }
 :root[data-theme="light"] .dos-verify.bad { background: #fbe6e4; border-color: #e6bdb5; color: var(--bad); }
 

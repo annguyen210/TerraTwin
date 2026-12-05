@@ -95,3 +95,16 @@ def test_ho_so_cua_toi_kem_luot_kiem(env):  # noqa: F811
     assert [x["id"] for x in r["items"]] == [d["id"]] and r["items"][0]["checks"] == 1 and r["total_checks"] == 1
     assert r["items"][0]["title"] == "16.46000, 107.59000" and r["items"][0]["url"].endswith("/h/" + d["id"])
     assert c.get("/api/dossiers/mine").status_code == 401
+
+
+def test_snapshot_chi_phan_dong_bang_va_khong_dem(env):  # noqa: F811
+    """5/12/2026: bộ đệm Vercel gọi /snapshot — không phải người kiểm, nên không đếm; không có phần SỐNG."""
+    c, _ = env
+    d = _issue(c)
+    s = c.get(f"/api/dossier/{d['id']}/snapshot", headers=UA_A).json()
+    assert s["id"] == d["id"] and s["facts_canonical"] and s["proof"]["signature"] and s["qr"].startswith("data:image")
+    assert not {"verification", "checks", "transparency", "anchor", "monitor", "narrative", "revealed"} & set(s)
+    full = c.get(f"/api/dossier/{d['id']}", params={"self": "1"}).json()
+    assert full["checks"]["others"] == 0                                     # snapshot không cộng lượt
+    assert {k: full[k] for k in s} == s                                      # đúng từng trường với bản đầy đủ
+    assert c.get("/api/dossier/khongcoma123/snapshot").status_code == 404
