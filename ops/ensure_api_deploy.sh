@@ -10,18 +10,14 @@ if [ -z "$HEAD_MAIN" ]; then echo "::error::không đọc được đầu nhánh
 if [ "$HEAD_MAIN" != "$SHA" ]; then echo "main đã sang $HEAD_MAIN — bỏ qua $SHA"; exit 0; fi
 
 # Cả CI lẫn E2E của commit này phải đạt; lượt kia chưa xong thì lượt workflow_run của nó sẽ gọi lại.
+# Hai lượt có thể cùng thấy "đủ điều kiện" — KHÔNG lọc trùng (4d1eeca lọc theo "đã có lượt chạy xong" thì lượt thoát sớm
+# cũng bị đếm → lượt thật bị bỏ; lọc theo mốc thời gian thì có thể cả hai cùng bỏ → im lặng). concurrency xếp hàng nối
+# tiếp: lượt sau thấy backend đã đúng bản thì thoát ngay; lượt đầu thất bại thì lượt sau là một lần thử lại.
 for wf in ci.yml e2e-local.yml; do
   st=$(gh api "repos/$R/actions/workflows/$wf/runs?head_sha=$SHA&event=push&per_page=1" \
        --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')
   if [ "$st" != "completed success" ]; then echo "$wf của $SHA: '$st' — chưa đủ điều kiện"; exit 0; fi
 done
-
-# CI và E2E xong gần nhau thì cả hai lượt workflow_run đều thấy "đủ điều kiện" → canh 2 lần, báo đỏ 2 lần (5/12/2026).
-# Lượt sau (xếp hàng nhờ concurrency) bỏ qua nếu commit này đã có một lượt canh chạy xong; chạy tay thì luôn chạy.
-if [ "${GITHUB_EVENT_NAME:-}" = "workflow_run" ]; then
-  prev=$(gh api "repos/$R/actions/workflows/deploy-api.yml/runs?head_sha=$SHA&status=completed&per_page=1" --jq '.total_count')
-  if [ "${prev:-0}" -gt 0 ]; then echo "commit $SHA đã có lượt canh chạy xong — xem lượt đó"; exit 0; fi
-fi
 
 deployed() { curl -fsS --max-time 90 "$API/api/version" 2>/dev/null | jq -r '.commit // empty' 2>/dev/null; }
 
