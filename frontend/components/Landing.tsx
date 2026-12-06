@@ -223,7 +223,10 @@ export default function Landing({
         <section className="lp3-sec">
           <p className="eu-eyebrow">{t("Câu người ta hay hỏi", "The question people often ask")}</p>
           <h2 className="lp3-h2">{t("Sao không chụp ảnh gửi ChatGPT là xong?", "Why not just send a photo to ChatGPT?")}</h2>
-          <div className="lp3-vs-wrap">
+          {/* 6/12/2026: axe "scrollable-region-focusable" — trên điện thoại bảng cuộn ngang; người dùng bàn phím phải đặt được
+              tiêu điểm vào vùng cuộn (lộ ra khi quét lúc máy chủ đang ngủ). */}
+          <div className="lp3-vs-wrap" tabIndex={0} role="region"
+               aria-label={t("Bảng so sánh chatbot AI với TerraTwin (cuộn ngang được)", "AI chatbot vs TerraTwin comparison table (scrolls horizontally)")}>
             <table className="lp3-vs">
               <thead><tr><th></th><th>{t("Chatbot AI", "AI chatbot")}</th><th className="tt">TerraTwin</th></tr></thead>
               <tbody>{VS.map((r) => (

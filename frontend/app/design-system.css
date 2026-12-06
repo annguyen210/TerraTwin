@@ -322,3 +322,6 @@ th.num, .bat-table th.num { font-family: var(--font-sans-stack); }
   .lo-flow { grid-template-columns: 1fr; }
   .lo-flow li:not(:last-child)::after { content: "↓"; right: auto; left: 18px; top: auto; bottom: -15px; }
 }
+
+/* 6/12/2026 — vùng cuộn ngang nhận tiêu điểm bàn phím (axe scrollable-region-focusable): thấy rõ đang ở đâu */
+.lp3-vs-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

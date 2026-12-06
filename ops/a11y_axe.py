@@ -18,6 +18,7 @@ WEB = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "https://terratwin-web.v
 AXE = open(sys.argv[2] if len(sys.argv) > 2 else "node_modules/axe-core/axe.min.js", encoding="utf-8").read()
 PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/tai-khoan",
          "/dung-thu", "/status"]
+SLEEP_PAGES = ["/", "/so-sanh", "/eudr", "/hom-nay", "/kiem"]   # trang đầu tiên khách mở, quét lúc máy chủ ngủ
 RUN = """async () => {
   const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
                                       resultTypes: ['violations'] });
@@ -68,6 +69,32 @@ def main() -> int:
                         print(f"      {n}")
                     if v in serious:
                         bad[(theme, v["id"])] += v["n"]
+            ctx.close()
+        # 6/12/2026: lượt "MÁY CHỦ ĐANG NGỦ" — mọi lượt gọi API (khác nguồn với web) đều hỏng như lúc Render free chưa thức,
+        # trang hiện thông báo chờ + khung giữ chỗ + bản lưu sẵn. Lần quét lúc máy ngủ bắt được vùng cuộn .lp3-vs-wrap không
+        # nhận tiêu điểm ở trang đầu — các lượt trên luôn chạy SAU khi đánh thức máy chủ nên không thấy. Chỉ đọc.
+        for theme in ("dark", "light"):
+            ctx = b.new_context(viewport={"width": 412, "height": 823}, locale="vi-VN", color_scheme=theme, is_mobile=True)
+            ctx.add_init_script(f"try{{localStorage.setItem('tt-theme','{theme}')}}catch(e){{}}")
+            ctx.route(lambda url: "/api/" in url and not url.startswith(WEB), lambda r: r.abort("connectionfailed"))
+            pg = ctx.new_page()
+            for path in SLEEP_PAGES:
+                try:
+                    pg.goto(WEB + path, wait_until="domcontentloaded", timeout=120_000)
+                    pg.wait_for_timeout(6_000)
+                    pg.add_script_tag(content=AXE)
+                    vs = pg.evaluate(RUN)
+                except Exception as e:  # noqa: BLE001
+                    print(f"::warning::ngủ/{theme} {path}: không mở được ({str(e)[:120]})")
+                    continue
+                serious = [v for v in vs if v["impact"] in ("serious", "critical")]
+                print(f"ngủ/{theme:5} {path:12} {len(vs)} loại lỗi ({len(serious)} nghiêm trọng)")
+                for v in vs:
+                    print(f"::{'error' if v in serious else 'warning'}::ngủ/{theme} {path} [{v['impact']}] {v['id']} ×{v['n']} — {v['help']}")
+                    for n in v["nodes"]:
+                        print(f"      {n}")
+                    if v in serious:
+                        bad[(f"ngủ/{theme}", v["id"])] += v["n"]
             ctx.close()
         b.close()
     if bad:
