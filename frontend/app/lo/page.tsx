@@ -112,7 +112,9 @@ export default function LotsPage() {
             ]}
             extra={<Link className="bat-btn ghost" href="/eudr">{t("Chưa có hồ sơ vườn? Làm ở Hồ sơ EUDR", "No plot dossier yet? Make one in EUDR dossier")}</Link>}
           />
-        ) : (
+        ) : null}
+        {!user && <HowLotsWork />}
+        {!user ? null : (
           <>
             <section className="bat-card">
               <div className="bat-row bat-between">
@@ -192,5 +194,51 @@ export default function LotsPage() {
         )}
       </main>
     </AppShell>
+  );
+}
+
+/** Khách chưa đăng nhập thấy chứng thư lô hàng chặn gian lận RA SAO (6/12/2026, chủ dự án: "sơ sài"). Không có lô thật để
+ *  làm mẫu, nên đây là SƠ ĐỒ CÁCH HOẠT ĐỘNG + quy tắc chặn THẬT của backend (services/lots.py: YIELD_CAP_T_HA — giữ khớp). */
+function HowLotsWork() {
+  const { t } = useLang();
+  const nodes: [string, string, string, string][] = [
+    ["Vườn có hồ sơ ký số", "Plots with signed dossiers", "Mỗi vườn đã sàng lọc phá rừng sau 31/12/2020, ranh đo diện tích.", "Each plot screened for deforestation after 31/12/2020, boundary with measured area."],
+    ["Lô hàng", "Lot", "Mỗi đợt nhập = mã hồ sơ vườn + số kg. Kiểm: vườn đạt sàng lọc, tổng kg cả vụ ≤ diện tích × năng suất trần.", "Each delivery = plot dossier ID + kg. Checks: plot passed screening, season total ≤ area × yield cap."],
+    ["Chứng thư Merkle ký số", "Signed Merkle certificate", "Gốc Merkle của các đợt nhập, ký Ed25519, vào sổ minh bạch công khai. Không lộ danh sách nhà cung cấp.", "Merkle root of the deliveries, Ed25519-signed, in the public transparency log. The supplier list stays private."],
+    ["Bên mua tự kiểm", "Buyer verifies", "Kiểm cả lô ở /kiem; mỗi vườn nhận bằng chứng thuộc lô để tự chứng minh mà không lộ vườn khác.", "Check the whole lot at /kiem; each plot gets an inclusion proof to show it is in the lot without revealing the others."],
+  ];
+  return (
+    <section className="bat-card lo-how">
+      <h2>{t("Chứng thư lô hàng chặn gian lận thế nào", "How the lot certificate blocks fraud")}</h2>
+      <ol className="lo-flow">
+        {nodes.map(([vi, en, dvi, den], i) => (
+          <li key={vi}><span className="gp-n">{i + 1}</span><b>{t(vi, en)}</b><small>{t(dvi, den)}</small></li>
+        ))}
+      </ol>
+      <h3>{t("Ba kiểu gian lận bị chặn", "Three kinds of fraud that are blocked")}</h3>
+      <ul className="lo-fraud">
+        <li><b>{t("\"Rửa hàng\" qua vườn sạch", "\"Laundering\" through a clean plot")}</b> — {t(
+          "hàng từ vùng mới phá rừng khai là của một vườn có hồ sơ đẹp: tổng kg MỌI lô cùng vụ từ một vườn — kể cả của doanh nghiệp khác trên TerraTwin — không được vượt diện tích ranh × năng suất trần. Một vườn bán cho hai nơi vẫn chỉ có một sức sản xuất.",
+          "goods from newly cleared land declared as a clean plot's: the season total across EVERY lot from one plot — other companies' on TerraTwin included — cannot exceed boundary area × yield cap. A plot sold to two buyers still has one capacity.")}</li>
+        <li><b>{t("Sửa số sau khi phát hành", "Editing numbers after issuing")}</b> — {t(
+          "đổi một số kg là gốc Merkle không còn khớp chữ ký; trang /kiem báo đỏ ngay trong trình duyệt.",
+          "changing one kg figure breaks the Merkle root against the signature; /kiem flags it red right in the browser.")}</li>
+        <li><b>{t("Vườn rủi ro, hồ sơ giả, nông hộ không nhận", "Risky plots, forged dossiers, farmer refusal")}</b> — {t(
+          "vườn sàng lọc \"rủi ro cao\" hoặc chưa xác định không vào được lô; vườn \"cần xem lại\" phải ghi lý do đã xem xét (ảnh thực địa, giấy tờ) trước; hồ sơ hỏng chữ ký hay sổ móc xích bị chặn; nông hộ chủ vườn từ chối xác nhận đợt giao cũng bị chặn.",
+          "plots screened \"high risk\" or undetermined cannot join; \"needs review\" plots need a recorded reason (field photos, documents) first; dossiers failing signature or chain checks are blocked; a delivery the plot owner rejects is blocked too.")}</li>
+      </ul>
+      <div className="bat-table-wrap">
+        <table className="bat-table lo-caps">
+          <thead><tr><th>{t("Cây", "Crop")}</th><th className="num">{t("Năng suất trần (tấn/ha/năm)", "Yield cap (t/ha/yr)")}</th><th className="num">{t("Bình quân Việt Nam để so", "Vietnam average, for reference")}</th></tr></thead>
+          <tbody>
+            <tr><td>{t("Cà phê (nhân)", "Coffee (green)")}</td><td className="num">6,0</td><td className="num">~2,7–3</td></tr>
+            <tr><td>{t("Cao su (khô)", "Rubber (dry)")}</td><td className="num">3,5</td><td className="num">~1,7</td></tr>
+            <tr><td>{t("Ca cao (hạt)", "Cocoa (beans)")}</td><td className="num">2,5</td><td className="num">~1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="eu-src">{t("Trần đặt rộng có chủ ý (khoảng gấp 2 bình quân) để không chặn nhầm vườn thâm canh tốt — vượt trần nghĩa là thửa đó KHÔNG THỂ làm ra chừng ấy hàng.",
+                               "The cap is deliberately generous (about 2× the average) so well-farmed plots are not blocked — exceeding it means the plot CANNOT have produced that much.")}</p>
+    </section>
   );
 }
