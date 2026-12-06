@@ -45,7 +45,7 @@ def _emergency() -> list[dict]:
             {"number": "115", "label": tr("Cấp cứu y tế", "Medical emergency")}]
 
 
-def build(lat: float, lon: float) -> dict:
+def build(lat: float, lon: float, refresh_url: str | None = None) -> dict:
     from app.schemas import Location
     from app.services import hazard, high_ground, jobs, passport, region, scan
     reg = region.classify(lat, lon)
@@ -62,7 +62,7 @@ def build(lat: float, lon: float) -> dict:
                    for m in sc.modules if m.id in hazard.IDS and getattr(m, "status", "ok") == "ok"]
     terr = (pp or {}).get("terrain") if pp and pp.get("available") else None
     hist = (pp or {}).get("history") if pp and pp.get("available") else None
-    return {
+    out = {
         "available": True,
         "lat": round(lat, 5), "lon": round(lon, 5),
         "generated_at": now.isoformat(timespec="seconds"),
@@ -81,3 +81,8 @@ def build(lat: float, lon: float) -> dict:
                    "Stored on the phone for use without signal. Higher ground and terrain do not change; the 7-day risk is the copy "
                    "read while online — it may have changed. Not a substitute for official evacuation orders."),
     }
+    if refresh_url:
+        # 6/12/2026 — PHIẾU IN DÁN TƯỜNG cho nhà không có điện thoại thông minh: QR in trên phiếu → ai có sóng quét là tải gói mới.
+        from app.routes_dossier import _qr_data_uri
+        out["refresh_url"], out["qr"] = refresh_url, _qr_data_uri(refresh_url)
+    return out

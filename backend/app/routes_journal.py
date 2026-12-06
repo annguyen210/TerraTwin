@@ -115,7 +115,8 @@ def ready_pack(request: Request, lat: float, lon: float, lang: str = "vi",
     from app.routes_eudr import enforce_quota
     from app.services import ready_pack as rp
     enforce_quota("screen", request, user)
-    return rp.build(lat, lon)
+    from app.services import onetap
+    return rp.build(lat, lon, f"{onetap.base_url()}/san-sang?lat={lat:.5f}&lon={lon:.5f}")
 
 
 @router.get("/api/landcover/change")

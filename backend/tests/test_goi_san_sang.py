@@ -24,6 +24,8 @@ def test_goi_du_cho_cao_nguy_co_dau_hieu_so_khan_cap(monkeypatch):
     _fake(monkeypatch)
     from app.main import app
     r = TestClient(app).get("/api/ready-pack", params={"lat": 22.36, "lon": 103.59}).json()
+    # phiếu in dán tường: QR trỏ về trang tải lại gói đúng chỗ này
+    assert r["refresh_url"].endswith("/san-sang?lat=22.36000&lon=103.59000") and r["qr"].startswith("data:image/svg+xml")
     assert r["available"] and r["high_ground"]["found"] and r["high_ground"]["dist_m"] == 420 and r["high_ground"]["target"]["lat"] == 22.36
     ids = [h["id"] for h in r["hazards"]]
     assert "landslide" in ids and "flood" in ids

@@ -144,7 +144,34 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Tải gói về máy").wait_for(timeout=60_000)
         assert page.get_by_text("KHÔNG phần mềm nào nhận được cảnh báo MỚI").count() == 1
         assert page.get_by_label("Vĩ độ").input_value() == "22.36"
-        return "form + lời nói thật về giới hạn"
+        # Phiếu in dán tường: gói MẪU chỉ đặt vào bộ nhớ trình duyệt (không gọi máy chủ, không ghi gì) → nút in → khi in chỉ
+        # còn tờ phiếu, và tờ phiếu KHÔNG mang nguy cơ 7 ngày (giấy dán cả mùa).
+        fixture = {"id": "e2e", "name": "Gói mẫu E2E", "saved_at": "2026-12-06T00:00:00Z", "pack": {
+            "available": True, "lat": 22.36, "lon": 103.59, "generated_at": "2026-12-06T00:00:00+00:00",
+            "forecast_valid_until": "2026-12-13T00:00:00+00:00",
+            "hazards": [{"id": "landslide", "name": "Cảnh báo sạt lở", "risk_level": "danger", "headline": "NGUY-CO-7-NGAY",
+                         "recommendation": "", "measured": True}],
+            "high_ground": {"found": True, "text": "Chỗ cao gần nhất (cao hơn thửa ≥ 3 m): khoảng 125 m về hướng Bắc",
+                            "caveat": "mô hình độ cao", "rise_m": 3, "radius_m": 600},
+            "terrain": None, "history_10y": None, "emergency": [{"number": "112", "label": "Tìm kiếm cứu nạn"}],
+            "signs": {"landslide": ["nứt"], "flash_flood": ["nước dâng"], "do": ["lên chỗ cao"]}, "note": ""}}
+        page.evaluate("p => localStorage.setItem('tt-ready-packs', JSON.stringify([p]))", fixture)
+        page.reload(wait_until="domcontentloaded")
+        btn = page.get_by_role("button", name="In phiếu dán tường")
+        btn.wait_for(timeout=60_000)
+        page.evaluate("() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; }")  # không mở hộp thoại in
+        btn.click()
+        page.wait_for_timeout(500)
+        assert page.evaluate("() => window.__printed") == 1
+        page.emulate_media(media="print")
+        try:
+            assert page.locator(".rp2-sheet").is_visible() and not page.locator(".rp2-wrap > .bat-card").first.is_visible()
+            sheet = page.locator(".rp2-sheet").inner_text()
+            assert "nơi này" in sheet and "112" in sheet and "NGUY-CO-7-NGAY" not in sheet, sheet[:300]
+        finally:
+            page.emulate_media(media="screen")
+            page.evaluate("() => localStorage.removeItem('tt-ready-packs')")
+        return "form + lời nói thật về giới hạn + phiếu in 1 tờ (không in nguy cơ 7 ngày)"
     ready_pack_page()
 
     @step("/eudr vẽ ranh trên bản đồ")

@@ -3,11 +3,13 @@
 /**
  * GÓI SẴN SÀNG THIÊN TAI — dùng khi MẤT SÓNG (6/12/2026, chủ dự án: người vùng cao, chỉ có điện thoại, hay mất sóng).
  * Lúc còn sóng: tải gói vài KB cho nơi ở (GPS) hoặc một thửa (?lat&lon) → cất trên máy (lib/readyPack.ts). Mất mạng: trang
- * offline của ứng dụng (public/offline.html) tự hiện gói. Nói thẳng giới hạn: mất sóng hoàn toàn thì KHÔNG nhận được cảnh báo
+ * offline của ứng dụng (public/offline.html) tự hiện gói. Nhà KHÔNG có điện thoại thông minh: "In phiếu dán tường" — tờ A4 chỉ
+ * giữ phần KHÔNG đổi theo ngày (chỗ cao, địa hình, 10 năm, dấu hiệu, số khẩn cấp, ô viết tay số trưởng thôn / nơi sơ tán), bỏ
+ * nguy cơ 7 ngày (giấy dán cả mùa — số dự báo cũ trên tường là sai), kèm QR để ai có sóng quét tải gói mới. Nói thẳng giới hạn: mất sóng hoàn toàn thì KHÔNG nhận được cảnh báo
  * mới — gói chỉ giúp biết trước chỗ đất cao, dấu hiệu nguy hiểm, số khẩn cấp và nguy cơ đọc lần cuối (kèm giờ đọc).
  */
 import { useEffect, useState } from "react";
-import { LifeBuoy, LocateFixed, Download, Trash2 } from "lucide-react";
+import { LifeBuoy, LocateFixed, Download, Trash2, Printer } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { getReadyPack, type ReadyPack } from "@/lib/api";
 import { loadPacks, removePack, savePack, type SavedPack } from "@/lib/readyPack";
@@ -21,6 +23,7 @@ export default function ReadyPackPage() {
   const [busy, setBusy] = useState<"" | "gps" | "pack">("");
   const [err, setErr] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
+  const [printing, setPrinting] = useState<SavedPack | null>(null);
 
   useEffect(() => {
     setPacks(loadPacks());
@@ -41,6 +44,14 @@ export default function ReadyPackPage() {
       { enableHighAccuracy: true, timeout: 20000 });
   }
 
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(null);
+    window.addEventListener("afterprint", done, { once: true });
+    window.print();
+    return () => window.removeEventListener("afterprint", done);
+  }, [printing]);
+
   async function download() {
     const a = Number(lat), b = Number(lon);
     if (!Number.isFinite(a) || !Number.isFinite(b)) { setErr(t("Cần vĩ độ, kinh độ hợp lệ.", "Valid latitude and longitude are needed.")); return; }
@@ -54,7 +65,7 @@ export default function ReadyPackPage() {
 
   return (
     <AppShell>
-      <main className="doc-body rp2-wrap">
+      <main className={`doc-body rp2-wrap${printing ? " rp2-printing" : ""}`}>
         <p className="eu-eyebrow">{t("DÙNG KHI MẤT SÓNG · SẠT LỞ · LŨ QUÉT", "FOR NO-SIGNAL AREAS · LANDSLIDES · FLASH FLOODS")}</p>
         <h1><LifeBuoy size={26} aria-hidden="true" className="ui-ic" /> {t("Gói sẵn sàng thiên tai", "Disaster-ready pack")}</h1>
         <p className="doc-lede">{t(
@@ -78,15 +89,18 @@ export default function ReadyPackPage() {
           </div>
           {err && <p className="bat-err">{err}</p>}
           <p className="ws-hint">{t("Lưu tối đa 3 nơi (nhà, rẫy, nhà người thân). Tải lại khi có sóng để cập nhật phần nguy cơ.", "Up to 3 places (home, field, relatives). Re-save when online to refresh the risk part.")}</p>
+          <p className="ws-hint">{t("Nhà không có điện thoại thông minh (người già, hộ nghèo): tải gói rồi bấm “In phiếu dán tường” — trưởng thôn in một tờ A4 dán trong nhà, không cần điện thoại, không cần sóng.",
+                                    "Households without a smartphone (elderly, poor households): save the pack, then “Print wall sheet” — the village head prints one A4 sheet to hang at home; no phone, no signal needed.")}</p>
         </section>
 
-        {packs.map((s) => <PackCard key={s.id} s={s} lang={lang} onRemove={() => setPacks(removePack(s.id))} />)}
+        {packs.map((s) => <PackCard key={s.id} s={s} lang={lang} onRemove={() => setPacks(removePack(s.id))} onPrint={() => setPrinting(s)} />)}
+        {printing && <WallSheet s={printing} />}
       </main>
     </AppShell>
   );
 }
 
-function PackCard({ s, lang, onRemove }: { s: SavedPack; lang: string; onRemove: () => void }) {
+function PackCard({ s, lang, onRemove, onPrint }: { s: SavedPack; lang: string; onRemove: () => void; onPrint: () => void }) {
   const { t } = useLang();
   const p: ReadyPack = s.pack;
   const age = Math.round((Date.now() - new Date(p.generated_at).getTime()) / 36e5);
@@ -95,9 +109,12 @@ function PackCard({ s, lang, onRemove }: { s: SavedPack; lang: string; onRemove:
     <section className="bat-card rp2-card">
       <div className="bat-row bat-between">
         <h2>🛟 {s.name}</h2>
-        <button className="doc-link-btn" onClick={onRemove}><Trash2 size={14} aria-hidden="true" className="ui-ic" /> {t("Xoá khỏi máy", "Remove")}</button>
+        <div className="bat-row">
+          <button className="doc-link-btn" onClick={onPrint}><Printer size={14} aria-hidden="true" className="ui-ic" /> {t("In phiếu dán tường", "Print wall sheet")}</button>
+          <button className="doc-link-btn" onClick={onRemove}><Trash2 size={14} aria-hidden="true" className="ui-ic" /> {t("Xoá khỏi máy", "Remove")}</button>
+        </div>
       </div>
-      <p className="rp2-hg">⛰ {p.high_ground ? p.high_ground.text : t("Chưa tìm được chỗ đất cao trong mô hình độ cao quanh đây.", "No higher ground found in the elevation model nearby.")}</p>
+      <p className="rp2-hg">⛰ {p.high_ground ? here(p.high_ground.text) : t("Chưa tìm được chỗ đất cao trong mô hình độ cao quanh đây.", "No higher ground found in the elevation model nearby.")}</p>
       {p.high_ground?.target && <p className="ws-hint">{t("Toạ độ chỗ cao", "Higher ground at")}: <code>{p.high_ground.target.lat}, {p.high_ground.target.lon}</code> — {p.high_ground.caveat}</p>}
       <p className={expired ? "bat-err" : "ws-hint"}>
         {expired && t("HẾT HẠN — phần nguy cơ đã quá 7 ngày, đừng dựa vào. ", "EXPIRED — the risk part is over 7 days old; do not rely on it. ")}
@@ -119,4 +136,54 @@ function PackCard({ s, lang, onRemove }: { s: SavedPack; lang: string; onRemove:
       <p className="eu-src">{p.note}</p>
     </section>
   );
+}
+
+/** Tờ A4 dán tường — chỉ hiện khi in (CSS .rp2-sheet). Chữ to, đen trắng, in máy rẻ cũng đọc được. */
+function WallSheet({ s }: { s: SavedPack }) {
+  const { t } = useLang();
+  const p: ReadyPack = s.pack;
+  const day = new Date(p.generated_at).toLocaleDateString("vi-VN");
+  return (
+    <article className="rp2-sheet" aria-label={t("Phiếu sẵn sàng thiên tai để in", "Printable disaster-ready sheet")}>
+      <header className="rp2-sh-head">
+        <div>
+          <p className="rp2-sh-eyebrow">{t("PHIẾU SẴN SÀNG THIÊN TAI · SẠT LỞ · LŨ QUÉT", "DISASTER-READY SHEET · LANDSLIDE · FLASH FLOOD")}</p>
+          <h1>{s.name}</h1>
+          <p>{t("Toạ độ", "Coordinates")}: {p.lat}, {p.lon} · {t("lập ngày", "made on")} {day}</p>
+        </div>
+        {p.qr && <figure><img src={p.qr} alt="" width={96} height={96} /><figcaption>{t("Có sóng: quét để xem nguy cơ mới nhất", "With signal: scan for the latest risk")}</figcaption></figure>}
+      </header>
+      <section className="rp2-sh-go">
+        <h2>{t("THẤY DẤU HIỆU BÊN DƯỚI — ĐI NGAY VỀ CHỖ CAO", "SEE THE SIGNS BELOW — GO TO HIGHER GROUND NOW")}</h2>
+        <p>{p.high_ground ? here(p.high_ground.text) : t("Mô hình độ cao không tìm được chỗ cao gần đây — hỏi trưởng thôn nơi tránh trú và viết vào ô bên dưới.", "The elevation model found no higher ground nearby — ask the village head for a shelter and write it below.")}</p>
+        {p.high_ground?.caveat && <small>{p.high_ground.caveat}</small>}
+      </section>
+      <section className="rp2-sh-cols">
+        {([[t("Dấu hiệu sạt lở", "Landslide signs"), p.signs.landslide], [t("Dấu hiệu lũ quét", "Flash-flood signs"), p.signs.flash_flood], [t("Làm ngay", "Act now"), p.signs.do]] as [string, string[]][]).map(([h, xs]) => (
+          <div key={h}><h3>{h}</h3><ul>{xs.map((x) => <li key={x}>{x}</li>)}</ul></div>
+        ))}
+      </section>
+      <section className="rp2-sh-em">
+        {p.emergency.map((e) => <div key={e.number}><b>{e.number}</b><span>{e.label}</span></div>)}
+      </section>
+      <section className="rp2-sh-write">
+        <p>{t("Số điện thoại trưởng thôn / công an xã", "Village head / commune police phone")}: <span /></p>
+        <p>{t("Nơi tập trung sơ tán của thôn", "Village evacuation point")}: <span /></p>
+      </section>
+      {(p.terrain || p.history_10y) && (
+        <p className="rp2-sh-facts">
+          {p.terrain && t(`Nơi này: dốc ${p.terrain.slope_deg ?? "?"}°, cao ${p.terrain.elevation_m ?? "?"} m. `, `Here: slope ${p.terrain.slope_deg ?? "?"}°, elevation ${p.terrain.elevation_m ?? "?"} m. `)}
+          {p.history_10y && t(`10 năm qua: ${p.history_10y.landslide ?? "?"} đợt mưa vượt ngưỡng sạt lở, ${p.history_10y.flood ?? "?"} đợt vượt ngưỡng lũ.`,
+                                `Past 10 years: ${p.history_10y.landslide ?? "?"} rain episodes over the landslide threshold, ${p.history_10y.flood ?? "?"} over the flood threshold.`)}
+        </p>
+      )}
+      <footer>{t("Nguy cơ từng ngày thay đổi nên KHÔNG in trên phiếu — nghe loa xã, đài, tin nhắn của nhà mạng, hoặc quét mã QR khi có sóng. Chỗ cao ước tính từ mô hình độ cao vệ tinh, cần kiểm lại tại chỗ. Lập bằng TerraTwin; không thay lệnh sơ tán của chính quyền.",
+                 "Daily risk changes, so it is NOT printed here — listen to the commune loudspeaker, radio, carrier text alerts, or scan the QR when you have signal. Higher ground is estimated from a satellite elevation model; check it on site. Made with TerraTwin; not a substitute for official evacuation orders.")}</footer>
+    </article>
+  );
+}
+
+/** Câu chỗ cao dùng chung với Kế hoạch thửa ("cao hơn thửa") — gói này là cho NƠI Ở, nên đọc là "nơi này". */
+function here(text: string): string {
+  return text.replace(/thửa/g, "nơi này").replace(/the plot/g, "this place");
 }
