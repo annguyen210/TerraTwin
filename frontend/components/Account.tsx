@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getToken, login, register, setToken, type AuthUser, type LoginError } from "@/lib/api";
+import { getToken, googleConfig, login, loginGoogle, register, setToken, type AuthUser, type LoginError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { isCancel, loginWithPasskey, passkeySupported } from "@/lib/passkey";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, UserRound, KeyRound } from "lucide-react";
@@ -38,6 +38,7 @@ export default function Account({
   const [err, setErr] = useState<string | null>(null);
   const [otpNeeded, setOtpNeeded] = useState(false);   // GĐ7 — tài khoản bật hai lớp
   const [otp, setOtp] = useState("");
+  const [gCred, setGCred] = useState<string | null>(null);   // 6/12/2026 — đăng nhập Google đang chờ mã hai lớp
   // 30/11/2026: nút "Tạo tài khoản / Đăng nhập" trong trang (components/GuestPreview) mở thẳng form này.
   useEffect(() => {
     const on = (e: Event) => {
@@ -66,8 +67,28 @@ export default function Account({
     }
   }
 
+  async function withGoogle(credential: string, code?: string) {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await loginGoogle(credential, code);
+      setToken(r.access_token);
+      onAuth(r.user);
+      setOpen(false);
+      setGCred(null);
+      setOtp("");
+      setOtpNeeded(false);
+    } catch (e) {
+      if ((e as LoginError).otpRequired) { setGCred(credential); setMode("login"); setOtpNeeded(true); }
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (gCred) { await withGoogle(gCred, otp.trim()); return; }
     setBusy(true);
     setErr(null);
     try {
@@ -148,7 +169,8 @@ export default function Account({
           maxLength={120}
         />
       )}
-      <input
+      {!gCred && <GoogleButton onCredential={withGoogle} />}
+      {!gCred && <><input
         type="email"
         placeholder="Email"
         value={email}
@@ -164,7 +186,7 @@ export default function Account({
         onChange={(e) => setPassword(e.target.value)}
         required
         minLength={mode === "register" ? 8 : undefined}
-      />
+      /></>}
       {mode === "login" && otpNeeded && (
         <input
           inputMode="numeric"
@@ -178,11 +200,11 @@ export default function Account({
           autoFocus
         />
       )}
-      {mode === "login" && (
+      {mode === "login" && !gCred && (
         <a className="acct-forgot" href="/forgot">{t("Quên mật khẩu?", "Forgot password?")}</a>
       )}
       {err && <p className="acct-err">{err}</p>}
-      {mode === "login" && pkOk && (
+      {mode === "login" && pkOk && !gCred && (
         <button type="button" className="acct-passkey" onClick={withPasskey} disabled={busy}>
           <KeyRound size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đăng nhập bằng vân tay / khuôn mặt", "Sign in with fingerprint / face")}
         </button>
@@ -244,4 +266,48 @@ function AccountMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void 
       )}
     </div>
   );
+}
+
+type GoogleId = {
+  initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; use_fedcm_for_button?: boolean }) => void;
+  renderButton: (el: HTMLElement, o: Record<string, string | number>) => void;
+};
+
+/** Nút "Tiếp tục với Google" (Google Identity Services). Chỉ tải script của Google khi máy chủ đã bật — chưa cấu hình thì
+ *  không hiện gì, không gọi tới Google. Máy chủ tự kiểm ID token (backend/app/services/google_auth.py). */
+function GoogleButton({ onCredential }: { onCredential: (credential: string) => void }) {
+  const { lang } = useLang();
+  const box = useRef<HTMLDivElement>(null);
+  const cb = useRef(onCredential);
+  cb.current = onCredential;
+  const [cid, setCid] = useState<string | null>(null);
+  useEffect(() => {
+    let off = false;
+    googleConfig().then((c) => { if (!off && c.enabled && c.client_id) setCid(c.client_id); }).catch(() => { /* máy chủ ngủ: bỏ qua */ });
+    return () => { off = true; };
+  }, []);
+  useEffect(() => {
+    if (!cid) return;
+    const gid = () => (window as unknown as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id;
+    const draw = () => {
+      const g = gid();
+      if (!g || !box.current) return;
+      g.initialize({ client_id: cid, callback: (r) => cb.current(r.credential), ux_mode: "popup", use_fedcm_for_button: true });
+      g.renderButton(box.current, { theme: "outline", size: "large", text: "continue_with", shape: "pill",
+                                    locale: lang === "en" ? "en" : "vi", width: 280 });
+    };
+    if (gid()) { draw(); return; }
+    let s = document.getElementById("gsi-client") as HTMLScriptElement | null;
+    if (!s) {
+      s = document.createElement("script");
+      s.id = "gsi-client";
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    s.addEventListener("load", draw);
+    return () => s?.removeEventListener("load", draw);
+  }, [cid, lang]);
+  if (!cid) return null;
+  return <div className="acct-google" ref={box} />;
 }

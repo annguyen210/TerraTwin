@@ -236,3 +236,10 @@ details.tm-group .tm-table { margin: 0; }
   .dos-table.stack td.dos-th-cell { grid-column: 1 / -1; font-weight: 700; }
   .dos-table.stack td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-xs); color: var(--ink2); font-weight: 600; }
 }
+
+/* 6/12/2026 — nút Google (iframe của Google tự vẽ; chỉ canh giữa + chừa chỗ để form không nhảy khi nút hiện) */
+.acct-google { display: flex; justify-content: center; min-height: 44px; margin: 4px 0 8px; }
+/* 6/12/2026 — form đăng nhập, tương phản (axe, lần đầu quét form này): giao diện sáng nút chính chữ tối trên #1d5f8a = 2,73:1
+   → chữ trắng ≈ 6,9:1; giao diện tối tab đang chọn #3aa3a0 trên nền pha = 4,49:1 → #52c4c0 (cùng màu dòng kênh cảnh báo). */
+:root[data-theme="light"] .acct-actions button:not(.ghost) { color: #fff; }
+:root:not([data-theme="light"]) .acct-tabs button.on { color: #52c4c0; }

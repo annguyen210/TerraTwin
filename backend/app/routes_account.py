@@ -390,6 +390,67 @@ def passkey_login_verify(body: PasskeyVerifyIn, request: Request, db: Session = 
     return TokenOut(access_token=auth.create_token(user.id), user=_out(user))
 
 
+class GoogleIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=4096)
+    otp: str | None = Field(default=None, max_length=32)
+
+
+@router.get("/api/auth/google/config")
+def google_config() -> dict:
+    """Client ID là thông tin CÔNG KHAI (nằm trong trang web) — giao diện chỉ hiện nút khi máy chủ đã cấu hình."""
+    from app.services import google_auth
+    return {"enabled": google_auth.configured(), "client_id": google_auth.client_id() or None}
+
+
+@router.post("/api/auth/google", response_model=TokenOut)
+def login_google(body: GoogleIn, request: Request, db: Session = Depends(get_session)) -> TokenOut:
+    """6/12/2026 — đăng nhập / đăng ký bằng Google (OIDC). Máy chủ tự kiểm ID token (services/google_auth.py).
+    Email trùng tài khoản có sẵn → vào đúng tài khoản đó (Google đã xác minh email thuộc người này). Tài khoản bật hai lớp
+    vẫn phải nhập mã: Google chỉ thay MẬT KHẨU, không thay lớp thứ hai."""
+    import hashlib
+    import secrets
+    from app.main import _client_ip
+    from app.services import google_auth, quota
+    if not google_auth.configured():
+        raise HTTPException(503, "Máy chủ chưa bật đăng nhập Google.")
+    ip = _client_ip(request)
+    # Đếm lượt SAI theo IP (mỗi ID token mỗi lần một khác nên đếm theo token là vô nghĩa): 10 lần / 15 phút.
+    lk = "g-" + hashlib.sha256(ip.encode("utf-8")).hexdigest()[:30]
+    wait = quota.login_blocked(lk, ip)
+    if wait is not None:
+        raise HTTPException(429, f"Thử quá nhiều lần — thử lại sau {wait // 60 + 1} phút.", headers={"Retry-After": str(wait)})
+    try:
+        g = google_auth.verify(body.credential)
+    except google_auth.GoogleAuthError:
+        quota.login_failed(lk, ip)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Đăng nhập Google không hợp lệ hoặc đã hết hạn — bấm lại nút Google.")
+    user = db.execute(select(User).where(User.email == g["email"])).scalar_one_or_none()
+    created = user is None
+    if created:
+        # Mật khẩu ngẫu nhiên không ai biết: muốn đăng nhập bằng email + mật khẩu thì dùng "Quên mật khẩu" để đặt.
+        user = User(email=g["email"], password_hash=auth.hash_password(secrets.token_urlsafe(32)),
+                    name=g["name"] or g["email"].split("@")[0], role="admin" if _is_admin_email(g["email"]) else "user",
+                    email_verified=1)
+        db.add(user)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            user = db.execute(select(User).where(User.email == g["email"])).scalar_one()
+            created = False
+        db.refresh(user)
+    elif getattr(user, "totp_enabled", 0):
+        _check_second_factor(db, user, body.otp)
+    if not user.email_verified:
+        user.email_verified = 1
+    if user.role != "admin" and _is_admin_email(user.email):
+        user.role = "admin"
+    quota.login_ok(lk, ip)
+    log_audit(db, user.id, "register_google" if created else "login_google")
+    db.commit()
+    return TokenOut(access_token=auth.create_token(user.id), user=_out(user))
+
+
 @router.post("/api/auth/login", response_model=TokenOut)
 def login(body: LoginIn, request: Request, db: Session = Depends(get_session)) -> TokenOut:
     import hashlib

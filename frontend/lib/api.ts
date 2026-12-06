@@ -535,6 +535,25 @@ export async function login(email: string, password: string, otp?: string): Prom
   return r.json();
 }
 
+/** 6/12/2026 — đăng nhập bằng Google (OIDC). Client ID là thông tin công khai; nút chỉ hiện khi máy chủ đã cấu hình. */
+export async function googleConfig(): Promise<{ enabled: boolean; client_id: string | null }> {
+  const r = await apiFetch(`${BASE}/api/auth/google/config`);
+  if (!r.ok) return { enabled: false, client_id: null };
+  return r.json();
+}
+export async function loginGoogle(credential: string, otp?: string): Promise<TokenResponse> {
+  const r = await apiFetch(`${BASE}/api/auth/google`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(otp ? { credential, otp } : { credential }),
+  });
+  if (!r.ok) {
+    const e: LoginError = new Error(await errMessage(r, "Không đăng nhập được bằng Google"));
+    e.otpRequired = r.status === 401 && r.headers.get("x-otp-required") === "1";
+    throw e;
+  }
+  return r.json();
+}
+
 export type TwoFaSetup = { secret: string; otpauth_uri: string; qr: string | null };
 export function twoFaSetup() {
   return authed<TwoFaSetup>("/api/auth/2fa/setup", { method: "POST" }, "Không bắt đầu được thiết lập hai lớp");

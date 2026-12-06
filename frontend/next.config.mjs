@@ -37,8 +37,11 @@ const IS_DEV = process.env.NODE_ENV !== "production";
 const CSP = [
   "default-src 'self'",
   // 'wasm-unsafe-eval' (25/11/2026): chỉ cho biên dịch WebAssembly (onnxruntime-web — kiểm ảnh ruộng trên máy), KHÔNG mở eval JS.
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${IS_DEV ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
+  // accounts.google.com/gsi/*: nút "Tiếp tục với Google" (6/12/2026) — đúng 4 chỉ thị Google ghi trong tài liệu
+  // "Content Security Policy" của Google Identity Services (script, khung, kết nối, kiểu chữ), không mở cả miền google.com.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client${IS_DEV ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "frame-src 'self' https://accounts.google.com/gsi/",
   // API_ORIGIN: ảnh thực địa thu nhỏ phục vụ từ API (dev là http://localhost:8000,
   // không lọt "https:").
   `img-src 'self' data: blob: https: ${API_ORIGIN}`.trim(),
@@ -53,7 +56,7 @@ const CSP = [
   // Mọi nguồn khác (Open-Meteo, NASA, Overpass, LLM…) là fetch phía SERVER, không
   // qua trình duyệt nên không cần ở đây.
   ["connect-src 'self'", API_ORIGIN, "https://server.arcgisonline.com",
-   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com"].filter(Boolean).join(" "),
+   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com", "https://accounts.google.com/gsi/"].filter(Boolean).join(" "),
   "worker-src 'self' blob:",
   "frame-ancestors 'self'",
   "base-uri 'self'",
