@@ -276,3 +276,60 @@ def test_xoa_lo_giua_chung_thi_dung_sau_thua_dang_chay(env, monkeypatch):
     monkeypatch.setattr(batch, "appraise", appraise_then_delete)
     _drain()
     assert c.calls == ["KV-1"], "phải thấy lô đã bị xoá và dừng, không chạy KV-2"
+
+
+def test_giam_sat_danh_muc_hang_tuan_so_va_bao_khi_doi(env, monkeypatch):
+    """6/12/2026 — giám sát danh mục (services/batch_watch.py): theo dõi → cron chưa tới hạn thì không chạy → 7 ngày sau
+    thẩm định lại qua CHÍNH hàng đợi → thửa xấu đi được ghi + báo qua kênh; người khác không theo dõi được; bỏ theo dõi."""
+    from datetime import datetime, timedelta
+    from app.db import BatchWatch
+    from app.services import notify
+    c, Session = env
+    h = _login(c)
+    jid = c.post("/api/batch", json={"csv": CSV, "title": "Danh mục Q4"}, headers=h).json()["job_id"]
+    _drain()
+    w = c.post(f"/api/batch/{jid}/watch", headers=h).json()
+    assert w["active"] and w["last_run_id"] == jid and c.post(f"/api/batch/{jid}/watch", headers=h).json()["id"] == w["id"]
+    assert c.post(f"/api/batch/{jid}/watch", headers=_login(c, "khac@vd.vn")).status_code == 404
+    assert [x["id"] for x in c.get("/api/batch-watches", headers=h).json()["items"]] == [w["id"]]
+
+    assert c.post("/api/batch-watches/run").status_code in (401, 403)          # không khoá cron, không quản trị
+    monkeypatch.setenv("TERRATWIN_CRON_KEY", "k" * 32)
+    cron = {"X-Cron-Key": "k" * 32}
+    assert c.post("/api/batch-watches/run", headers=cron).json()["started"] == []   # vừa kiểm — chưa tới hạn 7 ngày
+
+    with Session() as s:
+        s.get(BatchWatch, w["id"]).last_checked_at = datetime.utcnow() - timedelta(days=8)
+        s.commit()
+    monkeypatch.setattr(batch, "appraise", lambda row: {
+        **row, "land_group": "crop", "land_label": "Đất trồng trọt", "score": 40 if row["ref"] == "KV-1" else 70,
+        "grade": "C" if row["ref"] == "KV-1" else "B",
+        "risk_level": "danger" if row["ref"] == "KV-1" else "warning",
+        "drivers": ["Hạn", "Lũ"] if row["ref"] == "KV-1" else ["Hạn"],
+        "history_10y": {"drought": 3 if row["ref"] == "KV-1" else 2}, "real_data_ratio": 0.9, "error": None})
+    sent = []
+    monkeypatch.setattr(notify, "dispatch", lambda chans, alerts: sent.extend(alerts) or {"sent": len(alerts)})
+    st = c.post("/api/batch-watches/run", headers=cron).json()["started"]
+    assert len(st) == 1 and st[0]["rows"] == 2
+    assert c.post("/api/batch-watches/run", headers=cron).json()["started"] == []   # đang chạy → không gửi trùng
+    _drain()
+    item = c.get("/api/batch-watches", headers=h).json()["items"][0]
+    d = item["last_diff"]
+    assert item["pending_run_id"] is None and item["last_run_id"] == st[0]["run_id"]
+    assert d["n_changed"] == 1 and d["worse"] == 1 and d["changed"][0]["ref"] == "KV-1"
+    notes = " ".join(d["changed"][0]["notes"])
+    assert "Cảnh báo → Nguy hiểm" in notes and "Lũ" in notes and "drought +1" in notes
+    assert len(sent) == 1 and sent[0]["risk_level"] == "danger" and "KV-1" in sent[0]["headline"]
+    assert c.delete(f"/api/batch-watches/{w['id']}", headers=h).json() == {"ok": True}
+    assert c.get("/api/batch-watches", headers=h).json()["items"] == []
+
+
+def test_so_sanh_hai_luot_chi_bao_thua_doi():
+    from app.services import batch_watch as bw
+    a = [{"ref": "A", "risk_level": "safe", "drivers": [], "history_10y": {"flood": 2}},
+         {"ref": "B", "risk_level": "warning", "drivers": ["Hạn"], "history_10y": {"flood": 1}}]
+    b = [{"ref": "A", "risk_level": "safe", "drivers": [], "history_10y": {"flood": 2}},
+         {"ref": "B", "risk_level": "safe", "drivers": [], "history_10y": {"flood": 1}}]
+    d = bw.diff(a, b)
+    assert d["n_changed"] == 1 and d["worse"] == 0 and d["changed"][0]["ref"] == "B"     # tốt lên vẫn ghi, không tính xấu đi
+    assert bw.diff(a, a)["n_changed"] == 0 and "Không thửa nào đổi" in bw.diff(a, a)["headline"]

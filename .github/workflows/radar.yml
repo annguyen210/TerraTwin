@@ -80,6 +80,15 @@ jobs:
         run: |
           curl -fsS --max-time 120 -X POST -H "X-Cron-Key: $CRON_KEY" https://terratwin-api.onrender.com/api/climate/warm | head -c 300; echo
 
+      # 6/12/2026: GIÁM SÁT DANH MỤC — gửi lượt thẩm định lại cho tối đa 2 danh mục tới hạn (≥ 7 ngày từ lần kiểm cuối),
+      # chạy qua CHÍNH hàng đợi Thẩm định hàng loạt; xong thì so với lần trước và báo thửa đổi (services/batch_watch.py).
+      - name: Giám sát danh mục định kỳ
+        continue-on-error: true
+        env:
+          CRON_KEY: ${{ secrets.TERRATWIN_CRON_KEY }}
+        run: |
+          curl -fsS --max-time 120 -X POST -H "X-Cron-Key: $CRON_KEY" https://terratwin-api.onrender.com/api/batch-watches/run | head -c 300; echo
+
       - name: Cảnh báo nếu API đang degraded (hạn mức Open-Meteo)
         if: always()
         run: |

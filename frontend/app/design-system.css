@@ -365,3 +365,14 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
    (1) nút chính lấy --accent của giao diện tối (#3aa3a0) mà chữ đã là --on-accent trắng của giấy → 3,03:1; (2) dòng
    "✓ Bản gốc" --ok #1f7a4c trên nền pha --card → 4,26:1. Giấy khai báo lại cả hai: 1f6b47 trắng ~6,4:1 · 17663f ~5,6:1. */
 .dos-paper { --accent: #1f6b47; --ok: #17663f; }
+
+/* 6/12/2026 — /batch: danh mục đang theo dõi hằng tuần */
+.bw-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.bw-list > li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: grid; gap: 4px; background: var(--card); }
+.bw-list small { color: var(--dim); font-size: var(--fs-xs); }
+.bw-head { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; }
+.bw-head.bad { color: var(--bad); }
+.bw-changes { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-sm); }
+/* 6/12/2026 — nhãn xanh .eu-badge.eu-low ở giao diện SÁNG: chữ --ok trên nền pha 14% chính màu đó thiếu tương phản (axe,
+   nhãn "Đang theo dõi hằng tuần" ở /batch; cùng lớp với "Đã có chứng thư" ở /lo) → chữ xanh đậm. */
+:root[data-theme="light"] .eu-badge.eu-low { color: #17663f; }

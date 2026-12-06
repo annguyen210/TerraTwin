@@ -3261,3 +3261,18 @@ export type PlotReport = {
 export function getPlotReport(lat: number, lon: number) {
   return getJson<PlotReport>(`/api/report/plot?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không lập được báo cáo", 120_000);
 }
+
+// ---- GIÁM SÁT DANH MỤC ĐỊNH KỲ (6/12/2026) — backend services/batch_watch.py ----
+export type BatchWatchChange = { ref: string; lat: number; lon: number; from_level: string; to_level: string; notes: string[]; worse?: boolean };
+export type BatchWatch = { id: number; source_run_id: string; title: string; active: boolean; created_at: string | null;
+  last_checked_at: string | null; last_run_id: string | null; pending_run_id: string | null;
+  last_diff: { headline: string | null; n_changed: number; worse: number; changed: BatchWatchChange[] } | null };
+export function watchBatch(runId: string) {
+  return authed<BatchWatch>(`/api/batch/${encodeURIComponent(runId)}/watch?lang=${curLang()}`, { method: "POST" }, "Không bật được theo dõi");
+}
+export function listBatchWatches() {
+  return authed<{ items: BatchWatch[]; period_days: number }>(`/api/batch-watches`, {}, "Không tải được danh mục theo dõi");
+}
+export function unwatchBatch(id: number) {
+  return authed<{ ok: boolean }>(`/api/batch-watches/${id}`, { method: "DELETE" }, "Không bỏ theo dõi được");
+}

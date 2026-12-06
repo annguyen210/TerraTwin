@@ -610,6 +610,24 @@ class BatchRun(Base):
     state: Mapped[str] = mapped_column(String(12), default="done")
 
 
+class BatchWatch(Base):
+    """GIÁM SÁT DANH MỤC (6/12/2026) — ngân hàng / bảo hiểm theo dõi một danh mục đã thẩm định: mỗi tuần TerraTwin thẩm
+    định LẠI đúng các thửa đó qua hàng đợi sẵn có (batch.JOB_KIND), so với lần trước, báo thửa ĐỔI mức rủi ro qua kênh
+    người dùng đã cài (services/batch_watch.py). Bảng MỚI — create_all tự tạo, không cần thêm cột vào bảng cũ."""
+    __tablename__ = "batch_watches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True)
+    source_run_id: Mapped[str] = mapped_column(String(32))            # lượt gốc — danh sách thửa lấy từ đây
+    title: Mapped[str] = mapped_column(String(200), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    last_run_id: Mapped[str | None] = mapped_column(String(32), nullable=True)      # mốc so sánh (lượt xong gần nhất)
+    pending_run_id: Mapped[str | None] = mapped_column(String(32), nullable=True)   # lượt giám sát đang chạy
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_diff_json: Mapped[str] = mapped_column(Text, default="{}")
+    active: Mapped[int] = mapped_column(Integer, default=1)
+
+
 class FieldPhoto(Base):
     """Ảnh thực địa gửi kèm Hồ sơ đất số, ĐÃ KIỂM (services/evidence.py).
 

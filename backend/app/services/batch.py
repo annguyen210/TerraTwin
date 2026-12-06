@@ -350,6 +350,11 @@ def _register() -> None:
             run_row.summary_json = json.dumps(summary, ensure_ascii=False)
             run_row.state = "done"
             s.commit()
+            try:                                     # lượt GIÁM SÁT danh mục (6/12/2026): so với lần trước, báo khi đổi
+                from app.services import batch_watch
+                batch_watch.finish(s, run_row)
+            except Exception:  # noqa: BLE001 — giám sát là phần thêm, không làm hỏng lượt thẩm định
+                s.rollback()
         report("done")
         return {"run_id": job_id, "summary": summary}
 

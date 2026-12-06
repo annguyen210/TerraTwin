@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -135,3 +135,66 @@ def delete_batch(run_id: str, user: User = Depends(auth.current_user),
     db.delete(r)
     db.commit()
     return Response(status_code=204)
+
+
+# ---------------------------------------------------------------- giám sát danh mục định kỳ (6/12/2026)
+
+def _watch_out(w) -> dict:
+    import json as _json
+    d = _json.loads(w.last_diff_json or "{}")
+    return {"id": w.id, "source_run_id": w.source_run_id, "title": w.title, "active": bool(w.active),
+            "created_at": w.created_at.isoformat(timespec="seconds") + "Z" if w.created_at else None,
+            "last_checked_at": w.last_checked_at.isoformat(timespec="seconds") + "Z" if w.last_checked_at else None,
+            "last_run_id": w.last_run_id, "pending_run_id": w.pending_run_id,
+            "last_diff": ({"headline": d.get("headline"), "n_changed": d.get("n_changed", 0), "worse": d.get("worse", 0),
+                           "changed": (d.get("changed") or [])[:20]} if d else None)}
+
+
+@router.post("/api/batch/{run_id}/watch")
+def watch_batch(run_id: str, lang: str = "vi", user: User = Depends(auth.current_user),
+                db: Session = Depends(get_session)) -> dict:
+    """Theo dõi hằng tuần một danh mục đã thẩm định xong (của chính mình). Gọi lại khi đã theo dõi: trả bản đang có."""
+    from app.db import BatchWatch
+    reqlang.set_lang(lang)
+    run = db.get(BatchRun, run_id)
+    if run is None or run.user_id != user.id:
+        raise HTTPException(404, reqlang.tr("Không tìm thấy lượt thẩm định.", "Appraisal run not found."))
+    if run.state != "done":
+        raise HTTPException(409, reqlang.tr("Lượt thẩm định chưa xong.", "The appraisal has not finished."))
+    w = db.execute(select(BatchWatch).where(BatchWatch.user_id == user.id, BatchWatch.source_run_id == run_id,
+                                            BatchWatch.active == 1)).scalars().first()
+    if w is None:
+        w = BatchWatch(user_id=user.id, source_run_id=run_id, title=(run.title or "")[:200], last_run_id=run_id,
+                       last_checked_at=run.created_at)
+        db.add(w)
+        db.commit()
+    return _watch_out(w)
+
+
+@router.get("/api/batch-watches")
+def list_watches(user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    from app.db import BatchWatch
+    ws = db.execute(select(BatchWatch).where(BatchWatch.user_id == user.id, BatchWatch.active == 1)
+                    .order_by(BatchWatch.created_at.desc())).scalars().all()
+    return {"items": [_watch_out(w) for w in ws], "period_days": 7}
+
+
+@router.delete("/api/batch-watches/{watch_id}")
+def unwatch(watch_id: int, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    from app.db import BatchWatch
+    w = db.get(BatchWatch, watch_id)
+    if w is None or w.user_id != user.id:
+        raise HTTPException(404, "not found")
+    w.active = 0
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/api/batch-watches/run")
+def run_due_watches(authorization: str | None = Header(default=None), x_cron_key: str | None = Header(default=None),
+                    db: Session = Depends(get_session)) -> dict:
+    """Cron (radar.yml, 6 giờ/lần) hoặc quản trị: gửi lượt thẩm định lại cho tối đa 2 danh mục tới hạn (≥ 7 ngày)."""
+    from app.routes_data import _require_cron_or_admin
+    from app.services import batch_watch
+    _require_cron_or_admin(authorization, x_cron_key, db)
+    return {"started": batch_watch.start_due(db)}

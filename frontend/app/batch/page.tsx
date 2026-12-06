@@ -16,6 +16,7 @@ import Link from "next/link";
 import {
   batchTemplateUrl, deleteBatch, downloadBatchCsv, getBatch, getToken, listBatches, submitBatch,
   type BatchRow, type BatchRowError, type BatchRunInfo, type BatchState, type BatchSummary,
+  listBatchWatches, unwatchBatch, watchBatch, type BatchWatch,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { RANK, ResultView } from "@/components/BatchResult";
@@ -35,10 +36,13 @@ export default function BatchPage() {
   const [current, setCurrent] = useState<BatchState | null>(null);
   const [maxRows, setMaxRows] = useState(50);
 
+  // 6/12/2026: giám sát danh mục định kỳ — mỗi tuần thẩm định lại, báo thửa đổi (backend services/batch_watch.py)
+  const [watches, setWatches] = useState<BatchWatch[]>([]);
   const refreshRuns = useCallback(async () => {
     const r = await listBatches();
     setRuns(r.runs);
     if (r.max_rows) setMaxRows(r.max_rows);
+    listBatchWatches().then((w) => setWatches(w.items)).catch(() => {});
     return r;
   }, []);
 
@@ -170,6 +174,10 @@ export default function BatchPage() {
                   <h2>{current.title || t("Kết quả thẩm định", "Appraisal result")}</h2>
                   <div className="bat-row">
 <Link prefetch={false} className="bat-btn" href={`/bao-cao?batch=${encodeURIComponent(current.id)}`}>{t("Báo cáo PDF", "PDF report")}</Link>
+                    {watches.some((w) => w.source_run_id === current.id || w.last_run_id === current.id)
+                      ? <span className="eu-badge eu-low">{t("Đang theo dõi hằng tuần", "Watched weekly")}</span>
+                      : <button className="bat-btn ghost" onClick={() => watchBatch(current.id).then(() => refreshRuns()).catch((e) => setSubmitErr(e.message))}>
+                          {t("Theo dõi hằng tuần", "Watch weekly")}</button>}
                     <button className="bat-btn ghost" onClick={() => downloadBatchCsv(current.id).catch((e) => setSubmitErr(e.message))}>{t("Tải CSV", "Download CSV")}</button>
                     <button className="bat-btn ghost danger" onClick={async () => {
                       await deleteBatch(current.id).catch((e) => setSubmitErr(e.message));
@@ -178,6 +186,35 @@ export default function BatchPage() {
                   </div>
                 </div>
                 <ResultView s={s} rows={rows} />
+              </section>
+            )}
+
+            {watches.length > 0 && (
+              <section className="bat-card bw-card">
+                <h2>{t("Danh mục đang theo dõi", "Watched portfolios")}</h2>
+                <p className="ws-hint">{t("Mỗi tuần TerraTwin thẩm định lại đúng các thửa này, so với lần trước và báo thửa đổi mức rủi ro qua kênh bạn đã cài ở Tài khoản (email, Zalo, Telegram, webhook).",
+                                          "Every week TerraTwin re-appraises these plots, compares with last time and reports plots whose risk changed through the channels set in Account (email, Zalo, Telegram, webhook).")}</p>
+                <ul className="bw-list">
+                  {watches.map((w) => (
+                    <li key={w.id}>
+                      <div className="bat-row bat-between">
+                        <b>{w.title || w.source_run_id}</b>
+                        <button className="doc-link-btn" onClick={() => unwatchBatch(w.id).then(() => refreshRuns()).catch((e) => setSubmitErr(e.message))}>{t("Bỏ theo dõi", "Stop watching")}</button>
+                      </div>
+                      <small>{w.pending_run_id ? t("Đang thẩm định lại…", "Re-appraising…")
+                        : w.last_checked_at ? t(`Kiểm gần nhất ${new Date(w.last_checked_at).toLocaleDateString("vi-VN")} · lần tới sau 7 ngày`, `Last checked ${new Date(w.last_checked_at).toLocaleDateString("en-GB")} · next after 7 days`) : ""}</small>
+                      {w.last_diff?.headline && <p className={w.last_diff.worse ? "bw-head bad" : "bw-head"}>{w.last_diff.headline}</p>}
+                      {(w.last_diff?.changed?.length ?? 0) > 0 && (
+                        <ul className="bw-changes">
+                          {w.last_diff!.changed.map((c) => (
+                            <li key={c.ref}><b>{c.ref}</b> — {c.notes.join("; ")}{" "}
+                              <Link prefetch={false} href={`/bao-cao?lat=${c.lat}&lon=${c.lon}`}>{t("báo cáo thửa", "plot report")}</Link></li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
