@@ -39,6 +39,21 @@ export default function PricingPage() {
                                        "EVERY account — including regular user accounts — gets EVERY feature: signed land dossiers, radar water history, listing checks, plot watch, comparison, field photos, EUDR, IoT, API. No paid plans, no upgrade needed.")}</p>
             <p className="doc-note">{t("TerraTwin đang trong giai đoạn thử nghiệm. Nếu sau này có gói trả phí, giá sẽ được công bố trước; nông hộ luôn miễn phí.",
                                        "TerraTwin is in its trial phase. If paid plans come later, prices will be announced first; farmers stay free.")}</p>
+            {/* 6/12/2026 (chủ dự án: "sơ sài"): mỗi nhóm khách dùng được gì — chỉ tính năng ĐANG CHẠY, mỗi dòng dẫn tới đúng chỗ.
+                Không có giá nào ở đây: chưa chia gói, chưa thu tiền (TERRATWIN_BILLING tắt). */}
+            <h2 style={{ marginTop: 22 }}>{t("Mỗi nhóm dùng được gì — miễn phí trong thử nghiệm", "What each group can use — free during the trial")}</h2>
+            <div className="pr-aud">
+              {AUDIENCES.map((a) => (
+                <section key={a.vi} className="pr-aud-card">
+                  <h3>{t(a.vi, a.en)}</h3>
+                  <ul>
+                    {a.items.map((it) => (
+                      <li key={it.href + it.vi}><Link prefetch={false} href={it.href}>{t(it.vi, it.en)}</Link></li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           </section>
         )}
         {cat?.billing && (
@@ -163,3 +178,24 @@ export default function PricingPage() {
     </AppShell>
   );
 }
+
+const AUDIENCES: { vi: string; en: string; items: { vi: string; en: string; href: string }[] }[] = [
+  { vi: "Người mua, thuê đất", en: "Land buyers and tenants", items: [
+    { vi: "Kiểm lời rao: đặt từng câu cạnh số đo của đúng thửa", en: "Check a listing: each claim next to measurements of that plot", href: "/" },
+    { vi: "Lịch sử nước radar từ 2017 và chỉ số ngập đo thật", en: "Radar water history since 2017 and a measured flood index", href: "/" },
+    { vi: "So sánh 2–4 thửa trên cùng một bộ số đo", en: "Compare 2–4 plots on the same measurements", href: "/so-sanh" },
+    { vi: "Hồ sơ đất ký số — ai cũng tự kiểm được", en: "Signed land dossier — anyone can verify it", href: "/kiem" },
+  ] },
+  { vi: "Hợp tác xã, doanh nghiệp xuất khẩu (EUDR)", en: "Co-ops and exporters (EUDR)", items: [
+    { vi: "Lấy ranh vườn chuẩn EU, sàng lọc phá rừng sau 2020", en: "EU-format plot boundaries, deforestation screening after 2020", href: "/eudr" },
+    { vi: "Kiểm cả bộ vườn nhà cung cấp từ GeoJSON, KML, Excel", en: "Check a whole supplier set from GeoJSON, KML, Excel", href: "/eudr?tab=lo" },
+    { vi: "Ghép lô hàng, chứng thư Merkle, tờ khai DDS", en: "Build lots, Merkle certificates, DDS statements", href: "/lo" },
+    { vi: "Bộ thí điểm in sẵn cho hợp tác xã", en: "Printable pilot kit for co-ops", href: "/thi-diem" },
+  ] },
+  { vi: "Ngân hàng, bảo hiểm, bên mua", en: "Banks, insurers, buyers", items: [
+    { vi: "Thẩm định hàng loạt: bảng rủi ro cả danh mục, tải CSV", en: "Batch appraisal: a portfolio risk table, CSV download", href: "/batch" },
+    { vi: "Kiểm hồ sơ, chứng thư lô hàng — kể cả chuẩn W3C VC", en: "Verify dossiers and lot certificates — W3C VC included", href: "/kiem" },
+    { vi: "Trợ lý AI tự kiểm qua máy chủ MCP chỉ đọc", en: "Your AI assistant checks via a read-only MCP server", href: "/kiem" },
+    { vi: "Trạm đo IoT ký số tại vườn", en: "Signed IoT field stations", href: "/thiet-bi" },
+  ] },
+];

@@ -1,0 +1,393 @@
+{
+ "computed_at": "2026-12-06T06:43:57+00:00",
+ "source": "backend/app/services/batch.run",
+ "plots": 8,
+ "vi": {
+  "rows": [
+   {
+    "ref": "Quảng Điền, Huế (lúa)",
+    "lat": 16.5751,
+    "lon": 107.4952,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Đất trồng trọt",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 25,
+     "landslide": 0,
+     "drought": 15,
+     "wildfire": 22
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Phong Điền, Cần Thơ",
+    "lat": 10.0452,
+    "lon": 105.7469,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tán cây 62%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 1,
+     "landslide": 0,
+     "drought": 10,
+     "wildfire": 3
+    },
+    "real_data_ratio": 0.73,
+    "error": null
+   },
+   {
+    "ref": "Đông Anh, Hà Nội",
+    "lat": 21.1405,
+    "lon": 105.8468,
+    "area_ha": null,
+    "land_group": "built",
+    "land_label": "Bề mặt xây dựng 94%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 14,
+     "landslide": 0,
+     "drought": 3,
+     "wildfire": 12
+    },
+    "real_data_ratio": 0.82,
+    "error": null
+   },
+   {
+    "ref": "Lâm Hà, Lâm Đồng (cà phê)",
+    "lat": 11.7536,
+    "lon": 108.219,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tán cây 61%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 3,
+     "landslide": 0,
+     "drought": 4,
+     "wildfire": 0
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Trần Văn Thời, Cà Mau",
+    "lat": 9.082,
+    "lon": 104.969,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tán cây 57%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 6,
+     "landslide": 0,
+     "drought": 11,
+     "wildfire": 6
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Điện Bàn, Quảng Nam",
+    "lat": 15.889,
+    "lon": 108.25,
+    "area_ha": null,
+    "land_group": "built",
+    "land_label": "Bề mặt xây dựng 97%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 22,
+     "landslide": 0,
+     "drought": 19,
+     "wildfire": 23
+    },
+    "real_data_ratio": 0.73,
+    "error": null
+   },
+   {
+    "ref": "Ruộng lúa Bến Tre",
+    "lat": 10.07,
+    "lon": 106.57,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Đất trồng trọt 99%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 3,
+     "landslide": 0,
+     "drought": 13,
+     "wildfire": 1
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Ruộng lúa ven đô Hà Nội",
+    "lat": 21.12,
+    "lon": 105.89,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Đất trồng trọt",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 15,
+     "landslide": 0,
+     "drought": 3,
+     "wildfire": 9
+    },
+    "real_data_ratio": 0.82,
+    "error": null
+   }
+  ],
+  "summary": {
+   "n": 8,
+   "n_ok": 8,
+   "n_failed": 0,
+   "by_risk": {
+    "danger": 0,
+    "warning": 0,
+    "safe": 8,
+    "unknown": 0
+   },
+   "by_land": {
+    "crop": 3,
+    "tree": 3,
+    "built": 2
+   },
+   "grades": {
+    "A": 8
+   },
+   "top_drivers": [],
+   "history_10y_plots": {
+    "flood": 8,
+    "drought": 8,
+    "wildfire": 7
+   },
+   "total_ha": 0.0,
+   "at_risk_ha": 0.0,
+   "at_risk_pct": 0.0,
+   "watchlist": [],
+   "headline": "0/8 thửa đang có mối đe doạ thật; 2 thửa là đất xây dựng."
+  }
+ },
+ "en": {
+  "rows": [
+   {
+    "ref": "Quảng Điền, Huế (lúa)",
+    "lat": 16.5751,
+    "lon": 107.4952,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Cropland",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 25,
+     "landslide": 0,
+     "drought": 15,
+     "wildfire": 22
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Phong Điền, Cần Thơ",
+    "lat": 10.0452,
+    "lon": 105.7469,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tree cover 62%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 1,
+     "landslide": 0,
+     "drought": 10,
+     "wildfire": 3
+    },
+    "real_data_ratio": 0.73,
+    "error": null
+   },
+   {
+    "ref": "Đông Anh, Hà Nội",
+    "lat": 21.1405,
+    "lon": 105.8468,
+    "area_ha": null,
+    "land_group": "built",
+    "land_label": "Built-up 94%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 14,
+     "landslide": 0,
+     "drought": 3,
+     "wildfire": 12
+    },
+    "real_data_ratio": 0.82,
+    "error": null
+   },
+   {
+    "ref": "Lâm Hà, Lâm Đồng (cà phê)",
+    "lat": 11.7536,
+    "lon": 108.219,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tree cover 61%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 3,
+     "landslide": 0,
+     "drought": 4,
+     "wildfire": 0
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Trần Văn Thời, Cà Mau",
+    "lat": 9.082,
+    "lon": 104.969,
+    "area_ha": null,
+    "land_group": "tree",
+    "land_label": "Tree cover 57%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 6,
+     "landslide": 0,
+     "drought": 11,
+     "wildfire": 6
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Điện Bàn, Quảng Nam",
+    "lat": 15.889,
+    "lon": 108.25,
+    "area_ha": null,
+    "land_group": "built",
+    "land_label": "Built-up 97%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 22,
+     "landslide": 0,
+     "drought": 19,
+     "wildfire": 23
+    },
+    "real_data_ratio": 0.73,
+    "error": null
+   },
+   {
+    "ref": "Ruộng lúa Bến Tre",
+    "lat": 10.07,
+    "lon": 106.57,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Cropland 99%",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 3,
+     "landslide": 0,
+     "drought": 13,
+     "wildfire": 1
+    },
+    "real_data_ratio": 0.64,
+    "error": null
+   },
+   {
+    "ref": "Ruộng lúa ven đô Hà Nội",
+    "lat": 21.12,
+    "lon": 105.89,
+    "area_ha": null,
+    "land_group": "crop",
+    "land_label": "Cropland",
+    "risk_level": "safe",
+    "score": 100,
+    "grade": "A",
+    "drivers": [],
+    "history_10y": {
+     "flood": 15,
+     "landslide": 0,
+     "drought": 3,
+     "wildfire": 9
+    },
+    "real_data_ratio": 0.82,
+    "error": null
+   }
+  ],
+  "summary": {
+   "n": 8,
+   "n_ok": 8,
+   "n_failed": 0,
+   "by_risk": {
+    "danger": 0,
+    "warning": 0,
+    "safe": 8,
+    "unknown": 0
+   },
+   "by_land": {
+    "crop": 3,
+    "tree": 3,
+    "built": 2
+   },
+   "grades": {
+    "A": 8
+   },
+   "top_drivers": [],
+   "history_10y_plots": {
+    "flood": 8,
+    "drought": 8,
+    "wildfire": 7
+   },
+   "total_ha": 0.0,
+   "at_risk_ha": 0.0,
+   "at_risk_pct": 0.0,
+   "watchlist": [],
+   "headline": "0/8 plots face a real threat; 2 plots are built-up land."
+  }
+ }
+}

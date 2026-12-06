@@ -15,10 +15,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   batchTemplateUrl, deleteBatch, downloadBatchCsv, getBatch, getToken, listBatches, submitBatch,
-  type BatchRow, type BatchRowError, type BatchRunInfo, type BatchState,
+  type BatchRow, type BatchRowError, type BatchRunInfo, type BatchState, type BatchSummary,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { levelOf } from "@/lib/riskScale";
+import { badgeBg, levelOf } from "@/lib/riskScale";
+// 6/12/2026: kết quả thẩm định MẪU thật (ops/batch_sample.py chạy batch.run trên 8 thửa mẫu) cho khách chưa đăng nhập.
+import batchSample from "@/data/batch_sample.json";
 
 const RANK: Record<string, number> = { danger: 0, warning: 1, safe: 2, unknown: 3 };
 const LAND_VI: Record<string, [string, string]> = {
@@ -89,7 +91,6 @@ export default function BatchPage() {
     (RANK[a.risk_level] ?? 9) - (RANK[b.risk_level] ?? 9) || (a.score ?? 999) - (b.score ?? 999)),
   [current?.rows]);
   const s = current?.summary;
-  const land = (g: string | null) => { const v = LAND_VI[g ?? "unknown"] ?? LAND_VI.unknown; return lang === "en" ? v[1] : v[0]; };
 
   return (
     <AppShell>
@@ -120,6 +121,7 @@ export default function BatchPage() {
             extra={<a className="bat-btn ghost" href={batchTemplateUrl()}>{t("Tải tệp CSV mẫu", "Download the CSV template")}</a>}
           />
         )}
+        {authed === false && <SampleResult />}
 
         {authed && (
           <>
@@ -180,48 +182,7 @@ export default function BatchPage() {
                     }}>{t("Xoá", "Delete")}</button>
                   </div>
                 </div>
-                <p className="bat-head">{s.headline}</p>
-                <div className="bat-tiles">
-                  <div><b>{s.n_ok}</b><span>{t("thửa đã thẩm định", "plots appraised")}{s.n_failed ? ` · ${s.n_failed} ${t("lỗi", "failed")}` : ""}</span></div>
-                  <div><b>{s.at_risk_pct ?? "—"}%</b><span>{t("có mối đe doạ thật", "face a real threat")}</span></div>
-                  <div><b>{s.at_risk_ha} / {s.total_ha} ha</b><span>{t("diện tích chịu rủi ro", "area at risk")}</span></div>
-                  <div><b>{s.history_10y_plots.flood ?? 0}</b><span>{t("thửa từng ngập trong 10 năm", "plots flooded in 10 years")}</span></div>
-                </div>
-                <div className="bat-dist" aria-label={t("Phân bố mức rủi ro", "Risk distribution")}>
-                  {(["danger", "warning", "safe", "unknown"] as const).map((k) => s.by_risk[k] ? (
-                    <span key={k} style={{ flex: s.by_risk[k], background: levelOf(k).color }}
-                          title={`${lang === "en" ? levelOf(k).en : levelOf(k).vi}: ${s.by_risk[k]}`} />) : null)}
-                </div>
-                <p className="bat-legend">
-                  {Object.entries(s.by_land).map(([g, n]) => `${land(g)} ${n}`).join(" · ")}
-                  {s.top_drivers.length > 0 && <> · {t("mối đe doạ hay gặp", "common threats")}: {s.top_drivers.map(([d, n]) => `${d} (${n})`).join(", ")}</>}
-                </p>
-                <div className="bat-table-wrap">
-                  <table className="bat-table">
-                    <thead><tr>
-                      <th>{t("Mã", "Ref")}</th><th>{t("Loại đất", "Land")}</th><th>{t("Rủi ro", "Risk")}</th>
-                      <th title={t("TerraScore: hiểm hoạ 7 ngày tới, không phải lịch sử ngập", "TerraScore: next-7-day hazards, not flood history")}>{t("Điểm 7 ngày tới", "Score, next 7 days")}</th><th>{t("Đe doạ", "Threats")}</th>
-                      <th>{t("Ngập 10 năm", "Floods 10y")}</th><th>{t("Hạn 10 năm", "Droughts 10y")}</th><th></th>
-                    </tr></thead>
-                    <tbody>
-                      {rows.map((r: BatchRow, i) => {
-                        const lv = levelOf(r.risk_level);
-                        return (
-                          <tr key={`${r.ref}-${i}`} className={r.error ? "bat-failed" : ""}>
-                            <td><b>{r.ref}</b><small>{r.lat.toFixed(4)}, {r.lon.toFixed(4)}{r.area_ha ? ` · ${r.area_ha} ha` : ""}</small></td>
-                            <td>{r.land_label ?? land(r.land_group)}</td>
-                            <td><span className="bat-badge" style={{ background: lv.color }}>{lang === "en" ? lv.en : lv.vi}</span></td>
-                            <td>{r.score ?? "—"}{r.grade ? ` · ${r.grade}` : ""}</td>
-                            <td>{r.error ?? (r.drivers.join(", ") || "—")}</td>
-                            <td className="num">{r.history_10y.flood ?? "—"}</td>
-                            <td className="num">{r.history_10y.drought ?? "—"}</td>
-                            <td><Link prefetch={false} href={`/plot/${r.lat.toFixed(5)},${r.lon.toFixed(5)}`}>{t("Sổ tay", "Passport")}</Link></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <ResultView s={s} rows={rows} />
               </section>
             )}
 
@@ -244,5 +205,75 @@ export default function BatchPage() {
         )}
       </main>
     </AppShell>
+  );
+}
+
+/** Bảng kết quả thẩm định danh mục — dùng chung cho lượt thật và KẾT QUẢ MẪU (khách chưa đăng nhập, 6/12/2026). */
+function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
+  const { t, lang } = useLang();
+  const land = (g: string | null) => { const v = LAND_VI[g ?? "unknown"] ?? LAND_VI.unknown; return lang === "en" ? v[1] : v[0]; };
+  return (
+    <>
+      <p className="bat-head">{s.headline}</p>
+      <div className="bat-tiles">
+        <div><b>{s.n_ok}</b><span>{t("thửa đã thẩm định", "plots appraised")}{s.n_failed ? ` · ${s.n_failed} ${t("lỗi", "failed")}` : ""}</span></div>
+        <div><b>{s.at_risk_pct ?? "—"}%</b><span>{t("có mối đe doạ thật", "face a real threat")}</span></div>
+        <div><b>{s.total_ha ? `${s.at_risk_ha} / ${s.total_ha} ha` : "—"}</b><span>{t("diện tích chịu rủi ro", "area at risk")}</span></div>
+        <div><b>{s.history_10y_plots.flood ?? 0}</b><span>{t("thửa từng ngập trong 10 năm", "plots flooded in 10 years")}</span></div>
+      </div>
+      <div className="bat-dist" aria-label={t("Phân bố mức rủi ro", "Risk distribution")}>
+        {(["danger", "warning", "safe", "unknown"] as const).map((k) => s.by_risk[k] ? (
+          <span key={k} style={{ flex: s.by_risk[k], background: levelOf(k).color }}
+                title={`${lang === "en" ? levelOf(k).en : levelOf(k).vi}: ${s.by_risk[k]}`} />) : null)}
+      </div>
+      <p className="bat-legend">
+        {Object.entries(s.by_land).map(([g, n]) => `${land(g)} ${n}`).join(" · ")}
+        {s.top_drivers.length > 0 && <> · {t("mối đe doạ hay gặp", "common threats")}: {s.top_drivers.map(([d, n]) => `${d} (${n})`).join(", ")}</>}
+      </p>
+      <div className="bat-table-wrap">
+        <table className="bat-table">
+          <thead><tr>
+            <th>{t("Mã", "Ref")}</th><th>{t("Loại đất", "Land")}</th><th>{t("Rủi ro", "Risk")}</th>
+            <th title={t("TerraScore: hiểm hoạ 7 ngày tới, không phải lịch sử ngập", "TerraScore: next-7-day hazards, not flood history")}>{t("Điểm 7 ngày tới", "Score, next 7 days")}</th><th>{t("Đe doạ", "Threats")}</th>
+            <th>{t("Ngập 10 năm", "Floods 10y")}</th><th>{t("Hạn 10 năm", "Droughts 10y")}</th><th></th>
+          </tr></thead>
+          <tbody>
+            {rows.map((r: BatchRow, i) => {
+              const lv = levelOf(r.risk_level);
+              return (
+                <tr key={`${r.ref}-${i}`} className={r.error ? "bat-failed" : ""}>
+                  <td><b>{r.ref}</b><small>{r.lat.toFixed(4)}, {r.lon.toFixed(4)}{r.area_ha ? ` · ${r.area_ha} ha` : ""}</small></td>
+                  <td>{r.land_label ?? land(r.land_group)}</td>
+                  <td><span className="bat-badge" style={{ background: badgeBg(lv.color) }}>{lang === "en" ? lv.en : lv.vi}</span></td>
+                  <td>{r.score ?? "—"}{r.grade ? ` · ${r.grade}` : ""}</td>
+                  <td>{r.error ?? (r.drivers.join(", ") || "—")}</td>
+                  <td className="num">{r.history_10y.flood ?? "—"}</td>
+                  <td className="num">{r.history_10y.drought ?? "—"}</td>
+                  <td><Link prefetch={false} href={`/plot/${r.lat.toFixed(5)},${r.lon.toFixed(5)}`}>{t("Sổ tay", "Passport")}</Link></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** Khách chưa đăng nhập (ngân hàng, bảo hiểm) thấy NGAY bảng rủi ro danh mục trông ra sao — số THẬT, ghi ngày tính. */
+function SampleResult() {
+  const { t, lang } = useLang();
+  const d = (lang === "en" ? batchSample.en : batchSample.vi) as unknown as { rows: BatchRow[]; summary: BatchSummary };
+  const rows = [...d.rows].sort((a, b) => (RANK[a.risk_level] ?? 9) - (RANK[b.risk_level] ?? 9) || (a.score ?? 999) - (b.score ?? 999));
+  const when = new Date(batchSample.computed_at);
+  const day = `${String(when.getDate()).padStart(2, "0")}/${String(when.getMonth() + 1).padStart(2, "0")}/${when.getFullYear()}`;
+  return (
+    <section className="bat-card bat-sample">
+      <h2>{t(`Kết quả mẫu — ${batchSample.plots} thửa có thật`, `Sample result — ${batchSample.plots} real plots`)}</h2>
+      <p className="doc-note">{t(
+        `Chạy đúng bộ thẩm định này trên ${batchSample.plots} thửa mẫu mà trang Hôm nay canh mỗi ngày, bằng dữ liệu thật, ngày ${day}. Danh mục của bạn ra bảng như dưới đây. Không có diện tích thật nên cột diện tích để trống. Cột "Điểm 7 ngày tới" là thời tiết sắp tới (ngày tính đang mùa khô); cột ngập/hạn 10 năm mới là chỗ các thửa khác nhau.`,
+        `The same appraisal run on the ${batchSample.plots} sample plots the Today page watches daily, with real data, on ${day}. Your portfolio produces a table like this. No real areas, so the area column is empty. "Score, next 7 days" is the coming weather (dry season on that day); the 10-year flood/drought columns are where plots differ.`)}</p>
+      <ResultView s={d.summary} rows={rows} />
+    </section>
   );
 }

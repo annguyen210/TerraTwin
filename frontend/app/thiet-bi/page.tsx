@@ -5,11 +5,12 @@
  * đăng ký ở đây; mọi số đo mang chữ ký kiểm được, kể cả máy chủ cũng không giả được.
  * Thiết bị giả lập (demo) luôn mang nhãn — không bao giờ lẫn với số đo thật.
  */
+import GuestPreview from "@/components/GuestPreview";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Cpu, Download, Radio, ShieldCheck, Trash2 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import {
-  fetchMe, getToken, iotDevices, iotExport, iotReadings, iotRegister, iotRevoke,
+  BASE, fetchMe, getToken, iotDevices, iotExport, iotReadings, iotRegister, iotRevoke,
   type AuthUser, type IotDevice, type IotSeries,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -94,7 +95,25 @@ export default function DevicesPage() {
 
         {err && <p className="bat-err">{err}</p>}
         {!user ? (
-          <p className="doc-note">{t("Đăng nhập (nút trên cùng) để đăng ký và xem thiết bị của bạn.", "Sign in (top button) to register and view your devices.")}</p>
+          // 6/12/2026 (chủ dự án: "sơ sài" — khách chỉ thấy một dòng "Đăng nhập"): nói rõ thiết bị làm gì, làm ra sao, nhận được gì.
+          <GuestPreview
+            why={{ vi: "Cần tài khoản (miễn phí) để đăng ký khoá thiết bị — số đo thuộc thửa của bạn, chỉ bạn quản lý.",
+                   en: "An account (free) is needed to register a device key — readings belong to your plot and only you manage them." }}
+            steps={[
+              { vi: "Thiết bị (vd ESP32 + cảm biến ẩm đất, nhiệt, mưa) tự sinh khoá Ed25519 một lần; khoá bí mật nằm yên trong chip.",
+                en: "The device (e.g. ESP32 + soil-moisture, temperature, rain sensors) generates an Ed25519 key once; the private key stays in the chip." },
+              { vi: "Bạn đăng ký khoá CÔNG KHAI ở trang này. Không ai — kể cả TerraTwin — giữ khoá bí mật.",
+                en: "You register the PUBLIC key on this page. Nobody — TerraTwin included — holds the private key." },
+              { vi: "Mỗi số đo được ký kèm số thứ tự tăng dần: số đo giả, bị sửa hay gửi lại đều bị từ chối. Mất sóng thì lưu đệm, gửi bù tới 30 ngày.",
+                en: "Every reading is signed with an increasing sequence number: forged, edited or replayed readings are rejected. No signal? Buffered and back-filled up to 30 days." },
+            ]}
+            gets={[
+              { vi: "Biểu đồ số đo từng trạm, giờ gửi gần nhất, thu hồi trạm bị mất", en: "Reading charts per station, last-seen time, revoke a lost station" },
+              { vi: "Tệp xuất kèm chữ ký — ngân hàng, bên mua tự kiểm số đo không bị sửa", en: "Exports with signatures — banks and buyers verify readings were not altered" },
+              { vi: "Thiết bị giả lập để thử luôn mang nhãn \"giả lập\", không lẫn với số đo thật", en: "Simulated devices for testing are always labelled \"simulated\", never mixed with real readings" },
+            ]}
+            extra={<a className="bat-btn ghost" href={`${BASE}/api/iot/metrics`} target="_blank" rel="noopener noreferrer">{t("Danh mục chỉ số và ngưỡng", "Metric catalogue and limits")}</a>}
+          />
         ) : (
           <>
             <section className="bat-card">

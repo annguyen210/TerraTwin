@@ -50,3 +50,10 @@ export function probTone(pct: number | null | undefined): string {
   return p >= 50 ? "#C2412E" : p >= 20 ? "#B07A2E" : "#2E9E67";
 }
 
+/** Nền cho nhãn chữ TRẮNG trên màu mức rủi ro (6/12/2026): #2E9E67 chỉ 3,38:1 với chữ trắng, WCAG AA cần 4,5:1.
+ *  Tối nền 25%: an toàn 5,6:1 · cảnh báo 6,0:1 · nguy hiểm 7,9:1. Trả mã hex cụ thể (không color-mix) để axe đo đúng. */
+export function badgeBg(hex: string): string {
+  return /^#[0-9a-f]{6}$/i.test(hex)
+    ? "#" + (hex.slice(1).match(/../g) ?? []).map((h) => Math.round(parseInt(h, 16) * 0.75).toString(16).padStart(2, "0")).join("")
+    : hex;
+}

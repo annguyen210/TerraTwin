@@ -301,3 +301,11 @@ code, kbd, samp, .mono, .pw-coord, .qp-num, .num, td.num, .mc-key b, .coord {
 th.num, .bat-table th.num { font-family: var(--font-sans-stack); }
 /* /kiem — dòng lời dẫn ("-info") không phải phép kiểm: chữ mờ, mũi tên thay dấu ✓/✗/? */
 .eu-checks li.info { color: var(--dim); }
+
+/* 6/12/2026 — /pricing: mỗi nhóm khách dùng được gì (lưới thẻ, theo A/B) */
+.pr-aud { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.pr-aud-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md, 10px); padding: 14px 16px; }
+.pr-aud-card h3 { font-size: var(--fs-md); margin: 0 0 8px; }
+.pr-aud-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-sm); }
+.pr-aud-card a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.pr-aud-card a:hover { text-decoration-color: currentColor; }

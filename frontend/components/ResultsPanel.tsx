@@ -3,7 +3,7 @@ import { Ban, FlaskConical, Hourglass, Satellite } from "lucide-react";
 
 import type { Assessment } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { levelOf } from "@/lib/riskScale";
+import { levelOf, badgeBg } from "@/lib/riskScale";
 
 const RISK: Record<string, { label: string; en: string; color: string }> = {
   safe: { label: "AN TOÀN", en: "SAFE", color: "#2E9E67" },
@@ -116,7 +116,7 @@ export default function ResultsPanel({ a, threat = true }: { a: Assessment; thre
   return (
     <div className="panel">
       <div className="badgerow">
-        <span className="riskbadge" style={{ background: r.color }}>
+        <span className="riskbadge" style={{ background: badgeBg(r.color) }}>
           {t(r.label, r.en)}
         </span>
         {a.is_real ? (
