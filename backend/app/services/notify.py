@@ -420,7 +420,7 @@ def channel_status() -> dict:
         "email": smtp_configured(),
         "webhook": True,          # không cần cấu hình phía máy chủ
         "ntfy": True,             # dịch vụ công khai miễn phí, không cần cấu hình
-        "sms": _sms_configured(),  # 6/12/2026: cổng eSMS.vn (services/sms.py)
+        "sms": _sms_configured(),  # 6/12/2026: eSMS.vn hoặc điện thoại Android làm trạm (services/sms.py)
     }
 
 

@@ -492,7 +492,7 @@ def create_channel(body: ChannelIn, user: User = Depends(auth.current_user),
         # báo tới số của người khác, và tin SMS tốn tiền thật.
         from app.services import sms
         if not sms.configured():
-            raise HTTPException(503, "Máy chủ chưa cấu hình cổng SMS (eSMS.vn) — tạm thời chưa nhận cảnh báo qua SMS được.")
+            raise HTTPException(503, "Máy chủ chưa cấu hình cổng SMS (eSMS.vn hoặc điện thoại Android làm trạm) — tạm thời chưa nhận cảnh báo qua SMS được.")
         num = notify.normalize_phone(target)
         if not num:
             raise HTTPException(422, "Số điện thoại không hợp lệ. Nhập số di động Việt Nam, ví dụ 0912345678.")
@@ -541,7 +541,7 @@ def _send_sms_code(c: NotifyChannel) -> str | None:
     from app.services import cache_store, sms
     code = f"{_secrets.randbelow(1_000_000):06d}"
     cache_store.put(_sms_code_key(c.id), {"h": _sms_code_hash(c.id, code), "tries": 0}, ttl_seconds=600)
-    return sms.send(c.target, sms.compose_code(code), request_id=f"tt-otp-{c.id}-{_secrets.token_hex(4)}")
+    return sms.send(c.target, sms.compose_code(code), request_id=f"tt-otp-{c.id}-{_secrets.token_hex(4)}", ttl_s=sms.CODE_TTL_S)
 
 
 class SmsVerifyIn(BaseModel):
