@@ -18,7 +18,11 @@ WEB = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "https://terratwin-web.v
 AXE = open(sys.argv[2] if len(sys.argv) > 2 else "node_modules/axe-core/axe.min.js", encoding="utf-8").read()
 PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/tai-khoan",
          "/dung-thu", "/status"]
-SLEEP_PAGES = ["/", "/so-sanh", "/eudr", "/hom-nay", "/kiem"]   # trang đầu tiên khách mở, quét lúc máy chủ ngủ
+SLEEP_PAGES = ["/", "/so-sanh", "/eudr", "/hom-nay", "/kiem"]
+# Trang hồ sơ /h/<mã> chưa từng được quét (cần mã hồ sơ có thật) — 6/12/2026 lần quét tay đầu tiên bắt 2 lỗi tương phản ở
+# giao diện tối. Đặt TT_AXE_DOSSIER=<mã> (vd hồ sơ do E2E cục bộ vừa phát hành) để thêm trang này vào lượt quét.
+if os.environ.get("TT_AXE_DOSSIER"):
+    PAGES.append("/h/" + os.environ["TT_AXE_DOSSIER"].strip())   # trang đầu tiên khách mở, quét lúc máy chủ ngủ
 RUN = """async () => {
   const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
                                       resultTypes: ['violations'] });

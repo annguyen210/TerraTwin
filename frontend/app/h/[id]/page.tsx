@@ -271,6 +271,17 @@ export default function DossierPage() {
                           "W3C's digital credential standard (eddsa-jcs-2022, did:key signer) — digital identity wallets and bank / EU importer systems can verify it without TerraTwin's own format.")}</small>
               </p>
             )}
+            {/* 6/12/2026: bản xem ISO 19152 LADM (backend services/ladm.py) — hệ thống địa chính / quốc tế đọc được phần đo đạc +
+                phần tự khai theo mô hình chuẩn của ngành quản lý đất đai. Chứng thư lô hàng không phải thửa đất → không có. */}
+            {v?.valid && !isLot && (
+              <p className="dos-vc">
+                <a className="doc-link-btn" href={`${BASE}/api/dossier/${id}/ladm`} download={`terratwin-${id}.ladm.json`}>
+                  {t("Tải dạng ISO 19152 (LADM)", "Download as ISO 19152 (LADM)")}
+                </a>
+                <small>{t("Mô hình quốc tế của ngành quản lý đất đai: đơn vị không gian, diện tích, nguồn đo, quyền tự khai (luôn \"chưa xác minh\") — để hệ thống địa chính và tổ chức quốc tế đọc được. Dựng từ chính nội dung đã ký.",
+                          "The land administration sector's international model: spatial unit, area, measurement sources, declared rights (always \"unverified\") — readable by cadastral and international systems. Built from the signed content itself.")}</small>
+              </p>
+            )}
             {/* 3/12/2026: thẻ "Tin rao đã kiểm" — ảnh + chữ + QR để người bán đăng kèm tin rao (components/ListingCard.tsx). */}
             {!isEudr && !isLot && v?.valid && <ListingCard d={d} />}
 

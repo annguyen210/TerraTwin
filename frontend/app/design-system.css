@@ -360,3 +360,8 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
 .dev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .dev-grid p, .dev-grid li { font-size: var(--fs-sm); line-height: 1.55; }
 .dev-grid ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* 6/12/2026 — tờ giấy hồ sơ (.dos-paper, luôn nền sáng) trong GIAO DIỆN TỐI: axe bắt 2 lỗi tương phản lần đầu quét /h.
+   (1) nút chính lấy --accent của giao diện tối (#3aa3a0) mà chữ đã là --on-accent trắng của giấy → 3,03:1; (2) dòng
+   "✓ Bản gốc" --ok #1f7a4c trên nền pha --card → 4,26:1. Giấy khai báo lại cả hai: 1f6b47 trắng ~6,4:1 · 17663f ~5,6:1. */
+.dos-paper { --accent: #1f6b47; --ok: #17663f; }

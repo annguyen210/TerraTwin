@@ -261,3 +261,16 @@ def test_kiem_tep_proof_sai_kieu_va_narrative_dung_van_khop(env):
     if full.get("narrative"):                                     # lời diễn giải dựng lại đúng thì vẫn KHỚP
         j = c.post("/api/dossier/verify", json=doc | {"proof": d["proof"], "narrative": full["narrative"]}).json()
         assert j["valid"] is True, j["problems"]
+
+
+def test_xuat_ladm_ho_so_dat_diem_va_khong_dem_luot(env):
+    """Hồ sơ đất (điểm + diện tích khai): LA_SpatialUnit Point, diện tích nonOfficialArea, không có quyền; tải LADM không đếm lượt kiểm."""
+    c, _ = env
+    d = _issue(c)
+    x = c.get(f"/api/dossier/{d['id']}/ladm", headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/131"}).json()
+    su = x["LA_SpatialUnit"][0]
+    assert su["geometry"] == {"type": "Point", "coordinates": [107.59, 16.46]}
+    assert su["area"] == [{"areaSize": 5000.0, "type": "nonOfficialArea", "unit": "m2", "note": su["area"][0]["note"]}]
+    assert x["LA_RRR"] == [] and x["LA_Party"] == []
+    assert any(s["type"] == "terratwinSignedDossier" and s["text"]["signature_ed25519"] == d["proof"]["signature"] for s in x["LA_Source"])
+    assert c.get(f"/api/dossier/{d['id']}", params={"self": "1"}).json()["checks"]["others"] == 0

@@ -507,3 +507,31 @@ def test_rate_limit_0_van_tat_ca_thung_nhe(monkeypatch):
     c = TestClient(main.app)
     assert [c.get("/api/modules").status_code for _ in range(3)] == [200, 200, 200]
     main._HITS_LIGHT.clear()
+
+
+def test_xuat_ladm_iso19152_tu_ho_so_da_ky(env):
+    """6/12/2026: bản xem ISO 19152 LADM — dựng TỪ nội dung đã ký; quyền chỉ khi tự khai, luôn chưa xác minh; tên chủ chỉ là cam kết."""
+    c = env
+    d = _issue(c, "V9", 12.79, land_document={"fields": {"so_thua": "123", "to_ban_do": "45", "dien_tich_m2": 10000,
+                                                         "ma_muc_dich": "CLN", "thoi_han": "2064", "ten_chu": "Lê Văn Ba"},
+                                              "source": "manual"})
+    r = c.get(f"/api/dossier/{d['id']}/ladm")
+    assert r.status_code == 200 and "ladm.json" in r.headers["content-disposition"]
+    x = r.json()
+    assert x["schema"] == "terratwin.ladm/1" and "ISO 19152" in x["standard"]
+    assert x["derived_from"]["entry_hash"] == d["proof"]["entry_hash"] and x["derived_from"]["verify_url"].endswith("/h/" + d["id"])
+    su = x["LA_SpatialUnit"][0]
+    assert su["geometry"]["type"] == "Polygon" and su["crs"] == "EPSG:4326"
+    kinds = {a["type"] for a in su["area"]}
+    assert kinds == {"calculatedArea", "nonOfficialArea"}                       # ranh đo + giấy tờ tự khai
+    rrr = x["LA_RRR"][0]
+    assert rrr["type"] == "CLN" and rrr["status"] == "declared_unverified" and rrr["timeSpec"] == "2064"
+    assert all(p["name"] is None and len(p["nameCommitment"]) > 10 for p in x["LA_Party"])
+    assert "Lê Văn Ba" not in r.text                                             # tên thật không bao giờ lọt ra
+    assert any(s["type"] == "landCertificate" and s["availabilityStatus"] == "declared" for s in x["LA_Source"])
+    assert x["LA_BAUnit"][0]["rrr"] == [rrr["rID"]] and x["LA_BAUnit"][0]["spatialUnits"] == [su["suID"]]
+    # không giấy tờ → không có quyền nào (TerraTwin không có dữ liệu sở hữu pháp lý)
+    d2 = _issue(c, "V10", 12.80)
+    y = c.get(f"/api/dossier/{d2['id']}/ladm").json()
+    assert y["LA_RRR"] == [] and y["LA_BAUnit"][0]["rrr"] == []
+    assert c.get("/api/dossier/khongcoma123/ladm").status_code == 404

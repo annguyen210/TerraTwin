@@ -25,6 +25,7 @@ const GROUPS: { vi: string; en: string; items: Ep[] }[] = [
   { vi: "Hồ sơ ký số & kiểm chứng", en: "Signed dossiers & verification", items: [
     { m: "GET", p: "/api/dossier/{id}", key: false, vi: "Hồ sơ đất số + bốn phép kiểm của máy chủ", en: "Land dossier + the server's four checks" },
     { m: "GET", p: "/api/dossier/{id}/vc", key: false, vi: "Hồ sơ dạng W3C Verifiable Credential 2.0 (eddsa-jcs-2022)", en: "Dossier as a W3C Verifiable Credential 2.0 (eddsa-jcs-2022)" },
+    { m: "GET", p: "/api/dossier/{id}/ladm", key: false, vi: "Hồ sơ dạng ISO 19152 LADM (mô hình quốc tế của ngành quản lý đất đai)", en: "Dossier as ISO 19152 LADM (the land administration sector's international model)" },
     { m: "POST", p: "/api/dossier/verify", key: false, vi: "Kiểm một tệp hồ sơ ai đó gửi cho bạn", en: "Verify a dossier file someone sent you" },
     { m: "GET", p: "/api/dossiers/keys", key: false, vi: "Khoá công khai Ed25519 để tự kiểm chữ ký", en: "Ed25519 public keys to verify signatures yourself" },
     { m: "GET", p: "/api/log/sth", key: false, vi: "Đầu cây Merkle đã ký của sổ minh bạch (RFC 6962)", en: "Signed Merkle tree head of the transparency log (RFC 6962)" },

@@ -225,6 +225,27 @@ def dossier_vc(dossier_id: str, lang: str = "vi", db: Session = Depends(get_sess
                     headers={"Content-Disposition": f'attachment; filename="terratwin-{row.id}.vc.json"'})
 
 
+@router.get("/api/dossier/{dossier_id}/ladm")
+def dossier_ladm(dossier_id: str, lang: str = "vi", db: Session = Depends(get_session)) -> Response:
+    """Hồ sơ dạng ISO 19152 LADM (6/12/2026) — services/ladm.py: bản xem theo lớp lõi LADM dựng TỪ nội dung đã ký, truy
+    về chữ ký gốc. Chỉ xuất khi hồ sơ qua đủ bốn phép kiểm. Không đếm lượt kiểm (tải tệp, không phải mở để kiểm)."""
+    from app.services import ladm
+    reqlang.set_lang(lang)
+    row = db.get(Dossier, dossier_id)
+    if row is None:
+        raise HTTPException(404, reqlang.tr("Không có hồ sơ nào mang mã này.", "No dossier with this ID."))
+    if not dossier.verify_row(db, row).get("valid"):
+        raise HTTPException(409, reqlang.tr("Hồ sơ không qua kiểm chứng — không xuất dạng LADM.",
+                                            "The dossier failed verification — no LADM export."))
+    doc = dossier.document(row, db)
+    if (doc["facts"] or {}).get("kind") == "lot_certificate":
+        raise HTTPException(422, reqlang.tr("Chứng thư lô hàng không phải một thửa đất — không có đơn vị không gian để xuất LADM.",
+                                            "A lot certificate is not a land parcel — there is no spatial unit to export as LADM."))
+    out = ladm.from_document(doc, f"{onetap.base_url()}/h/{row.id}")
+    return Response(content=json.dumps(out, ensure_ascii=False, indent=1), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="terratwin-{row.id}.ladm.json"'})
+
+
 @router.get("/api/dossier/{dossier_id}/disclosure")
 def dossier_disclosure(dossier_id: str, user: User = Depends(auth.current_user),
                        db: Session = Depends(get_session)) -> dict:
