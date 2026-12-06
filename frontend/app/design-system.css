@@ -387,3 +387,12 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
 .rp2-signs ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-sm); line-height: 1.5; }
 .rp2-em { margin-top: 10px; font-size: var(--fs-sm); }
 .rp2-em a { font-weight: 700; margin-right: 12px; }
+
+/* 6/12/2026 — Khu làm việc (lần đầu quét axe khi đăng nhập + mở thửa): 5 lỗi tương phản / nhãn có từ trước */
+.ws-flow { opacity: 1; color: var(--dim); }                        /* trước: opacity .6 → 2,6–3,3:1 */
+.ws-tabs button.on .ws-flow, button.on > .ws-flow { color: inherit; }
+.ws-recipes button.on span { color: inherit !important; }          /* chấm trạng thái trên nút đang chọn: 1,24:1 */
+:root { --clay: #e3916a; }                                          /* chữ gợi ý màu đất nung ở giao diện tối: 3:1 → ~6:1 */
+:root[data-theme="light"] { --clay: #a0522c; }
+:root:not([data-theme="light"]) .ws-row button { color: #52c4c0; }  /* nút "Thêm" ở giao diện tối: 4,49:1 → >5:1 */
+.ws-note { opacity: 1; }                                            /* trước: opacity .85 trên --dim → thiếu tương phản ở giao diện sáng */

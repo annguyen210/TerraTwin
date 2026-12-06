@@ -18,7 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   buildTwin, createChannel, createKey, deleteChannel, deleteDataset, getPlans,
   deleteTwin, listChannels, listDatasets, listKeys, listTwins, revokeKey,
-  scoreDataset, testChannel, uploadDataset, getChannelStatus,
+  scoreDataset, testChannel, uploadDataset, getChannelStatus, verifySmsChannel, resendSmsCode,
   exportMyData, deleteMyAccount, getAccountAudit, setToken, updateConsent, updateCoop,
   type ApiKeyRow, type AuditEntry, type AuthUser, type ChannelRow, type ChannelStatus, type DatasetRow,
   type TwinSummary,
@@ -244,7 +244,8 @@ function DataPanel({ user }: { user: AuthUser | null }) {
 function ChannelsPanel({ user }: { user: AuthUser | null }) {
   const { t, lang } = useLang();
   const [rows, setRows] = useState<ChannelRow[]>([]);
-  const [kind, setKind] = useState<"webhook" | "email" | "ntfy">("email");
+  const [kind, setKind] = useState<"webhook" | "email" | "ntfy" | "sms">("email");
+  const [codes, setCodes] = useState<Record<number, string>>({});   // 6/12/2026: mã xác nhận SMS đang gõ theo kênh
   // ntfy: chủ đề công khai → tên ngẫu nhiên khó đoán (máy chủ bắt 16–64 ký tự).
   const randomTopic = () => "tt-" + Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, "0")).join("");
   const [target, setTarget] = useState("");
@@ -280,6 +281,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
       <div className="ws-recipes">
         {[
           ["ntfy", "ntfy — điện thoại, miễn phí", "ntfy — phone, free", "ntfy"],
+          ["sms", "SMS — sóng yếu vẫn nhận", "SMS — works on weak signal", "sms"],
           ["email", "Email", "Email", "email"],
           ["zalo", "Zalo OA", "Zalo OA", "webhook"],
           ["telegram", "Telegram", "Telegram", "webhook"],
@@ -292,7 +294,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
               key={id}
               className={recipe === id || (id === "email" && kind === "email" && !recipe) ? "on" : ""}
               onClick={() => {
-                setRecipe(id === "email" ? null : id); setKind(k as "webhook" | "email" | "ntfy");
+                setRecipe(id === "email" ? null : id); setKind(k as "webhook" | "email" | "ntfy" | "sms");
                 if (id === "ntfy") setTarget((cur) => (/^[A-Za-z0-9_-]{16,64}$/.test(cur) ? cur : randomTopic()));
               }}
             >
@@ -319,6 +321,19 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
           {status.note?.[recipe] ? ` ${status.note[recipe]}` : ""}
         </p>
       )}
+      {recipe === "sms" && (
+        <div className="ws-recipe">
+          <b>{t("Nhận cảnh báo bằng tin nhắn SMS — cho vùng sóng yếu, máy không có 3G/4G:", "Get alerts by SMS — for weak-signal areas, phones without 3G/4G:")}</b>
+          <ol>
+            <li>{t("Chọn SMS, nhập số di động của bạn, bấm Thêm.", "Choose SMS, enter your mobile number, press Add.")}</li>
+            <li>{t("Nhập mã 6 số vừa nhận qua tin nhắn để bật kênh — số chưa xác nhận thì không nhận cảnh báo.", "Enter the 6-digit code you just received to turn the channel on — unconfirmed numbers get no alerts.")}</li>
+          </ol>
+          <p className="ws-mini">{t("Tin không dấu, gọn trong một tin; tối đa vài tin mỗi ngày để giữ chi phí. Cảnh báo kèm lời nhắc tránh chân dốc, ven suối và số khẩn cấp 112. Nên tải thêm Gói dùng khi mất sóng (/san-sang) để biết trước chỗ đất cao.",
+                                     "Plain text without accents, one message each; a few per day at most to keep costs down. Alerts remind you to avoid slope bottoms and stream banks, with emergency number 112. Also save the No-signal pack (/san-sang) to know higher ground in advance.")}</p>
+          {status?.ready && !status.ready.sms && <p className="ws-mini ws-bad">{t("Máy chủ chưa cấu hình cổng SMS — tạm chưa thêm được kênh này.", "The server has no SMS gateway configured yet — this channel cannot be added for now.")}</p>}
+        </div>
+      )}
+
       {recipe === "ntfy" && (
         <div className="ws-recipe">
           <b>{t("Nhận cảnh báo trên điện thoại qua ntfy (miễn phí, không cần tài khoản):", "Get alerts on your phone via ntfy (free, no account):")}</b>
@@ -375,17 +390,19 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {msg && <p className="ws-ok">✓ {msg}</p>}
 
       <div className="ws-row">
-        <select value={kind} onChange={(e) => { const k = e.target.value as "webhook" | "email" | "ntfy"; setKind(k); if (k === "ntfy" && !target) setTarget(randomTopic()); }}>
+        <select aria-label={t("Loại kênh", "Channel type")} value={kind} onChange={(e) => { const k = e.target.value as "webhook" | "email" | "ntfy" | "sms"; setKind(k); if (k === "ntfy" && !target) setTarget(randomTopic()); }}>
           <option value="email">Email</option>
           <option value="ntfy">ntfy</option>
+          <option value="sms">SMS</option>
           <option value="webhook">Webhook</option>
         </select>
         <input
-          placeholder={kind === "email" ? "dia-chi@email.com" : kind === "ntfy" ? "tt-…" : "https://…"}
+          placeholder={kind === "email" ? "dia-chi@email.com" : kind === "ntfy" ? "tt-…" : kind === "sms" ? "0912345678" : "https://…"}
+          inputMode={kind === "sms" ? "tel" : undefined}
           value={target}
           onChange={(e) => setTarget(e.target.value)}
         />
-        <select value={level} onChange={(e) => setLevel(e.target.value as any)}>
+        <select aria-label={t("Gửi từ mức nào", "Send from which level")} value={level} onChange={(e) => setLevel(e.target.value as any)}>
           <option value="warning">{t("Từ mức cảnh báo", "From warning level up")}</option>
           <option value="danger">{t("Chỉ mức nguy hiểm", "Danger level only")}</option>
         </select>
@@ -394,6 +411,7 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
             setErr(null);
             try {
               await createChannel(kind, target.trim(), level);
+              if (kind === "sms") setMsg(t("Đã gửi mã xác nhận qua SMS — nhập mã ở dòng kênh bên dưới.", "A confirmation code was sent by SMS — enter it on the channel row below."));
               setTarget("");
               await load();
             } catch (e: any) { setErr(e.message); }
@@ -413,6 +431,22 @@ function ChannelsPanel({ user }: { user: AuthUser | null }) {
               {t("Gửi lần cuối", "Last sent")} {when(c.last_sent_at, lang)}
               {c.last_error && <span className="ws-bad"> · {t("lỗi", "error")}: {c.last_error}</span>}
             </p>
+            {c.kind === "sms" && !c.enabled && (
+              <div className="ws-row ws-verify">
+                <label className="sr-only" htmlFor={`sms-code-${c.id}`}>{t("Mã xác nhận SMS", "SMS confirmation code")}</label>
+                <input id={`sms-code-${c.id}`} inputMode="numeric" maxLength={6} placeholder={t("Mã 6 số", "6-digit code")}
+                       value={codes[c.id] ?? ""} onChange={(e) => setCodes({ ...codes, [c.id]: e.target.value.replace(/\D/g, "") })} />
+                <button onClick={async () => {
+                  setErr(null); setMsg(null);
+                  try { await verifySmsChannel(c.id, codes[c.id] ?? ""); setMsg(t("Đã bật kênh SMS.", "SMS channel is on.")); await load(); }
+                  catch (e: any) { setErr(e.message); }
+                }}>{t("Xác nhận", "Confirm")}</button>
+                <button onClick={async () => {
+                  setErr(null); setMsg(null);
+                  try { await resendSmsCode(c.id); setMsg(t("Đã gửi lại mã.", "Code resent.")); } catch (e: any) { setErr(e.message); }
+                }}>{t("Gửi lại mã", "Resend code")}</button>
+              </div>
+            )}
           </div>
           <div className="ws-btns">
             <button

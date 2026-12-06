@@ -434,7 +434,7 @@ def delete_twin(twin_id: int, user: User = Depends(auth.current_user),
 # ---------- U01 Kênh gửi cảnh báo ----------
 
 class ChannelIn(BaseModel):
-    kind: str = Field(pattern="^(webhook|email|zalo|telegram|ntfy)$")
+    kind: str = Field(pattern="^(webhook|email|zalo|telegram|ntfy|sms)$")
     target: str = Field(min_length=3, max_length=500)
     min_level: str = Field(default="warning", pattern="^(warning|danger)$")
 
@@ -487,6 +487,27 @@ def create_channel(body: ChannelIn, user: User = Depends(auth.current_user),
         _u, err = notify.ntfy_url(target)
         if err:
             raise HTTPException(422, err)
+    elif body.kind == "sms":
+        # 6/12/2026 — SMS cho vùng sóng yếu (services/sms.py). Phải XÁC MINH số trước khi bật: không ai gửi được cảnh
+        # báo tới số của người khác, và tin SMS tốn tiền thật.
+        from app.services import sms
+        if not sms.configured():
+            raise HTTPException(503, "Máy chủ chưa cấu hình cổng SMS (eSMS.vn) — tạm thời chưa nhận cảnh báo qua SMS được.")
+        num = notify.normalize_phone(target)
+        if not num:
+            raise HTTPException(422, "Số điện thoại không hợp lệ. Nhập số di động Việt Nam, ví dụ 0912345678.")
+        if not sms.take_quota(f"otp-user-{user.id}", 3):
+            raise HTTPException(429, "Đã gửi 3 mã xác nhận hôm nay — thử lại ngày mai.")
+        c = NotifyChannel(user_id=user.id, kind="sms", target=num, min_level=body.min_level, enabled=0)
+        db.add(c)
+        db.commit()
+        db.refresh(c)
+        err = _send_sms_code(c)
+        if err:
+            db.delete(c)
+            db.commit()
+            raise HTTPException(502, f"Không gửi được mã xác nhận: {err}")
+        return _ch_out(c)
     elif body.kind == "telegram":
         if not target.lstrip("-").isdigit():
             raise HTTPException(
@@ -501,6 +522,69 @@ def create_channel(body: ChannelIn, user: User = Depends(auth.current_user),
     db.commit()
     db.refresh(c)
     return _ch_out(c)
+
+
+def _sms_code_key(channel_id: int) -> str:
+    from app.services import cache_store
+    return cache_store.make_key("sms-otp", channel_id)
+
+
+def _sms_code_hash(channel_id: int, code: str) -> str:
+    import hashlib
+    import os as _os
+    return hashlib.sha256(f"{_os.environ.get('TERRATWIN_SECRET', 'dev')}|{channel_id}|{code}".encode()).hexdigest()
+
+
+def _send_sms_code(c: NotifyChannel) -> str | None:
+    """Mã 6 số, chỉ lưu MÃ BĂM 10 phút (bộ nhớ đệm bền), tối đa 5 lần nhập."""
+    import secrets as _secrets
+    from app.services import cache_store, sms
+    code = f"{_secrets.randbelow(1_000_000):06d}"
+    cache_store.put(_sms_code_key(c.id), {"h": _sms_code_hash(c.id, code), "tries": 0}, ttl_seconds=600)
+    return sms.send(c.target, sms.compose_code(code), request_id=f"tt-otp-{c.id}-{_secrets.token_hex(4)}")
+
+
+class SmsVerifyIn(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+@router.post("/api/channels/{channel_id}/verify", response_model=ChannelOut)
+def verify_sms_channel(channel_id: int, body: SmsVerifyIn, user: User = Depends(auth.current_user),
+                       db: Session = Depends(get_session)) -> ChannelOut:
+    """Nhập mã xác nhận đã nhận qua SMS → bật kênh SMS."""
+    from app.services import cache_store
+    c = db.get(NotifyChannel, channel_id)
+    if c is None or c.user_id != user.id or c.kind != "sms":
+        raise HTTPException(404, "Không tìm thấy kênh.")
+    if c.enabled:
+        return _ch_out(c)
+    rec = cache_store.get(_sms_code_key(c.id))
+    if not rec:
+        raise HTTPException(410, "Mã đã hết hạn — bấm gửi lại mã.")
+    if rec.get("tries", 0) >= 5:
+        raise HTTPException(429, "Nhập sai quá 5 lần — bấm gửi lại mã.")
+    import hmac
+    if not hmac.compare_digest(rec["h"], _sms_code_hash(c.id, body.code)):
+        cache_store.put(_sms_code_key(c.id), {**rec, "tries": rec.get("tries", 0) + 1}, ttl_seconds=600)
+        raise HTTPException(422, "Mã không đúng.")
+    c.enabled = 1
+    db.commit()
+    cache_store.put(_sms_code_key(c.id), {"h": "", "tries": 99}, ttl_seconds=1)
+    return _ch_out(c)
+
+
+@router.post("/api/channels/{channel_id}/resend")
+def resend_sms_code(channel_id: int, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    from app.services import sms
+    c = db.get(NotifyChannel, channel_id)
+    if c is None or c.user_id != user.id or c.kind != "sms" or c.enabled:
+        raise HTTPException(404, "Không tìm thấy kênh chờ xác nhận.")
+    if not sms.take_quota(f"otp-user-{user.id}", 3):
+        raise HTTPException(429, "Đã gửi 3 mã xác nhận hôm nay — thử lại ngày mai.")
+    err = _send_sms_code(c)
+    if err:
+        raise HTTPException(502, f"Không gửi được mã xác nhận: {err}")
+    return {"ok": True}
 
 
 @router.delete("/api/channels/{channel_id}", status_code=204,

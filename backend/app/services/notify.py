@@ -420,7 +420,13 @@ def channel_status() -> dict:
         "email": smtp_configured(),
         "webhook": True,          # không cần cấu hình phía máy chủ
         "ntfy": True,             # dịch vụ công khai miễn phí, không cần cấu hình
+        "sms": _sms_configured(),  # 6/12/2026: cổng eSMS.vn (services/sms.py)
     }
+
+
+def _sms_configured() -> bool:
+    from app.services import sms
+    return sms.configured()
 
 
 # ---------- Gửi một loạt cảnh báo ----------
@@ -508,6 +514,9 @@ def dispatch(channels: list, alerts: list[dict]) -> dict:
             err = send_zalo(ch.target, _format_text(picked))
         elif ch.kind == "telegram":
             err = send_telegram(ch.target, _format_text(picked))
+        elif ch.kind == "sms":                 # 6/12/2026: sóng yếu vẫn nhận (services/sms.py) — có trần tin/ngày
+            from app.services import sms
+            err = sms.send_alerts(ch.id, ch.target, picked)
         elif ch.kind == "ntfy":
             top = max(picked, key=lambda a: 1 if a["risk_level"] == "danger" else 0)
             err = send_ntfy(ch.target, f"TerraTwin: {len(picked)} cảnh báo — {top['headline'][:80]}",
