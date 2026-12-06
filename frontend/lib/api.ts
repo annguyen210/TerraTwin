@@ -3276,3 +3276,18 @@ export function listBatchWatches() {
 export function unwatchBatch(id: number) {
   return authed<{ ok: boolean }>(`/api/batch-watches/${id}`, { method: "DELETE" }, "Không bỏ theo dõi được");
 }
+
+// ---- GÓI SẴN SÀNG THIÊN TAI dùng khi mất sóng (6/12/2026) — backend services/ready_pack.py ----
+export type ReadyPack = {
+  available: boolean; message?: string; lat: number; lon: number; generated_at: string; forecast_valid_until: string;
+  hazards: { id: string; name: string; risk_level: string; headline: string; recommendation: string; measured: boolean }[];
+  high_ground: { found: boolean; text: string; caveat: string; target?: { lat: number; lon: number }; dist_m?: number; rise_m: number; radius_m: number } | null;
+  terrain: { elevation_m: number | null; slope_deg: number | null; lower_than_pct: number | null; meaning: string | null } | null;
+  history_10y: Record<string, number | null> | null;
+  signs: { landslide: string[]; flash_flood: string[]; do: string[] };
+  emergency: { number: string; label: string }[];
+  note: string;
+};
+export function getReadyPack(lat: number, lon: number) {
+  return getJson<ReadyPack>(`/api/ready-pack?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được gói", 120_000);
+}

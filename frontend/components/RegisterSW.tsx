@@ -16,6 +16,10 @@ export default function RegisterSW() {
         /* PWA là tiện ích thêm — hỏng thì app vẫn chạy bình thường */
       });
     };
+    // 6/12/2026: React có thể chạy hiệu ứng này SAU khi sự kiện "load" đã qua (trang nhẹ, mạng nhanh) → chỉ chờ "load" thì
+    // service worker KHÔNG BAO GIỜ được đăng ký: không trang offline, không Gói sẵn sàng thiên tai khi mất sóng. Đã tải xong
+    // thì đăng ký ngay.
+    if (document.readyState === "complete") { onLoad(); return; }
     window.addEventListener("load", onLoad);
     return () => window.removeEventListener("load", onLoad);
   }, []);

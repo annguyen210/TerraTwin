@@ -376,3 +376,14 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
 /* 6/12/2026 — nhãn xanh .eu-badge.eu-low ở giao diện SÁNG: chữ --ok trên nền pha 14% chính màu đó thiếu tương phản (axe,
    nhãn "Đang theo dõi hằng tuần" ở /batch; cùng lớp với "Đã có chứng thư" ở /lo) → chữ xanh đậm. */
 :root[data-theme="light"] .eu-badge.eu-low { color: #17663f; }
+
+/* 6/12/2026 — /san-sang: gói sẵn sàng thiên tai dùng khi mất sóng */
+.rp2-honest { border-left: 3px solid var(--warn, #9a6410); }
+.rp2-card h2 { font-size: var(--fs-md); margin: 0; }
+.rp2-hg { font-weight: 700; font-size: var(--fs-md); margin: 8px 0 4px; }
+.rp2-haz { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-sm); }
+.rp2-signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.rp2-signs h3 { font-size: var(--fs-sm); margin: 0 0 4px; }
+.rp2-signs ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-sm); line-height: 1.5; }
+.rp2-em { margin-top: 10px; font-size: var(--fs-sm); }
+.rp2-em a { font-weight: 700; margin-right: 12px; }

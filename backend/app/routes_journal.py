@@ -104,6 +104,20 @@ def plot_report(request: Request, lat: float, lon: float, lang: str = "vi",
     return pr.build(lat, lon, f"{onetap.base_url()}/bao-cao?lat={lat:.6f}&lon={lon:.6f}")
 
 
+@router.get("/api/ready-pack")
+def ready_pack(request: Request, lat: float, lon: float, lang: str = "vi",
+               user: User | None = Depends(auth.optional_user)) -> dict:
+    """GÓI SẴN SÀNG THIÊN TAI (6/12/2026) — vài KB để điện thoại cất sẵn lúc còn sóng, xem được khi mất mạng: chỗ đất cao
+    gần nhất, nguy cơ 7 ngày tới (kèm giờ đọc + hạn), địa hình, 10 năm sạt lở/lũ, dấu hiệu nhận biết, số khẩn cấp."""
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(422, "lat/lon")
+    reqlang.set_lang(lang)
+    from app.routes_eudr import enforce_quota
+    from app.services import ready_pack as rp
+    enforce_quota("screen", request, user)
+    return rp.build(lat, lon)
+
+
 @router.get("/api/landcover/change")
 def landcover_change(lat: float, lon: float, request: Request, lang: str = "vi",
                      user: User | None = Depends(auth.optional_user)) -> dict:

@@ -137,6 +137,16 @@ with sync_playwright() as p:
         return f"{n} thửa · nút in có"
     report_sample()
 
+    @step("Gói sẵn sàng thiên tai (/san-sang): có ô vị trí, nút tải gói, nói rõ giới hạn khi mất sóng")
+    def ready_pack_page():
+        # 6/12/2026: gói dùng khi mất sóng (app/san-sang, public/offline.html). Chỉ mở trang — không tải gói (chỉ đọc).
+        page.goto(WEB + "/san-sang?lat=22.36&lon=103.59", wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_role("button", name="Tải gói về máy").wait_for(timeout=60_000)
+        assert page.get_by_text("KHÔNG phần mềm nào nhận được cảnh báo MỚI").count() == 1
+        assert page.get_by_label("Vĩ độ").input_value() == "22.36"
+        return "form + lời nói thật về giới hạn"
+    ready_pack_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

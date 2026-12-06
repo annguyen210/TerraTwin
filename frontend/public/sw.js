@@ -5,7 +5,7 @@
    Chỉ cache vỏ ứng dụng (tài nguyên tĩnh) để mở nhanh và hiện được trang
    offline tử tế.
 */
-const CACHE = "terratwin-shell-v2";   // v2 (2/11/2026): bỏ bản v1 đã lưu manifest + dữ liệu trang cũ
+const CACHE = "terratwin-shell-v3";   // v3 (6/12/2026): trang offline hiện Gói sẵn sàng thiên tai; v2 (2/11/2026): bỏ manifest cũ
 const OFFLINE_URL = "/offline.html";
 // P3 — đệm TILE bản đồ (cross-origin, ArcGIS World Imagery). Người dùng mở lại
 // quanh thửa đã lưu thì bản đồ hiện ngay, không tải lại từng ô — quan trọng với

@@ -34,6 +34,7 @@ const ITEMS: Item[] = [
   { href: "/batch", vi: "Thẩm định hàng loạt", en: "Batch appraisal" },
   { href: "/bao-cao?mau=1", vi: "Báo cáo thẩm định (bản in PDF) — mẫu", en: "Appraisal report (printable PDF) — sample" },
   { href: "/nha-phat-trien", vi: "API cho nhà phát triển (khoá, ví dụ, MCP)", en: "API for developers (keys, examples, MCP)" },
+  { href: "/san-sang", vi: "Gói sẵn sàng thiên tai — dùng khi mất sóng", en: "Disaster-ready pack — works without signal" },
   { href: "/pricing", vi: "Bảng giá", en: "Pricing" },
   { href: "/help", vi: "Trợ giúp", en: "Help" },
   { href: "/privacy", vi: "Quyền riêng tư", en: "Privacy" },

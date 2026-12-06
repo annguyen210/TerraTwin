@@ -51,10 +51,11 @@
         TerraTwin cần mạng để lấy dữ liệu thời tiết và vệ tinh mới nhất.
       </p>
       <p>
-        Ứng dụng <b>cố ý không lưu cảnh báo cũ để dùng lại khi offline</b> —
-        đưa ra một cảnh báo thiên tai đã lỗi thời còn nguy hiểm hơn là báo mất mạng.
+        Ứng dụng <b>không tự lấy cảnh báo cũ ra dùng như tin mới</b> — một cảnh báo lỗi thời mà trông như mới còn nguy hiểm hơn
+        báo mất mạng. Gói bạn tự tải về lúc có sóng thì hiện dưới đây, <b>luôn kèm giờ đọc</b>.
       </p>
       <button onclick="location.reload()">Thử lại</button>
+      <div id="tt-packs"></div>
       <hr style="border:none;border-top:1px solid #23313d;margin:22px 0" />
       <h1 style="font-size:17px">📷 Kiểm ảnh ruộng — không cần mạng</h1>
       <p>Chụp ảnh ruộng: AI chạy ngay trên máy (ảnh không rời máy), cho biết bao nhiêu phần ảnh là nước. Chỉ dùng được nếu
@@ -63,6 +64,48 @@
       <p id="tt-out" role="status"></p>
     </div>
     <script src="/fieldcheck.js"></script>
+    <script>
+      /* 6/12/2026 — GÓI SẴN SÀNG THIÊN TAI đã cất lúc còn sóng (trang /san-sang, localStorage "tt-ready-packs").
+         Chỗ đất cao + địa hình không đổi; nguy cơ 7 ngày là bản cũ — ghi giờ đọc, quá hạn thì nói rõ đừng dựa vào. */
+      (function () {
+        var box = document.getElementById("tt-packs"), packs = [];
+        try { packs = JSON.parse(localStorage.getItem("tt-ready-packs") || "[]"); } catch (e) { packs = []; }
+        if (!packs.length) {
+          box.innerHTML = '<p style="margin-top:16px">Chưa có gói nào trên máy. Lần tới có sóng, mở TerraTwin → <b>Gói dùng khi mất sóng</b> (/san-sang) để tải gói cho nơi bạn ở.</p>';
+          return;
+        }
+        var LV = { danger: "NGUY HIỂM", warning: "Cảnh báo", safe: "Yên", unknown: "Chưa rõ" };
+        function el(tag, text, style) { var e = document.createElement(tag); if (text) e.textContent = text; if (style) e.style.cssText = style; return e; }
+        function hours(iso) { return Math.round((Date.now() - new Date(iso).getTime()) / 36e5); }
+        packs.forEach(function (w) {
+          var p = w.pack || {}, card = el("div", "", "text-align:left;margin-top:18px;border:1px solid #2c3d4b;border-radius:10px;padding:14px;background:#13202b");
+          card.appendChild(el("h2", "🛟 " + (w.name || (p.lat + ", " + p.lon)), "font-size:16px;margin:0 0 6px"));
+          var hg = p.high_ground;
+          card.appendChild(el("p", "⛰ " + (hg ? hg.text : "Chưa tìm được chỗ đất cao trong mô hình độ cao."), "color:#e7eef3;font-weight:600"));
+          if (hg && hg.target) card.appendChild(el("p", "Toạ độ chỗ cao: " + hg.target.lat + ", " + hg.target.lon + (hg.caveat ? " — " + hg.caveat : "")));
+          var age = hours(p.generated_at), expired = Date.now() > new Date(p.forecast_valid_until).getTime();
+          card.appendChild(el("p", (expired ? "⚠ HẾT HẠN — phần nguy cơ dưới đây đã quá 7 ngày, ĐỪNG dựa vào. " : "") +
+            "Nguy cơ đọc lúc " + new Date(p.generated_at).toLocaleString("vi-VN") + " (" + age + " giờ trước — có thể đã khác):",
+            expired ? "color:#ffb4a8" : "color:#9fb2bf"));
+          var ul = el("ul", "", "padding-left:18px;margin:4px 0");
+          (p.hazards || []).forEach(function (h) { ul.appendChild(el("li", h.name + ": " + (LV[h.risk_level] || h.risk_level) + (h.headline ? " — " + h.headline : ""), h.risk_level === "danger" ? "color:#ffb4a8;font-weight:700" : "")); });
+          card.appendChild(ul);
+          if (p.history_10y) card.appendChild(el("p", "10 năm qua tại đây: sạt lở " + (p.history_10y.landslide == null ? "?" : p.history_10y.landslide) + " đợt · lũ " + (p.history_10y.flood == null ? "?" : p.history_10y.flood) + " đợt vượt ngưỡng."));
+          var s = p.signs || {};
+          [["Dấu hiệu sạt lở", s.landslide], ["Dấu hiệu lũ quét", s.flash_flood], ["Làm ngay", s.do]].forEach(function (g) {
+            if (!g[1] || !g[1].length) return;
+            card.appendChild(el("p", g[0] + ":", "color:#e7eef3;font-weight:600;margin:10px 0 2px"));
+            var l = el("ul", "", "padding-left:18px;margin:0");
+            g[1].forEach(function (x) { l.appendChild(el("li", x)); });
+            card.appendChild(l);
+          });
+          var em = el("p", "Gọi khẩn cấp: ", "margin-top:10px");
+          (p.emergency || []).forEach(function (e) { var a = el("a", e.number + " (" + e.label + ")", "color:#5fcb8e;margin-right:10px;font-weight:700"); a.href = "tel:" + e.number; em.appendChild(a); });
+          card.appendChild(em);
+          box.appendChild(card);
+        });
+      })();
+    </script>
     <script>
       document.getElementById("tt-photo").addEventListener("change", function (e) {
         var f = e.target.files && e.target.files[0], out = document.getElementById("tt-out");

@@ -1,5 +1,5 @@
 "use client";
-import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText } from "lucide-react";
+import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText, LifeBuoy } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -373,6 +373,10 @@ export default function Home() {
               <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable}
                     href={serviceable ? `/bao-cao?lat=${coord.lat.toFixed(6)}&lon=${coord.lon.toFixed(6)}` : "#"}>
                 <FileText size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Báo cáo thẩm định", "Appraisal report")}</Link>
+              {/* 6/12/2026: gói dùng khi mất sóng cho đúng chỗ này (app/san-sang) */}
+              <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable}
+                    href={serviceable ? `/san-sang?lat=${coord.lat.toFixed(5)}&lon=${coord.lon.toFixed(5)}` : "#"}>
+                <LifeBuoy size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Gói dùng khi mất sóng", "No-signal pack")}</Link>
               <button className="bat-btn ghost pw-ws-btn" onClick={() => setWorkspace(true)}>{t("Khu làm việc", "Workspace")}</button>
             </div>
             <small className="pw-tip">{t("Bấm vào bản đồ để đổi thửa, hoặc vẽ một vùng.", "Click the map to change plot, or draw an area.")}</small>
