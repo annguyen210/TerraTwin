@@ -90,6 +90,20 @@ def compare(body: CompareIn, request: Request, lang: str = "vi",
     return plot_compare.compare([p.model_dump() for p in body.points])
 
 
+@router.get("/api/report/plot")
+def plot_report(request: Request, lat: float, lon: float, lang: str = "vi",
+                user: User | None = Depends(auth.optional_user)) -> dict:
+    """BÁO CÁO THẨM ĐỊNH một thửa cho ngân hàng, bảo hiểm (6/12/2026) — ghép dịch vụ đã kiểm định, mỗi số ghi nguồn,
+    mã vân tay SHA-256 của nội dung, QR tới bản trên web. Không cần đăng nhập; tính như thao tác nặng (cùng hạn mức So sánh)."""
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(422, "lat/lon")
+    reqlang.set_lang(lang)
+    from app.routes_eudr import enforce_quota
+    from app.services import onetap, plot_report as pr
+    enforce_quota("screen", request, user)
+    return pr.build(lat, lon, f"{onetap.base_url()}/bao-cao?lat={lat:.6f}&lon={lon:.6f}")
+
+
 @router.get("/api/landcover/change")
 def landcover_change(lat: float, lon: float, request: Request, lang: str = "vi",
                      user: User | None = Depends(auth.optional_user)) -> dict:

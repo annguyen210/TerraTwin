@@ -126,6 +126,17 @@ with sync_playwright() as p:
         return "cú bấm đầu có tác dụng · đủ 5 mục · nút phát hành khoá"
     eudr_sample()
 
+    @step("Báo cáo thẩm định danh mục mẫu (/bao-cao?mau=1): đủ 8 thửa, có nút in PDF")
+    def report_sample():
+        # 6/12/2026: báo cáo in A4 cho ngân hàng (app/bao-cao). Bản mẫu đọc frontend/data/batch_sample.json — chỉ đọc.
+        page.goto(WEB + "/bao-cao?mau=1", wait_until="domcontentloaded", timeout=120_000)
+        page.locator(".rp-paper .bat-table tbody tr").first.wait_for(timeout=60_000)
+        n = page.locator(".rp-paper .bat-table tbody tr").count()
+        assert n == 8, n
+        assert page.get_by_role("button", name="Tải PDF / In báo cáo").count() == 1
+        return f"{n} thửa · nút in có"
+    report_sample()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

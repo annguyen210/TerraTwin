@@ -3246,3 +3246,18 @@ export function adminUpgradeRequests(status = "pending") {
 export function adminDecideUpgrade(id: number, body: { approve: boolean; plan?: "pro" | "enterprise"; months?: number; note?: string }) {
   return authed<UpgradeReq>(`/api/admin/upgrade-requests/${id}`, { method: "POST", body: JSON.stringify(body) }, "Không xử lý được yêu cầu");
 }
+
+// ---- BÁO CÁO THẨM ĐỊNH THỬA cho ngân hàng, bảo hiểm (6/12/2026) — backend services/plot_report.py ----
+export type PlotReport = {
+  available: boolean; message?: string; generated_at: string; fingerprint: string; lat: number; lon: number;
+  appraisal: { land_group: string | null; land_label: string | null; risk_level: string; score: number | null; grade: string | null;
+               drivers: string[]; history_10y: Record<string, number>; real_data_ratio: number | null; error: string | null };
+  measurements: { key: string; label: string; unit: string; value: number | string | null; source: string }[];
+  water: { scenes: number | null; first: string | null; last: string | null;
+           events: { start: string; end: string | null; season: string | null }[];
+           annual: (FloodAnnualIndex & { p_year?: number }) | null } | null;
+  caveats: string[]; method: string; url?: string; qr?: string | null;
+};
+export function getPlotReport(lat: number, lon: number) {
+  return getJson<PlotReport>(`/api/report/plot?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không lập được báo cáo", 120_000);
+}

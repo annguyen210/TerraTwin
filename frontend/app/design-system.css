@@ -325,3 +325,20 @@ th.num, .bat-table th.num { font-family: var(--font-sans-stack); }
 
 /* 6/12/2026 — vùng cuộn ngang nhận tiêu điểm bàn phím (axe scrollable-region-focusable): thấy rõ đang ở đâu */
 .lp3-vs-wrap:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* 6/12/2026 — /bao-cao: báo cáo thẩm định in A4 (lưu PDF bằng nút In); giấy theo A "Hồ sơ địa chính" (.dos-paper) */
+.rp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.rp-paper section { margin-top: 18px; }
+.rp-paper h2 { font-size: var(--fs-md); margin: 0 0 8px; }
+.rp-tiles { margin-top: 6px; }
+.rp-table td small { color: var(--dim); }
+.rp-events, .rp-caveats { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-sm); line-height: 1.55; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .rp-paper { color: #111 !important; }
+  .rp-paper .bat-table-wrap { overflow: visible !important; }
+  .rp-paper section { break-inside: avoid-page; }
+  .rp-paper .bat-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* liên kết dạng nút khi thửa ngoài phạm vi phục vụ (Báo cáo thẩm định) */
+a.bat-btn.disabled { opacity: .55; pointer-events: none; }
