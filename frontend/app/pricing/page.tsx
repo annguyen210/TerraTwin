@@ -194,6 +194,8 @@ const AUDIENCES: { vi: string; en: string; items: { vi: string; en: string; href
   ] },
   { vi: "Ngân hàng, bảo hiểm, bên mua", en: "Banks, insurers, buyers", items: [
     { vi: "Thẩm định hàng loạt: bảng rủi ro cả danh mục, tải CSV", en: "Batch appraisal: a portfolio risk table, CSV download", href: "/batch" },
+    { vi: "Báo cáo thẩm định in A4 / PDF cho từng thửa và cả danh mục", en: "A4 / PDF appraisal reports per plot and per portfolio", href: "/bao-cao?mau=1" },
+    { vi: "API cho nhà phát triển: khoá, ví dụ mã, Swagger", en: "Developer API: keys, code examples, Swagger", href: "/nha-phat-trien" },
     { vi: "Kiểm hồ sơ, chứng thư lô hàng — kể cả chuẩn W3C VC", en: "Verify dossiers and lot certificates — W3C VC included", href: "/kiem" },
     { vi: "Trợ lý AI tự kiểm qua máy chủ MCP chỉ đọc", en: "Your AI assistant checks via a read-only MCP server", href: "/kiem" },
     { vi: "Trạm đo IoT ký số tại vườn", en: "Signed IoT field stations", href: "/thiet-bi" },
