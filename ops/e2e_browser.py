@@ -457,7 +457,13 @@ with sync_playwright() as p:
             skip.first.click()
         pg.get_by_role("button", name=re.compile("Đối chiếu với số đo")).click()
         pg.locator(".tt-wake").wait_for(timeout=20_000)                 # thông báo chờ, không phải lỗi
-        pg.locator(".lc .wh-sum").wait_for(timeout=120_000)
+        # 5/12/2026: tin mẫu có bản lưu sẵn (app/c/tin-mau) → kết quả có thể hiện NGAY kèm ghi chú "Kết quả lưu sẵn" (lần
+        # chạy 257, ccfcc8f: bài cũ đọc kết quả lúc mới hỏng 1 lần → n=1). Chờ máy chủ THẬT trả lời: nút hết "Đang đối
+        # chiếu…", ghi chú lưu sẵn biến mất.
+        luu_san = pg.locator(".lc-cached").count()
+        pg.get_by_role("button", name="Đối chiếu với số đo").wait_for(timeout=120_000)
+        pg.locator(".lc .wh-sum").wait_for(timeout=10_000)
+        assert pg.locator(".lc-cached").count() == 0, "vẫn hiện bản lưu sẵn dù máy chủ đã trả lời"
         tong = pg.locator(".lc .wh-sum").inner_text()
         err = pg.locator(".lc .bat-err").count()
         pg.wait_for_timeout(500)
@@ -473,7 +479,7 @@ with sync_playwright() as p:
             assert "2 mâu thuẫn · 2 khớp · 1 không đủ dữ liệu" in tong, tong
         else:
             assert re.search(r"\d+ mâu thuẫn · \d+ khớp · \d+ không đủ dữ liệu", tong), tong
-        return f"hỏng {hong['n']} lần rồi thông · {tong}"
+        return f"hỏng {hong['n']} lần rồi thông · {tong}" + (" · bản lưu sẵn hiện trước" if luu_san else "")
     wake_then_check()
 
     @step("Trang đầu → 'Xem ngay' (thửa mẫu Tuệ Tĩnh): không lớp phủ nào chặn bấm, lịch sử nước TỰ đọc (không phải bấm nút)")

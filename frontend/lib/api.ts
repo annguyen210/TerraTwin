@@ -3197,11 +3197,11 @@ export type TechMapItem = { part: string; section: string; category: string; ite
 export type TechMap = { source: string; updated: string; legend: Record<string, string>; counts: Record<string, number>;
                         items: TechMapItem[] };
 export function getTechMap() {
-  return getJson<TechMap>(`/api/tech-map`, "Không tải được bản đồ công nghệ");
+  return publicJson<TechMap>(`/api/tech-map`, "Không tải được bản đồ công nghệ");
 }
 
 export function getModelCards() {
-  return getJson<AiModelCards>(`/api/models/cards?lang=${curLang()}`, "Không tải được thẻ mô hình");
+  return publicJson<AiModelCards>(`/api/models/cards?lang=${curLang()}`, "Không tải được thẻ mô hình");
 }
 
 // ---- Gói = HẠN MỨC (mọi tài khoản đủ mọi tính năng), quản trị cấp; yêu cầu nâng cấp ----

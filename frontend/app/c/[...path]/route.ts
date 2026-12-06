@@ -17,6 +17,9 @@ const ALLOW: Record<string, { revalidate: number; params: string[] }> = {
   "api/guard/stats": { revalidate: 600, params: [] },
   "api/eudr/public-stats": { revalidate: 600, params: [] },
   "api/modules": { revalidate: 86400, params: ["lang"] },
+  // trang /mo-hinh (tab mở sẵn khi thi) và /cong-nghe — đọc từ tệp kiểm định đã commit, chỉ đổi khi triển khai backend
+  "api/models/cards": { revalidate: 1800, params: ["lang"] },
+  "api/tech-map": { revalidate: 1800, params: [] },
 };
 
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
