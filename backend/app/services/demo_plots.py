@@ -27,3 +27,21 @@ DEMO_PLOTS: list[tuple[float, float, str]] = [
 # TerraTwin tự soạn, không phải tin rao thật: không được lẫn vào kho dấu vân tay tin rao (services/listing_print.py).
 DEMO_LISTING = ("Bán lô đất 250m2 thổ cư 100%, sổ đỏ chính chủ. Đất cao ráo, không bao giờ ngập, mặt bằng bằng phẳng, "
                 "gần sông mát mẻ. Giá thương lượng.")
+
+# Vườn mẫu EUDR (nút "Thử ngay với vườn cà phê mẫu" ở /eudr, frontend app/eudr/page.tsx SAMPLE_GARDEN): hình vuông ~1 ha quanh
+# điểm cà phê mẫu Lâm Hà. Ranh MINH HOẠ, không phải ranh thật của một hộ → KHÔNG được phát hành vào sổ công khai.
+_SG_LAT, _SG_LON, _SG_D, _SG_E = 11.7536, 108.2190, 0.00045, 0.00046
+SAMPLE_GARDEN_RING = [(_SG_LON - _SG_E, _SG_LAT - _SG_D), (_SG_LON + _SG_E, _SG_LAT - _SG_D),
+                      (_SG_LON + _SG_E, _SG_LAT + _SG_D), (_SG_LON - _SG_E, _SG_LAT + _SG_D)]
+
+
+def is_sample_garden(geometry: dict | None) -> bool:
+    """Ranh trùng vườn mẫu (sai số 1e-5° ≈ 1 m, bỏ điểm đóng vòng)."""
+    try:
+        ring = [(float(x), float(y)) for x, y in (geometry or {}).get("coordinates", [[]])[0]]
+    except (TypeError, ValueError, IndexError):
+        return False
+    if len(ring) > 1 and ring[0] == ring[-1]:
+        ring = ring[:-1]
+    return len(ring) == len(SAMPLE_GARDEN_RING) and all(
+        abs(a[0] - b[0]) < 1e-5 and abs(a[1] - b[1]) < 1e-5 for a, b in zip(ring, SAMPLE_GARDEN_RING))

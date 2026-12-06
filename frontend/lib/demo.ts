@@ -16,3 +16,10 @@ export const DEMO_LISTING =
 export function isDemoListing(text: string): boolean {
   return text.trim() === DEMO_LISTING;
 }
+
+/** Hai thửa mẫu CÓ THẬT cho trang So sánh (đều nằm trong backend demo_plots.DEMO_PLOTS — lịch sử nước hâm sẵn mỗi 6 giờ):
+ *  ruộng ngập bão Yagi (UNOSAT ghi) cạnh ruộng ven đô Đông Anh. Trang mở ra là thấy bảng ví dụ thay vì một ô trống. */
+export const DEMO_COMPARE = [
+  { lat: DEMO_PLOT.lat, lon: DEMO_PLOT.lon, vi: "Ruộng Tuệ Tĩnh (ngập bão Yagi)", en: "Tuệ Tĩnh field (Yagi flood)" },
+  { lat: 21.1405, lon: 105.8468, vi: "Ruộng ven đô Đông Anh, Hà Nội", en: "Đông Anh peri-urban field, Hanoi" },
+];

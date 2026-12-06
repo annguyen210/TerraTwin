@@ -229,6 +229,11 @@ def issue_dossier(body: DossierIn, request: Request, lang: str = "vi",
                   db: Session = Depends(get_session)) -> dict:
     """Phát hành Hồ sơ vườn chuẩn EUDR ký số cho MỘT thửa. Không cần đăng nhập (có hạn mức)."""
     reqlang.set_lang(lang)
+    from app.services.demo_plots import is_sample_garden
+    if is_sample_garden(body.geometry):
+        # 6/12/2026: vườn mẫu của nút "Thử ngay" là ranh minh hoạ — sổ công khai không được có hồ sơ của vườn không có thật.
+        raise HTTPException(422, reqlang.tr("Đây là vườn mẫu (ranh minh hoạ) — không phát hành được hồ sơ. Vẽ ranh vườn thật của bạn.",
+                                            "This is the sample plot (illustrative boundary) — it cannot be issued. Draw your real plot."))
     enforce_quota("dossier", request, user)
     plot = _plot_from(body)
     if not plot["valid"]:

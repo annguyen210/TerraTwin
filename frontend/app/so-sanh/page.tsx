@@ -7,7 +7,7 @@
  *
  * Nguồn danh sách: ?p=lat,lon,tên|lat,lon,tên (từ "Thửa của tôi") hoặc danh sách đã thêm từ Sổ tay thửa.
  */
-import { DEMO_PLOT } from "@/lib/demo";
+import { DEMO_COMPARE } from "@/lib/demo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
@@ -42,22 +42,38 @@ export default function ComparePage() {
   const [reading, setReading] = useState<string | null>(null);   // tự đọc lịch sử nước cho thửa chưa đọc
   const tried = useRef(new Set<string>());
   const [round, setRound] = useState(0);
+  // 6/12/2026 (chủ dự án: "sơ sài" — trang mở ra chỉ có một ô trống): chưa có thửa nào thì tự hiện bảng VÍ DỤ 2 thửa mẫu có
+  // thật, ghi rõ là ví dụ, KHÔNG lưu vào danh sách của người dùng; thêm hay bỏ một thửa là thoát chế độ ví dụ.
+  const [sample, setSample] = useState(false);
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const samplePts = () => DEMO_COMPARE.map((p) => ({ lat: p.lat, lon: p.lon, name: lang === "en" ? p.en : p.vi }));
 
   useEffect(() => {
     const fromUrl = parse(new URLSearchParams(window.location.search).get("p"));
-    setPts(fromUrl.length ? fromUrl : readSaved());
+    const mine = fromUrl.length ? fromUrl : readSaved();
+    if (mine.length >= 2) { setPts(mine); return; }
+    setSample(true); setPts(samplePts());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!pts) return;
-    save(pts);
+    if (!sample) save(pts);
     if (pts.length < 2) { setR(null); return; }
-    let live = true;
-    setBusy(true); setErr(null);
-    comparePlots(pts).then((x) => live && setR(x)).catch((e) => live && setErr(e.message))
+    let live = true, done = false;
+    setBusy(true); setErr(null); setCachedAt(null);
+    if (sample) {                      // bảng ví dụ lưu sẵn (app/c/so-sanh-mau) hiện ngay trong lúc máy chủ thức
+      fetch(`/c/so-sanh-mau?lang=${lang}`).then((x) => (x.ok ? x.json() : null))
+        .then((c: (CompareResult & { cached_at: string }) | null) => { if (c && live && !done) { setR(c); setCachedAt(c.cached_at); } })
+        .catch(() => { /* chờ máy chủ như thường */ });
+    }
+    comparePlots(pts).then((x) => { done = true; if (live) { setR(x); setCachedAt(null); } })
+      .catch((e) => { done = true; if (live) setErr(e.message); })
       .finally(() => live && setBusy(false));
     return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pts, lang, round]);
+  useEffect(() => { if (sample) setPts(samplePts()); }, [lang]);   // đổi ngôn ngữ: tên thửa mẫu theo ngôn ngữ mới
 
   const unread = r ? r.columns.filter((c) => !c.water_read).map((c) => `${c.lat},${c.lon}`).join("|") : "";
   useEffect(() => {
@@ -97,6 +113,7 @@ export default function ComparePage() {
     const m = add.match(/-?\d+(\.\d+)?/g);
     if (!m || m.length < 2 || !pts) return;
     const p = { lat: parseFloat(m[0]), lon: parseFloat(m[1]) };
+    if (sample) { setSample(false); setPts([p]); setAdd(""); return; }   // thửa của mình: bỏ bảng ví dụ, bắt đầu danh sách mới
     if (pts.some((x) => Math.abs(x.lat - p.lat) < 1e-5 && Math.abs(x.lon - p.lon) < 1e-5)) return;
     setPts([...pts, p].slice(0, 4));
     setAdd("");
@@ -126,15 +143,21 @@ export default function ComparePage() {
           <div className="cmp-empty">
             <p>{t("Cần ít nhất 2 thửa. Chọn trong \"Thửa của tôi\" hoặc bấm \"So sánh\" ở Sổ tay thửa — hoặc xem thử ngay:",
                   "Need at least 2 plots. Pick them in \"My plots\" or press \"Compare\" on a Land Passport — or try it now:")}</p>
-            <button type="button" className="bat-btn" onClick={() => setPts([
-              { lat: DEMO_PLOT.lat, lon: DEMO_PLOT.lon, name: t("Ruộng Tuệ Tĩnh (ngập bão Yagi)", "Tuệ Tĩnh field (Yagi flood)") },
-              { lat: 21.1405, lon: 105.8468, name: t("Ruộng ven đô Đông Anh, Hà Nội", "Đông Anh peri-urban field, Hanoi") },
-            ])}>{t("So sánh thử 2 thửa mẫu", "Compare 2 sample plots")}</button>
+            <button type="button" className="bat-btn" onClick={() => { setSample(true); setPts(samplePts()); }}>
+              {t("So sánh thử 2 thửa mẫu", "Compare 2 sample plots")}</button>
             <small>{t("Ruộng Tuệ Tĩnh: bản đồ ngập UNOSAT 10/9/2024 ghi ngập. Hai thửa là thửa thật, số đo thật.",
                       "Tuệ Tĩnh: the UNOSAT flood map of 10/9/2024 marks it flooded. Both are real plots with real measurements.")}</small>
           </div>
         )}
-        {busy && <p className="doc-note">{t("Đang lấy số đo cho từng thửa…", "Fetching measurements for each plot…")}</p>}
+        {sample && (
+          <p className="doc-note cmp-sample" role="status">
+            {t("Đang xem VÍ DỤ: 2 thửa mẫu có thật — ruộng Tuệ Tĩnh mà bản đồ ngập UNOSAT 10/9/2024 ghi ngập, cạnh ruộng ven đô Đông Anh. Dán toạ độ thửa của bạn ở ô trên để bắt đầu so sánh của riêng bạn.",
+               "Viewing an EXAMPLE: 2 real sample plots — the Tuệ Tĩnh field the UNOSAT flood map of 10/9/2024 marks flooded, next to a peri-urban field in Đông Anh. Paste your own plot's coordinates above to start your comparison.")}
+            {cachedAt && <>{" "}{t(`Bảng lưu sẵn lúc ${new Date(cachedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} ${new Date(cachedAt).toLocaleDateString("vi-VN")} — đang lấy số đo mới nhất…`,
+                                   `Cached table from ${new Date(cachedAt).toLocaleString("en-GB")} — fetching the latest measurements…`)}</>}
+          </p>
+        )}
+        {busy && !cachedAt && <p className="doc-note">{t("Đang lấy số đo cho từng thửa…", "Fetching measurements for each plot…")}</p>}
         {reading && <p className="doc-note" aria-live="polite">{reading}</p>}
         {err && <p className="bat-err">{err}</p>}
 
@@ -150,7 +173,7 @@ export default function ComparePage() {
                   {c.on_water && <small className="cmp-water">{t("Điểm nằm trên mặt nước thường xuyên — dời ô ngắm vào đúng thửa", "Point is on permanent water — move it onto the plot")}</small>}
                   {!c.water_read && <small>{reading ? t("Đang đọc lịch sử nước…", "Reading water history…") : t("Chưa đọc được lịch sử nước", "Water history not available yet")}</small>}
                   <button type="button" className="cmp-x" aria-label={t(`Bỏ ${c.name}`, `Remove ${c.name}`)}
-                          onClick={() => setPts((pts ?? []).filter((_, j) => j !== i))}>×</button>
+                          onClick={() => { setSample(false); setPts((pts ?? []).filter((_, j) => j !== i)); }}>×</button>
                 </div>
               ))}
             </div>

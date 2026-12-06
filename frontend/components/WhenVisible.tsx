@@ -29,7 +29,10 @@ export default function WhenVisible({ children, minHeight, label, hint, cta }: {
       if (es.some((e) => e.isIntersecting)) { seen = true; io.disconnect(); tryOn(); }
     }, { rootMargin: "200px" });
     if (ref.current) io.observe(ref.current);
-    const evs = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+    // 6/12/2026: trước đây "pointerdown"/"touchstart" — bản đồ dựng NGAY lúc nhấn xuống, bố cục xê dịch trước khi nhả tay nên
+    // cú bấm đầu tiên vào nút bên dưới bản đồ (/eudr: "Tải tệp ranh", "Thử ngay với vườn cà phê mẫu") bị mất. "click" chạy SAU
+    // khi nút đã nhận cú bấm; "touchmove"/"wheel" = cuộn bằng tay (không có cú bấm đang dở).
+    const evs = ["click", "keydown", "touchmove", "wheel"] as const;
     const onAct = () => { acted = true; evs.forEach((e) => window.removeEventListener(e, onAct)); tryOn(); };
     evs.forEach((e) => window.addEventListener(e, onAct, { passive: true }));
     return () => { io.disconnect(); evs.forEach((e) => window.removeEventListener(e, onAct)); };

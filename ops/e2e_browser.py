@@ -106,6 +106,26 @@ with sync_playwright() as p:
             assert page.request.get(WEB + path).status == 404, path
     public_cache()
 
+    @step("/eudr 'Thử ngay với vườn cà phê mẫu': cú bấm ĐẦU TIÊN có tác dụng, ra kết quả, không phát hành được")
+    def eudr_sample():
+        # 6/12/2026: bản đồ hoãn nạp từng dựng ngay lúc nhấn xuống → bố cục xê dịch, cú bấm đầu tiên dưới bản đồ bị mất
+        # (WhenVisible nay dựng sau "click"); vườn mẫu là ranh minh hoạ → nút phát hành khoá, backend cũng trả 422.
+        # Chỉ đọc (sàng lọc không ghi) — chạy được cả production. Ngữ cảnh riêng: không để lại nháp ranh cho bước vẽ.
+        ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+        pg = ctx.new_page()
+        pg.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)
+        pg.get_by_role("button", name="Thử ngay với vườn cà phê mẫu").click()
+        pg.locator(".eu-sample").wait_for(timeout=10_000)
+        nut = pg.get_by_role("button", name="Phát hành Hồ sơ vườn ký số")
+        nut.wait_for(timeout=180_000)
+        pg.wait_for_timeout(4000)                      # bản đồ nạp xong không được xoá kết quả
+        khoa, con = nut.is_disabled(), pg.locator("main h2").count()
+        ctx.close()
+        assert khoa, "vườn mẫu vẫn bấm phát hành được"
+        assert con >= 5, f"kết quả sàng lọc bị xoá sau khi bản đồ nạp ({con} mục)"
+        return "cú bấm đầu có tác dụng · đủ 5 mục · nút phát hành khoá"
+    eudr_sample()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

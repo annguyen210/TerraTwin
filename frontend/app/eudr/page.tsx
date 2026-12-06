@@ -12,7 +12,7 @@
  * Tab "Cả lô" cho doanh nghiệp, hợp tác xã: cả danh sách nhà cung cấp một lần.
  */
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Copy, Download, FileCheck2, FileSignature, MessageCircleQuestion, Package, ScanSearch, Upload, Printer } from "lucide-react";
@@ -108,10 +108,33 @@ function OnePlot() {
   const [hideProducer, setHideProducer] = useState(true);
   const [landDoc, setLandDoc] = useState<LandDocInput | null>(null);
   const [issued, setIssued] = useState<Dossier | null>(null);
+  // 6/12/2026 (chủ dự án: "sơ sài" — trang mở ra là khung bản đồ trống): một nút cho thấy ngay toàn bộ phép kiểm trên DỮ LIỆU
+  // THẬT của một vườn mẫu. Ranh là minh hoạ (1 ha quanh điểm vườn cà phê mẫu Lâm Hà) → KHÔNG cho phát hành hồ sơ vào sổ
+  // công khai (sổ không được có hồ sơ của vườn không có thật).
+  const [isSample, setIsSample] = useState(false);
 
+  const geomRef = useRef<GeoGeometry | null>(null);
+  useEffect(() => { geomRef.current = geom; }, [geom]);
+  // Bản đồ (nạp chậm, sau cú bấm) lúc dựng báo "chưa có ranh" TRƯỚC khi nạp ranh vừa đưa vào → lần báo đó không được xoá
+  // ranh + kết quả sàng lọc đã có (đo 6/12/2026: kết quả vườn mẫu về rồi bị xoá ngay).
+  const pendingInitial = useRef(false);
   const onDraw = useCallback(({ geometry, gpsAccuracy }: { geometry: GeoGeometry | null; gpsAccuracy: number | null }) => {
+    if (!geometry && pendingInitial.current) return;
+    // Bản đồ báo lại ĐÚNG ranh đang có (vd vườn mẫu) → giữ kết quả sàng lọc; chỉ ranh MỚI mới xoá kết quả.
+    if (geometry && geomRef.current && sameRing(geometry, geomRef.current)) { pendingInitial.current = false; setGpsAcc(gpsAccuracy); return; }
+    pendingInitial.current = false;
     setGeom(geometry); setGpsAcc(gpsAccuracy); setRes(null); setIssued(null);
+    if (geometry && !sameRing(geometry, SAMPLE_GARDEN)) setIsSample(false);
   }, []);
+
+  async function trySample() {
+    pendingInitial.current = true; geomRef.current = SAMPLE_GARDEN;
+    setIsSample(true); setInitial(SAMPLE_GARDEN); setGeom(SAMPLE_GARDEN); setGpsAcc(null); setIssued(null); setCommodity("coffee");
+    setRef(t("Vườn mẫu Lâm Hà (ranh minh hoạ)", "Lâm Hà sample plot (illustrative boundary)"));
+    setBusy("screen"); setErr(null); setRes(null);
+    try { setRes(await eudrScreen({ geometry: SAMPLE_GARDEN, ref: "sample-lam-ha", producer: "", gps_accuracy_m: null })); }
+    catch (e) { setErr((e as Error).message); } finally { setBusy(""); }
+  }
 
   async function importFile(f: File | undefined) {
     if (!f) return;
@@ -161,7 +184,14 @@ function OnePlot() {
             <input type="file" hidden accept=".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml"
                    onChange={(e) => importFile(e.target.files?.[0])} />
           </label>
+          <button type="button" className="bat-btn ghost" disabled={!!busy} onClick={trySample}>
+            <ScanSearch size={15} aria-hidden="true" className="ui-ic" /> {t("Thử ngay với vườn cà phê mẫu", "Try a sample coffee plot")}</button>
         </div>
+        {isSample && (
+          <p className="doc-note eu-sample" role="status">{t(
+            "VƯỜN MẪU: ranh minh hoạ 1 ha quanh một điểm vườn cà phê ở Lâm Hà, Lâm Đồng — không phải ranh thật của một hộ. Kết quả sàng lọc bên dưới là DỮ LIỆU THẬT của khu đất đó. Vườn mẫu không phát hành được hồ sơ ký số; vẽ ranh vườn của bạn để phát hành.",
+            "SAMPLE PLOT: an illustrative 1 ha boundary around a coffee-farm point in Lâm Hà, Lâm Đồng — not a real household's boundary. The screening below is REAL data for that land. A sample plot cannot be issued as a signed dossier; draw your own plot to issue one.")}</p>
+        )}
         <div className="eu-fields">
           <label>{t("Tên / mã vườn", "Plot name / ID")}<input className="bat-input" value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} placeholder={t("vd: Vườn rẫy Ea Tu 2", "e.g. Ea Tu farm 2")} /></label>
           <label>{t("Chủ hộ", "Producer")}<input className="bat-input" value={producer} maxLength={120} onChange={(e) => setProducer(e.target.value)} placeholder={t("Họ tên chủ hộ", "Producer name")} /></label>
@@ -218,7 +248,8 @@ function OnePlot() {
                "Hide the producer's name on the public page (recommended — personal data). The farmer keeps a full link to prove it when needed.")}
           </label>
           <div className="bat-row">
-            <button className="bat-btn" disabled={!!busy} onClick={issue}>
+            <button className="bat-btn" disabled={!!busy || isSample} onClick={issue}
+                    title={isSample ? t("Vườn mẫu không phát hành được hồ sơ", "A sample plot cannot be issued") : undefined}>
               <FileSignature size={15} aria-hidden="true" className="ui-ic" />{" "}
               {busy === "issue" ? t("Đang phát hành…", "Issuing…") : t("Phát hành Hồ sơ vườn ký số", "Issue signed plot dossier")}
             </button>
@@ -793,4 +824,19 @@ function Overview({ user }: { user: AuthUser | null }) {
       )}
     </>
   );
+}
+
+// Vườn mẫu: hình vuông ~1 ha quanh điểm vườn cà phê mẫu Lâm Hà (backend plot_journal.SAMPLE_PLOTS, demo_plots.DEMO_PLOTS).
+const SAMPLE_GARDEN: GeoGeometry = (() => {
+  const la = 11.7536, lo = 108.2190, d = 0.00045, e = 0.00046;
+  return { type: "Polygon", coordinates: [[[lo - e, la - d], [lo + e, la - d], [lo + e, la + d], [lo - e, la + d], [lo - e, la - d]]] } as GeoGeometry;
+})();
+
+/** Cùng ranh (sai số 1e-5° ≈ 1 m — bản đồ vẽ có thể làm tròn toạ độ): vẫn là vườn mẫu, vẫn KHÔNG được phát hành. */
+function sameRing(a: GeoGeometry, b: GeoGeometry): boolean {
+  const ra = ((a as { coordinates?: number[][][] }).coordinates ?? [])[0] ?? [];
+  const rb = ((b as { coordinates?: number[][][] }).coordinates ?? [])[0] ?? [];
+  const strip = (r: number[][]) => (r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1] ? r.slice(0, -1) : r);
+  const x = strip(ra), y = strip(rb);
+  return x.length === y.length && x.every((p, i) => Math.abs(p[0] - y[i][0]) < 1e-5 && Math.abs(p[1] - y[i][1]) < 1e-5);
 }

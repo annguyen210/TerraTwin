@@ -467,3 +467,26 @@ def test_v2_truot_duoc_cong_bo_va_production_khong_bat_v2(env):
     assert v2["metrics"]["M3_pass_clean"] < v2["pass_thresholds"]["M3_pass_clean"]
     assert "không thay đổi kết luận" in v2["post_hoc_diagnosis"]["label"]
     assert (ef.ACTIVE_RULE == 2) == bool(v2["passed"])
+
+
+def test_vuon_mau_khong_phat_hanh_duoc(env):
+    """6/12/2026: nút "Thử ngay với vườn cà phê mẫu" ở /eudr dùng ranh MINH HOẠ — sổ công khai không được có hồ sơ của
+    vườn không có thật. Chặn cả khi gọi thẳng API; ranh khác (dù gần) vẫn phát hành bình thường."""
+    import os
+    import re
+    from app.services.demo_plots import SAMPLE_GARDEN_RING, is_sample_garden
+    ring = [list(p) for p in SAMPLE_GARDEN_RING] + [list(SAMPLE_GARDEN_RING[0])]
+    sample = {"type": "Polygon", "coordinates": [ring]}
+    assert is_sample_garden(sample)
+    assert is_sample_garden({"type": "Polygon", "coordinates": [[[x + 3e-6, y] for x, y in ring]]})   # làm tròn của bản đồ vẽ
+    shifted = {"type": "Polygon", "coordinates": [[[x + 0.001, y] for x, y in ring]]}
+    assert not is_sample_garden(shifted) and not is_sample_garden(None) and not is_sample_garden({"coordinates": "x"})
+    r = env.post("/api/eudr/dossier", json={"geometry": sample, "ref": "Vườn của tôi", "commodity": "coffee"})
+    assert r.status_code == 422 and "vườn mẫu" in r.text
+    assert env.post("/api/eudr/dossier", json={"geometry": shifted, "ref": "V1", "commodity": "coffee"}).status_code == 200
+    # Frontend dựng đúng cùng một hình vuông
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    src = open(os.path.join(root, "frontend", "app", "eudr", "page.tsx"), encoding="utf-8").read()
+    la, lo, d, e = (float(x) for x in re.search(
+        r"const la = ([\d.]+), lo = ([\d.]+), d = ([\d.]+), e = ([\d.]+);", src).groups())
+    assert (la, lo, d, e) == (11.7536, 108.2190, 0.00045, 0.00046)
