@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-03",
+ "updated": "2026-12-06",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -1140,7 +1140,7 @@
    "category": "Đường ống dữ liệu (Pipelines)",
    "item": "Batch Processing (Apache Spark, PySpark, Polars, Dask, Ray)",
    "status": "used",
-   "note": "Xử lý lô bằng cron GitHub Actions (quét radar 6 giờ/lần, sao lưu đêm) — KHÔNG dùng Spark/Dask/Ray (dữ liệu vừa một máy)."
+   "note": "Xử lý lô bằng cron GitHub Actions (quét radar 6 giờ/lần, sao lưu đêm) — KHÔNG dùng Spark/Dask/Ray (dữ liệu vừa một máy). 6/12/2026: giám sát danh mục hằng tuần cho ngân hàng — thẩm định lại đúng các thửa, so lần trước, báo thửa đổi mức (services/batch_watch.py, cron .github/workflows/radar.yml)."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -2812,7 +2812,7 @@
    "category": "Frontend Engineering",
    "item": "Service Workers (PWA)",
    "status": "used",
-   "note": "Service Worker: cài như app, lưu mô hình AI để chạy khi mất mạng — public/sw.js; Web Worker của MapLibre."
+   "note": "Service Worker: cài như app, lưu mô hình AI để chạy khi mất mạng — public/sw.js; Web Worker của MapLibre. 6/12/2026: Gói sẵn sàng thiên tai — lúc còn sóng lưu vài KB cho nơi ở, mất mạng thì trang offline (public/offline.html) tự hiện chỗ đất cao, dấu hiệu nguy hiểm, số khẩn cấp; kèm phiếu in dán tường cho nhà không có điện thoại thông minh (app/san-sang/page.tsx)."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2860,7 +2860,7 @@
    "category": "Backend Engineering",
    "item": "RESTful API",
    "status": "used",
-   "note": "REST API công khai + Twin API có khoá — backend/app/routes_*.py."
+   "note": "REST API công khai + Twin API có khoá — backend/app/routes_*.py. 6/12/2026: cổng cho nhà phát triển (app/nha-phat-trien/page.tsx) và xuất hồ sơ theo chuẩn quốc tế ISO 19152 LADM (services/ladm.py)."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3028,7 +3028,7 @@
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OAuth 2.0",
    "status": "plan",
-   "note": "Đăng nhập bằng Google/Zalo cho nông hộ khỏi nhớ mật khẩu. Điều kiện: chủ dự án tạo OAuth client (Google Cloud Console / Zalo Developers) — tài khoản của chủ dự án, không tự tạo thay. Hiện có mật khẩu Argon2id + passkey + xác thực hai lớp."
+   "note": "Đăng nhập bằng Google cho nông hộ khỏi nhớ mật khẩu. Mã ĐÃ VIẾT + KIỂM 6/12/2026: máy chủ tự kiểm ID token (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py; tài khoản bật hai lớp vẫn phải nhập mã. Điều kiện bật: chủ dự án tạo OAuth client ID (Google Cloud Console, miễn phí) và đặt TERRATWIN_GOOGLE_CLIENT_ID — tới lúc đó nút không hiện, nên vẫn ghi 'Có kế hoạch', chưa ghi 'Đang dùng'."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3036,7 +3036,7 @@
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OpenID Connect (OIDC)",
    "status": "plan",
-   "note": "Đi cùng OAuth 2.0 (đăng nhập Google là OIDC): kiểm id_token theo khoá JWKS của nhà cung cấp. Điều kiện: như mục OAuth 2.0 — chủ dự án tạo OAuth client."
+   "note": "Đăng nhập bằng Google cho nông hộ khỏi nhớ mật khẩu. Mã ĐÃ VIẾT + KIỂM 6/12/2026: máy chủ tự kiểm ID token (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py; tài khoản bật hai lớp vẫn phải nhập mã. Điều kiện bật: chủ dự án tạo OAuth client ID (Google Cloud Console, miễn phí) và đặt TERRATWIN_GOOGLE_CLIENT_ID — tới lúc đó nút không hiện, nên vẫn ghi 'Có kế hoạch', chưa ghi 'Đang dùng'."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
