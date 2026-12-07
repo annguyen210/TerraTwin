@@ -3,7 +3,7 @@
  * BẢNG KẾT QUẢ THẨM ĐỊNH DANH MỤC — dùng chung cho /batch (lượt thật + kết quả mẫu) và /bao-cao (báo cáo in, 6/12/2026).
  */
 import Link from "next/link";
-import type { BatchRow, BatchSummary } from "@/lib/api";
+import type { BatchRow, BatchSummary, PortfolioConcentration } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 
@@ -39,6 +39,7 @@ export function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
         {Object.entries(s.by_land).map(([g, n]) => `${land(g)} ${n}`).join(" · ")}
         {s.top_drivers.length > 0 && <> · {t("mối đe doạ hay gặp", "common threats")}: {s.top_drivers.map(([d, n]) => `${d} (${n})`).join(", ")}</>}
       </p>
+      {s.concentration?.available && <ConcentrationView c={s.concentration} />}
       <div className="bat-table-wrap">
         <table className="bat-table">
           <thead><tr>
@@ -69,3 +70,40 @@ export function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
   );
 }
 
+
+/** RỦI RO TẬP TRUNG THEO VỊ TRÍ (7/12/2026): các thửa gần nhau có thể cùng gặp một trận thiên tai. */
+function ConcentrationView({ c }: { c: PortfolioConcentration }) {
+  const { t, lang } = useLang();
+  const num = (x: number) => x.toLocaleString(lang === "en" ? "en-GB" : "vi-VN");
+  return (
+    <section className="bat-conc" aria-label={t("Rủi ro tập trung theo vị trí", "Concentration risk by location")}>
+      <h3>{t("Rủi ro tập trung theo vị trí", "Concentration risk by location")}</h3>
+      <p className={c.flagged ? "bat-conc-flag" : "ws-hint"}>{c.headline}</p>
+      {c.clusters.length > 0 && (
+        <div className="bat-table-wrap">
+          <table className="bat-table">
+            <thead><tr>
+              <th>{t("Cụm", "Cluster")}</th><th>{t("Số thửa", "Plots")}</th><th>{t("Bán kính", "Radius")}</th>
+              <th>{t("Đang có đe doạ", "Current threat")}</th><th>{t("Từng vượt ngưỡng lũ (10 năm)", "Flood-threshold rain (10y)")}</th>
+              <th>{t("Mã thửa", "Refs")}</th>
+            </tr></thead>
+            <tbody>
+              {c.clusters.map((k, i) => (
+                <tr key={i}>
+                  <td>{k.flagged ? <b>{t(`Cụm ${i + 1} — cần xem`, `Cluster ${i + 1} — review`)}</b> : t(`Cụm ${i + 1}`, `Cluster ${i + 1}`)}
+                    <small>{k.center.lat.toFixed(4)}, {k.center.lon.toFixed(4)}</small></td>
+                  <td className="num">{k.n} ({num(k.share_pct)}%)</td>
+                  <td className="num">~{num(Math.max(k.radius_km, 0.1))} km</td>
+                  <td className="num">{k.at_risk}</td>
+                  <td className="num">{k.flood_history}</td>
+                  <td>{k.refs.join(", ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="eu-src">{c.method} {c.note}</p>
+    </section>
+  );
+}

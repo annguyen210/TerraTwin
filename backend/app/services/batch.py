@@ -173,6 +173,11 @@ def appraise(row: dict) -> dict:
     return out
 
 
+def _concentration(ok: list[dict]) -> dict:
+    from app.services import concentration
+    return concentration.analyze(ok)
+
+
 def summarize(results: list[dict]) -> dict:
     ok = [r for r in results if not r.get("error")]
     by_risk = {k: 0 for k in ("danger", "warning", "safe", "unknown")}
@@ -207,6 +212,8 @@ def summarize(results: list[dict]) -> dict:
         "total_ha": round(total_ha, 2), "at_risk_ha": round(at_risk_ha, 2),
         "at_risk_pct": round(100 * at_risk / n, 1) if n else None,
         "watchlist": [r["ref"] for r in watch if r["risk_level"] in ("danger", "warning")][:10],
+        # 7/12/2026 — rủi ro TẬP TRUNG theo vị trí (DBSCAN + Union-Find, services/concentration.py)
+        "concentration": _concentration(ok),
         "headline": (tr(f"{at_risk}/{n} thửa đang có mối đe doạ thật"
                         + (f" ({round(at_risk_ha, 1)}/{round(total_ha, 1)} ha)" if total_ha else "")
                         + f"; {by_land.get('built', 0)} thửa là đất xây dựng.",

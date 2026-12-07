@@ -246,3 +246,11 @@ details.tm-group .tm-table { margin: 0; }
 /* 7/12/2026 — nút "Cài" (băng mời cài ứng dụng): giao diện sáng chữ #06210f trên --ok #1f7a4c = 3,21:1 (Lighthouse E2E #77 bắt,
    băng chỉ hiện từ khi service worker đăng ký đúng 6/12) → chữ trắng ≈ 5,3:1. Giao diện tối giữ nguyên (7,4:1). */
 :root[data-theme="light"] .tt-install-go { color: #fff; }
+
+/* 7/12/2026 — rủi ro tập trung theo vị trí (bảng kết quả danh mục, /batch + /bao-cao) */
+.bat-conc { margin: 14px 0 10px; }
+.bat-conc h3 { margin: 0 0 6px; font-size: var(--fs-base); }
+.bat-conc-flag { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent);
+  color: var(--text); font-weight: 600; border-radius: var(--r-sm); }
+.bat-conc td small { display: block; color: var(--dim); }
+@media print { .bat-conc-flag { border-left-color: #000; background: none; } }

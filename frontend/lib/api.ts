@@ -2636,7 +2636,13 @@ export type BatchSummary = {
   top_drivers: [string, number][]; history_10y_plots: Record<string, number>;
   total_ha: number; at_risk_ha: number; at_risk_pct: number | null;
   watchlist: string[]; headline: string;
+  // 7/12/2026 — rủi ro tập trung theo vị trí (backend services/concentration.py: DBSCAN + Union-Find)
+  concentration?: PortfolioConcentration;
 };
+export type ConcentrationCluster = { n: number; share_pct: number; refs: string[]; center: { lat: number; lon: number };
+  radius_km: number; at_risk: number; flood_history: number; area_ha: number | null; flagged: boolean };
+export type PortfolioConcentration = { available: boolean; eps_km: number; min_pts: number; n_plots?: number; n_isolated?: number;
+  clusters: ConcentrationCluster[]; flagged?: boolean; headline: string; method: string; note: string };
 export type BatchRowError = { line: number; message: string };
 export type BatchState = {
   id: string; state: "queued" | "running" | "done" | "error" | null;

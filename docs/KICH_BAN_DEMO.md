@@ -32,6 +32,18 @@ dòng đó; khi nói cũng phải nói rõ như vậy.
 | 1:45–2:25 | Quay lại **Kiểm chứng** → **Đưa kết quả vào Hồ sơ đất số ký số** → trang hồ sơ → tab `/kiem` dán mã | "Kết quả thành hồ sơ có chữ ký số, ghi vào sổ minh bạch, neo thời gian lên Bitcoin. Người bán, ngân hàng quét QR là kiểm lại được — sửa một chữ là báo đỏ, kể cả chúng tôi sửa." | Mã hồ sơ: … · "Bản gốc — đã kiểm chứng" |
 | 2:25–3:00 | (cuộn trang đầu tới **Vì sao tin được**) | "Chúng tôi tự chấm bằng dữ liệu người khác làm ra: 60/80 điểm ngập trên bản đồ UNOSAT radar bắt được, 0/73 điểm khô bị báo nhầm. Chỗ yếu cũng công khai: vệ tinh khác Sentinel-1 chỉ khớp 6/16. TerraTwin không nói đất tốt hay xấu — nó đưa bằng chứng để người mua tự quyết, và ai cũng kiểm lại được." | |
 
+**Tổng duyệt 7/12/2026** (Chrome, bản thật, sau khi đánh thức máy chủ — tương đương Keep warm):
+1. Kiểm tin mẫu: kết quả sau **7,1 giây** — Mâu thuẫn 2 · Khớp 2 · Không đủ 1, giống hệt 2/11.
+2. Lịch sử nước: **5 đợt trong mùa lũ**; bấm đợt 2024-09-12 → lớp nước radar hiện trên bản đồ; mức nặng nhất (≥ 50% thửa) 3 lần:
+   22/7/2018, 12/9/2024, 1/10/2025.
+3. Nút "Đưa kết quả vào Hồ sơ đất số ký số" có (KHÔNG bấm khi tập: sổ hồ sơ công khai không xoá được — chỉ phát hành thật trên sân khấu).
+4. Trang đầu có đủ 60/80 · 0/73 · 6/16 · 0,88.
+
+**Video dự phòng:** `D:\tt-scratch\demo\terratwin-demo-7-12-2026.webm` (1 phút 35 giây, 1280×720, phụ đề tiếng Việt; quay trên bản thật
+bằng `D:\tt-scratch\demo_video.py`, chỉ đọc — không phát hành hồ sơ). Mở bằng Chrome, VLC hoặc Windows Media Player; cần MP4 thì đổi
+bằng ffmpeg. Thứ tự cảnh: tin mẫu → kết luận từng câu → 9 năm radar, ngày 12/9/2024 → hồ sơ ký số, trang /kiem → gói mất sóng và
+phiếu in dán tường → "Vì sao tin được".
+
 Ba điều **không nói**: "chính xác 100%"; số người dùng hay số khách khi chưa có thật; "thay sổ đỏ / thay thẩm định
 viên". Con số kiểm tin rao chỉ dùng lần 12 (nhãn người độc lập).
 

@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 115,
-  "no": 245,
+  "used": 117,
+  "no": 243,
   "plan": 8
  },
  "items": [
@@ -211,8 +211,8 @@
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "Disjoint Set Union (Union-Find)",
-   "status": "no",
-   "note": "Chưa có bài toán gom nhóm liên thông cần nó (gộp đợt nước radar dùng quét tuần tự theo ngày)."
+   "status": "used",
+   "note": "Nối các điểm lõi DBSCAN thành cụm (hợp theo kích thước + nén đường đi) cho phân tích RỦI RO TẬP TRUNG của danh mục thửa (7/12/2026) — services/concentration.py, tests/test_rui_ro_tap_trung.py."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -1675,8 +1675,8 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "DBSCAN",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "status": "used",
+   "note": "Rủi ro tập trung theo vị trí cho ngân hàng/bảo hiểm (7/12/2026): gom thửa thế chấp trong bán kính 3 km, ≥ 3 thửa, khoảng cách haversine; cụm chiếm ≥ 30% danh mục hoặc nhiều thửa rủi ro thì cảnh báo — một trận thiên tai có thể đánh vào cả cụm. Chạy thật: 4 thửa Tuệ Tĩnh → một cụm bán kính 0,53 km. services/concentration.py, tests/test_rui_ro_tap_trung.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",

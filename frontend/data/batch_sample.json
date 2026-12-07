@@ -193,7 +193,19 @@
    "at_risk_ha": 0.0,
    "at_risk_pct": 0.0,
    "watchlist": [],
-   "headline": "0/8 thửa đang có mối đe doạ thật; 2 thửa là đất xây dựng."
+   "headline": "0/8 thửa đang có mối đe doạ thật; 2 thửa là đất xây dựng.",
+   "concentration": {
+    "available": true,
+    "eps_km": 3.0,
+    "min_pts": 3,
+    "n_plots": 8,
+    "n_isolated": 8,
+    "clusters": [],
+    "flagged": false,
+    "headline": "Không có cụm ≥ 3 thửa trong bán kính 3 km — danh mục trải rộng về vị trí.",
+    "method": "DBSCAN (Ester và cộng sự, 1996) trên khoảng cách haversine: cụm = ≥ 3 thửa trong bán kính 3 km, điểm lõi nối bằng Union-Find.",
+    "note": "Gần nhau không có nghĩa chắc chắn cùng gặp thiên tai (khác độ cao, khác lưu vực) — đây là chỉ báo để xem lại hạn mức theo vùng, không phải kết luận."
+   }
   }
  },
  "en": {
@@ -387,7 +399,19 @@
    "at_risk_ha": 0.0,
    "at_risk_pct": 0.0,
    "watchlist": [],
-   "headline": "0/8 plots face a real threat; 2 plots are built-up land."
+   "headline": "0/8 plots face a real threat; 2 plots are built-up land.",
+   "concentration": {
+    "available": true,
+    "eps_km": 3.0,
+    "min_pts": 3,
+    "n_plots": 8,
+    "n_isolated": 8,
+    "clusters": [],
+    "flagged": false,
+    "headline": "No cluster of ≥ 3 plots within 3 km — the portfolio is geographically spread.",
+    "method": "DBSCAN (Ester et al., 1996) on haversine distance: a cluster = ≥ 3 plots within 3 km, core points joined with Union-Find.",
+    "note": "Being close does not mean being hit together (different elevation, different catchment) — a signal to review exposure limits by area, not a conclusion."
+   }
   }
  }
 }
