@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import auth
-from app.db import PilotFeedback, User, get_session
+from app.db import PilotCohort, PilotFeedback, User, get_session
 from app.services import quota, reqlang
 from app.services.reqlang import tr
 
@@ -44,6 +44,9 @@ class FeedbackIn(BaseModel):
     contact: str = Field(default="", max_length=120)
     consent_contact: bool = False
     source: Literal["web", "paper"] = "web"
+    # 7/12/2026 — mã đợt thí điểm (từ link mời ?dot=…) và "trước khi có TerraTwin việc này mất bao nhiêu phút" (tuỳ chọn).
+    cohort: str = Field(default="", max_length=40, pattern=r"^[A-Za-z0-9-]*$")
+    minutes_before: int | None = Field(default=None, ge=0, le=6000)
 
 
 @router.post("/api/pilot/feedback")
@@ -66,11 +69,14 @@ def submit_feedback(body: FeedbackIn, request: Request, lang: str = "vi",
         raise HTTPException(429, tr("Đã gửi nhiều phiếu hôm nay — cảm ơn bạn, thử lại sau.",
                                     "Many forms sent today — thank you, try again later."),
                             headers={"Retry-After": str(wait)})
+    code = body.cohort.strip().upper()
+    if code and db.execute(select(PilotCohort.id).where(PilotCohort.code == code)).first() is None:
+        code = ""                                       # mã lạ / gõ sai: vẫn nhận phiếu, chỉ không gắn vào đợt nào
     row = PilotFeedback(source=body.source, role=body.role, region=body.region.strip(),
                         hardest=body.hardest, ease=body.ease, trust=body.trust,
                         minutes=body.minutes, would_use=body.would_use,
                         comment=body.comment.strip(), contact=contact,
-                        user_id=user.id if user else None)
+                        user_id=user.id if user else None, cohort=code, minutes_before=body.minutes_before)
     db.add(row)
     db.commit()
     return {"ok": True, "id": row.id,
@@ -95,10 +101,12 @@ def feedback_summary(_: User = Depends(auth.require_admin),
     gone = [r for r in all_rows if r.excluded_at is not None]
 
     def block(sub):
+        paired = [r.minutes_before - r.minutes for r in sub if r.minutes is not None and r.minutes_before is not None]
         return {"n": len(sub),
                 "ease_mean": _mean([r.ease for r in sub]),
                 "trust_mean": _mean([r.trust for r in sub]),
                 "minutes_median": _median([r.minutes for r in sub if r.minutes is not None]),
+                "minutes_saved_median": _median(paired), "minutes_saved_n": len(paired),
                 "would_use": {k: sum(1 for r in sub if r.would_use == k) for k in ("yes", "maybe", "no")},
                 "hardest": {k: sum(1 for r in sub if r.hardest == k) for k in STEPS}}
 
@@ -115,7 +123,8 @@ def feedback_summary(_: User = Depends(auth.require_admin),
             "latest": [{"id": r.id, "created_at": r.created_at.isoformat() if r.created_at else None,
                         "source": r.source, "role": r.role, "region": r.region, "ease": r.ease,
                         "trust": r.trust, "minutes": r.minutes, "would_use": r.would_use,
-                        "hardest": r.hardest, "comment": r.comment, "contact": r.contact}
+                        "hardest": r.hardest, "comment": r.comment, "contact": r.contact,
+                        "cohort": r.cohort, "minutes_before": r.minutes_before}
                        for r in rows[:100]],
             "excluded_latest": [{"id": r.id, "created_at": r.created_at.isoformat() if r.created_at else None,
                                  "excluded_at": r.excluded_at.isoformat() if r.excluded_at else None,
@@ -154,7 +163,8 @@ def feedback_csv(_: User = Depends(auth.require_admin),
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["id", "created_at", "source", "role", "region", "ease", "trust", "minutes",
-                "would_use", "hardest", "comment", "contact", "excluded_at", "exclude_reason"])
+                "would_use", "hardest", "comment", "contact", "excluded_at", "exclude_reason",
+                "cohort", "minutes_before"])        # 7/12/2026: thêm ở CUỐI để bảng tính cũ không lệch cột
 
     def safe(v):
         # Chặn chèn công thức khi mở bằng Excel (=, +, -, @ ở đầu ô).
@@ -164,6 +174,95 @@ def feedback_csv(_: User = Depends(auth.require_admin),
         w.writerow([r.id, r.created_at.isoformat() if r.created_at else "", r.source, r.role,
                     safe(r.region), r.ease, r.trust, "" if r.minutes is None else r.minutes,
                     r.would_use, r.hardest, safe(r.comment), safe(r.contact),
-                    r.excluded_at.isoformat() if r.excluded_at else "", safe(r.exclude_reason or "")])
+                    r.excluded_at.isoformat() if r.excluded_at else "", safe(r.exclude_reason or ""),
+                    r.cohort or "", "" if r.minutes_before is None else r.minutes_before])
     return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="gop-y-thi-diem.csv"'})
+
+
+# ------------------------------------------------------------------ ĐỢT THÍ ĐIỂM (7/12/2026)
+
+CODE_RE = r"^[A-Za-z0-9-]{3,40}$"
+
+
+class CohortIn(BaseModel):
+    code: str = Field(pattern=CODE_RE)
+    name: str = Field(min_length=3, max_length=120)
+    region: str = Field(default="", max_length=80)
+
+
+class CohortPublicIn(BaseModel):
+    public: bool
+
+
+class JoinIn(BaseModel):
+    code: str = Field(pattern=CODE_RE)
+
+
+def _cohort(db: Session, code: str) -> PilotCohort:
+    row = db.execute(select(PilotCohort).where(PilotCohort.code == code.strip().upper())).scalar_one_or_none()
+    if row is None:
+        raise HTTPException(404, tr("Không có đợt thí điểm này.", "No such pilot cohort."))
+    return row
+
+
+@router.post("/api/admin/pilot/cohorts", status_code=201)
+def cohort_create(body: CohortIn, admin: User = Depends(auth.require_admin), db: Session = Depends(get_session)) -> dict:
+    code = body.code.strip().upper()
+    if db.execute(select(PilotCohort.id).where(PilotCohort.code == code)).first() is not None:
+        raise HTTPException(409, "Mã đợt này đã có.")
+    row = PilotCohort(code=code, name=body.name.strip(), region=body.region.strip(), created_by=admin.id)
+    db.add(row)
+    db.commit()
+    return {"code": row.code, "name": row.name, "region": row.region, "public": False}
+
+
+@router.get("/api/admin/pilot/cohorts")
+def cohort_list(_: User = Depends(auth.require_admin), db: Session = Depends(get_session)) -> dict:
+    from sqlalchemy import func
+    rows = db.execute(select(PilotCohort).order_by(PilotCohort.id.desc())).scalars().all()
+    acc = dict(db.execute(select(User.pilot_code, func.count(User.id)).where(User.pilot_code != "").group_by(User.pilot_code)).all())
+    fb = dict(db.execute(select(PilotFeedback.cohort, func.count(PilotFeedback.id))
+                         .where(PilotFeedback.cohort != "", PilotFeedback.excluded_at.is_(None))
+                         .group_by(PilotFeedback.cohort)).all())
+    return {"cohorts": [{"code": r.code, "name": r.name, "region": r.region, "public": bool(r.public),
+                         "created_at": r.created_at.isoformat() if r.created_at else None,
+                         "accounts": acc.get(r.code, 0), "feedback": fb.get(r.code, 0)} for r in rows]}
+
+
+@router.post("/api/admin/pilot/cohorts/{code}/public")
+def cohort_public(code: str, body: CohortPublicIn, _: User = Depends(auth.require_admin),
+                  db: Session = Depends(get_session)) -> dict:
+    row = _cohort(db, code)
+    row.public = 1 if body.public else 0
+    db.commit()
+    return {"code": row.code, "public": bool(row.public)}
+
+
+@router.get("/api/pilot/cohorts/{code}")
+def cohort_info(code: str, db: Session = Depends(get_session)) -> dict:
+    """Tên đợt cho dòng chào trên trang mời — không kèm số liệu nào."""
+    row = _cohort(db, code)
+    return {"code": row.code, "name": row.name, "region": row.region, "report_public": bool(row.public)}
+
+
+@router.post("/api/pilot/join")
+def cohort_join(body: JoinIn, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    """Gắn tài khoản vào đợt (một lần): đã thuộc đợt khác thì giữ đợt cũ — một người không được đếm ở hai đợt."""
+    row = _cohort(db, body.code)
+    if user.pilot_code and user.pilot_code != row.code:
+        return {"joined": False, "code": user.pilot_code}
+    if not user.pilot_code:
+        user.pilot_code = row.code
+        db.commit()
+    return {"joined": True, "code": row.code}
+
+
+@router.get("/api/pilot/cohorts/{code}/report")
+def cohort_report(code: str, user: User | None = Depends(auth.optional_user), db: Session = Depends(get_session)) -> dict:
+    """Quản trị luôn xem được; người khác chỉ khi quản trị đã bật công khai. Chỉ số tổng — không tên, không email."""
+    from app.services import pilot_report
+    row = _cohort(db, code)
+    if not row.public and not (user is not None and user.role == "admin"):
+        raise HTTPException(403, tr("Báo cáo đợt này chưa công khai.", "This cohort's report is not public."))
+    return pilot_report.build(db, row)

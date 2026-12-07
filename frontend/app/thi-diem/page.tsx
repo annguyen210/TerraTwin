@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { getToken, sendPilotFeedback, type PilotFeedbackIn } from "@/lib/api";
 import { blankFeedback, missingFields, missingMessage, toSubmit, type FeedbackDraft } from "@/lib/feedback";
 import { useLang } from "@/lib/i18n";
+import { PilotBanner } from "@/components/PilotCohort";
+import { currentCohort } from "@/lib/pilot";
 
 type Sheet = "all" | "invite" | "farmer" | "staff" | "form";
 
@@ -34,6 +36,7 @@ export default function PilotKitPage() {
       <main className="doc-body pk-wrap" data-print={only}>
         <div className="pk-noprint">
           <h1>{t("Bộ thí điểm cho hợp tác xã", "Pilot kit for co-operatives")}</h1>
+          <PilotBanner />
           <p className="doc-lede">{t(
             "Bốn tờ in khổ A4: thư mời hợp tác xã tham gia thí điểm, tờ cho nông hộ, tờ cho cán bộ HTX và đơn vị xuất khẩu, phiếu góp ý giấy. Phiếu góp ý trực tuyến ở cuối trang.",
             "Four A4 sheets: an invitation letter for co-operatives, a farmer sheet, a sheet for co-op staff and exporters, and a paper feedback form. The online feedback form is at the bottom.")}</p>
@@ -218,7 +221,7 @@ function OnlineForm() {
     if (!body) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await sendPilotFeedback(body);
+      const r = await sendPilotFeedback({ ...body, cohort: currentCohort() });
       setMsg({ ok: true, text: r.message });
       setF({ ...blank, source: f.source, role: f.role, region: f.region });   // nhập phiếu giấy tiếp cho nhanh
     } catch (err) {
@@ -262,6 +265,11 @@ function OnlineForm() {
         <label className="pk-field">{t("Số phút làm xong một hồ sơ (không bắt buộc)", "Minutes to finish one dossier (optional)")}
           <input type="number" min={0} max={600} inputMode="numeric" value={f.minutes ?? ""}
             onChange={(e) => set("minutes", e.target.value === "" ? null : Math.max(0, Math.min(600, Number(e.target.value))))} />
+        </label>
+        <label className="pk-field">{t("Trước khi có TerraTwin, việc này mất bao nhiêu phút? (không bắt buộc — để tính thời gian tiết kiệm)",
+                                       "Before TerraTwin, how many minutes did this take? (optional — to measure time saved)")}
+          <input type="number" min={0} max={6000} inputMode="numeric" value={f.minutes_before ?? ""}
+            onChange={(e) => set("minutes_before", e.target.value === "" ? null : Math.max(0, Math.min(6000, Number(e.target.value))))} />
         </label>
         <label className="pk-field">{t("Xã/phường, tỉnh (không bắt buộc)", "Commune/ward, province (optional)")}
           <input type="text" maxLength={80} value={f.region} onChange={(e) => set("region", e.target.value)} />

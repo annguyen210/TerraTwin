@@ -119,6 +119,8 @@ class User(Base):
     consent_alerts: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     consent_observations: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     consent_research: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # 7/12/2026 — mã ĐỢT THÍ ĐIỂM (bảng pilot_cohorts) khi người dùng vào từ link mời; rỗng = không thuộc đợt nào.
+    pilot_code: Mapped[str] = mapped_column(String(40), default="", server_default="")
     # Đ11 — vai trò "coop" cần biết THÀNH VIÊN NÀO CÙNG NHÓM và AI ĐỒNG Ý cho
     # xem. coop_code là chuỗi bất kỳ người dùng tự đặt để "vào cùng nhóm" với
     # người khác gõ đúng chuỗi đó (không có bảng Nhóm riêng — cố tình đơn giản,
@@ -797,6 +799,24 @@ class PilotFeedback(Base):
     excluded_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     excluded_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     exclude_reason: Mapped[str] = mapped_column(String(200), default="")
+    # 7/12/2026 — đợt thí điểm (mã) và "trước khi có TerraTwin việc này mất bao nhiêu phút" (tuỳ chọn) → thời gian tiết kiệm.
+    cohort: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    minutes_before: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class PilotCohort(Base):
+    """ĐỢT THÍ ĐIỂM (7/12/2026) — một hợp tác xã, một xã, một doanh nghiệp. Gom tài khoản vào từ link mời (users.pilot_code)
+    và phiếu góp ý (pilot_feedback.cohort) để báo cáo HIỆU QUẢ bằng số đếm thật (services/pilot_report.py). Báo cáo chỉ
+    công khai khi quản trị bật `public`, và chỉ có số tổng — không tên, không email."""
+    __tablename__ = "pilot_cohorts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    code: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    region: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    public: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class LabelV3(Base):
@@ -1030,6 +1050,10 @@ _ADDED_COLUMNS = [
     ("pilot_feedback", "excluded_at", "TIMESTAMP"),
     ("pilot_feedback", "excluded_by", "INTEGER"),
     ("pilot_feedback", "exclude_reason", "VARCHAR(200) DEFAULT ''"),
+    # 7/12/2026 — đợt thí điểm: đo hiệu quả bằng số đếm thật.
+    ("users", "pilot_code", "VARCHAR(40) DEFAULT ''"),
+    ("pilot_feedback", "cohort", "VARCHAR(40) DEFAULT ''"),
+    ("pilot_feedback", "minutes_before", "INTEGER"),
 ]
 
 

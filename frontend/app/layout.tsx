@@ -9,6 +9,7 @@ import "./theme-light.css";
 const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 import RegisterSW from "@/components/RegisterSW";
+import { PilotCapture } from "@/components/PilotCohort";
 import WakeBanner from "@/components/WakeBanner";
 import { LangProvider } from "@/lib/i18n";
 
@@ -83,6 +84,7 @@ export default function RootLayout({
         <LangProvider>
           {children}
           <RegisterSW />
+          <PilotCapture />
           <WakeBanner />
         </LangProvider>
       </body>

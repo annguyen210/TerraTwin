@@ -12,8 +12,8 @@ export type FeedbackDraft = Omit<PilotFeedbackIn, "would_use" | "hardest"> & {
 export type Missing = "ease" | "trust" | "would_use" | "hardest" | "consent";
 
 export function blankFeedback(role: PilotFeedbackIn["role"]): FeedbackDraft {
-  return { role, ease: 0, trust: 0, would_use: "", hardest: "", minutes: null, region: "", comment: "", contact: "",
-    consent_contact: false, source: "web" };
+  return { role, ease: 0, trust: 0, would_use: "", hardest: "", minutes: null, minutes_before: null, region: "", comment: "",
+    contact: "", consent_contact: false, source: "web" };
 }
 
 export function missingFields(f: FeedbackDraft): Missing[] {

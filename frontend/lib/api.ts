@@ -1557,6 +1557,8 @@ export type PilotFeedbackIn = {
   hardest: "boundary" | "screen" | "dossier" | "lot" | "verify" | "listing" | "water" | "none";
   minutes: number | null; region: string; comment: string; contact: string;
   consent_contact: boolean; source: "web" | "paper";
+  // 7/12/2026 — đợt thí điểm (mã từ link mời) + "trước khi có TerraTwin mất bao nhiêu phút" (tuỳ chọn).
+  cohort?: string; minutes_before?: number | null;
 };
 
 export function sendPilotFeedback(body: PilotFeedbackIn) {
@@ -1650,10 +1652,12 @@ export async function adminLabelExport() {
 }
 
 export type PilotBlock = { n: number; ease_mean: number | null; trust_mean: number | null; minutes_median: number | null;
+  minutes_saved_median?: number | null; minutes_saved_n?: number;
   would_use: Record<"yes" | "maybe" | "no", number>; hardest: Record<string, number> };
 export type PilotSummary = { all: PilotBlock; by_role: Record<string, PilotBlock>; note: string;
   latest: { id: number; created_at: string | null; source: string; role: string; region: string; ease: number; trust: number;
-            minutes: number | null; would_use: string; hardest: string; comment: string; contact: string }[];
+            minutes: number | null; would_use: string; hardest: string; comment: string; contact: string;
+            cohort?: string; minutes_before?: number | null }[];
   excluded?: { n: number; by_reason: { reason: string; n: number }[]; note: string };
   excluded_latest?: { id: number; created_at: string | null; excluded_at: string | null; reason: string; role: string }[] };
 
@@ -1661,6 +1665,45 @@ export type PilotSummary = { all: PilotBlock; by_role: Record<string, PilotBlock
 export function excludePilotFeedback(id: number, reason: string) {
   return authed<{ ok: boolean; excluded: number; reason: string }>(`/api/admin/pilot/feedback/${id}/exclude`,
     { method: "POST", body: JSON.stringify({ reason }) }, "Không loại được phiếu");
+}
+
+// ---- ĐỢT THÍ ĐIỂM (7/12/2026) — backend/app/routes_pilot.py + services/pilot_report.py
+export type PilotCohortInfo = { code: string; name: string; region: string; report_public: boolean };
+export async function pilotCohortInfo(code: string): Promise<PilotCohortInfo | null> {
+  const r = await apiFetch(`${BASE}/api/pilot/cohorts/${encodeURIComponent(code)}`);
+  return r.ok ? r.json() : null;
+}
+export function joinPilot(code: string) {
+  return authed<{ joined: boolean; code: string }>("/api/pilot/join", { method: "POST", body: JSON.stringify({ code }) },
+    "Không gắn được vào đợt thí điểm");
+}
+export type PilotReport = {
+  cohort: { code: string; name: string; region: string; since: string | null; public: boolean };
+  generated_at: string;
+  usage: { accounts: number; returned: number; dossiers: number; plots_saved: number; plots_batch: number; lots: number;
+           alert_channels: Record<string, number> };
+  feedback: { n: number; ease_mean: number | null; trust_mean: number | null; would_use: Record<"yes" | "maybe" | "no", number>;
+              minutes_median: number | null; minutes_before_median: number | null; minutes_saved_median: number | null;
+              minutes_saved_n: number };
+  notes: string[]; method: string;
+};
+export async function pilotReport(code: string): Promise<PilotReport> {
+  const r = await apiFetch(`${BASE}/api/pilot/cohorts/${encodeURIComponent(code)}/report`, { headers: authHeaders() });
+  if (!r.ok) throw new Error(await errMessage(r, "Không tải được báo cáo đợt thí điểm"));
+  return r.json();
+}
+export type AdminCohort = { code: string; name: string; region: string; public: boolean; created_at: string | null;
+  accounts: number; feedback: number };
+export function adminCohorts() {
+  return authed<{ cohorts: AdminCohort[] }>("/api/admin/pilot/cohorts", { method: "GET" }, "Không tải được danh sách đợt thí điểm");
+}
+export function adminCreateCohort(code: string, name: string, region: string) {
+  return authed<{ code: string }>("/api/admin/pilot/cohorts", { method: "POST", body: JSON.stringify({ code, name, region }) },
+    "Không tạo được đợt thí điểm");
+}
+export function adminCohortPublic(code: string, pub: boolean) {
+  return authed<{ code: string; public: boolean }>(`/api/admin/pilot/cohorts/${encodeURIComponent(code)}/public`,
+    { method: "POST", body: JSON.stringify({ public: pub }) }, "Không đổi được chế độ công khai");
 }
 
 export function getPilotSummary() {

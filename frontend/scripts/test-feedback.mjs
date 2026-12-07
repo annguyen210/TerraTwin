@@ -22,4 +22,7 @@ assert.deepEqual([toSubmit(du).would_use, toSubmit(du).hardest], ["no", "water"]
 // 4) có liên hệ mà chưa đồng ý → thiếu "consent"; không đồng ý thì liên hệ không được gửi
 assert.deepEqual(missingFields({ ...du, contact: "0900" }), ["consent"]);
 assert.equal(toSubmit({ ...du, contact: "0900", consent_contact: true }).contact, "0900");
+// 5) 7/12/2026: "trước đây mất bao nhiêu phút" bắt đầu RỖNG (không đoán hộ) và đi nguyên theo phiếu
+assert.equal(b.minutes_before, null);
+assert.equal(toSubmit({ ...du, minutes: 10, minutes_before: 45 }).minutes_before, 45);
 console.log("test-feedback: đạt");

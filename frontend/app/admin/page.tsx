@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   fetchMe, getHealth, getFunnel, getBackupStatus, getDrift, getCoopPlots, updateCoop,
-  excludePilotFeedback, getPilotSummary, downloadPilotCsv, adminLabelers, adminAddLabeler, adminRemoveLabeler, adminLabelSummary,
+  excludePilotFeedback, getPilotSummary, downloadPilotCsv, adminCohorts, adminCreateCohort, adminCohortPublic, type AdminCohort, adminLabelers, adminAddLabeler, adminRemoveLabeler, adminLabelSummary,
   adminLabelExport, adminUsers, adminUpdateUser, adminDeleteUser, adminUpgradeRequests, adminDecideUpgrade, adminPayments, type AdminPayment, adminWaterConfirms, adminSeasonCases, adminListingGold, adminListingGoldAdd, adminListingGoldDelete,
   type AdminUser, type UpgradeReq, type AdminWaterConfirms, type AdminSeasonCases, type ListingGoldView,
   type AuthUser, type HealthStatus, type CoopPlot, type PilotSummary, type LabelSummary,
@@ -266,6 +266,7 @@ function PilotTab() {
 
   return (
     <div>
+      <CohortsSection />
       {data.note && <p className="ws-hint">{data.note}</p>}
       <table className="ws-table">
         <thead><tr><th>Nhóm</th><th>Số phiếu</th><th>Dễ dùng (1–5)</th><th>Tin kết quả (1–5)</th><th>Phút/hồ sơ (trung vị)</th><th>Dùng tiếp: có / có thể / không</th></tr></thead>
@@ -308,6 +309,60 @@ function PilotTab() {
         </ul>
       )}
     </div>
+  );
+}
+
+/** ĐỢT THÍ ĐIỂM (7/12/2026): tạo đợt → link mời có mã → tài khoản + phiếu của đợt tự gắn → báo cáo số đếm thật. */
+function CohortsSection() {
+  const [list, setList] = useState<AdminCohort[] | null>(null);
+  const [code, setCode] = useState(""); const [name, setName] = useState(""); const [region, setRegion] = useState("");
+  const [msg, setMsg] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
+  const load = () => adminCohorts().then((r) => setList(r.cohorts)).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const site = typeof window !== "undefined" ? window.location.origin : "";
+  async function create() {
+    setErr(null); setMsg(null);
+    try { const r = await adminCreateCohort(code.trim(), name.trim(), region.trim()); setMsg(`Đã tạo đợt ${r.code}.`);
+          setCode(""); setName(""); setRegion(""); load(); }
+    catch (e) { setErr((e as Error).message); }
+  }
+  async function flip(c: AdminCohort) {
+    setErr(null); setMsg(null);
+    try { await adminCohortPublic(c.code, !c.public); load(); } catch (e) { setErr((e as Error).message); }
+  }
+  return (
+    <section style={{ marginBottom: 24 }}>
+      <h4>Đợt thí điểm</h4>
+      <p className="ws-hint">Mỗi hợp tác xã, xã hay doanh nghiệp một đợt. Gửi link mời có mã đợt: tài khoản tạo từ link và phiếu góp ý gửi
+        từ máy đó tự tính vào đợt. Báo cáo chỉ có số tổng; bật "công khai" thì ai có link báo cáo cũng xem được (vd. ban giám khảo).</p>
+      <div className="bat-row">
+        <input className="bat-input" aria-label="Mã đợt" placeholder="Mã đợt, vd HTX-EA-TIEU" value={code} maxLength={40}
+               onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <input className="bat-input" aria-label="Tên đợt" placeholder="Tên, vd HTX cà phê Ea Tiêu" value={name} maxLength={120}
+               onChange={(e) => setName(e.target.value)} />
+        <input className="bat-input" aria-label="Địa bàn" placeholder="Địa bàn (không bắt buộc)" value={region} maxLength={80}
+               onChange={(e) => setRegion(e.target.value)} />
+        <button className="doc-btn" disabled={!/^[A-Z0-9-]{3,40}$/.test(code.trim()) || name.trim().length < 3} onClick={create}>Tạo đợt</button>
+      </div>
+      {msg && <p className="ws-hint" role="status">{msg}</p>}
+      {err && <p className="ws-err">{err}</p>}
+      {list && list.length > 0 && (
+        <table className="ws-table">
+          <thead><tr><th>Mã</th><th>Tên</th><th>Tài khoản</th><th>Phiếu</th><th>Link mời</th><th>Báo cáo</th><th>Công khai</th></tr></thead>
+          <tbody>
+            {list.map((c) => (
+              <tr key={c.code}>
+                <td><code>{c.code}</code></td><td>{c.name}{c.region ? ` · ${c.region}` : ""}</td><td>{c.accounts}</td><td>{c.feedback}</td>
+                <td><code>{site}/thi-diem?dot={c.code}</code><br /><code>{site}/dung-thu?dot={c.code}</code></td>
+                <td><Link href={`/thi-diem/ket-qua?dot=${c.code}`}>Xem báo cáo</Link></td>
+                <td><button className="doc-btn ghost" onClick={() => flip(c)}>{c.public ? "Đang công khai — tắt" : "Riêng tư — bật công khai"}</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {list && list.length === 0 && <p className="ws-hint">Chưa có đợt nào.</p>}
+    </section>
   );
 }
 

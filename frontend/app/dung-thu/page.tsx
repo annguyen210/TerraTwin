@@ -13,6 +13,8 @@ import AppShell from "@/components/AppShell";
 import { sendPilotFeedback, type PilotFeedbackIn } from "@/lib/api";
 import { blankFeedback, missingFields, missingMessage, toSubmit, type FeedbackDraft } from "@/lib/feedback";
 import { useLang } from "@/lib/i18n";
+import { PilotBanner } from "@/components/PilotCohort";
+import { currentCohort } from "@/lib/pilot";
 
 export default function TryPage() {
   const { t } = useLang();
@@ -29,7 +31,7 @@ export default function TryPage() {
     if (!body) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await sendPilotFeedback(body);
+      const r = await sendPilotFeedback({ ...body, cohort: currentCohort() });
       setMsg({ ok: true, text: r.message });
       setF(blankFeedback("buyer"));
     } catch (err) {
@@ -49,6 +51,7 @@ export default function TryPage() {
       <main className="doc-body" style={{ maxWidth: 680 }}>
         <div className="pp-badge">{t("DÙNG THỬ 10 PHÚT", "10-MINUTE TRIAL")}</div>
         <h1>{t("Thử kiểm một mảnh đất trước khi xuống tiền", "Try checking a plot before you pay")}</h1>
+        <PilotBanner />
         <p className="doc-lede">{t(
           "Làm ba việc dưới đây, rồi điền phiếu 2 phút ở cuối trang. Góp ý thật — kể cả \"không dùng được\" — giúp chúng tôi sửa đúng chỗ.",
           "Do the three things below, then fill in the 2-minute form at the end. Honest feedback — including \"it didn't work for me\" — tells us what to fix.")}</p>
@@ -96,6 +99,16 @@ export default function TryPage() {
             <label className="pk-field">{t("Điều cần sửa nhất — hoặc bạn sẵn lòng trả bao nhiêu cho một lần kiểm (không bắt buộc)",
                                           "What most needs fixing — or what you'd pay for one check (optional)")}
               <textarea maxLength={2000} rows={4} value={f.comment} onChange={(e) => set("comment", e.target.value)} />
+            </label>
+            <label className="pk-field">{t("Bạn mất bao nhiêu phút để kiểm xong một tin rao bằng TerraTwin? (không bắt buộc)",
+                                           "How many minutes did checking one listing take with TerraTwin? (optional)")}
+              <input type="number" min={0} max={600} inputMode="numeric" value={f.minutes ?? ""}
+                onChange={(e) => set("minutes", e.target.value === "" ? null : Math.max(0, Math.min(600, Number(e.target.value))))} />
+            </label>
+            <label className="pk-field">{t("Không có TerraTwin (hỏi hàng xóm, đi xem tận nơi), thường mất bao nhiêu phút? (không bắt buộc)",
+                                           "Without TerraTwin (asking neighbours, visiting), how many minutes does it usually take? (optional)")}
+              <input type="number" min={0} max={6000} inputMode="numeric" value={f.minutes_before ?? ""}
+                onChange={(e) => set("minutes_before", e.target.value === "" ? null : Math.max(0, Math.min(6000, Number(e.target.value))))} />
             </label>
             <label className="pk-field">{t("Tỉnh, thành (không bắt buộc)", "Province (optional)")}
               <input type="text" maxLength={80} value={f.region} onChange={(e) => set("region", e.target.value)} />
