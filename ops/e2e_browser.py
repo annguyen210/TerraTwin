@@ -143,7 +143,15 @@ with sync_playwright() as p:
         page.goto(WEB + "/san-sang?lat=22.36&lon=103.59", wait_until="domcontentloaded", timeout=120_000)
         page.get_by_role("button", name="Tải gói về máy").wait_for(timeout=60_000)
         assert page.get_by_text("KHÔNG phần mềm nào nhận được cảnh báo MỚI").count() == 1
-        assert page.get_by_label("Vĩ độ").input_value() == "22.36"
+        # 7/12/2026: toạ độ từ ?lat&lon được điền SAU khi React chạy (useEffect) — nút "Tải gói" đã có từ HTML dựng sẵn nên
+        # đọc ngay thì ô còn trống (E2E production #77 đỏ vì canh giờ). Hỏi lặp tới 20 s (CSP chặn wait_for_function chuỗi).
+        lat = ""
+        for _ in range(40):
+            lat = page.get_by_label("Vĩ độ").input_value()
+            if lat:
+                break
+            page.wait_for_timeout(500)
+        assert lat == "22.36", lat
         # Phiếu in dán tường: gói MẪU chỉ đặt vào bộ nhớ trình duyệt (không gọi máy chủ, không ghi gì) → nút in → khi in chỉ
         # còn tờ phiếu, và tờ phiếu KHÔNG mang nguy cơ 7 ngày (giấy dán cả mùa).
         fixture = {"id": "e2e", "name": "Gói mẫu E2E", "saved_at": "2026-12-06T00:00:00Z", "pack": {

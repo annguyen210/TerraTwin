@@ -243,3 +243,6 @@ details.tm-group .tm-table { margin: 0; }
    → chữ trắng ≈ 6,9:1; giao diện tối tab đang chọn #3aa3a0 trên nền pha = 4,49:1 → #52c4c0 (cùng màu dòng kênh cảnh báo). */
 :root[data-theme="light"] .acct-actions button:not(.ghost) { color: #fff; }
 :root:not([data-theme="light"]) .acct-tabs button.on { color: #52c4c0; }
+/* 7/12/2026 — nút "Cài" (băng mời cài ứng dụng): giao diện sáng chữ #06210f trên --ok #1f7a4c = 3,21:1 (Lighthouse E2E #77 bắt,
+   băng chỉ hiện từ khi service worker đăng ký đúng 6/12) → chữ trắng ≈ 5,3:1. Giao diện tối giữ nguyên (7,4:1). */
+:root[data-theme="light"] .tt-install-go { color: #fff; }
