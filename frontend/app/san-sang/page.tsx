@@ -132,7 +132,7 @@ function PackCard({ s, lang, onRemove, onPrint }: { s: SavedPack; lang: string; 
       </ul>
       {p.history_10y && <p className="ws-hint">{t(`10 năm qua tại đây: sạt lở ${p.history_10y.landslide ?? "?"} đợt · lũ ${p.history_10y.flood ?? "?"} đợt vượt ngưỡng.`,
                                                   `Past 10 years here: ${p.history_10y.landslide ?? "?"} landslide and ${p.history_10y.flood ?? "?"} flood episodes over threshold.`)}</p>}
-      {p.terrain && <p className="ws-hint">{t(`Độ dốc ${p.terrain.slope_deg ?? "?"}° · cao ${p.terrain.elevation_m ?? "?"} m`, `Slope ${p.terrain.slope_deg ?? "?"}° · elevation ${p.terrain.elevation_m ?? "?"} m`)}{p.terrain.meaning ? ` — ${p.terrain.meaning}` : ""}</p>}
+      {p.terrain && <p className="ws-hint">{t(`Độ dốc ${p.terrain.slope_deg ?? "?"}° · cao ${p.terrain.elevation_m ?? "?"} m`, `Slope ${p.terrain.slope_deg ?? "?"}° · elevation ${p.terrain.elevation_m ?? "?"} m`)}{p.terrain.meaning ? ` — ${here(p.terrain.meaning)}` : ""}</p>}
       <div className="rp2-signs">
         {([[t("Dấu hiệu sạt lở", "Landslide signs"), p.signs.landslide], [t("Dấu hiệu lũ quét", "Flash-flood signs"), p.signs.flash_flood], [t("Làm ngay", "Act now"), p.signs.do]] as [string, string[]][]).map(([h, xs]) => (
           <div key={h}><h3>{h}</h3><ul>{xs.map((x) => <li key={x}>{x}</li>)}</ul></div>
@@ -273,5 +273,6 @@ function WallSheet({ s, extra = {} }: { s: SavedPack; extra?: SheetExtra }) {
 
 /** Câu chỗ cao dùng chung với Kế hoạch thửa ("cao hơn thửa") — gói này là cho NƠI Ở, nên đọc là "nơi này". */
 function here(text: string): string {
-  return text.replace(/thửa/g, "nơi này").replace(/the plot/g, "this place");
+  return text.replace(/Thửa này/g, "Nơi này").replace(/thửa này/g, "nơi này").replace(/thửa/g, "nơi này")
+    .replace(/This plot/g, "This place").replace(/this plot/g, "this place").replace(/the plot/g, "this place");
 }
