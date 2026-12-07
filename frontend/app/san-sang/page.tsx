@@ -5,13 +5,17 @@
  * Lúc còn sóng: tải gói vài KB cho nơi ở (GPS) hoặc một thửa (?lat&lon) → cất trên máy (lib/readyPack.ts). Mất mạng: trang
  * offline của ứng dụng (public/offline.html) tự hiện gói. Nhà KHÔNG có điện thoại thông minh: "In phiếu dán tường" — tờ A4 chỉ
  * giữ phần KHÔNG đổi theo ngày (chỗ cao, địa hình, 10 năm, dấu hiệu, số khẩn cấp, ô viết tay số trưởng thôn / nơi sơ tán), bỏ
- * nguy cơ 7 ngày (giấy dán cả mùa — số dự báo cũ trên tường là sai), kèm QR để ai có sóng quét tải gói mới. Nói thẳng giới hạn: mất sóng hoàn toàn thì KHÔNG nhận được cảnh báo
+ * nguy cơ 7 ngày (giấy dán cả mùa — số dự báo cũ trên tường là sai), kèm QR để ai có sóng quét tải gói mới.
+ * 7/12/2026 — IN PHIẾU CHO CẢ THÔN: trưởng thôn dán danh sách nhà (tên, vĩ độ, kinh độ; tối đa 40), gõ MỘT lần số điện thoại
+ * trưởng thôn và nơi sơ tán của thôn → mỗi nhà một tờ, in một lượt. Gói của cả thôn chỉ giữ trong trang (không chiếm 3 chỗ
+ * lưu trên máy). Hết lượt trong giờ (429) thì DỪNG và nói rõ — nhà đã tạo vẫn in được. Nói thẳng giới hạn: mất sóng hoàn toàn thì KHÔNG nhận được cảnh báo
  * mới — gói chỉ giúp biết trước chỗ đất cao, dấu hiệu nguy hiểm, số khẩn cấp và nguy cơ đọc lần cuối (kèm giờ đọc).
  */
 import { useEffect, useState } from "react";
-import { LifeBuoy, LocateFixed, Download, Trash2, Printer } from "lucide-react";
+import { LifeBuoy, LocateFixed, Download, Trash2, Printer, Users } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { getReadyPack, type ReadyPack } from "@/lib/api";
+import { getReadyPack, getToken, type ReadyPack } from "@/lib/api";
+import { parseVillage, VILLAGE_MAX, type VillageRow } from "@/lib/village";
 import { loadPacks, removePack, savePack, type SavedPack } from "@/lib/readyPack";
 import { useLang } from "@/lib/i18n";
 import { badgeBg, levelOf } from "@/lib/riskScale";
@@ -23,7 +27,8 @@ export default function ReadyPackPage() {
   const [busy, setBusy] = useState<"" | "gps" | "pack">("");
   const [err, setErr] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
-  const [printing, setPrinting] = useState<SavedPack | null>(null);
+  const [printing, setPrinting] = useState<SavedPack[] | null>(null);
+  const [extra, setExtra] = useState<SheetExtra>({});
 
   useEffect(() => {
     setPacks(loadPacks());
@@ -93,8 +98,9 @@ export default function ReadyPackPage() {
                                     "Households without a smartphone (elderly, poor households): save the pack, then “Print wall sheet” — the village head prints one A4 sheet to hang at home; no phone, no signal needed.")}</p>
         </section>
 
-        {packs.map((s) => <PackCard key={s.id} s={s} lang={lang} onRemove={() => setPacks(removePack(s.id))} onPrint={() => setPrinting(s)} />)}
-        {printing && <WallSheet s={printing} />}
+        {packs.map((s) => <PackCard key={s.id} s={s} lang={lang} onRemove={() => setPacks(removePack(s.id))} onPrint={() => { setExtra({}); setPrinting([s]); }} />)}
+        <VillageBatch online={online} onPrint={(list, ex) => { setExtra(ex); setPrinting(list); }} />
+        {printing && printing.map((s) => <WallSheet key={s.id} s={s} extra={extra} />)}
       </main>
     </AppShell>
   );
@@ -138,8 +144,90 @@ function PackCard({ s, lang, onRemove, onPrint }: { s: SavedPack; lang: string; 
   );
 }
 
+type SheetExtra = { phone?: string; gather?: string };
+
+/** IN PHIẾU CHO CẢ THÔN — tạo gói cho từng nhà (2 nhà cùng lúc, để máy chủ miễn phí không quá tải), rồi in một lượt. */
+function VillageBatch({ online, onPrint }: { online: boolean; onPrint: (list: SavedPack[], extra: SheetExtra) => void }) {
+  const { t } = useLang();
+  const [text, setText] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gather, setGather] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<SavedPack[]>([]);
+  const [errs, setErrs] = useState<string[]>([]);
+  const [count, setCount] = useState(0);
+  const [stopNote, setStopNote] = useState<string | null>(null);
+  const parsed = parseVillage(text);
+
+  async function run() {
+    const rows: VillageRow[] = parsed.rows;
+    setBusy(true); setDone([]); setErrs([]); setCount(0); setStopNote(null);
+    const out: (SavedPack | null)[] = rows.map(() => null);
+    const bad: string[] = [];
+    let next = 0, stop = false, n = 0;
+    const worker = async () => {
+      while (!stop && next < rows.length) {
+        const i = next++;
+        const r = rows[i];
+        try {
+          const p = await getReadyPack(r.lat, r.lon);
+          if (p.available) out[i] = { id: `thon-${i}`, name: r.name, saved_at: new Date().toISOString(), pack: p };
+          else bad.push(`${r.name}: ${p.message || t("ngoài phạm vi phục vụ", "out of service area")}`);
+        } catch (e) {
+          if ((e as { status?: number }).status === 429) {
+            stop = true;
+            setStopNote(getToken()
+              ? t("Hết lượt tạo gói trong giờ này — thử lại sau. Các nhà đã tạo vẫn in được.", "Hourly quota used up — try later. Houses already done can still be printed.")
+              : t("Hết lượt trong giờ này (chưa đăng nhập: 20 nhà/giờ). Đăng nhập để tạo tới 200 nhà/giờ. Các nhà đã tạo vẫn in được.",
+                  "Hourly quota used up (guests: 20 houses/hour). Sign in for up to 200/hour. Houses already done can still be printed."));
+          } else bad.push(`${r.name}: ${(e as Error).message}`);
+        }
+        setCount(++n);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    setDone(out.filter((x): x is SavedPack => x !== null));
+    setErrs(bad);
+    setBusy(false);
+  }
+
+  return (
+    <section className="bat-card">
+      <h2><Users size={20} aria-hidden="true" className="ui-ic" /> {t("In phiếu cho cả thôn", "Print sheets for a whole village")}</h2>
+      <p className="ws-hint">{t(`Dán danh sách nhà, mỗi dòng: tên, vĩ độ, kinh độ (dấu chấm thập phân, tối đa ${VILLAGE_MAX} nhà). Mỗi nhà một tờ A4 có chỗ đất cao của riêng nhà đó.`,
+                                `Paste the houses, one per line: name, latitude, longitude (dot decimals, up to ${VILLAGE_MAX}). One A4 sheet per house, with that house's own higher ground.`)}</p>
+      <label className="pk-field">{t("Danh sách nhà", "Houses")}
+        <textarea className="bat-input" rows={6} value={text} onChange={(e) => setText(e.target.value)}
+          placeholder={"Nhà ông Lò Văn A, 22.36011, 103.59022\nNhà bà Giàng Thị B, 22.36120, 103.59150"} />
+      </label>
+      <div className="eu-fields">
+        <label>{t("Số điện thoại trưởng thôn / công an xã (in sẵn trên mọi tờ)", "Village head / police phone (printed on every sheet)")}
+          <input className="bat-input" inputMode="tel" maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        <label>{t("Nơi tập trung sơ tán của thôn (in sẵn)", "Village evacuation point (printed)")}
+          <input className="bat-input" maxLength={80} value={gather} onChange={(e) => setGather(e.target.value)} placeholder={t("vd: Nhà văn hoá thôn", "e.g. village hall")} /></label>
+      </div>
+      {parsed.bad.length > 0 && <p className="bat-err">{t(`${parsed.bad.length} dòng chưa đọc được (cần tên, vĩ độ, kinh độ; dấu chấm thập phân; tối đa ${VILLAGE_MAX} nhà): `, `${parsed.bad.length} line(s) not understood: `)}{parsed.bad.slice(0, 3).join(" · ")}</p>}
+      <div className="bat-row">
+        <button className="bat-btn" onClick={run} disabled={busy || !online || parsed.rows.length === 0}>
+          {busy ? t(`Đang tạo ${count}/${parsed.rows.length} nhà… (mỗi nhà khoảng 10–30 giây)`, `Making ${count}/${parsed.rows.length}… (10–30 s each)`)
+                : t(`Tạo phiếu cho ${parsed.rows.length} nhà`, `Make sheets for ${parsed.rows.length} houses`)}
+        </button>
+        {done.length > 0 && !busy && (
+          <button className="bat-btn ghost" onClick={() => onPrint(done, { phone: phone.trim(), gather: gather.trim() })}>
+            <Printer size={15} aria-hidden="true" className="ui-ic" /> {t(`In ${done.length} tờ`, `Print ${done.length} sheets`)}
+          </button>
+        )}
+      </div>
+      {stopNote && <p className="bat-err" role="status">{stopNote}</p>}
+      {errs.length > 0 && <p className="bat-err">{t("Không tạo được: ", "Not made: ")}{errs.join(" · ")}</p>}
+      {done.length > 0 && !busy && <p className="ws-hint" role="status">{t(`Đã tạo ${done.length}/${parsed.rows.length} tờ. Gói của cả thôn chỉ giữ trong trang này, không lưu vào 3 chỗ trên máy.`,
+                                                                          `${done.length}/${parsed.rows.length} sheets ready. Village packs stay on this page only.`)}</p>}
+    </section>
+  );
+}
+
 /** Tờ A4 dán tường — chỉ hiện khi in (CSS .rp2-sheet). Chữ to, đen trắng, in máy rẻ cũng đọc được. */
-function WallSheet({ s }: { s: SavedPack }) {
+function WallSheet({ s, extra = {} }: { s: SavedPack; extra?: SheetExtra }) {
   const { t } = useLang();
   const p: ReadyPack = s.pack;
   const day = new Date(p.generated_at).toLocaleDateString("vi-VN");
@@ -167,8 +255,8 @@ function WallSheet({ s }: { s: SavedPack }) {
         {p.emergency.map((e) => <div key={e.number}><b>{e.number}</b><span>{e.label}</span></div>)}
       </section>
       <section className="rp2-sh-write">
-        <p>{t("Số điện thoại trưởng thôn / công an xã", "Village head / commune police phone")}: <span /></p>
-        <p>{t("Nơi tập trung sơ tán của thôn", "Village evacuation point")}: <span /></p>
+        <p>{t("Số điện thoại trưởng thôn / công an xã", "Village head / commune police phone")}: {extra.phone ? <b>{extra.phone}</b> : <span />}</p>
+        <p>{t("Nơi tập trung sơ tán của thôn", "Village evacuation point")}: {extra.gather ? <b>{extra.gather}</b> : <span />}</p>
       </section>
       {(p.terrain || p.history_10y) && (
         <p className="rp2-sh-facts">

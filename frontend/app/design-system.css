@@ -402,7 +402,7 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
 @media print {
   .rp2-printing > :not(.rp2-sheet) { display: none !important; }
   html, body { background: #fff !important; }
-  .rp2-printing, .tt-page:has(.rp2-printing) { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .rp2-printing, .tt-page:has(.rp2-printing) { padding: 0 !important; margin: 0 !important; max-width: none !important; background: #fff !important; }
   .rp2-sheet { display: block; color: #000; background: #fff; font-size: 12.5pt; line-height: 1.4; }
   .rp2-sheet * { color: #000 !important; }
   .rp2-sh-head { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 1mm solid #000; padding-bottom: 2mm; }
@@ -427,4 +427,6 @@ a.bat-btn.disabled { opacity: .55; pointer-events: none; }
   .rp2-sh-write span { flex: 1; border-bottom: .3mm dotted #000; }
   .rp2-sheet .rp2-sh-facts { font-size: 9pt; margin: 0 0 2.5mm; }
   .rp2-sheet footer { font-size: 8.5pt; border-top: .3mm solid #000; padding-top: 2mm; }
+  .rp2-sheet + .rp2-sheet { break-before: page; }   /* in cả thôn: mỗi nhà một tờ (7/12/2026) */
+  .rp2-sh-write b { font-size: 14pt; }
 }
