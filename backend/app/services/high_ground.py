@@ -7,6 +7,14 @@ ngập trước, nên đường đi tránh nó khi có thể. Đích = ô gần 
 
 GIỚI HẠN — NÓI RA: không có đường sá, cầu, kênh, nhà cửa; DEM sai số vài mét ở đồng bằng; không phải chỉ dẫn sơ tán chính
 thức. Dùng để biết TRƯỚC hướng có đất cao gần nhà — khi có lệnh sơ tán, làm theo chính quyền địa phương.
+
+ĐỘ CHẮC CHẮN — MONTE CARLO (8/12/2026). "Sai số vài mét" trước chỉ được NÓI; nay được ĐO cho từng kết quả: mô phỏng
+MC_SIMS lần, mỗi lần cộng vào MỌI ô (kể cả ô nhà) một sai số ngẫu nhiên N(0, MC_SIGMA_M), độc lập giữa các ô, rồi đếm tỉ lệ
+lần (1) chỗ cao đã chọn VẪN cao hơn nhà ≥ rise, (2) đường đi đã chọn VẪN không qua ô nào thấp hơn nhà, (3) VẪN có ít nhất một
+ô trong bán kính cao hơn nhà ≥ rise. σ = 2 m là GIẢ ĐỊNH cho sai số tương đối giữa các ô của Terrain Tiles (~30 m, ghép
+SRTM và nguồn khác) — ghi rõ trong câu trả lời; sai số độc lập giữa các ô là giả định BI QUAN cho tiêu chí (2) ở vùng phẳng
+(ở đó mô hình độ cao vốn không đủ chính xác để khẳng định "không qua chỗ trũng" — và câu trả lời nói đúng như vậy).
+Tính véc-tơ bằng numpy (không chạy lại tìm đường) — vài mili-giây, hạt giống cố định nên kết quả lặp lại được.
 """
 from __future__ import annotations
 
@@ -19,6 +27,9 @@ from app.services.reqlang import tr
 N = 25                  # ô mỗi cạnh
 STEP_M = 125.0
 LOW_PENALTY = 3.0
+MC_SIMS = 1000
+MC_SIGMA_M = 2.0
+MC_SEED = 20261208
 _TTL = 90 * 86400       # địa hình không đổi
 _DIRS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 _HUONG = ["Bắc", "Đông Bắc", "Đông", "Đông Nam", "Nam", "Tây Nam", "Tây", "Tây Bắc"]
@@ -85,6 +96,25 @@ def route(elev: list[float | None], rise: float, astar: bool = True) -> dict | N
     return None
 
 
+def confidence(elev: list[float | None], path: list[tuple[int, int]], rise: float,
+               sims: int = MC_SIMS, sigma: float = MC_SIGMA_M, seed: int = MC_SEED) -> dict:
+    """Monte Carlo độ chắc chắn của MỘT kết quả tìm đường (xem đầu tệp). Thuần, không mạng."""
+    import numpy as np
+    h = (N // 2) * N + N // 2
+    arr = np.array([np.nan if v is None else float(v) for v in elev])
+    noisy = arr[None, :] + np.random.default_rng(seed).normal(0.0, sigma, size=(sims, arr.size))
+    base = noisy[:, h]
+    t = path[-1][0] * N + path[-1][1]
+    idx = [a * N + b for a, b in path[1:]]
+    p_target = float(np.mean(noisy[:, t] - base >= rise))
+    p_dry = float(np.mean(np.all(noisy[:, idx] >= base[:, None], axis=1))) if idx else 1.0
+    others = np.delete(noisy, h, axis=1)
+    with np.errstate(invalid="ignore"):
+        p_any = float(np.mean(np.nanmax(others, axis=1) - base >= rise))
+    return {"sims": sims, "sigma_m": sigma, "p_target": round(p_target, 3), "p_dry_path": round(p_dry, 3),
+            "p_any": round(p_any, 3)}
+
+
 TERRARIUM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 TILE_Z = 13               # ~19 m/điểm ảnh ở xích đạo — mịn hơn lưới 125 m
 
@@ -127,7 +157,7 @@ def _bearing_idx(r: int, c: int) -> int:
 
 def find(lat: float, lon: float, rise: float = 3.0) -> dict:
     rise = max(1.0, min(15.0, float(rise)))
-    key = cache_store.make_key("high-ground", 2, round(lat, 4), round(lon, 4), rise)
+    key = cache_store.make_key("high-ground", 3, round(lat, 4), round(lon, 4), rise)     # 3: thêm độ chắc chắn Monte Carlo
     hit = cache_store.get(key)
     if hit is not None:
         return _texts(hit)
@@ -149,7 +179,7 @@ def find(lat: float, lon: float, rise: float = 3.0) -> dict:
                "plot_elev": r["plot_elev"], "target_elev": r["target_elev"], "dist_m": r["dist_m"], "low_steps": r["low_steps"],
                "target": {"lat": round(pts[tr_ * N + tc][0], 5), "lon": round(pts[tr_ * N + tc][1], 5)},
                "path": [[round(pts[a * N + b][1], 5), round(pts[a * N + b][0], 5)] for a, b in r["path"]],
-               "dir_idx": _bearing_idx(tr_, tc)}
+               "dir_idx": _bearing_idx(tr_, tc), "mc": confidence(elev, r["path"], rise)}
     cache_store.put(key, out, ttl_seconds=_TTL)
     return _texts(out)
 
@@ -165,6 +195,21 @@ def _texts(o: dict) -> dict:
         return {**o, "text": tr(f"Trong bán kính {o['radius_m']} m không có chỗ nào cao hơn thửa ≥ {o['rise_m']:g} m theo mô hình độ cao.",
                                 f"No place within {o['radius_m']} m is ≥ {o['rise_m']:g} m higher than the plot per the elevation model."),
                 "caveat": caveat}
+    mc = o.get("mc")
+    if mc:
+        pct = lambda x: f"{round(100 * x)}%"
+        sims_vi = f"{mc['sims']:,}".replace(",", ".")
+        dry_vi = (f"; đường đi không qua chỗ thấp hơn thửa trong {pct(mc['p_dry_path'])} số lần" if not o["low_steps"] else "")
+        dry_en = (f"; the route avoids ground lower than the plot in {pct(mc['p_dry_path'])} of runs" if not o["low_steps"] else "")
+        caveat += tr(f" Độ chắc chắn ({sims_vi} lần mô phỏng sai số độ cao ±{mc['sigma_m']:g} m mỗi ô): chỗ cao này vẫn cao hơn "
+                     f"thửa ≥ {o['rise_m']:g} m trong {pct(mc['p_target'])} số lần{dry_vi}.",
+                     f" Confidence ({mc['sims']:,} simulations of ±{mc['sigma_m']:g} m elevation error per cell): this spot stays "
+                     f"≥ {o['rise_m']:g} m above the plot in {pct(mc['p_target'])} of runs{dry_en}.")
+        if mc["p_target"] < 0.8:
+            caveat += tr(" Mức chắc chắn THẤP: ở vùng phẳng mô hình độ cao không đủ chính xác để chỉ chỗ cao — hỏi trưởng thôn, "
+                         "người địa phương nơi tránh trú an toàn.",
+                         " LOW confidence: on flat ground the elevation model is not precise enough to point to higher ground — ask "
+                         "the village head or locals for a safe shelter.")
     i = o["dir_idx"]
     low = (tr(f", đi qua {o['low_steps']} đoạn thấp hơn thửa", f", crossing {o['low_steps']} segment(s) lower than the plot")
            if o["low_steps"] else tr(", không phải đi qua chỗ thấp hơn thửa", ", without crossing ground lower than the plot"))
