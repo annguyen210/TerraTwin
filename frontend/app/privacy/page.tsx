@@ -21,22 +21,24 @@ export default function PrivacyPage() {
       <main className="doc-body">
         <h1>{t("Chính sách quyền riêng tư", "Privacy Policy")}</h1>
         <p className="doc-note">
-          {t("Soạn theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP hướng dẫn. BẢN NHÁP — chờ luật sư duyệt trước khi phát hành thương mại chính thức.",
-             "Drafted under Vietnam's Personal Data Protection Law No. 91/2025/QH15 (in force 1 January 2026) and guiding Decree 356/2025/ND-CP. DRAFT — pending legal review before a formal commercial release.")}
+          {t("Soạn theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP hướng dẫn. BẢN NHÁP — chờ luật sư duyệt trước khi phát hành thương mại chính thức. Cập nhật lần cuối: 8/12/2026.",
+             "Drafted under Vietnam's Personal Data Protection Law No. 91/2025/QH15 (in force 1 January 2026) and guiding Decree 356/2025/ND-CP. DRAFT — pending legal review before a formal commercial release. Last updated: 8 December 2026.")}
         </p>
 
         <h2>{t("Dữ liệu chúng tôi lưu", "Data we store")}</h2>
         <ul>
-          <li>{t("Tài khoản: email và mật khẩu (đã băm bcrypt — chúng tôi KHÔNG thấy mật khẩu gốc).",
-                 "Account: email and password (bcrypt-hashed — we never see the raw password).")}</li>
+          <li>{t("Tài khoản: email, tên bạn đặt và mật khẩu (đã băm Argon2id — chúng tôi KHÔNG thấy mật khẩu gốc). Đăng nhập bằng vân tay / khuôn mặt (passkey): chỉ lưu KHOÁ CÔNG KHAI, dấu vân tay hay khuôn mặt không rời máy bạn. Đăng nhập bằng Google: Google gửi cho chúng tôi email và tên của bạn — chúng tôi không nhận mật khẩu Google.",
+                 "Account: email, the name you give and password (Argon2id-hashed — we never see the raw password). Fingerprint / face sign-in (passkey): only the PUBLIC KEY is stored; your fingerprint or face never leaves your device. Sign in with Google: Google sends us your email and name — we never receive your Google password.")}</li>
           <li>{t("Thửa đất bạn lưu: toạ độ GPS, diện tích, tên bạn đặt.",
                  "Plots you save: GPS coordinates, area, the name you give.")}</li>
           <li>{t("Quan sát thực địa bạn gửi (vd 'ruộng có ngập'): dùng để hiệu chỉnh ngưỡng cảnh báo.",
                  "Field observations you submit (e.g. 'the field flooded'): used to calibrate alert thresholds.")}</li>
-          <li>{t("Kênh nhận cảnh báo bạn cấu hình (email/webhook Zalo/Telegram).",
-                 "Alert channels you configure (email / Zalo / Telegram webhook).")}</li>
+          <li>{t("Kênh nhận cảnh báo bạn cấu hình: email, Zalo, Telegram, ntfy, webhook, và SỐ ĐIỆN THOẠI nếu bạn bật cảnh báo SMS (số chỉ dùng sau khi bạn nhập đúng mã xác minh gửi tới chính số đó; mã chỉ lưu dạng băm trong 10 phút).",
+                 "Alert channels you configure: email, Zalo, Telegram, ntfy, webhook, and your PHONE NUMBER if you turn on SMS alerts (used only after you enter the verification code sent to that number; the code is stored hashed for 10 minutes).")}</li>
           <li>{t("Phiếu góp ý thí điểm (/thi-diem): vai trò, điểm đánh giá, số phút, góp ý và huyện/tỉnh nếu bạn ghi. Không lưu địa chỉ IP, không bắt buộc tên. Số điện thoại hoặc email chỉ được lưu khi bạn đánh dấu đồng ý cho liên hệ lại; chỉ quản trị viên xem được.",
                  "Pilot feedback (/thi-diem): role, ratings, minutes, comment and district if given. No IP address stored, no name required. Phone or email is stored only if you tick consent to be contacted; only administrators can see it.")}</li>
+          <li>{t("Đợt thí điểm: nếu bạn mở link mời có mã đợt (vd ?dot=HTX-…), mã đợt được lưu trên máy bạn và gắn vào tài khoản cùng phiếu góp ý, để đếm số liệu TỔNG của đợt (người tham gia, mức hài lòng, số phút tiết kiệm). Báo cáo đợt không có tên hay email.",
+                 "Pilot cohorts: if you open an invite link with a cohort code (e.g. ?dot=HTX-…), the code is stored on your device and attached to your account and feedback, to count the cohort's TOTALS (participants, satisfaction, minutes saved). Cohort reports contain no names or emails.")}</li>
         </ul>
 
         <h2>{t("Hồ sơ vườn EUDR, giấy tờ đất và sổ minh bạch", "EUDR plot dossiers, land documents and the transparency log")}</h2>
@@ -61,8 +63,8 @@ export default function PrivacyPage() {
         <ul>
           <li>{t("KHÔNG bán, cho thuê, hay chia sẻ dữ liệu cá nhân của bạn cho bên thứ ba.",
                  "We do NOT sell, rent, or share your personal data with third parties.")}</li>
-          <li>{t("KHÔNG gửi email, toạ độ hay bí mật của bạn ra dịch vụ ngoài.",
-                 "We do NOT send your email, coordinates, or secrets to external services.")}</li>
+          <li>{t("KHÔNG gửi dữ liệu của bạn cho bên nào ngoài các bên xử lý liệt kê ở mục \"Bên xử lý dữ liệu và nơi đặt máy chủ\" bên dưới — và mỗi bên chỉ nhận đúng phần cần cho việc đó.",
+                 "We do NOT send your data to anyone other than the processors listed under \"Processors and server locations\" below — and each receives only what its job needs.")}</li>
           <li>{t("Quan sát dùng cho hiệu chỉnh được ẩn danh và làm tròn về ô lưới ~55 km — không lộ vị trí thửa.",
                  "Observations used for calibration are anonymized and rounded to a ~55 km grid cell — your plot location is never exposed.")}</li>
         </ul>
@@ -88,6 +90,31 @@ export default function PrivacyPage() {
             : t("Nói bằng micro: giọng nói được nhận ngay trong trình duyệt, không gửi âm thanh đi đâu; trình duyệt không hỗ trợ thì nút micro ẩn đi.",
                 "Voice input: speech is recognised inside the browser and no audio leaves your device; browsers without support simply hide the mic button.")}
         </p>
+
+        {/* 8/12/2026 — liệt kê ĐỦ bên xử lý dữ liệu và nơi đặt máy chủ (trước chỉ nêu nguồn dữ liệu công khai + LLM). */}
+        <h2>{t("Bên xử lý dữ liệu và nơi đặt máy chủ", "Processors and server locations")}</h2>
+        <ul>
+          <li>{t("Render — máy chủ ứng dụng (vùng Oregon, Hoa Kỳ): mọi yêu cầu tới TerraTwin đi qua đây để xử lý.",
+                 "Render — application server (Oregon region, United States): every request to TerraTwin is processed here.")}</li>
+          <li>{t("Neon — cơ sở dữ liệu PostgreSQL (máy chủ ở nước ngoài): nơi lưu dữ liệu ở mục \"Dữ liệu chúng tôi lưu\", kèm bản sao lưu mã hoá.",
+                 "Neon — PostgreSQL database (servers abroad): stores the data under \"Data we store\", plus encrypted backups.")}</li>
+          <li>{t("Vercel — trang web (mạng phân phối toàn cầu): phục vụ giao diện; giữ tạm phần CÔNG KHAI của hồ sơ đã phát hành để người quét QR thấy ngay.",
+                 "Vercel — website (global delivery network): serves the interface; caches the PUBLIC part of issued dossiers so a QR scan shows at once.")}</li>
+          <li>{t("Brevo — gửi email: địa chỉ email và nội dung thư (xác thực email, đặt lại mật khẩu, cảnh báo nếu bạn chọn kênh email).",
+                 "Brevo — email delivery: your email address and the message (verification, password reset, alerts if you choose the email channel).")}</li>
+          <li>{t("Cổng SMS — chỉ khi bạn bật kênh SMS: eSMS.vn, hoặc SMS Gateway for Android (máy chủ api.sms-gate.app chuyển tin tới điện thoại làm trạm gửi của TerraTwin). Nhận: số điện thoại và nội dung tin.",
+                 "SMS gateway — only if you turn on SMS: eSMS.vn, or SMS Gateway for Android (server api.sms-gate.app relays the message to TerraTwin's sending phone). Receives: the phone number and message text.")}</li>
+          <li>{t("Google — chỉ khi bạn chọn \"Tiếp tục với Google\": Google xác nhận danh tính rồi gửi email và tên cho TerraTwin.",
+                 "Google — only if you choose \"Continue with Google\": Google confirms your identity and sends your email and name to TerraTwin.")}</li>
+          <li>{t("ntfy.sh, Telegram, Zalo, webhook — chỉ kênh bạn tự cài: nội dung cảnh báo gửi tới đúng địa chỉ bạn nhập.",
+                 "ntfy.sh, Telegram, Zalo, webhook — only channels you set up: the alert text, sent to the address you entered.")}</li>
+          <li>{t("GitHub và OpenTimestamps (neo vào Bitcoin): chỉ gốc của sổ minh bạch — một mã băm mỗi ngày, không có dữ liệu cá nhân.",
+                 "GitHub and OpenTimestamps (anchored to Bitcoin): only the transparency log root — one hash a day, no personal data.")}</li>
+          <li>{t("Nhà cung cấp mô hình ngôn ngữ và các nguồn dữ liệu công khai: xem mục \"Nguồn dữ liệu bên ngoài\" ở trên.",
+                 "Language-model provider and public data sources: see \"External data sources\" above.")}</li>
+        </ul>
+        <p className="doc-note">{t("Phần lớn máy chủ đặt ngoài Việt Nam. Theo Luật 91/2025/QH15, chuyển dữ liệu cá nhân ra nước ngoài cần hồ sơ đánh giá tác động (trừ trường hợp luật miễn) — TerraTwin hoàn tất việc này cùng luật sư trước khi phát hành thương mại.",
+                                   "Most servers are outside Vietnam. Under Law 91/2025/QH15, transferring personal data abroad requires a transfer impact assessment (unless exempted) — TerraTwin will complete this with counsel before a commercial release.")}</p>
 
         <h2>{t("Đồng ý theo mục đích", "Purpose-separated consent")}</h2>
         <p>

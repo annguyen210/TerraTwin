@@ -1,7 +1,7 @@
 """Xác thực — băm mật khẩu Argon2id (bcrypt cũ tự chuyển) + JWT, và API key cho Twin API (C12).
 
 Nguyên tắc bảo mật đã áp dụng:
-  - Mật khẩu băm bcrypt (có salt), KHÔNG bao giờ lưu bản rõ.
+  - Mật khẩu băm Argon2id (có salt; hash bcrypt cũ tự chuyển khi đăng nhập), KHÔNG bao giờ lưu bản rõ.
   - API key chỉ lưu HASH; lộ database vẫn không dùng lại được khóa.
   - Đăng nhập sai không tiết lộ email có tồn tại hay không.
   - Secret lấy từ biến môi trường; nếu thiếu thì sinh ngẫu nhiên mỗi lần chạy
