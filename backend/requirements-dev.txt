@@ -7,3 +7,5 @@ jsonschema==4.23.0
 # thi thoảng hụt do mạng/quá hạn mức, KHÔNG phải lỗi code. Tự chạy lại vài lần
 # để CI xanh ổn định thay vì nhấp nháy đỏ vì hạ tầng bên ngoài.
 pytest-rerunfailures==14.0
+# Đo độ phủ kiểm thử trong CI (8/12/2026) — chỉ cho test.
+pytest-cov==6.0.0

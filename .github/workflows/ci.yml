@@ -20,7 +20,23 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
       # Test gọi API thật thi thoảng hụt do mạng — tự chạy lại, không phải lỗi code.
-      - run: pytest --reruns 2 --reruns-delay 5
+      # 8/12/2026 — ĐO ĐỘ PHỦ KIỂM THỬ (pytest-cov): số % dòng mã của backend/app được bài kiểm chạy qua, ghi vào phần tóm tắt
+      # công khai của lượt chạy + tệp coverage.xml ở Artifacts. Chỉ ĐO và công bố, chưa đặt ngưỡng chặn (đặt khi có số nền).
+      - run: pytest --reruns 2 --reruns-delay 5 --cov=app --cov-report=term-missing:skip-covered --cov-report=xml
+      - name: Công bố độ phủ kiểm thử
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          r = ET.parse("coverage.xml").getroot()
+          print(f"### Độ phủ kiểm thử backend: {float(r.get('line-rate')) * 100:.1f}% dòng mã "
+                f"({r.get('lines-covered')}/{r.get('lines-valid')} dòng trong backend/app)")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-backend
+          path: backend/coverage.xml
 
   backend-postgres:
     name: Backend — pytest trên PostgreSQL

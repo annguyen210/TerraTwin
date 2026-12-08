@@ -69,3 +69,8 @@ backend/data/ml/aef_lc_features.npz
 
 # Script headless tạm khi kiểm thử (browser-automation --script cần tệp nằm trong frontend/)
 frontend/.x.mjs
+
+# Đo độ phủ kiểm thử (pytest-cov, 8/12/2026)
+.coverage
+coverage.xml
+sbom/
