@@ -126,3 +126,11 @@ jobs:
           node-version: "22"
       - run: npm audit --omit=dev --audit-level=high
         working-directory: frontend
+      # 8/12/2026 — SBOM CycloneDX 1.5 + quét giấy phép (ops/sbom.py). Cài đúng requirements của bản chạy thật (không có gói
+      # dev) để danh mục là danh mục thật; giấy phép AGPL/SSPL/BUSL lọt vào → CI đỏ. Tệp SBOM tải về ở phần Artifacts.
+      - run: pip install -r backend/requirements.txt
+      - run: python ops/sbom.py --out sbom --check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom-cyclonedx
+          path: sbom/
