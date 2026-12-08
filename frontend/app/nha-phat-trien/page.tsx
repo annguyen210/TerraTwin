@@ -84,6 +84,14 @@ export default function DevPortal() {
           <pre className="dev-code" tabIndex={0} aria-label={t("Mã ví dụ kiểm hồ sơ", "Dossier verification example")}><code>{ex.verify[lang]}</code></pre>
         </section>
 
+        {/* 8/12/2026 — chuẩn GIS mở OGC API – Features (backend/app/routes_ogc.py) */}
+        <section className="dev-sec">
+          <h2>{t("Mở trong QGIS, ArcGIS (chuẩn OGC API – Features)", "Open in QGIS, ArcGIS (OGC API – Features)")}</h2>
+          <p>{t("Phần mềm GIS đọc thẳng dữ liệu TerraTwin theo chuẩn mở của OGC, không cần viết mã. Trong QGIS: Lớp → Thêm lớp → Thêm lớp WFS / OGC API – Features → dán địa chỉ dưới đây. Có hai bộ sưu tập: sổ lũ công khai (flood-reports) và thửa của bạn (plots — cần đăng nhập).",
+                 "GIS software reads TerraTwin data directly via the open OGC standard, no code needed. In QGIS: Layer → Add Layer → Add WFS / OGC API – Features Layer → paste the address below. Two collections: the public flood log (flood-reports) and your plots (plots — sign-in required).")}</p>
+          <pre className="dev-code" tabIndex={0} aria-label={t("Địa chỉ OGC API – Features", "OGC API – Features address")}><code>{`${BASE}/api/ogc`}</code></pre>
+        </section>
+
         <section className="dev-sec">
           <h2>{t("Danh mục đường dẫn chính", "Main endpoints")}</h2>
           {GROUPS.map((g) => (

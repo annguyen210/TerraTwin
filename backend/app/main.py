@@ -34,6 +34,7 @@ from app.routes_pilot import router as pilot_router
 from app.routes_label import router as label_router
 from app.routes_water import router as water_router
 from app.routes_journal import router as journal_router
+from app.routes_ogc import router as ogc_router
 from app.routes_admin import router as admin_router
 from app.routes_today import router as today_router
 from app.routes_learn import router as learn_router
@@ -602,6 +603,7 @@ app.include_router(admin_router)
 app.include_router(today_router)
 app.include_router(learn_router)
 app.include_router(trust_router)
+app.include_router(ogc_router)        # /api/ogc — OGC API – Features (routes_ogc.py, 8/12/2026)
 app.include_router(mcp_router)        # /mcp — trợ lý AI bên ngoài gọi công cụ chỉ đọc (routes_mcp.py)
 
 

@@ -76,6 +76,15 @@ jobs:
         env:
           TEMP: ${{ runner.temp }}
         run: python ops/e2e_accounts.py "$WEB" "$API"
+      - name: OGC API – Features đọc bằng GDAL/OGR thật (chuẩn GIS — 8/12/2026)
+        if: always()
+        run: |
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq gdal-bin > /dev/null
+          ogrinfo --version
+          ogrinfo -ro "OAPIF:$API/api/ogc" | tee /tmp/ogr-layers.txt
+          grep -q "flood-reports" /tmp/ogr-layers.txt
+          ogrinfo -ro -so "OAPIF:$API/api/ogc" flood-reports | tee /tmp/ogr.txt
+          grep -q "Feature Count: 49" /tmp/ogr.txt
       - name: Nhật ký máy chủ khi trượt
         if: failure()
         run: tail -n 200 /tmp/api.log; tail -n 60 /tmp/web.log
