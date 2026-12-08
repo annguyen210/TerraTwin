@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -106,13 +107,73 @@ def get_batch(run_id: str, user: User = Depends(auth.current_user),
     r = _own_run(db, run_id, user)
     if r is None:
         raise HTTPException(404, reqlang.tr("Không có lần thẩm định này.", "No such batch."))
+    return _payload(db, r)
+
+
+def _payload(db: Session, r: BatchRun) -> dict:
     if r.state == "done":
         return {"id": r.id, "state": "done", "title": r.title,
                 "created_at": r.created_at.isoformat(timespec="seconds") + "Z",
                 "summary": json.loads(r.summary_json), "rows": json.loads(r.rows_json)}
-    st = jobs_db.status(db, run_id) or {}
+    st = jobs_db.status(db, r.id) or {}
     return {"id": r.id, "state": r.state, "title": r.title, "progress": _progress(db, r),
             "error": st.get("error"), "message": st.get("message")}
+
+
+# 8/12/2026 — TIẾN ĐỘ ĐẨY VỀ (Server-Sent Events) thay cho trình duyệt hỏi lặp mỗi 3 giây.
+# Mỗi luồng tự đóng sau STREAM_MAX_S (gửi "event: reconnect") để trình duyệt mở lượt mới: máy chủ miễn phí của Render ngủ sau
+# 15 phút KHÔNG có yêu cầu mới — một kết nối mở mãi có thể không được tính là đang dùng, lô thẩm định sẽ dừng giữa chừng.
+# Có tiến độ mới mới gửi; giữ kết nối bằng dòng chú thích ": ping". Trình duyệt hỏng luồng thì tự quay về hỏi lặp như cũ.
+STREAM_MAX_S = 120.0
+STREAM_TICK_S = 1.5
+STREAM_PING_S = 15.0
+
+
+@router.get("/api/batch/{run_id}/events")
+def batch_events(run_id: str, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> StreamingResponse:
+    if _own_run(db, run_id, user) is None:
+        raise HTTPException(404, reqlang.tr("Không có lần thẩm định này.", "No such batch."))
+    uid = user.id
+
+    async def gen():
+        import asyncio
+        import time
+
+        from starlette.concurrency import run_in_threadpool
+
+        from app import db as dbmod
+
+        def snap():
+            s = dbmod.SessionLocal()
+            try:
+                row = s.get(BatchRun, run_id)
+                return _payload(s, row) if row is not None and row.user_id == uid else None
+            finally:
+                s.close()
+
+        last, t0, pinged = None, time.monotonic(), time.monotonic()
+        while True:
+            data = await run_in_threadpool(snap)
+            if data is None:
+                yield "event: gone\ndata: {}\n\n"
+                return
+            text = json.dumps(data, ensure_ascii=False)
+            if text != last:
+                yield f"event: progress\ndata: {text}\n\n"
+                last = text
+            if data["state"] in ("done", "error"):
+                return
+            now = time.monotonic()
+            if now - t0 >= STREAM_MAX_S:
+                yield "event: reconnect\ndata: {}\n\n"
+                return
+            if now - pinged >= STREAM_PING_S:
+                yield ": ping\n\n"
+                pinged = now
+            await asyncio.sleep(STREAM_TICK_S)
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.get("/api/batch/{run_id}/csv")

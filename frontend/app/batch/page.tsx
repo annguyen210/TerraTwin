@@ -14,7 +14,7 @@ import BizTabs from "@/components/BizTabs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  batchTemplateUrl, deleteBatch, downloadBatchCsv, getBatch, getToken, listBatches, submitBatch,
+  batchTemplateUrl, deleteBatch, downloadBatchCsv, getBatch, getToken, listBatches, streamBatch, submitBatch,
   type BatchRow, type BatchRowError, type BatchRunInfo, type BatchState, type BatchSummary,
   listBatchWatches, unwatchBatch, watchBatch, type BatchWatch,
 } from "@/lib/api";
@@ -56,18 +56,28 @@ export default function BatchPage() {
     }).catch((e) => setSubmitErr(e.message));
   }, [refreshRuns]);
 
-  // Đang chạy → hỏi tiến độ. Chính các lượt hỏi giữ máy chủ gói free không ngủ.
+  // Đang chạy → tiến độ ĐẨY VỀ qua Server-Sent Events (8/12/2026); mỗi luồng ~2 phút rồi mở lượt mới — chính các lượt mở
+  // lại giữ máy chủ gói free không ngủ. Luồng hỏng (proxy chặn, máy chủ bản cũ chưa có /events) → quay về hỏi lặp 3 giây.
+  const runId = current && (current.state === "queued" || current.state === "running") ? current.id : null;
   useEffect(() => {
-    if (!current || (current.state !== "queued" && current.state !== "running")) return;
-    const id = setInterval(async () => {
+    if (!runId) return;
+    const ctl = new AbortController();
+    let poll: ReturnType<typeof setInterval> | undefined;
+    const onState = (s: BatchState) => { setCurrent(s); if (s.state === "done") refreshRuns().catch(() => {}); };
+    (async () => {
       try {
-        const s = await getBatch(current.id);
-        setCurrent(s);
-        if (s.state === "done") refreshRuns().catch(() => {});
-      } catch { /* thử lại ở nhịp sau */ }
-    }, 3000);
-    return () => clearInterval(id);
-  }, [current, refreshRuns]);
+        for (let k = 0; k < 60; k++) {
+          if (await streamBatch(runId, onState, ctl.signal) === "done") return;
+        }
+      } catch {
+        if (ctl.signal.aborted) return;
+      }
+      poll = setInterval(async () => {
+        try { onState(await getBatch(runId)); } catch { /* thử lại ở nhịp sau */ }
+      }, 3000);
+    })();
+    return () => { ctl.abort(); if (poll) clearInterval(poll); };
+  }, [runId, refreshRuns]);
 
   async function submit() {
     setBusy(true);

@@ -2676,6 +2676,35 @@ export function getBatch(id: string) {
   return authed<BatchState>(`/api/batch/${encodeURIComponent(id)}`, {}, "Không tải được lần thẩm định");
 }
 
+/** 8/12/2026 — tiến độ ĐẨY VỀ bằng Server-Sent Events (backend routes_batch.batch_events). Đọc luồng bằng fetch (gửi được
+ *  header đăng nhập — EventSource buộc đưa mã vào đường dẫn). Trả "done" khi lô xong/lỗi, "reconnect" khi máy chủ muốn mở
+ *  lượt mới (giữ máy chủ miễn phí không ngủ); ném lỗi nếu luồng hỏng → nơi gọi quay về hỏi lặp. */
+export async function streamBatch(id: string, onState: (s: BatchState) => void, signal: AbortSignal): Promise<"done" | "reconnect"> {
+  const r = await fetch(`${BASE}/api/batch/${encodeURIComponent(id)}/events`, { headers: authHeaders(), signal });
+  if (!r.ok || !r.body) throw new Error(`SSE ${r.status}`);
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return "reconnect";
+    buf += dec.decode(value, { stream: true });
+    let cut: number;
+    while ((cut = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      const ev = /^event: (.+)$/m.exec(block)?.[1];
+      const data = /^data: (.*)$/m.exec(block)?.[1];
+      if (ev === "progress" && data) {
+        const s = JSON.parse(data) as BatchState;
+        onState(s);
+        if (s.state === "done" || s.state === "error") return "done";
+      } else if (ev === "reconnect") return "reconnect";
+      else if (ev === "gone") throw new Error("SSE gone");
+    }
+  }
+}
+
 export function listBatches() {
   return authed<{ max_rows: number; active: { id: string; state: string; progress?: BatchState["progress"] } | null; runs: BatchRunInfo[] }>(
     "/api/batch", {}, "Không tải được lịch sử thẩm định");
