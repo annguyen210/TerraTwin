@@ -182,6 +182,23 @@ with sync_playwright() as p:
         return "form + lời nói thật về giới hạn + phiếu in 1 tờ (không in nguy cơ 7 ngày)"
     ready_pack_page()
 
+    @step("Chỉ số ngập viễn thám cho bảo hiểm (/chi-so-bao-hiem): ô toạ độ, ngưỡng, tháng, dẫn Nghị định 346/2026")
+    def index_page():
+        # 8/12/2026: chỉ mở trang — KHÔNG bấm thử ngược (thửa chưa đọc radar thì sẽ xếp việc đọc ảnh, tốn hạn mức nguồn).
+        page.goto(WEB + "/chi-so-bao-hiem?lat=10.29500&lon=105.23000", wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_role("button", name="Thử ngược ngưỡng này").wait_for(timeout=60_000)
+        lat = ""
+        for _ in range(40):                       # toạ độ điền sau useEffect (cùng lý do ở /san-sang)
+            lat = page.get_by_label("Vĩ độ").input_value()
+            if lat:
+                break
+            page.wait_for_timeout(500)
+        assert lat == "10.29500", lat
+        assert page.get_by_text("346/2026", exact=False).count() >= 1
+        assert page.get_by_label("T7", exact=True).count() == 1 and page.get_by_label("Mức nước phủ tối thiểu").count() == 1
+        return "form đủ ô + dẫn nghị định, không chạy radar"
+    index_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

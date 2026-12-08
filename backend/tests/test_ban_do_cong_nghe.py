@@ -37,3 +37,15 @@ def test_tep_duoc_dan_ton_tai():
             if not ok:
                 missing.append((x["item"], ref))
     assert not missing, missing
+
+
+def test_muc_khong_dung_deu_co_lo_trinh():
+    """8/12/2026: mỗi mục 'không dùng' ghi KHI NÀO cần (quy mô / dữ liệu), đã có cách khác, hay không bao giờ — số đếm khớp."""
+    from collections import Counter
+    no = [x for x in D["items"] if x["status"] == "no"]
+    assert no and all(x.get("roadmap", {}).get("kind") in ("scale", "data", "replaced", "never") for x in no)
+    assert all(len(x["roadmap"]["when"]) > 15 for x in no)
+    assert not [x["item"] for x in D["items"] if x["status"] != "no" and "roadmap" in x]
+    assert D["roadmap_counts"] == dict(Counter(x["roadmap"]["kind"] for x in no))
+    by = {x["item"]: x for x in D["items"]}
+    assert by["Server-Sent Events (SSE)"]["status"] == "used" and by["Monte Carlo Simulation (MCMC)"]["status"] == "used"

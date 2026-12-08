@@ -8,9 +8,9 @@
  */
 import { publishFact } from "@/lib/plotFacts";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Waves, Newspaper } from "lucide-react";
-import { getToken, login, register, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
-         type LoginError, type PressMatch, type WaterAnswer, type WaterConfirmCount, type WaterHistoryResult, type WaterScene } from "@/lib/api";
+import { Waves, Newspaper, Sprout } from "lucide-react";
+import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
+         type LoginError, type PressMatch, type RiceCalendar, type WaterAnswer, type WaterConfirmCount, type WaterHistoryResult, type WaterScene } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 const COVER_COLOR: Record<string, string> = { "≥50%": "#1d5e87", "25–50%": "#3d8fc4", "10–25%": "#8cc3e6" };
@@ -30,6 +30,35 @@ function PressLine({ m }: { m?: PressMatch | null }) {
       <a href={rp.url} target="_blank" rel="noopener noreferrer">{rp.publisher} {rp.published}</a>{" — "}{rp.summary}
       {m.n_reports > 1 && t(` · thêm ${m.n_reports - 1} bài`, ` · ${m.n_reports - 1} more`)}
     </span>
+  );
+}
+
+const vnDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/** Lịch vụ lúa đo bằng radar (8/12/2026): lần cho nước đầu vụ mỗi năm — bằng chứng độc lập cho hồ sơ MRV đề án 1 triệu ha
+ *  lúa, hợp tác xã, ngân hàng, bảo hiểm. Cùng chuỗi radar, không đọc thêm ảnh. Luôn nói rõ là CẬN DƯỚI. */
+function RiceCalendarView({ rc, lat, lon }: { rc: RiceCalendar; lat: number; lon: number }) {
+  const { t } = useLang();
+  return (
+    <details className="wh-rice">
+      <summary><Sprout size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> <b>{t("Lịch vụ lúa đo bằng radar", "Radar crop calendar")}</b> — {rc.text}</summary>
+      <table className="wh-rice-tbl">
+        <caption className="sr-only">{t("Số lần cho nước đầu vụ radar thấy mỗi năm", "Season-start floodings seen by radar per year")}</caption>
+        <thead><tr><th scope="col">{t("Năm", "Year")}</th><th scope="col">{t("Đầu vụ thấy được", "Season starts seen")}</th><th scope="col">{t("Ngày (ngày/tháng)", "Date (day/month)")}</th></tr></thead>
+        <tbody>{rc.years.map((y) => (
+          <tr key={y.year}>
+            <th scope="row">{y.year}</th>
+            <td>{y.n_starts}{y.sparse && <small> · {t("ảnh thưa (12 ngày)", "sparse (12-day)")}</small>}{y.partial && <small> · {t("năm dở", "partial year")}</small>}</td>
+            <td>{y.starts.length ? y.starts.map(vnDay).join(" · ") : "—"}</td>
+          </tr>))}</tbody>
+      </table>
+      <p className="doc-note"><b>{t("Tưới ngập – khô xen kẽ:", "Alternate wetting & drying:")}</b> {rc.awd_note}</p>
+      <p className="doc-note">{rc.limits}</p>
+      <p className="wh-rice-actions">
+        <a className="bat-btn ghost" href={riceCalendarCsvUrl(lat, lon)} download>{t("Tải CSV cho hồ sơ MRV", "Download CSV for MRV records")}</a>
+        <a className="bat-btn ghost" href={`/chi-so-bao-hiem?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`}>{t("Thử chỉ số bảo hiểm ngập cho thửa này", "Backtest a flood index for this plot")}</a>
+      </p>
+    </details>
   );
 }
 
@@ -438,6 +467,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
               ))}
             </ol>
           )}
+          {r.rice_calendar && <RiceCalendarView rc={r.rice_calendar} lat={lat} lon={lon} />}
           {thanks && <p className="wh-thanks" role="status">{thanks}</p>}
           {tech && <p className="eu-src">{r.method}</p>}
           <p className="doc-note">{r.limits}</p>

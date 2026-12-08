@@ -248,6 +248,63 @@ def water_unet(lat: float, lon: float, date: str, lang: str = "vi") -> dict:
     return {"available": True, **r}
 
 
+def _cached_history(lat: float, lon: float) -> dict | None:
+    """Lịch sử nước ĐÃ chú giải, chỉ từ bộ nhớ đệm (không khởi chạy việc đọc radar) — None nếu thửa chưa được đọc."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+        raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
+    if not gate()["passed"]:
+        raise HTTPException(409, tr("Lịch sử nước radar chưa bật.", "Radar water history not enabled."))
+    hit = cache_store.get(water_history.cache_key(lat, lon))
+    return None if hit is None else water_history._annotate(hit, lat, lon)
+
+
+@router.get("/api/water/index-backtest")
+def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: int = 1, months: str = "",
+                         sum_insured: float | None = None, exclude_crop_starts: bool = False,
+                         lang: str = "vi") -> dict:
+    """Thử ngược một ngưỡng bảo hiểm chỉ số viễn thám (services/flood_index.py) trên lịch sử radar ĐÃ đọc của thửa.
+    `months` = "9,10,11" (trống = mùa lũ của điểm). Chưa đọc radar → {"cached": false}: giao diện gọi POST /api/water/history
+    trước (đúng luồng có hạn mức), xong thì gọi lại đây."""
+    import re
+
+    from app.services import flood_index
+    reqlang.set_lang(lang)
+    if months and not re.fullmatch(r"\s*\d{1,2}(\s*,\s*\d{1,2})*\s*", months):
+        raise HTTPException(422, tr("Tháng dạng 9,10,11.", "Months as 9,10,11."))
+    if not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12):
+        raise HTTPException(422, tr("Tham số ngoài khoảng cho phép.", "Parameter out of range."))
+    r = _cached_history(lat, lon)
+    if r is None:
+        return {"cached": False}
+    mlist = [int(m) for m in months.split(",")] if months.strip() else None
+    return {"cached": True, **flood_index.backtest(r, cover=cover, min_scenes=min_scenes, months=mlist, sum_insured=sum_insured,
+                                                      exclude_crop_starts=exclude_crop_starts)}
+
+
+@router.get("/api/water/rice-calendar.csv")
+def water_rice_calendar_csv(lat: float, lon: float, lang: str = "vi"):
+    """Lịch vụ lúa đo bằng radar dạng CSV (UTF-8 có BOM để Excel đọc đúng dấu) — đính vào hồ sơ MRV / hợp tác xã."""
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    from app.services import rice_calendar
+    reqlang.set_lang(lang)
+    r = _cached_history(lat, lon)
+    rc = (r or {}).get("rice_calendar")
+    if not rc:
+        raise HTTPException(404, tr("Chưa có lịch vụ: thửa chưa được đọc radar, hoặc khung đo không phải ruộng.",
+                                    "No crop calendar: radar not read yet, or the frame is not cropland."))
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow([f"# TerraTwin — lich vu lua do bang radar Sentinel-1 · {lat:.5f} {lon:.5f} · {r.get('first')} → {r.get('last')}"])
+    w.writerow(["# CAN DUOI: lan cho nuoc roi giua hai lan chup (6-12 ngay) hoac gieo sa tren ruong da rut can se bi lot"])
+    w.writerows(rice_calendar.csv_rows(rc))
+    return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="terratwin-lich-vu-{lat:.4f}-{lon:.4f}.csv"'})
+
+
 @router.get("/api/water/history/{job_id}")
 def water_history_poll(job_id: str, db: Session = Depends(get_session)) -> dict:
     st = jobs_db.status(db, job_id)

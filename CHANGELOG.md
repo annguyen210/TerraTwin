@@ -3,6 +3,43 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.1.0] — 2026-12-08
+
+Bản nâng cấp sau đợt tra cứu công nghệ và chính sách mới năm 2026 (Sentinel-1C/1D, NISAR, Đề án 1 triệu ha lúa, Nghị định
+346/2026 về bảo hiểm chỉ số viễn thám, Nghị định 326/2026 về mã định danh địa điểm). Mọi con số dưới đây đo trên ảnh radar
+thật, kể cả những con số làm tính năng mới trông kém đi.
+
+### Thêm
+- **Lịch vụ lúa đo bằng radar** (`services/rice_calendar.py`): lần cho nước đầu vụ của đúng một thửa ruộng mỗi năm từ 2017,
+  cùng chuỗi radar với lịch sử nước (không đọc thêm ảnh); tải CSV cho hồ sơ đo đạc – báo cáo – thẩm định (MRV) của đề án
+  1 triệu ha lúa. Đo thật ở Thoại Sơn (An Giang): thấy đúng nhịp ba vụ tháng 4, 7–8, 11–12 trong các năm ảnh dày. Ghi rõ
+  là **cận dưới** (các năm 2022–2025 chỉ còn một vệ tinh, 12 ngày một lần chụp, nên lọt nhiều đầu vụ), và **không** kiểm được
+  tưới ngập – khô xen kẽ giữa vụ (radar băng C bị thân lúa lấn át; vệ tinh băng L NISAR mới làm được — đưa vào lộ trình).
+- **Chỉ số ngập viễn thám cho bảo hiểm** (`/chi-so-bao-hiem`, `services/flood_index.py`): chọn ngưỡng (mức phủ, số lần
+  chụp, tháng bảo hiểm, số tiền) → số năm sẽ chi trả từ 2017, khoảng tin cậy 95% Wilson, chi trả kỳ vọng (phí thuần), bảng
+  từng năm. Tự phát hiện **rủi ro cơ sở**: đo trên hai ruộng lúa thật ở An Giang và Đồng Tháp, mọi năm chạm ngưỡng đều chồng
+  lên lần cho nước đầu vụ — radar không tách được lũ với nước cho vào ruộng, và công cụ nói thẳng điều đó thay vì đưa một
+  tần suất chi trả sai.
+- **Mã định danh địa điểm 12 chữ số** (Nghị định 326/2026/NĐ-CP): khai cho thửa đã lưu, cột `ma_dinh_danh` trong CSV thẩm
+  định hàng loạt (vào và ra), thuộc tính `location_code` trong OGC API. Đã đối chiếu hai nguồn: mã là 12 **chữ số** do Bộ
+  Công an cấp, **không** phải GeoHash như vài bài viết nói — nên không suy toạ độ từ mã, và luôn ghi "người dùng khai, chưa
+  đối chiếu".
+- Bước E2E mới cho trang chỉ số (chỉ mở trang, không chạy radar).
+
+### Thay đổi
+- Câu lời thường cho người mua trên ruộng lúa: khi phần lớn các lần nước phủ trùng lần cho nước đầu vụ, không còn nói chắc
+  "đất này có lịch sử ngập" mà nói rõ radar không tách được hai loại nước.
+- Bảng công nghệ `/cong-nghe`: sửa 2 mục ghi sai thành "đang dùng" (Server-Sent Events, mô phỏng Monte Carlo); **mỗi** mục
+  chưa dùng nay có lộ trình kèm điều kiện cụ thể — cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương
+  đương, hoặc không bao giờ dùng.
+- Ghi chú chòm vệ tinh: Sentinel-1A dừng 29/6/2026, Sentinel-1C/1D thay; đã kiểm trên Planetary Computer chuỗi radar của thửa
+  không đứt (tháng 7–12/2026 toàn cảnh Sentinel-1D).
+
+### Đối chiếu danh sách công nghệ ("terratwin full upgrade", 413 mục)
+119 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch · 241 chưa dùng — trong đó 93 cần khi quy mô lớn lên, 82 cần khi có
+dữ liệu/nhu cầu thật, 50 đã có cách tương đương đang chạy, 16 không bao giờ dùng (vd nhận diện khuôn mặt, ảnh tạo sinh làm
+bằng chứng).
+
 ## [1.0.0] — 2026-12-08
 
 Phiên bản phát hành chính thức đầu tiên. Phần mềm chạy công khai tại https://terratwin-web.vercel.app; mọi số kiểm định
@@ -68,4 +105,5 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.1.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.1.0
 [1.0.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.0.0

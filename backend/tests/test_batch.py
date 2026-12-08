@@ -23,14 +23,24 @@ def _vi():
 def test_doc_csv_dau_phay():
     rows, errs = batch.parse_csv("ma,lat,lon,area_ha\nA,16.46,107.59,0.3\nB,10.4,105.2,\n")
     assert errs == []
-    assert rows == [{"ref": "A", "lat": 16.46, "lon": 107.59, "area_ha": 0.3},
-                    {"ref": "B", "lat": 10.4, "lon": 105.2, "area_ha": None}]
+    assert rows == [{"ref": "A", "lat": 16.46, "lon": 107.59, "area_ha": 0.3, "location_code": ""},
+                    {"ref": "B", "lat": 10.4, "lon": 105.2, "area_ha": None, "location_code": ""}]
 
 
 def test_doc_csv_excel_tieng_viet_cham_phay_va_phay_thap_phan():
     text = "﻿Mã;Vĩ độ;Kinh độ;Diện tích\nKV-1;16,46;107,59;1,5\n"
     rows, errs = batch.parse_csv(text)
-    assert errs == [] and rows == [{"ref": "KV-1", "lat": 16.46, "lon": 107.59, "area_ha": 1.5}]
+    assert errs == [] and rows == [{"ref": "KV-1", "lat": 16.46, "lon": 107.59, "area_ha": 1.5, "location_code": ""}]
+
+
+def test_doc_ma_dinh_danh_dia_diem_12_chu_so_nghi_dinh_326():
+    text = "ma;vi_do;kinh_do;ma_dinh_danh\nKV-1;16,46;107,59;0123 4567 8901\nKV-2;10,4;105,2;12345\nKV-3;10,5;105,3;\n"
+    rows, errs = batch.parse_csv(text)
+    assert [r["location_code"] for r in rows] == ["012345678901", "", ""]     # mã sai bị bỏ trống, thửa vẫn được thẩm định
+    assert len(errs) == 1 and errs[0]["line"] == 3 and "12 chữ số" in errs[0]["message"]
+    out = batch.to_csv([{**rows[0], "risk_level": "safe"}])
+    head, line = out.lstrip("﻿").splitlines()[:2]
+    assert head.endswith(",location_code") and line.endswith(",012345678901")
 
 
 def test_bao_loi_tung_dong_va_goi_y_dao_lat_lon():

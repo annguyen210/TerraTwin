@@ -464,6 +464,8 @@ export type TokenResponse = { access_token: string; user: AuthUser };
 export type ServerPlot = {
   id: number;
   name: string;
+  /** Mã định danh địa điểm 12 chữ số (Nghị định 326/2026) do người dùng khai — "" nếu chưa khai. */
+  location_code?: string;
   lat: number;
   lon: number;
   area_ha: number | null;
@@ -609,6 +611,12 @@ export function savePlot(
   return authed<ServerPlot>("/api/plots",
     { method: "POST", body: JSON.stringify({ name, location, score, grade }) },
     "Không lưu được thửa đất");
+}
+
+/** Khai / sửa / xoá ("") mã định danh địa điểm 12 chữ số của một thửa đã lưu. */
+export function setPlotLocationCode(id: number, code: string) {
+  return authed<ServerPlot>(`/api/plots/${id}/location-code?lang=${curLang()}`,
+    { method: "PATCH", body: JSON.stringify({ location_code: code }) }, "Không lưu được mã định danh");
 }
 
 export function deletePlot(id: number) {
@@ -3018,8 +3026,14 @@ export type PressSummary = { n_district: number; n_province: number; n_events: n
 export type FloodAnnualIndex = { basis: "season" | "any"; years_observed: number; years_with_water: number; wet_years: number[];
   first_year: number; last_year: number; p_year: number; p_year_ci95: [number, number];
   p_10y: number; p_10y_ci95: [number, number]; p_30y: number; p_30y_ci95: [number, number]; note: string };
+/** Lịch vụ lúa đo bằng radar (backend rice_calendar.py, 8/12/2026) — lần cho nước đầu vụ; CẬN DƯỚI. */
+export type RiceSeason = { start: string; end: string; n_scenes: number; min_p25_db: number };
+export type RiceCalendar = { rule_v: number; crop_pct: number; seasons: RiceSeason[];
+  years: { year: number; n_starts: number; starts: string[]; n_scenes: number; median_gap_days: number | null; sparse: boolean; partial: boolean }[];
+  max_per_year: number; typical_per_year: number | null; start_months: number[]; text: string; method: string; awd_note: string; limits: string };
 export type WaterHistoryResult = { available: boolean; message?: string; n_scenes: number; first: string; last: string;
   annual?: FloodAnnualIndex | null;
+  rice_calendar?: RiceCalendar | null;
   // P2-1: ba gạch đầu dòng lời thường (đã từng có nước mấy lần · lần nặng nhất · nên hỏi ai)
   plain_points?: string[] | null;
   track: { orbit: string; relative_orbit: number; collection: string }; events: WaterEvent[]; n_events: number;
@@ -3055,6 +3069,26 @@ export function waterStart(lat: number, lon: number) {
 }
 export function waterPoll(jobId: string) {
   return getJson<WaterJob>(`/api/water/history/${encodeURIComponent(jobId)}`, "Không hỏi được tiến độ");
+}
+/** Tệp CSV lịch vụ lúa (đính hồ sơ MRV / hợp tác xã) — chỉ có khi thửa đã được đọc radar và khung đo là ruộng. */
+export function riceCalendarCsvUrl(lat: number, lon: number) {
+  return `${BASE}/api/water/rice-calendar.csv?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&lang=${curLang()}`;
+}
+// Chỉ số ngập viễn thám cho bảo hiểm (backend flood_index.py, 8/12/2026) — thử ngược một ngưỡng trên lịch sử radar.
+export type IndexEvent = { start: string; end: string; cover: string; n_scenes: number; crop_start: boolean };
+export type IndexBacktest = { cached: boolean; ok?: boolean; message?: string; blind?: boolean;
+  trigger?: { cover: string; min_scenes: number; months: number[] }; season_months?: number[]; outside_season?: boolean;
+  years_observed?: number; years_triggered?: number; rows?: { year: number; triggered: boolean; event: IndexEvent | null }[];
+  freq?: number; freq_ci95?: [number, number]; return_period_years?: number | null; first?: string; last?: string;
+  has_crop_calendar?: boolean; exclude_crop_starts?: boolean; years_triggered_on_crop_start?: number; events_excluded_crop_start?: number;
+  crop_warning?: string; irrigation_warning?: string; exclusion_note?: string; basis_risk?: string; note?: string;
+  sum_insured?: number; expected_payout_per_year?: number; expected_payout_ci95?: [number, number] };
+export function indexBacktest(lat: number, lon: number, o: { cover: string; minScenes: number; months: number[];
+                              sumInsured?: number | null; excludeCrop: boolean }) {
+  const q = new URLSearchParams({ lat: lat.toFixed(5), lon: lon.toFixed(5), cover: o.cover, min_scenes: String(o.minScenes),
+    months: o.months.join(","), exclude_crop_starts: String(o.excludeCrop), lang: curLang() });
+  if (o.sumInsured) q.set("sum_insured", String(o.sumInsured));
+  return getJson<IndexBacktest>(`/api/water/index-backtest?${q}`, "Không thử ngược được chỉ số");
 }
 
 export type ListingClaim = { type: string; label: string; sentence: string;
@@ -3291,9 +3325,11 @@ export async function transcribe(blob: Blob, lang: "vi" | "en"): Promise<string>
 }
 
 export type TechMapItem = { part: string; section: string; category: string; item: string;
-                            status: "used" | "platform" | "plan" | "no"; note: string };
+                            status: "used" | "platform" | "plan" | "no"; note: string;
+                            /** 8/12/2026 — mục "không dùng": KHI NÀO cần (quy mô / dữ liệu), đã có cách khác, hay không bao giờ. */
+                            roadmap?: { kind: "scale" | "data" | "replaced" | "never"; when: string } };
 export type TechMap = { source: string; updated: string; legend: Record<string, string>; counts: Record<string, number>;
-                        items: TechMapItem[] };
+                        items: TechMapItem[]; roadmap_counts?: Record<string, number>; retriage?: string };
 export function getTechMap() {
   return publicJson<TechMap>(`/api/tech-map`, "Không tải được bản đồ công nghệ");
 }

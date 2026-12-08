@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 117,
-  "no": 243,
+  "used": 119,
+  "no": 241,
   "plan": 8
  },
  "items": [
@@ -92,7 +92,11 @@
    "category": "Bảng băm & Xác suất",
    "item": "Cuckoo Filter",
    "status": "no",
-   "note": "Bloom filter đã đủ (danh sách mật khẩu không cần xoá phần tử) — Cuckoo chỉ hơn khi cần xoá."
+   "note": "Bloom filter đã đủ (danh sách mật khẩu không cần xoá phần tử) — Cuckoo chỉ hơn khi cần xoá.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Bloom filter đang chạy; Cuckoo khi cần xoá phần tử khỏi danh sách."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -156,7 +160,11 @@
    "category": "Cấu trúc Cây (Trees)",
    "item": "LSM-Tree (Log-Structured Merge-Tree)",
    "status": "no",
-   "note": "Lượng ghi nhỏ; PostgreSQL (B+Tree + WAL) đủ — LSM hợp kho ghi hàng triệu sự kiện/giây."
+   "note": "Lượng ghi nhỏ; PostgreSQL (B+Tree + WAL) đủ — LSM hợp kho ghi hàng triệu sự kiện/giây.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi ghi hàng triệu sự kiện/giây (mạng cảm biến mực nước toàn quốc)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -164,7 +172,11 @@
    "category": "Cấu trúc Cây (Trees)",
    "item": "Segment Tree",
    "status": "no",
-   "note": "Không có truy vấn khoảng động cần cập nhật O(log n); thống kê theo năm tính trực tiếp."
+   "note": "Không có truy vấn khoảng động cần cập nhật O(log n); thống kê theo năm tính trực tiếp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có truy vấn tổng theo khoảng trên hàng triệu bản ghi cập nhật liên tục (đếm cảnh báo theo xã theo thời gian thực)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -172,7 +184,11 @@
    "category": "Cấu trúc Cây (Trees)",
    "item": "Fenwick Tree (Binary Indexed Tree)",
    "status": "no",
-   "note": "Không có truy vấn khoảng động cần cập nhật O(log n); thống kê theo năm tính trực tiếp."
+   "note": "Không có truy vấn khoảng động cần cập nhật O(log n); thống kê theo năm tính trực tiếp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có truy vấn tổng theo khoảng trên hàng triệu bản ghi cập nhật liên tục (đếm cảnh báo theo xã theo thời gian thực)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -188,7 +204,11 @@
    "category": "Cấu trúc Cây (Trees)",
    "item": "Radix Tree (Compressed Trie)",
    "status": "no",
-   "note": "Trie thường đủ cho 771 địa danh; Radix chỉ tiết kiệm bộ nhớ khi hàng triệu chuỗi."
+   "note": "Trie thường đủ cho 771 địa danh; Radix chỉ tiết kiệm bộ nhớ khi hàng triệu chuỗi.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi danh sách địa danh lên hàng triệu chuỗi (toàn bộ thôn, xóm, tên đường)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -196,7 +216,11 @@
    "category": "Cấu trúc Cây (Trees)",
    "item": "Suffix Tree / Suffix Array",
    "status": "no",
-   "note": "Phát hiện tin chép dùng MinHash (nhanh, ẩn danh) thay cho so chuỗi đầy đủ."
+   "note": "Phát hiện tin chép dùng MinHash (nhanh, ẩn danh) thay cho so chuỗi đầy đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "MinHash đang dò tin chép; mảng hậu tố khi cần chỉ ra chính xác đoạn bị chép làm bằng chứng pháp lý."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -220,7 +244,11 @@
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "KD-Tree",
    "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm."
+   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -244,7 +272,11 @@
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "Octree",
    "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm."
+   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -252,7 +284,11 @@
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "Ball Tree",
    "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm."
+   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -260,7 +296,11 @@
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "VP-Tree",
    "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm."
+   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -324,7 +364,11 @@
    "category": "Sắp xếp & Tìm kiếm",
    "item": "Ternary Search",
    "status": "no",
-   "note": "Không có hàm đơn đỉnh cần tối ưu bằng nó; bisect đủ."
+   "note": "Không có hàm đơn đỉnh cần tối ưu bằng nó; bisect đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "bisect đang dùng; chỉ cần khi có hàm đơn đỉnh phải tối ưu nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -332,7 +376,11 @@
    "category": "Sắp xếp & Tìm kiếm",
    "item": "Interpolation Search",
    "status": "no",
-   "note": "Không có hàm đơn đỉnh cần tối ưu bằng nó; bisect đủ."
+   "note": "Không có hàm đơn đỉnh cần tối ưu bằng nó; bisect đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "bisect đang dùng; chỉ cần khi có hàm đơn đỉnh phải tối ưu nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -348,7 +396,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "DFS",
    "status": "no",
-   "note": "Đã dùng Dijkstra/A* có trọng số cho lưới; BFS/DFS không đủ (không có trọng số)."
+   "note": "Đã dùng Dijkstra/A* có trọng số cho lưới; BFS/DFS không đủ (không có trọng số).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Dijkstra/A* đang chạy; BFS/DFS chỉ hợp đồ thị không trọng số."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -364,7 +416,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Bellman-Ford",
    "status": "no",
-   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ."
+   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "A* đang chạy cho đường tới chỗ đất cao. Floyd-Warshall/Bellman-Ford khi cần khoảng cách mọi cặp điểm (vd tối ưu điểm sơ tán cho cả xã)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -372,7 +428,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Floyd-Warshall",
    "status": "no",
-   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ."
+   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "A* đang chạy cho đường tới chỗ đất cao. Floyd-Warshall/Bellman-Ford khi cần khoảng cách mọi cặp điểm (vd tối ưu điểm sơ tán cho cả xã)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -388,7 +448,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Bidirectional Search",
    "status": "no",
-   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ."
+   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "A* đang chạy cho đường tới chỗ đất cao. Floyd-Warshall/Bellman-Ford khi cần khoảng cách mọi cặp điểm (vd tối ưu điểm sơ tán cho cả xã)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -396,7 +460,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Kruskal & Prim (Minimum Spanning Tree)",
    "status": "no",
-   "note": "Không có bài toán cây khung nhỏ nhất."
+   "note": "Không có bài toán cây khung nhỏ nhất.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi thiết kế mạng trạm đo/kênh dẫn tối thiểu cho một vùng."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -404,7 +472,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Tarjan & Kosaraju (Strongly Connected Components)",
    "status": "no",
-   "note": "Chuỗi việc nền đơn giản (hàng đợi bền), không có đồ thị phụ thuộc cần sắp xếp."
+   "note": "Chuỗi việc nền đơn giản (hàng đợi bền), không có đồ thị phụ thuộc cần sắp xếp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi việc nền có phụ thuộc nhiều bước cho hàng nghìn thửa (đọc radar → mô hình → ký hồ sơ → gửi tin) — đồ thị việc (DAG) sắp xếp tô-pô."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -412,7 +484,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Topological Sort",
    "status": "no",
-   "note": "Chuỗi việc nền đơn giản (hàng đợi bền), không có đồ thị phụ thuộc cần sắp xếp."
+   "note": "Chuỗi việc nền đơn giản (hàng đợi bền), không có đồ thị phụ thuộc cần sắp xếp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi việc nền có phụ thuộc nhiều bước cho hàng nghìn thửa (đọc radar → mô hình → ký hồ sơ → gửi tin) — đồ thị việc (DAG) sắp xếp tô-pô."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -420,7 +496,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Ford-Fulkerson / Dinic (Max Flow)",
    "status": "no",
-   "note": "Không có bài toán luồng cực đại."
+   "note": "Không có bài toán luồng cực đại.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi tính năng lực sơ tán qua mạng đường thật (bao nhiêu người thoát kịp trong N giờ)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -428,7 +508,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "PageRank",
    "status": "no",
-   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng."
+   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có đồ thị quan hệ thật đủ lớn (tin rao – người đăng – số điện thoại trùng) để tìm nhóm đăng tin sai lặp lại — PageRank/Louvain có kiểm định."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -436,7 +520,11 @@
    "category": "Thuật toán Đồ thị",
    "item": "Louvain / Leiden (Community Detection)",
    "status": "no",
-   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng."
+   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có đồ thị quan hệ thật đủ lớn (tin rao – người đăng – số điện thoại trùng) để tìm nhóm đăng tin sai lặp lại — PageRank/Louvain có kiểm định."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -460,7 +548,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Backtracking",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -468,7 +560,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Branch and Bound",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -484,7 +580,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Simulated Annealing",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -492,7 +592,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Genetic Algorithms",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -500,7 +604,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Particle Swarm Optimization (PSO)",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -508,7 +616,11 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Ant Colony Optimization",
    "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient."
+   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -516,7 +628,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "KMP",
    "status": "no",
-   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash."
+   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi phải dò hàng nghìn mẫu cùng lúc trên hàng triệu tin rao/ngày — Aho-Corasick/Boyer-Moore; hiện vài trăm mẫu, regex đủ nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -524,7 +640,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Rabin-Karp",
    "status": "no",
-   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash."
+   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi phải dò hàng nghìn mẫu cùng lúc trên hàng triệu tin rao/ngày — Aho-Corasick/Boyer-Moore; hiện vài trăm mẫu, regex đủ nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -532,7 +652,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Boyer-Moore",
    "status": "no",
-   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash."
+   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi phải dò hàng nghìn mẫu cùng lúc trên hàng triệu tin rao/ngày — Aho-Corasick/Boyer-Moore; hiện vài trăm mẫu, regex đủ nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -540,7 +664,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Z-Algorithm",
    "status": "no",
-   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash."
+   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi phải dò hàng nghìn mẫu cùng lúc trên hàng triệu tin rao/ngày — Aho-Corasick/Boyer-Moore; hiện vài trăm mẫu, regex đủ nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -548,7 +676,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Aho-Corasick",
    "status": "no",
-   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash."
+   "note": "Tìm mẫu chuỗi dùng regex (DFA) của Python; tin rao so bằng MinHash.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi phải dò hàng nghìn mẫu cùng lúc trên hàng triệu tin rao/ngày — Aho-Corasick/Boyer-Moore; hiện vài trăm mẫu, regex đủ nhanh."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -588,7 +720,11 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "LZ4",
    "status": "no",
-   "note": "Không có nhu cầu nén thời gian thực riêng; gzip/Brotli của nền tảng đủ."
+   "note": "Không có nhu cầu nén thời gian thực riêng; gzip/Brotli của nền tảng đủ.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi truyền/lưu luồng dữ liệu lớn cần nén nhanh (ảnh radar thô)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -660,7 +796,11 @@
    "category": "Đồng thời & Song song",
    "item": "Spinlock",
    "status": "no",
-   "note": "Python không cần spinlock; dùng khoá thường (Mutex)."
+   "note": "Python không cần spinlock; dùng khoá thường (Mutex).",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không áp dụng cho Python (khoá toàn cục GIL); chỉ có nghĩa trong mã hệ thống C/Rust."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -668,7 +808,11 @@
    "category": "Đồng thời & Song song",
    "item": "Read-Write Lock",
    "status": "no",
-   "note": "Khoá thường đủ (vùng găng rất ngắn)."
+   "note": "Khoá thường đủ (vùng găng rất ngắn).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi đọc nhiều hơn ghi rất nhiều và khoá thường thành nút thắt đo được."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -676,7 +820,11 @@
    "category": "Đồng thời & Song song",
    "item": "Lock-free / Wait-free Data Structures",
    "status": "no",
-   "note": "Một tiến trình, tải nhỏ; khoá thường đủ và dễ kiểm chứng hơn."
+   "note": "Một tiến trình, tải nhỏ; khoá thường đủ và dễ kiểm chứng hơn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một tiến trình phải xử lý hàng nghìn yêu cầu đồng thời và khoá thường thành nút thắt đo được (Locust)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -684,7 +832,11 @@
    "category": "Đồng thời & Song song",
    "item": "Actor Model",
    "status": "no",
-   "note": "Một tiến trình, tải nhỏ; khoá thường đủ và dễ kiểm chứng hơn."
+   "note": "Một tiến trình, tải nhỏ; khoá thường đủ và dễ kiểm chứng hơn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một tiến trình phải xử lý hàng nghìn yêu cầu đồng thời và khoá thường thành nút thắt đo được (Locust)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -692,7 +844,11 @@
    "category": "Đồng thời & Song song",
    "item": "MapReduce",
    "status": "no",
-   "note": "Dữ liệu vừa một máy; xử lý song song bằng bể luồng (jobs.gather)."
+   "note": "Dữ liệu vừa một máy; xử lý song song bằng bể luồng (jobs.gather).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi dữ liệu không vừa một máy (> vài trăm GB, vd xử lý radar cả nước) — Spark/Dask."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -716,7 +872,11 @@
    "category": "Hệ thống phân tán",
    "item": "Consistent Hashing",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -724,7 +884,11 @@
    "category": "Hệ thống phân tán",
    "item": "Raft",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -732,7 +896,11 @@
    "category": "Hệ thống phân tán",
    "item": "Paxos",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -740,7 +908,11 @@
    "category": "Hệ thống phân tán",
    "item": "Byzantine Fault Tolerance (BFT)",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -748,7 +920,11 @@
    "category": "Hệ thống phân tán",
    "item": "Vector Clocks",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -756,7 +932,11 @@
    "category": "Hệ thống phân tán",
    "item": "Lamport Timestamps",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -764,7 +944,11 @@
    "category": "Hệ thống phân tán",
    "item": "Two-Phase Commit (2PC)",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -772,7 +956,11 @@
    "category": "Hệ thống phân tán",
    "item": "Saga Pattern",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -780,7 +968,11 @@
    "category": "Hệ thống phân tán",
    "item": "Distributed Lock (Redlock)",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -788,7 +980,11 @@
    "category": "Hệ thống phân tán",
    "item": "Gossip Protocol",
    "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED."
+   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -836,7 +1032,11 @@
    "category": "Mạng & Truyền tải",
    "item": "gRPC (Protocol Buffers)",
    "status": "no",
-   "note": "API công khai cho trình duyệt/đối tác dùng REST + JSON; gRPC không chạy thẳng trong trình duyệt."
+   "note": "API công khai cho trình duyệt/đối tác dùng REST + JSON; gRPC không chạy thẳng trong trình duyệt.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có dịch vụ nội bộ gọi nhau tần suất cao (sau khi tách dịch vụ)."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -844,15 +1044,19 @@
    "category": "Mạng & Truyền tải",
    "item": "WebSockets",
    "status": "no",
-   "note": "Thông báo đi qua Web Push / ntfy / Telegram; chưa cần kênh hai chiều liên tục."
+   "note": "Thông báo đi qua Web Push / ntfy / Telegram; chưa cần kênh hai chiều liên tục.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có màn hình theo dõi trực tiếp nhiều người cùng thao tác (trung tâm điều hành xã) cần kênh hai chiều."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "3. Hệ điều hành, Mạng & Hệ thống phân tán",
    "category": "Mạng & Truyền tải",
    "item": "Server-Sent Events (SSE)",
-   "status": "no",
-   "note": "Đã cân nhắc để trợ lý trả chữ dần: KHÔNG làm vì mọi câu trả lời LLM phải qua bước hậu kiểm (_han_che trong backend/app/services/copilot.py — gắn giới hạn, ẩn con số không có nguồn) trước khi hiện; truyền dần sẽ để người dùng đọc chữ chưa qua kiểm. Việc chạy lâu (radar) dùng hỏi lại theo mã việc."
+   "status": "used",
+   "note": "Thẩm định hàng loạt đẩy tiến độ về trình duyệt qua SSE (GET /api/batch/{id}/events — backend/app/routes_batch.py; frontend/lib/api.ts streamBatch), tự quay về hỏi lặp khi luồng hỏng. Trợ lý vẫn không trả chữ dần vì mọi câu LLM phải qua bước hậu kiểm trước khi hiện."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -860,7 +1064,11 @@
    "category": "Mạng & Truyền tải",
    "item": "WebRTC",
    "status": "no",
-   "note": "Không có gọi video/âm thanh."
+   "note": "Không có gọi video/âm thanh.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có tính năng tư vấn trực tiếp bằng video với chuyên viên thẩm định."
+   }
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -956,7 +1164,11 @@
    "category": "Đại số tuyến tính",
    "item": "Eigenvalues & Eigenvectors",
    "status": "no",
-   "note": "Không cần phân rã trị riêng; nghịch đảo hiệp phương sai có ridge là đủ."
+   "note": "Không cần phân rã trị riêng; nghịch đảo hiệp phương sai có ridge là đủ.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi cần PCA/phân tích phổ (xem PCA)."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -972,7 +1184,11 @@
    "category": "Đại số tuyến tính",
    "item": "Matrix Factorization",
    "status": "no",
-   "note": "Không có bài toán phân rã ma trận."
+   "note": "Không có bài toán phân rã ma trận.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ma trận lớn cần phân rã (vd lấp chỗ trống chuỗi radar theo thửa × thời gian)."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -996,7 +1212,11 @@
    "category": "Giải tích & Tối ưu hóa",
    "item": "Jacobian",
    "status": "no",
-   "note": "Chỉ cần gradient bậc một."
+   "note": "Chỉ cần gradient bậc một.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Gradient bậc một đủ cho các mô hình hiện tại."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1004,7 +1224,11 @@
    "category": "Giải tích & Tối ưu hóa",
    "item": "Hessian",
    "status": "no",
-   "note": "Không dùng phương pháp bậc hai (Newton)."
+   "note": "Không dùng phương pháp bậc hai (Newton).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Phương pháp bậc một đủ; bậc hai khi bài toán nhỏ cần hội tụ rất nhanh."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1028,7 +1252,11 @@
    "category": "Giải tích & Tối ưu hóa",
    "item": "Lagrange Multipliers",
    "status": "no",
-   "note": "Phạt L2 thay ràng buộc tường minh."
+   "note": "Phạt L2 thay ràng buộc tường minh.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Phạt L2 đang dùng; ràng buộc tường minh khi có giới hạn vật lý bắt buộc."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1044,7 +1272,11 @@
    "category": "Xác suất & Thống kê",
    "item": "Bayes' Theorem",
    "status": "no",
-   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic)."
+   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi gộp nhiều nguồn bằng chứng có độ tin cậy khác nhau cho một thửa (radar + báo + người dân xác nhận) — cập nhật Bayes thay cho đếm."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1084,15 +1316,19 @@
    "category": "Xác suất & Thống kê",
    "item": "Markov Chains",
    "status": "no",
-   "note": "Chưa có mô phỏng ngẫu nhiên cần MCMC; khoảng tin cậy dùng conformal."
+   "note": "Có mô phỏng Monte Carlo (backend/app/services/high_ground.py) nhưng các mẫu độc lập, không cần chuỗi Markov; khoảng tin cậy dùng conformal.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có mô hình phân cấp nhiều tham số cần phân phối hậu nghiệm (vd hiệu chỉnh chỉ số bảo hiểm theo vùng) — chuỗi Markov/MCMC."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Xác suất & Thống kê",
    "item": "Monte Carlo Simulation (MCMC)",
-   "status": "no",
-   "note": "Chưa có mô phỏng ngẫu nhiên cần MCMC; khoảng tin cậy dùng conformal."
+   "status": "used",
+   "note": "Mô phỏng Monte Carlo 1.000 lần (sai số độ cao ±2 m, hạt giống cố định) cho độ chắc chắn của chỗ đất cao gần nhất — backend/app/services/high_ground.py. Là Monte Carlo mẫu độc lập, KHÔNG phải MCMC (chuỗi Markov)."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1108,7 +1344,11 @@
    "category": "Thu thập & Tích hợp",
    "item": "Change Data Capture (CDC - Debezium)",
    "status": "no",
-   "note": "Không có kho dữ liệu thứ hai cần đồng bộ thay đổi."
+   "note": "Không có kho dữ liệu thứ hai cần đồng bộ thay đổi.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có kho phân tích thứ hai cần đồng bộ liên tục từ PostgreSQL."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1148,7 +1388,11 @@
    "category": "Đường ống dữ liệu (Pipelines)",
    "item": "Stream Processing (Apache Kafka, Apache Flink, Redpanda)",
    "status": "no",
-   "note": "Không có luồng sự kiện liên tục quy mô lớn; máy chủ 512 MB không chạy nổi Kafka."
+   "note": "Không có luồng sự kiện liên tục quy mô lớn; máy chủ 512 MB không chạy nổi Kafka.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có luồng sự kiện liên tục quy mô lớn (cảm biến IoT, hàng triệu tin/ngày) và máy chủ đủ lớn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1164,7 +1408,11 @@
    "category": "Đường ống dữ liệu (Pipelines)",
    "item": "Data Transformation (dbt)",
    "status": "no",
-   "note": "Không có kho phân tích cần dbt."
+   "note": "Không có kho phân tích cần dbt.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có kho phân tích (xem Data Warehouse)."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1172,7 +1420,11 @@
    "category": "Kiến trúc Lưu trữ & Định dạng",
    "item": "Data Warehouse",
    "status": "no",
-   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng."
+   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi dữ liệu phân tích vượt ~1 TB (vd lưu chuỗi radar thô theo xã) — kho/hồ dữ liệu dạng Parquet trên lưu trữ đối tượng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1180,7 +1432,11 @@
    "category": "Kiến trúc Lưu trữ & Định dạng",
    "item": "Data Lake",
    "status": "no",
-   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng."
+   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi dữ liệu phân tích vượt ~1 TB (vd lưu chuỗi radar thô theo xã) — kho/hồ dữ liệu dạng Parquet trên lưu trữ đối tượng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1188,7 +1444,11 @@
    "category": "Kiến trúc Lưu trữ & Định dạng",
    "item": "Data Lakehouse (Delta Lake, Apache Iceberg, Apache Hudi)",
    "status": "no",
-   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng."
+   "note": "Kho vận hành PostgreSQL đủ; chưa có khối dữ liệu phân tích cần kho riêng.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi dữ liệu phân tích vượt ~1 TB (vd lưu chuỗi radar thô theo xã) — kho/hồ dữ liệu dạng Parquet trên lưu trữ đối tượng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1212,7 +1472,11 @@
    "category": "Relational (OLTP)",
    "item": "MySQL",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1220,7 +1484,11 @@
    "category": "Relational (OLTP)",
    "item": "CockroachDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1228,7 +1496,11 @@
    "category": "Analytical (OLAP)",
    "item": "ClickHouse",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1236,7 +1508,11 @@
    "category": "Analytical (OLAP)",
    "item": "DuckDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1244,7 +1520,11 @@
    "category": "Analytical (OLAP)",
    "item": "Apache Druid",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1252,7 +1532,11 @@
    "category": "Analytical (OLAP)",
    "item": "BigQuery",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1260,7 +1544,11 @@
    "category": "NoSQL (Document/Key-Value/Wide-Column)",
    "item": "MongoDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1268,7 +1556,11 @@
    "category": "NoSQL (Document/Key-Value/Wide-Column)",
    "item": "Cassandra",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1276,7 +1568,11 @@
    "category": "NoSQL (Document/Key-Value/Wide-Column)",
    "item": "ScyllaDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1284,7 +1580,11 @@
    "category": "NoSQL (Document/Key-Value/Wide-Column)",
    "item": "DynamoDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1300,7 +1600,11 @@
    "category": "In-Memory",
    "item": "DragonflyDB",
    "status": "no",
-   "note": "Bộ nhớ đệm hai tầng (RAM + bảng kv_cache) thay Redis — gói miễn phí không có Redis bền."
+   "note": "Bộ nhớ đệm hai tầng (RAM + bảng kv_cache) thay Redis — gói miễn phí không có Redis bền.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (RAM không chia sẻ được) — Redis/Dragonfly có lưu bền."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1308,7 +1612,11 @@
    "category": "In-Memory",
    "item": "Memcached",
    "status": "no",
-   "note": "Bộ nhớ đệm hai tầng (RAM + bảng kv_cache) thay Redis — gói miễn phí không có Redis bền."
+   "note": "Bộ nhớ đệm hai tầng (RAM + bảng kv_cache) thay Redis — gói miễn phí không có Redis bền.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chạy từ 2 máy chủ API trở lên (RAM không chia sẻ được) — Redis/Dragonfly có lưu bền."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1316,7 +1624,11 @@
    "category": "Vector DB",
    "item": "Qdrant",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1324,7 +1636,11 @@
    "category": "Vector DB",
    "item": "Milvus",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1332,7 +1648,11 @@
    "category": "Vector DB",
    "item": "Pinecone",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1340,7 +1660,11 @@
    "category": "Vector DB",
    "item": "Weaviate",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1348,7 +1672,11 @@
    "category": "Vector DB",
    "item": "pgvector",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1356,7 +1684,11 @@
    "category": "Vector DB",
    "item": "FAISS",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn."
+   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1364,7 +1696,11 @@
    "category": "Graph DB",
    "item": "Neo4j",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1372,7 +1708,11 @@
    "category": "Graph DB",
    "item": "Memgraph",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1380,7 +1720,11 @@
    "category": "Graph DB",
    "item": "ArangoDB",
    "status": "no",
-   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí."
+   "note": "Một CSDL PostgreSQL đủ cho quy mô hiện tại; thêm CSDL là thêm điểm hỏng và chi phí.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một bảng vượt ~100 triệu dòng hoặc truy vấn phân tích chậm quá 1 giây trên bản sao đọc — đo trước, thêm đúng loại kho cần bên cạnh PostgreSQL, không thay nó."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1404,7 +1748,11 @@
    "category": "Làm sạch & Chuẩn hóa",
    "item": "Min-Max Scaling",
    "status": "no",
-   "note": "Dùng chuẩn hoá z (Standard Scaling)."
+   "note": "Dùng chuẩn hoá z (Standard Scaling).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Chuẩn hoá z đang dùng; đổi khi đặc trưng có giới hạn cứng hoặc nhiều ngoại lai."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1420,7 +1768,11 @@
    "category": "Làm sạch & Chuẩn hóa",
    "item": "Robust Scaling",
    "status": "no",
-   "note": "Dùng chuẩn hoá z (Standard Scaling)."
+   "note": "Dùng chuẩn hoá z (Standard Scaling).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Chuẩn hoá z đang dùng; đổi khi đặc trưng có giới hạn cứng hoặc nhiều ngoại lai."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1436,7 +1788,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "One-Hot Encoding",
    "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức."
+   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1444,7 +1800,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Target Encoding",
    "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức."
+   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1452,7 +1812,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Frequency Encoding",
    "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức."
+   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1460,7 +1824,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Feature Hashing",
    "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức."
+   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1468,7 +1836,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Polynomial Features",
    "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức."
+   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1476,7 +1848,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Principal Component Analysis (PCA)",
    "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp."
+   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1484,7 +1860,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Linear Discriminant Analysis (LDA)",
    "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp."
+   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1492,7 +1872,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "t-SNE",
    "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp."
+   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1500,7 +1884,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "UMAP",
    "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp."
+   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
+   }
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1508,7 +1896,11 @@
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Feature Store (Feast)",
    "status": "no",
-   "note": "Đặc trưng tính cùng một hàm cho huấn luyện và chạy thật (services/flood_susceptibility.features) — đủ đảm bảo nhất quán."
+   "note": "Đặc trưng tính cùng một hàm cho huấn luyện và chạy thật (services/flood_susceptibility.features) — đủ đảm bảo nhất quán.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi ≥ 5 mô hình dùng chung đặc trưng và nhiều nhóm cùng huấn luyện."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1540,7 +1932,11 @@
    "category": "Hồi quy & Phân loại",
    "item": "Lasso",
    "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic."
+   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1548,7 +1944,11 @@
    "category": "Hồi quy & Phân loại",
    "item": "ElasticNet",
    "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic."
+   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1556,7 +1956,11 @@
    "category": "Hồi quy & Phân loại",
    "item": "Naive Bayes (Gaussian, Multinomial)",
    "status": "no",
-   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic)."
+   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi gộp nhiều nguồn bằng chứng có độ tin cậy khác nhau cho một thửa (radar + báo + người dân xác nhận) — cập nhật Bayes thay cho đếm."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1564,7 +1968,11 @@
    "category": "Hồi quy & Phân loại",
    "item": "K-Nearest Neighbors (KNN)",
    "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic."
+   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1572,7 +1980,11 @@
    "category": "Hồi quy & Phân loại",
    "item": "Support Vector Machine (SVM - Linear, RBF Kernel)",
    "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic."
+   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1580,7 +1992,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "Decision Tree (CART, ID3)",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1588,7 +2004,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "Random Forest",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1596,7 +2016,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "Extra Trees",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1604,7 +2028,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "AdaBoost",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1612,7 +2040,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "Gradient Boosting Machines (GBM)",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1620,7 +2052,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "XGBoost",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1628,7 +2064,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "LightGBM",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1636,7 +2076,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "CatBoost",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1644,7 +2088,11 @@
    "category": "Cây quyết định & Ensemble",
    "item": "Voting/Stacking Classifiers",
    "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây."
+   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1668,7 +2116,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "Mini-Batch K-Means",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1684,7 +2136,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "HDBSCAN",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1692,7 +2148,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "OPTICS",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1700,7 +2160,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "Agglomerative Hierarchical Clustering",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1708,7 +2172,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "Gaussian Mixture Models (GMM)",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1716,7 +2184,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "Spectral Clustering",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1724,7 +2196,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "Apriori",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1732,7 +2208,11 @@
    "category": "Phân cụm & Luật kết hợp",
    "item": "FP-Growth",
    "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp."
+   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1748,7 +2228,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Local Outlier Factor (LOF)",
    "status": "no",
-   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao."
+   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Isolation Forest đang chạy; LOF/One-Class SVM chỉ khi có tập nhãn chứng minh IF bỏ lọt bất thường cục bộ."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1756,7 +2240,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "One-Class SVM",
    "status": "no",
-   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao."
+   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Isolation Forest đang chạy; LOF/One-Class SVM chỉ khi có tập nhãn chứng minh IF bỏ lọt bất thường cục bộ."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1764,7 +2252,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "ARIMA",
    "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế)."
+   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1772,7 +2264,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "SARIMA",
    "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế)."
+   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1780,7 +2276,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "SARIMAX",
    "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế)."
+   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1788,7 +2288,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Holt-Winters",
    "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế)."
+   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1796,7 +2300,11 @@
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Facebook Prophet",
    "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế)."
+   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1852,7 +2360,11 @@
    "category": "Backbones",
    "item": "ResNet",
    "status": "no",
-   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại."
+   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer-b0 đã qua cổng và chạy trên điện thoại. Thử xương sống khác khi có GPU huấn luyện và tập nhãn mới — chỉ đổi nếu hơn trên tập giữ riêng mà vẫn chạy được trên máy yếu."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1860,7 +2372,11 @@
    "category": "Backbones",
    "item": "DenseNet",
    "status": "no",
-   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại."
+   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer-b0 đã qua cổng và chạy trên điện thoại. Thử xương sống khác khi có GPU huấn luyện và tập nhãn mới — chỉ đổi nếu hơn trên tập giữ riêng mà vẫn chạy được trên máy yếu."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1868,7 +2384,11 @@
    "category": "Backbones",
    "item": "EfficientNet",
    "status": "no",
-   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại."
+   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer-b0 đã qua cổng và chạy trên điện thoại. Thử xương sống khác khi có GPU huấn luyện và tập nhãn mới — chỉ đổi nếu hơn trên tập giữ riêng mà vẫn chạy được trên máy yếu."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1876,7 +2396,11 @@
    "category": "Backbones",
    "item": "MobileNetV3",
    "status": "no",
-   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại."
+   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer-b0 đã qua cổng và chạy trên điện thoại. Thử xương sống khác khi có GPU huấn luyện và tập nhãn mới — chỉ đổi nếu hơn trên tập giữ riêng mà vẫn chạy được trên máy yếu."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1884,7 +2408,11 @@
    "category": "Backbones",
    "item": "ConvNeXt",
    "status": "no",
-   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại."
+   "note": "Dùng SegFormer-b0 (MiT) cho phân đoạn ảnh — nhẹ hơn, đủ chạy trên điện thoại.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer-b0 đã qua cổng và chạy trên điện thoại. Thử xương sống khác khi có GPU huấn luyện và tập nhãn mới — chỉ đổi nếu hơn trên tập giữ riêng mà vẫn chạy được trên máy yếu."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1900,7 +2428,11 @@
    "category": "Backbones",
    "item": "Swin Transformer",
    "status": "no",
-   "note": "SegFormer dùng MiT (Mix Transformer), không phải Swin."
+   "note": "SegFormer dùng MiT (Mix Transformer), không phải Swin.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "SegFormer (MiT) đang chạy; Swin khi có GPU và lý do đo được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1908,7 +2440,11 @@
    "category": "Object Detection",
    "item": "YOLOv8 / v10 / v11",
    "status": "no",
-   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể."
+   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán đếm vật thể có nhãn (nhà bị ngập trên ảnh flycam sau lũ để đánh giá thiệt hại) — YOLO/RT-DETR."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1916,7 +2452,11 @@
    "category": "Object Detection",
    "item": "RT-DETR",
    "status": "no",
-   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể."
+   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán đếm vật thể có nhãn (nhà bị ngập trên ảnh flycam sau lũ để đánh giá thiệt hại) — YOLO/RT-DETR."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1924,7 +2464,11 @@
    "category": "Object Detection",
    "item": "Faster R-CNN",
    "status": "no",
-   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể."
+   "note": "Bài toán là PHÂN ĐOẠN vùng nước, không phải phát hiện vật thể.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có bài toán đếm vật thể có nhãn (nhà bị ngập trên ảnh flycam sau lũ để đánh giá thiệt hại) — YOLO/RT-DETR."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1940,7 +2484,11 @@
    "category": "Segmentation",
    "item": "Mask R-CNN",
    "status": "no",
-   "note": "SegFormer-b0 đạt cổng với 16 MB; SAM 2 nặng hàng trăm MB, không chạy được trên điện thoại/máy chủ 512 MB."
+   "note": "SegFormer-b0 đạt cổng với 16 MB; SAM 2 nặng hàng trăm MB, không chạy được trên điện thoại/máy chủ 512 MB.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có máy chủ GPU hoặc điện thoại đủ mạnh cho mô hình hàng trăm MB, và tập nhãn ranh thửa để kiểm."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1948,7 +2496,11 @@
    "category": "Segmentation",
    "item": "DeepLabV3",
    "status": "no",
-   "note": "SegFormer-b0 đạt cổng với 16 MB; SAM 2 nặng hàng trăm MB, không chạy được trên điện thoại/máy chủ 512 MB."
+   "note": "SegFormer-b0 đạt cổng với 16 MB; SAM 2 nặng hàng trăm MB, không chạy được trên điện thoại/máy chủ 512 MB.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có máy chủ GPU hoặc điện thoại đủ mạnh cho mô hình hàng trăm MB, và tập nhãn ranh thửa để kiểm."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1964,7 +2516,11 @@
    "category": "OCR, Face & Tracking",
    "item": "PaddleOCR",
    "status": "no",
-   "note": "Thay bằng mô hình thị giác-ngôn ngữ đọc sổ đỏ (services/landdoc.py) — hiểu bố cục tốt hơn OCR thuần."
+   "note": "Thay bằng mô hình thị giác-ngôn ngữ đọc sổ đỏ (services/landdoc.py) — hiểu bố cục tốt hơn OCR thuần.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1972,7 +2528,11 @@
    "category": "OCR, Face & Tracking",
    "item": "EasyOCR",
    "status": "no",
-   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ."
+   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1980,7 +2540,11 @@
    "category": "OCR, Face & Tracking",
    "item": "TrOCR",
    "status": "no",
-   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ."
+   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1988,7 +2552,11 @@
    "category": "OCR, Face & Tracking",
    "item": "ArcFace",
    "status": "no",
-   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu."
+   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không bao giờ: nhận diện/bám theo người xâm phạm quyền riêng tư (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15) và không phục vụ bài toán đất đai."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -1996,7 +2564,11 @@
    "category": "OCR, Face & Tracking",
    "item": "InsightFace",
    "status": "no",
-   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu."
+   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không bao giờ: nhận diện/bám theo người xâm phạm quyền riêng tư (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15) và không phục vụ bài toán đất đai."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2004,7 +2576,11 @@
    "category": "OCR, Face & Tracking",
    "item": "DeepSORT",
    "status": "no",
-   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu."
+   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không bao giờ: nhận diện/bám theo người xâm phạm quyền riêng tư (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15) và không phục vụ bài toán đất đai."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2012,7 +2588,11 @@
    "category": "OCR, Face & Tracking",
    "item": "ByteTrack",
    "status": "no",
-   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu."
+   "note": "Không nhận diện khuôn mặt/bám theo người — rủi ro quyền riêng tư, không có nhu cầu.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không bao giờ: nhận diện/bám theo người xâm phạm quyền riêng tư (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15) và không phục vụ bài toán đất đai."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2020,7 +2600,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "RNN",
    "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê."
+   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2028,7 +2612,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "LSTM",
    "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê."
+   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2036,7 +2624,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Bi-LSTM",
    "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê."
+   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2044,7 +2636,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "GRU",
    "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê."
+   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2052,7 +2648,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Temporal Fusion Transformer (TFT)",
    "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê."
+   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2060,7 +2660,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Graph Convolutional Network (GCN)",
    "status": "no",
-   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn)."
+   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có mạng sông – trạm đo với mực nước theo giờ cho một lưu vực — mạng nơ-ron đồ thị dự báo lũ lan truyền."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2068,7 +2672,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "GraphSAGE",
    "status": "no",
-   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn)."
+   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có mạng sông – trạm đo với mực nước theo giờ cho một lưu vực — mạng nơ-ron đồ thị dự báo lũ lan truyền."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2076,7 +2684,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Graph Attention Network (GAT)",
    "status": "no",
-   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn)."
+   "note": "Không có dữ liệu đồ thị (mạng sông chưa đủ nhãn).",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có mạng sông – trạm đo với mực nước theo giờ cho một lưu vực — mạng nơ-ron đồ thị dự báo lũ lan truyền."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2092,7 +2704,11 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Wav2Vec 2.0",
    "status": "no",
-   "note": "Như trên — Web Speech API."
+   "note": "Như trên — Web Speech API.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Web Speech API + micro dự phòng Whisper đang chạy; mô hình giọng nói riêng khi cần nhận tiếng địa phương mà hai đường này nghe sai."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2108,7 +2724,11 @@
    "category": "Mạng Tạo sinh (Generative DL)",
    "item": "Autoencoders",
    "status": "no",
-   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng."
+   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không tạo ảnh hiện trạng bằng AI: phá vỡ giá trị bằng chứng. Nếu có ảnh minh hoạ tạo sinh thì phải gắn nhãn rõ, không bao giờ vào hồ sơ ký số."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2116,7 +2736,11 @@
    "category": "Mạng Tạo sinh (Generative DL)",
    "item": "Variational Autoencoders (VAE)",
    "status": "no",
-   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng."
+   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không tạo ảnh hiện trạng bằng AI: phá vỡ giá trị bằng chứng. Nếu có ảnh minh hoạ tạo sinh thì phải gắn nhãn rõ, không bao giờ vào hồ sơ ký số."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2124,7 +2748,11 @@
    "category": "Mạng Tạo sinh (Generative DL)",
    "item": "GANs (StyleGAN, CycleGAN, ESRGAN)",
    "status": "no",
-   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng."
+   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không tạo ảnh hiện trạng bằng AI: phá vỡ giá trị bằng chứng. Nếu có ảnh minh hoạ tạo sinh thì phải gắn nhãn rõ, không bao giờ vào hồ sơ ký số."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2132,7 +2760,11 @@
    "category": "Mạng Tạo sinh (Generative DL)",
    "item": "Diffusion Models (DDPM, Latent Diffusion, Stable Diffusion, Flux, ControlNet, LoRA for Vision)",
    "status": "no",
-   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng."
+   "note": "Ảnh tạo sinh không giải bài toán đất đai và làm giảm độ tin cậy của ảnh làm bằng chứng.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không tạo ảnh hiện trạng bằng AI: phá vỡ giá trị bằng chứng. Nếu có ảnh minh hoạ tạo sinh thì phải gắn nhãn rõ, không bao giờ vào hồ sơ ký số."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2148,7 +2780,11 @@
    "category": "NLP Nền tảng",
    "item": "Stemming/Lemmatization",
    "status": "no",
-   "note": "Tiếng Việt đơn lập không cần; chỉ bỏ dấu + tách từ."
+   "note": "Tiếng Việt đơn lập không cần; chỉ bỏ dấu + tách từ.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không áp dụng cho tiếng Việt (ngôn ngữ đơn lập, từ không biến hình)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2172,7 +2808,11 @@
    "category": "NLP Nền tảng",
    "item": "Word2Vec",
    "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER."
+   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 tin rao do người độc lập gán nhãn (hiện 42) — huấn luyện bộ trích thực thể, chỉ bật nếu F1 hơn quy tắc đang chạy (0,88)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2180,7 +2820,11 @@
    "category": "NLP Nền tảng",
    "item": "GloVe",
    "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER."
+   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 tin rao do người độc lập gán nhãn (hiện 42) — huấn luyện bộ trích thực thể, chỉ bật nếu F1 hơn quy tắc đang chạy (0,88)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2188,7 +2832,11 @@
    "category": "NLP Nền tảng",
    "item": "FastText",
    "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER."
+   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 tin rao do người độc lập gán nhãn (hiện 42) — huấn luyện bộ trích thực thể, chỉ bật nếu F1 hơn quy tắc đang chạy (0,88)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2196,7 +2844,11 @@
    "category": "NLP Nền tảng",
    "item": "CRF",
    "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER."
+   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 tin rao do người độc lập gán nhãn (hiện 42) — huấn luyện bộ trích thực thể, chỉ bật nếu F1 hơn quy tắc đang chạy (0,88)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2212,7 +2864,11 @@
    "category": "NLP Nền tảng",
    "item": "Sentiment Analysis",
    "status": "no",
-   "note": "Phiếu góp ý còn rất ít; chưa có gì để phân tích cảm xúc."
+   "note": "Phiếu góp ý còn rất ít; chưa có gì để phân tích cảm xúc.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 500 phiếu góp ý chữ tự do từ các đợt thí điểm."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2268,7 +2924,11 @@
    "category": "Kiến trúc Nền tảng Hiện đại",
    "item": "State Space Models (Mamba)",
    "status": "no",
-   "note": "Không dùng: LLM gọi qua API là Transformer; không có chuỗi rất dài cần kiến trúc Mamba."
+   "note": "Không dùng: LLM gọi qua API là Transformer; không có chuỗi rất dài cần kiến trúc Mamba.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi xử lý chuỗi rất dài (văn bản hàng trăm nghìn từ, chuỗi đo hằng ngày nhiều thập kỷ) mà Transformer không kham nổi."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2276,7 +2936,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "GPT-4o/o3",
    "status": "no",
-   "note": "Đang dùng gpt-oss-120b (mã nguồn mở của OpenAI) qua Groq; đổi được bằng biến môi trường."
+   "note": "Đang dùng gpt-oss-120b (mã nguồn mở của OpenAI) qua Groq; đổi được bằng biến môi trường.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đổi được bằng biến môi trường (services/llm.py) — đổi khi chất lượng/giá tốt hơn trên bộ chấm trợ lý."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2284,7 +2948,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Claude 3.7",
    "status": "no",
-   "note": "Có sẵn đường gọi Anthropic trong services/llm.py nhưng không bật trên production."
+   "note": "Có sẵn đường gọi Anthropic trong services/llm.py nhưng không bật trên production.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Bật bằng biến môi trường khi chủ dự án có khoá và bộ chấm trợ lý cho kết quả tốt hơn."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2292,7 +2960,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Gemini 2.5",
    "status": "no",
-   "note": "Có sẵn đường gọi Gemini trong services/llm.py nhưng không bật trên production."
+   "note": "Có sẵn đường gọi Gemini trong services/llm.py nhưng không bật trên production.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Bật bằng biến môi trường khi chủ dự án có khoá và bộ chấm trợ lý cho kết quả tốt hơn."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2300,7 +2972,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Llama 3/4",
    "status": "no",
-   "note": "Không dùng: đang dùng gpt-oss-120b qua Groq (OpenAI-compatible); đổi sang Llama được bằng biến môi trường nếu cần."
+   "note": "Không dùng: đang dùng gpt-oss-120b qua Groq (OpenAI-compatible); đổi sang Llama được bằng biến môi trường nếu cần.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đổi được bằng biến môi trường — đổi khi chất lượng/giá tốt hơn trên bộ chấm trợ lý."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2316,7 +2992,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "DeepSeek-V3/R1",
    "status": "no",
-   "note": "Có thể đổi sang qua giao diện OpenAI-compatible; không bật."
+   "note": "Có thể đổi sang qua giao diện OpenAI-compatible; không bật.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đổi được bằng biến môi trường — đổi khi chất lượng/giá tốt hơn trên bộ chấm trợ lý."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2324,7 +3004,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Mistral/Mixtral",
    "status": "no",
-   "note": "Không dùng: đang dùng gpt-oss-120b qua Groq; đổi được bằng biến môi trường, chưa có lý do đổi."
+   "note": "Không dùng: đang dùng gpt-oss-120b qua Groq; đổi được bằng biến môi trường, chưa có lý do đổi.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Đổi được bằng biến môi trường — đổi khi chất lượng/giá tốt hơn trên bộ chấm trợ lý."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2332,7 +3016,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "Gemma",
    "status": "no",
-   "note": "Không dùng: mô hình nhỏ chạy cục bộ cần máy chủ mạnh hơn 512 MB; đang dùng LLM qua API."
+   "note": "Không dùng: mô hình nhỏ chạy cục bộ cần máy chủ mạnh hơn 512 MB; đang dùng LLM qua API.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có máy chủ ≥ 16 GB RAM, hoặc chạy mô hình nhỏ ngay trên điện thoại khi trình duyệt hỗ trợ WebGPU rộng rãi."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2348,7 +3036,11 @@
    "category": "Mô hình Ngôn ngữ Lớn & Đa phương thức (LLMs & VLMs)",
    "item": "LLaVA",
    "status": "no",
-   "note": "Không dùng: đọc ảnh sổ đỏ bằng mô hình thị giác-ngôn ngữ qua Groq (services/landdoc.py)."
+   "note": "Không dùng: đọc ảnh sổ đỏ bằng mô hình thị giác-ngôn ngữ qua Groq (services/landdoc.py).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Mô hình thị giác-ngôn ngữ qua API đang chạy; tự phục vụ khi có GPU."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2356,7 +3048,11 @@
    "category": "Embedding Models",
    "item": "BGE-M3",
    "status": "no",
-   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi)."
+   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn hoặc cần tìm theo nghĩa Việt–Anh — embedding đa ngữ (BGE-M3) + pgvector."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2364,7 +3060,11 @@
    "category": "Embedding Models",
    "item": "E5-Mistral",
    "status": "no",
-   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ)."
+   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn hoặc cần tìm theo nghĩa Việt–Anh — embedding đa ngữ (BGE-M3) + pgvector."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2372,7 +3072,11 @@
    "category": "Embedding Models",
    "item": "OpenAI text-embedding-3",
    "status": "no",
-   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi)."
+   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn hoặc cần tìm theo nghĩa Việt–Anh — embedding đa ngữ (BGE-M3) + pgvector."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2380,7 +3084,11 @@
    "category": "Embedding Models",
    "item": "Jina Embeddings",
    "status": "no",
-   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi)."
+   "note": "Chưa cần embedding (kho nhỏ, BM25 đủ, không tốn lượt gọi).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn hoặc cần tìm theo nghĩa Việt–Anh — embedding đa ngữ (BGE-M3) + pgvector."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2388,7 +3096,11 @@
    "category": "Vector Indexing",
    "item": "HNSW",
    "status": "no",
-   "note": "Không có kho vector lớn."
+   "note": "Không có kho vector lớn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2396,7 +3108,11 @@
    "category": "Vector Indexing",
    "item": "IVF-Flat",
    "status": "no",
-   "note": "Không có kho vector lớn."
+   "note": "Không có kho vector lớn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2404,7 +3120,11 @@
    "category": "Vector Indexing",
    "item": "IVF-PQ",
    "status": "no",
-   "note": "Không có kho vector lớn."
+   "note": "Không có kho vector lớn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2412,7 +3132,11 @@
    "category": "Vector Indexing",
    "item": "DiskANN",
    "status": "no",
-   "note": "Không có kho vector lớn."
+   "note": "Không có kho vector lớn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2420,7 +3144,11 @@
    "category": "Vector Indexing",
    "item": "ScaNN",
    "status": "no",
-   "note": "Không có kho vector lớn."
+   "note": "Không có kho vector lớn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2428,7 +3156,11 @@
    "category": "Kỹ thuật nâng cao",
    "item": "Semantic Chunking",
    "status": "no",
-   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn."
+   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi trợ lý phải đọc văn bản dài (luật, quyết định quy hoạch hàng trăm trang) — chia đoạn theo nghĩa, mở rộng truy vấn, GraphRAG cho quan hệ giữa điều khoản."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2452,7 +3184,11 @@
    "category": "Kỹ thuật nâng cao",
    "item": "Cross-Encoder Reranking (BGE-Reranker, Cohere Rerank)",
    "status": "no",
-   "note": "RRF đủ với vài chục ghi chép; reranker cần thêm lượt gọi mô hình."
+   "note": "RRF đủ với vài chục ghi chép; reranker cần thêm lượt gọi mô hình.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi kho tài liệu vượt ~2.000 đoạn và RRF xếp sai rõ trên bộ chấm trợ lý."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2460,7 +3196,11 @@
    "category": "Kỹ thuật nâng cao",
    "item": "HyDE",
    "status": "no",
-   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn."
+   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi trợ lý phải đọc văn bản dài (luật, quyết định quy hoạch hàng trăm trang) — chia đoạn theo nghĩa, mở rộng truy vấn, GraphRAG cho quan hệ giữa điều khoản."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2468,7 +3208,11 @@
    "category": "Kỹ thuật nâng cao",
    "item": "Query Expansion",
    "status": "no",
-   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn."
+   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi trợ lý phải đọc văn bản dài (luật, quyết định quy hoạch hàng trăm trang) — chia đoạn theo nghĩa, mở rộng truy vấn, GraphRAG cho quan hệ giữa điều khoản."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2476,7 +3220,11 @@
    "category": "Kỹ thuật nâng cao",
    "item": "GraphRAG",
    "status": "no",
-   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn."
+   "note": "Kho kinh nghiệm là ghi chép ngắn, không cần chia đoạn/mở rộng truy vấn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi trợ lý phải đọc văn bản dài (luật, quyết định quy hoạch hàng trăm trang) — chia đoạn theo nghĩa, mở rộng truy vấn, GraphRAG cho quan hệ giữa điều khoản."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2492,7 +3240,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "Supervised Fine-Tuning (SFT)",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2500,7 +3252,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "LoRA",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2508,7 +3264,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "QLoRA",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2516,7 +3276,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "DoRA",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2524,7 +3288,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "RLHF",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2532,7 +3300,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "DPO (Direct Preference Optimization)",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2540,7 +3312,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "GRPO",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2548,7 +3324,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "Knowledge Distillation",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2556,7 +3336,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "Pruning",
    "status": "no",
-   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào."
+   "note": "Không tinh chỉnh LLM: cần GPU + dữ liệu đối thoại riêng; dùng rào chắn + công cụ thay vào.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 2.000 hội thoại thật đã được người duyệt và GPU (Kaggle/thuê) — tinh chỉnh LoRA một mô hình mở nhỏ, chỉ bật nếu đạt bộ chấm trợ lý ≥ 44/45 như bản đang chạy."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2564,7 +3348,11 @@
    "category": "Tinh chỉnh, Căn chỉnh & Nén mô hình",
    "item": "Quantization (FP8, INT8, INT4, AWQ, GPTQ, GGUF)",
    "status": "no",
-   "note": "Đã THỬ 2 lần, có kiểm định đăng ký trước (3/12/2026) — cả hai TRƯỢT, giữ FP32 16 MB trên điện thoại. Lần 1 (INT8 toàn bộ, 4,9 MB): khớp FP32 trên 400 ảnh SUN397 nhưng onnxruntime-web không có ConvInteger → không chạy trên điện thoại. Lần 2 (chỉ MatMul, 8,7 MB, tập ảnh mới): chạy được trên trình duyệt, khớp trung vị 100%, nhưng 1 ảnh lệch tỉ lệ nước 0,0518 > ngưỡng 0,05 ghi trước → trượt, không nới ngưỡng. backend/data/ml/field_water_int8_result.json, backend/data/ml/field_water_int8_v2_result.json."
+   "note": "Đã THỬ 2 lần, có kiểm định đăng ký trước (3/12/2026) — cả hai TRƯỢT, giữ FP32 16 MB trên điện thoại. Lần 1 (INT8 toàn bộ, 4,9 MB): khớp FP32 trên 400 ảnh SUN397 nhưng onnxruntime-web không có ConvInteger → không chạy trên điện thoại. Lần 2 (chỉ MatMul, 8,7 MB, tập ảnh mới): chạy được trên trình duyệt, khớp trung vị 100%, nhưng 1 ảnh lệch tỉ lệ nước 0,0518 > ngưỡng 0,05 ghi trước → trượt, không nới ngưỡng. backend/data/ml/field_water_int8_result.json, backend/data/ml/field_water_int8_v2_result.json.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Thử lại khi có tập hiệu chỉnh lớn hơn hoặc lượng tử hoá theo nhóm kênh — vẫn qua kiểm định đăng ký trước."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2588,7 +3376,11 @@
    "category": "AI Agents & Suy luận",
    "item": "Tree-of-Thoughts (ToT)",
    "status": "no",
-   "note": "Tốn nhiều lượt gọi; không cần cho câu hỏi tra số đo."
+   "note": "Tốn nhiều lượt gọi; không cần cho câu hỏi tra số đo.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có câu hỏi lập kế hoạch nhiều bước và hạn mức LLM trả phí đủ."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2604,7 +3396,11 @@
    "category": "AI Agents & Suy luận",
    "item": "Reflection",
    "status": "no",
-   "note": "Thay bằng rào chắn tất định (che số bịa) — rẻ và kiểm chứng được hơn để mô hình tự soát."
+   "note": "Thay bằng rào chắn tất định (che số bịa) — rẻ và kiểm chứng được hơn để mô hình tự soát.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Rào chắn tất định (che số bịa) đang chạy — rẻ và kiểm chứng được hơn."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2628,7 +3424,11 @@
    "category": "AI Agents & Suy luận",
    "item": "Multi-Agent Systems (LangGraph, CrewAI, AutoGen)",
    "status": "no",
-   "note": "Một trợ lý + công cụ đủ; nhiều agent tăng lượt gọi LLM (gói miễn phí giới hạn theo phút)."
+   "note": "Một trợ lý + công cụ đủ; nhiều agent tăng lượt gọi LLM (gói miễn phí giới hạn theo phút).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi hạn mức LLM trả phí cho phép và có tác vụ thật cần nhiều vai (soạn hồ sơ EUDR nhiều bước)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2636,7 +3436,11 @@
    "category": "Reinforcement Learning",
    "item": "Markov Decision Process (MDP)",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2644,7 +3448,11 @@
    "category": "Reinforcement Learning",
    "item": "Q-Learning",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2652,7 +3460,11 @@
    "category": "Reinforcement Learning",
    "item": "SARSA",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2660,7 +3472,11 @@
    "category": "Reinforcement Learning",
    "item": "Deep Q-Network (DQN)",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2668,7 +3484,11 @@
    "category": "Reinforcement Learning",
    "item": "Policy Gradient",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2676,7 +3496,11 @@
    "category": "Reinforcement Learning",
    "item": "Actor-Critic (A2C/A3C)",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2684,7 +3508,11 @@
    "category": "Reinforcement Learning",
    "item": "PPO",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2692,7 +3520,11 @@
    "category": "Reinforcement Learning",
    "item": "SAC",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2700,7 +3532,11 @@
    "category": "Reinforcement Learning",
    "item": "Multi-Armed Bandits",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2708,7 +3544,11 @@
    "category": "Reinforcement Learning",
    "item": "Contextual Bandits (LinUCB, Thompson Sampling)",
    "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được."
+   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2716,7 +3556,11 @@
    "category": "Recommendation Systems",
    "item": "Content-Based Filtering",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2724,7 +3568,11 @@
    "category": "Recommendation Systems",
    "item": "Collaborative Filtering (User-based, Item-based)",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2732,7 +3580,11 @@
    "category": "Recommendation Systems",
    "item": "Matrix Factorization (SVD, ALS)",
    "status": "no",
-   "note": "Không có bài toán phân rã ma trận."
+   "note": "Không có bài toán phân rã ma trận.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi có ma trận lớn cần phân rã (vd lấp chỗ trống chuỗi radar theo thửa × thời gian)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2740,7 +3592,11 @@
    "category": "Recommendation Systems",
    "item": "Wide & Deep",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2748,7 +3604,11 @@
    "category": "Recommendation Systems",
    "item": "DeepFM",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2756,7 +3616,11 @@
    "category": "Recommendation Systems",
    "item": "Two-Tower Neural Networks",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2764,7 +3628,11 @@
    "category": "Recommendation Systems",
    "item": "Sequential Recommendation (SASRec, BERT4Rec)",
    "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể."
+   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
+   "roadmap": {
+    "kind": "never",
+    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2796,7 +3664,11 @@
    "category": "Frontend Engineering",
    "item": "State Management (Zustand, Redux Toolkit, State Machines - XState)",
    "status": "no",
-   "note": "Trạng thái React cục bộ đủ; không cần Zustand/Redux/XState."
+   "note": "Trạng thái React cục bộ đủ; không cần Zustand/Redux/XState.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi trạng thái dùng chung giữa nhiều trang gây lỗi đo được."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2852,7 +3724,11 @@
    "category": "Backend Engineering",
    "item": "Go / Rust / Node.js",
    "status": "no",
-   "note": "Python đủ nhanh cho nghiệp vụ; phần nặng nằm trong numpy/ONNX (C/C++)."
+   "note": "Python đủ nhanh cho nghiệp vụ; phần nặng nằm trong numpy/ONNX (C/C++).",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi một đoạn Python thành nút thắt đo được mà numpy/ONNX không giải được."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2868,7 +3744,11 @@
    "category": "Backend Engineering",
    "item": "GraphQL",
    "status": "no",
-   "note": "REST đủ đơn giản cho đối tác; GraphQL tăng bề mặt tấn công."
+   "note": "REST đủ đơn giản cho đối tác; GraphQL tăng bề mặt tấn công.",
+   "roadmap": {
+    "kind": "data",
+    "when": "Khi đối tác cần truy vấn lồng nhau nhiều tài nguyên mà REST/OGC API không đáp ứng."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2892,7 +3772,11 @@
    "category": "Kiến trúc & Mẫu thiết kế",
    "item": "Clean Architecture",
    "status": "no",
-   "note": "Dùng nguyên khối mô-đun thực dụng (xem Modular Monolith)."
+   "note": "Dùng nguyên khối mô-đun thực dụng (xem Modular Monolith).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Nguyên khối mô-đun đang dùng; xét lại khi tách dịch vụ."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2900,7 +3784,11 @@
    "category": "Kiến trúc & Mẫu thiết kế",
    "item": "Hexagonal Architecture",
    "status": "no",
-   "note": "Không dùng nguyên mẫu: tách lớp vừa đủ (routes → services → nguồn dữ liệu) trong nguyên khối mô-đun."
+   "note": "Không dùng nguyên mẫu: tách lớp vừa đủ (routes → services → nguồn dữ liệu) trong nguyên khối mô-đun.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Tách lớp routes → services → nguồn dữ liệu đang dùng; xét lại khi tách dịch vụ."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2908,7 +3796,11 @@
    "category": "Kiến trúc & Mẫu thiết kế",
    "item": "Domain-Driven Design (DDD)",
    "status": "no",
-   "note": "Không dùng đầy đủ: miền nghiệp vụ nhỏ (thửa, cảnh báo, hồ sơ) — mô-đun hoá theo hiểm hoạ là đủ."
+   "note": "Không dùng đầy đủ: miền nghiệp vụ nhỏ (thửa, cảnh báo, hồ sơ) — mô-đun hoá theo hiểm hoạ là đủ.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Mô-đun hoá theo hiểm hoạ đang dùng; DDD đầy đủ khi miền nghiệp vụ và số nhóm lớn lên."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2916,7 +3808,11 @@
    "category": "Kiến trúc & Mẫu thiết kế",
    "item": "Microservices",
    "status": "no",
-   "note": "Một nhóm nhỏ, một máy chủ — vi dịch vụ chỉ thêm độ trễ và điểm hỏng."
+   "note": "Một nhóm nhỏ, một máy chủ — vi dịch vụ chỉ thêm độ trễ và điểm hỏng.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi ≥ 3 nhóm phát triển độc lập cần triển khai riêng — tách theo ranh giới đã có (radar, cảnh báo, hồ sơ)."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -2932,7 +3828,11 @@
    "category": "Kiến trúc & Mẫu thiết kế",
    "item": "Event-Driven Architecture",
    "status": "no",
-   "note": "Một nhóm nhỏ, một máy chủ — vi dịch vụ chỉ thêm độ trễ và điểm hỏng."
+   "note": "Một nhóm nhỏ, một máy chủ — vi dịch vụ chỉ thêm độ trễ và điểm hỏng.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi ≥ 3 nhóm phát triển độc lập cần triển khai riêng — tách theo ranh giới đã có (radar, cảnh báo, hồ sơ)."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3100,7 +4000,11 @@
    "category": "AI Inference & Serving",
    "item": "vLLM",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3108,7 +4012,11 @@
    "category": "AI Inference & Serving",
    "item": "TensorRT-LLM",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3116,7 +4024,11 @@
    "category": "AI Inference & Serving",
    "item": "NVIDIA Triton Inference Server",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3132,7 +4044,11 @@
    "category": "AI Inference & Serving",
    "item": "llama.cpp",
    "status": "no",
-   "note": "Không chạy LLM cục bộ trên máy chủ 512 MB."
+   "note": "Không chạy LLM cục bộ trên máy chủ 512 MB.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có máy chủ ≥ 16 GB RAM hoặc GPU, hoặc khách hàng yêu cầu chạy hoàn toàn nội bộ (on-premise)."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3140,7 +4056,11 @@
    "category": "AI Inference & Serving",
    "item": "Ollama",
    "status": "no",
-   "note": "Không chạy LLM cục bộ trên máy chủ 512 MB."
+   "note": "Không chạy LLM cục bộ trên máy chủ 512 MB.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi có máy chủ ≥ 16 GB RAM hoặc GPU, hoặc khách hàng yêu cầu chạy hoàn toàn nội bộ (on-premise)."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3148,7 +4068,11 @@
    "category": "AI Inference & Serving",
    "item": "TGI (Text Generation Inference)",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3156,7 +4080,11 @@
    "category": "AI Inference & Serving",
    "item": "Dynamic Batching",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3164,7 +4092,11 @@
    "category": "AI Inference & Serving",
    "item": "KV-Cache Optimization",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3172,7 +4104,11 @@
    "category": "AI Inference & Serving",
    "item": "Speculative Decoding",
    "status": "no",
-   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp."
+   "note": "Không tự phục vụ LLM (không GPU); dùng nhà cung cấp.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi chi phí gọi LLM qua API vượt tiền thuê GPU (cỡ vài triệu lượt gọi/tháng) hoặc khách hàng yêu cầu dữ liệu không rời Việt Nam — tự phục vụ mô hình mở trên GPU trong nước."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3196,7 +4132,11 @@
    "category": "Container & Điều phối",
    "item": "Kubernetes (K8s)",
    "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn."
+   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3204,7 +4144,11 @@
    "category": "Container & Điều phối",
    "item": "Helm",
    "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn."
+   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3212,7 +4156,11 @@
    "category": "Container & Điều phối",
    "item": "Auto-scaling (HPA, KEDA)",
    "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn."
+   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3220,7 +4168,11 @@
    "category": "Container & Điều phối",
    "item": "GPU Virtualization / MIG",
    "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn."
+   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3276,7 +4228,11 @@
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "ELK/Loki Stack (Logging)",
    "status": "no",
-   "note": "Nhật ký của Render đủ cho quy mô hiện tại."
+   "note": "Nhật ký của Render đủ cho quy mô hiện tại.",
+   "roadmap": {
+    "kind": "scale",
+    "when": "Khi nhật ký vượt giới hạn lưu của Render hoặc chạy nhiều máy chủ — Loki/Grafana."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3284,7 +4240,11 @@
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "MLflow",
    "status": "no",
-   "note": "Thay bằng sổ mô hình công khai /mo-hinh + kết quả kiểm định đăng ký trước trong data/eval (kể cả bản trượt)."
+   "note": "Thay bằng sổ mô hình công khai /mo-hinh + kết quả kiểm định đăng ký trước trong data/eval (kể cả bản trượt).",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Sổ mô hình công khai /mo-hinh + kết quả kiểm định trong data/eval đang dùng; MLflow khi nhiều người cùng huấn luyện."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3292,7 +4252,11 @@
    "category": "Giám sát & Tự tiến hóa (Observability & CT)",
    "item": "Weights & Biases",
    "status": "no",
-   "note": "Không dùng: thay bằng sổ mô hình công khai /mo-hinh + kết quả kiểm định đăng ký trước trong data/eval."
+   "note": "Không dùng: thay bằng sổ mô hình công khai /mo-hinh + kết quả kiểm định đăng ký trước trong data/eval.",
+   "roadmap": {
+    "kind": "replaced",
+    "when": "Sổ mô hình công khai đang dùng; W&B khi nhiều người cùng huấn luyện trên GPU."
+   }
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3319,5 +4283,17 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách."
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể.",
+ "roadmap_counts": {
+  "replaced": 50,
+  "scale": 93,
+  "data": 82,
+  "never": 16
+ },
+ "legend_roadmap": {
+  "scale": "Cần khi quy mô lớn lên — điều kiện ghi rõ",
+  "data": "Cần khi có dữ liệu/nhu cầu thật — điều kiện ghi rõ",
+  "replaced": "Đã có cách tương đương đang chạy",
+  "never": "Không dùng — đi ngược mục đích hoặc không áp dụng"
+ }
 }

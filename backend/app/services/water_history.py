@@ -16,8 +16,12 @@ PHƯƠNG PHÁP (ngưỡng, có chủ đích đơn giản để kiểm được; 
   · Các cảnh có nước cách nhau ≤ 24 ngày ghép thành một ĐỢT.
 
 GIỚI HẠN — NÓI RA: đô thị (phản xạ kép làm nước trông sáng), rừng rậm (tán che mặt nước), sườn dốc (bóng
-radar), mặt cát/đường nhựa rất phẳng có thể tối như nước; chu kỳ chụp 6–12 ngày (2022–2024 chỉ còn
+radar), mặt cát/đường nhựa rất phẳng có thể tối như nước; chu kỳ chụp 6–12 ngày (2022–2025 chỉ còn
 Sentinel-1A: 12 ngày) có thể lọt đợt ngập ngắn hơn chu kỳ.
+
+CHÒM VỆ TINH 2026 (kiểm 8/12/2026 trên Planetary Computer, Tuệ Tĩnh — Hải Phòng): Sentinel-1A dừng 29/6/2026, Sentinel-1C/1D
+thay (6 ngày một lần chụp từ 7/2026). Cùng bộ sưu tập RTC: 3–6/2026 27 cảnh đều sentinel-1a, 7–12/2026 29 cảnh đều
+sentinel-1d → chuỗi của thửa KHÔNG đứt; `pick_track` lọc theo quỹ đạo tương đối nên không phụ thuộc tên vệ tinh.
 """
 from __future__ import annotations
 
@@ -274,8 +278,12 @@ def _annotate(r: dict, lat: float | None = None, lon: float | None = None) -> di
         if lat is not None and lon is not None:
             r["urban"] = urban(lat, lon)
             r["canopy"] = None if r["urban"] else canopy(lat, lon)
-            r["cropland"] = cropland(lat, lon) if r.get("n_events") else None
+            crop = cropland(lat, lon)
+            r["cropland"] = crop if r.get("n_events") else None
             r.update(seasons(lat, lon, r))
+            # Lịch vụ lúa đo bằng radar (8/12/2026) — cùng chuỗi, không đọc thêm ảnh; chỉ ở khung đo là ruộng.
+            from app.services import rice_calendar
+            r["rice_calendar"] = rice_calendar.build(r, crop["crop_pct"] if crop else None)
             from app.services import flood_reports       # sổ lũ công khai: sau mùa lũ để giữ nhãn mùa trên từng đợt
             r.update(flood_reports.annotate(r, lat, lon))
             r["plain"] = plain(r)
@@ -322,17 +330,29 @@ def plain_points(r: dict) -> list[str] | None:
             ngay = ", ".join(_vn_date(e["start"]) for e in tops)
             worst_line = tr(f"Mức nặng nhất — nước phủ {cover} thửa — xảy ra {len(tops)} lần: {ngay}.",
                             f"Worst level — water over {cover} of the plot — happened {len(tops)} times: {ngay}.")
+        buyer = tr("Với người mua: đất này có lịch sử ngập. Hỏi người bán và hàng xóm về các đợt này (nước lên cao bao nhiêu, "
+                   "mấy ngày thì rút); hỏi UBND xã về lịch sử ngập và kế hoạch đê, kênh trước khi đặt cọc.",
+                   "For a buyer: this land has a flooding history. Ask the seller and neighbours about these events (how high, "
+                   "how long until it drained); ask the commune office about flood history and dyke/canal plans before paying "
+                   "a deposit.")
+        # Ruộng lúa (8/12/2026): kiểm trên Thoại Sơn, An Giang — mọi đợt "trong mùa lũ" đều chồng lên lần cho nước ĐẦU VỤ mà
+        # lịch vụ radar thấy. Radar không tách được hai loại nước, nên không được nói chắc "đất này có lịch sử ngập".
+        crop = [(s["start"], s["end"]) for s in ((r.get("rice_calendar") or {}).get("seasons") or [])]
+        n_crop = sum(1 for e in counted if any(e["start"] <= b and (e.get("end") or e["start"]) >= a for a, b in crop))
+        if n_crop and n_crop * 2 >= len(counted):
+            buyer = tr(f"Ruộng lúa: {n_crop}/{len(counted)} lần nước phủ trùng đúng lần cho nước đầu vụ mà radar thấy — có thể là "
+                       "nước cho vào ruộng để làm đất, gieo sạ, không phải lũ. Radar không tách được hai loại nước: hỏi người "
+                       "canh tác và UBND xã nước lũ lên tới đâu trước khi đặt cọc.",
+                       f"Rice field: {n_crop}/{len(counted)} water events coincide with season-start field flooding seen by radar — "
+                       "it may be water let in for land preparation and sowing, not floods. Radar cannot tell the two apart: ask "
+                       "the farmers and the commune office how high floods reach before paying a deposit.")
         return [
             tr(f"Đã từng có nước phủ thửa: {len(counted)} lần từ {y0}{' (trong mùa mưa lũ)' if seasonal else ''}, gần nhất "
                f"{_vn_date(last)}.",
                f"Water has covered this plot {len(counted)} time{'s' if len(counted) > 1 else ''} since {y0}"
                f"{' (in the rainy flood season)' if seasonal else ''}, most recently {_vn_date(last)}."),
             worst_line,
-            tr("Với người mua: đất này có lịch sử ngập. Hỏi người bán và hàng xóm về các đợt này (nước lên cao bao nhiêu, "
-               "mấy ngày thì rút); hỏi UBND xã về lịch sử ngập và kế hoạch đê, kênh trước khi đặt cọc.",
-               "For a buyer: this land has a flooding history. Ask the seller and neighbours about these events (how high, "
-               "how long until it drained); ask the commune office about flood history and dyke/canal plans before paying "
-               "a deposit."),
+            buyer,
         ]
     if blind:
         return [tr("Vệ tinh KHÔNG kết luận được thửa này có ngập hay không — nhà cửa hoặc tán cây dày che mất mặt nước.",

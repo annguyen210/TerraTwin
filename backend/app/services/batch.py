@@ -25,6 +25,7 @@ import csv
 import io
 import re
 
+from app.services import location_code
 from app.services.reqlang import tr
 
 # TRẦN + NHỊP (review 2/10/2026): 200 thửa × (quét 18 mô-đun + 10 năm ERA5 + loại
@@ -56,6 +57,8 @@ _COLS = {
     "lat": ("lat", "latitude", "vi_do", "vĩ_độ", "vido", "vĩđộ"),
     "lon": ("lon", "lng", "long", "longitude", "kinh_do", "kinh_độ", "kinhdo", "kinhđộ"),
     "area_ha": ("area_ha", "area", "ha", "dien_tich", "diện_tích", "dientich", "dien_tich_ha"),
+    # Mã định danh địa điểm 12 chữ số (Nghị định 326/2026/NĐ-CP) — tuỳ chọn, người dùng khai.
+    "location_code": ("ma_dinh_danh", "mã_định_danh", "madinhdanh", "ma_dinh_danh_dia_diem", "location_code", "location_id"),
 }
 
 TEMPLATE = ("ma,lat,lon,area_ha\n"
@@ -121,8 +124,14 @@ def parse_csv(text: str) -> tuple[list[dict], list[dict]]:
                                                     f"{ref}: outside Vietnam{hint}.")})
             continue
         area = _num(get("area_ha"), decimal_comma)
+        try:
+            code = location_code.normalize(get("location_code"))
+        except ValueError as e:
+            errors.append({"line": n, "message": f"{ref}: {e} " + tr("Đã bỏ trống mã, vẫn thẩm định thửa.",
+                                                                       "Code left blank; the plot is still appraised.")})
+            code = ""
         rows.append({"ref": ref, "lat": round(lat, 6), "lon": round(lon, 6),
-                     "area_ha": area if area and area > 0 else None})
+                     "area_ha": area if area and area > 0 else None, "location_code": code})
         if len(rows) > max_rows():
             errors.append({"line": n, "message": tr(
                 f"Quá {max_rows()} thửa — chỉ lấy {max_rows()} thửa đầu; chia phần còn lại "
@@ -243,7 +252,7 @@ def run(rows: list[dict], on_progress=None) -> dict:
 
 CSV_COLUMNS = ["ref", "lat", "lon", "area_ha", "land_group", "land_label", "risk_level",
                "score", "grade", "drivers", "flood_10y", "drought_10y", "landslide_10y",
-               "wildfire_10y", "real_data_ratio", "error"]
+               "wildfire_10y", "real_data_ratio", "error", "location_code"]
 
 
 def _cell(v) -> str:
@@ -269,7 +278,7 @@ def to_csv(rows: list[dict]) -> str:
             r.get("land_group"), r.get("land_label"), r.get("risk_level"),
             r.get("score"), r.get("grade"), "; ".join(r.get("drivers") or []),
             h.get("flood"), h.get("drought"), h.get("landslide"), h.get("wildfire"),
-            r.get("real_data_ratio"), r.get("error"))])
+            r.get("real_data_ratio"), r.get("error"), r.get("location_code") or "")])
     # BOM để Excel trên Windows mở đúng tiếng Việt.
     return "\ufeff" + buf.getvalue()
 

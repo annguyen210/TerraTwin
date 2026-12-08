@@ -83,6 +83,12 @@ class PlotIn(BaseModel):
     location: Location
     score: int | None = Field(default=None, ge=0, le=100)
     grade: str | None = Field(default=None, max_length=4)
+    # Mã định danh địa điểm 12 chữ số (Nghị định 326/2026) — None: giữ nguyên mã đã lưu; "": xoá.
+    location_code: str | None = Field(default=None, max_length=24)
+
+
+class PlotCodeIn(BaseModel):
+    location_code: str = Field(default="", max_length=24)
 
 
 class PlotOut(BaseModel):
@@ -94,6 +100,7 @@ class PlotOut(BaseModel):
     score: int | None
     grade: str | None
     scored_at: datetime | None = None
+    location_code: str = ""
     created_at: datetime
 
 
@@ -136,7 +143,16 @@ def _now_utc() -> datetime:
 
 def _plot_out(p: Plot) -> PlotOut:
     return PlotOut(id=p.id, name=p.name, lat=p.lat, lon=p.lon, area_ha=p.area_ha,
-                   score=p.score, grade=p.grade, scored_at=p.scored_at, created_at=p.created_at)
+                   score=p.score, grade=p.grade, scored_at=p.scored_at,
+                   location_code=getattr(p, "location_code", "") or "", created_at=p.created_at)
+
+
+def _location_code(raw: str | None) -> str:
+    from app.services import location_code
+    try:
+        return location_code.normalize(raw)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
 
 
 def _check_password_strength(pw: str) -> None:
@@ -616,6 +632,7 @@ def plots_overview(heavy: bool = False,
 def create_plot(body: PlotIn, user: User = Depends(auth.current_user),
                 db: Session = Depends(get_session)) -> PlotOut:
     loc = body.location
+    code = None if body.location_code is None else _location_code(body.location_code)
     existing = db.execute(
         select(Plot).where(Plot.user_id == user.id,
                            Plot.lat == loc.lat, Plot.lon == loc.lon)
@@ -626,15 +643,29 @@ def create_plot(body: PlotIn, user: User = Depends(auth.current_user),
         existing.score = body.score
         existing.grade = body.grade
         existing.scored_at = _now_utc() if body.score is not None else None
+        if code is not None:
+            existing.location_code = code
         db.commit()
         return _plot_out(existing)
 
     p = Plot(user_id=user.id, name=body.name, lat=loc.lat, lon=loc.lon,
              area_ha=loc.area_ha, score=body.score, grade=body.grade,
-             scored_at=_now_utc() if body.score is not None else None)
+             scored_at=_now_utc() if body.score is not None else None, location_code=code or "")
     db.add(p)
     db.commit()
     db.refresh(p)
+    return _plot_out(p)
+
+
+@router.patch("/api/plots/{plot_id}/location-code", response_model=PlotOut)
+def set_plot_location_code(plot_id: int, body: PlotCodeIn, user: User = Depends(auth.current_user),
+                           db: Session = Depends(get_session)) -> PlotOut:
+    """Khai / sửa / xoá mã định danh địa điểm 12 chữ số của một thửa đã lưu (Nghị định 326/2026/NĐ-CP)."""
+    p = db.get(Plot, plot_id)
+    if p is None or p.user_id != user.id:
+        raise HTTPException(404, "Không tìm thấy thửa đất.")
+    p.location_code = _location_code(body.location_code)
+    db.commit()
     return _plot_out(p)
 
 

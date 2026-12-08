@@ -12,6 +12,12 @@ import { useLang } from "@/lib/i18n";
 const ST = { used: { cls: "tm-used", vi: "Đang dùng", en: "In use" }, platform: { cls: "tm-plat", vi: "Nền tảng", en: "Platform" },
              plan: { cls: "tm-plan", vi: "Có kế hoạch", en: "Planned" },
              no: { cls: "tm-no", vi: "Không dùng", en: "Not used" } };
+// 8/12/2026 — mục "không dùng" không còn là ngõ cụt: mỗi mục ghi KHI NÀO cần đến (quy mô / dữ liệu), đã có cách khác, hay
+// không bao giờ dùng — thành lộ trình công nghệ theo quy mô.
+const RM = { scale: { cls: "tm-k-scale", vi: "Cần khi quy mô lớn", en: "When scale grows" },
+             data: { cls: "tm-k-data", vi: "Cần khi có dữ liệu", en: "When data exists" },
+             replaced: { cls: "tm-k-repl", vi: "Đã có cách khác", en: "Already covered" },
+             never: { cls: "tm-k-never", vi: "Không bao giờ", en: "Never" } };
 // 30/11/2026 — trang dài 42 000 px trên điện thoại: mọi nhóm mở hết. Nay nhóm GẬP, tiêu đề nhóm đếm dùng/nền tảng/không;
 // đang tìm hoặc lọc thì tự mở (người dùng đang tìm một mục cụ thể). Điện thoại: mỗi dòng thành một thẻ xếp dọc.
 
@@ -26,7 +32,8 @@ export default function TechMapPage() {
   const groups = useMemo(() => {
     const k = q.trim().toLowerCase();
     const rows = (d?.items ?? []).filter((x) => (f === "all" || x.status === f) &&
-      (!k || x.item.toLowerCase().includes(k) || x.note.toLowerCase().includes(k) || x.category.toLowerCase().includes(k)));
+      (!k || x.item.toLowerCase().includes(k) || x.note.toLowerCase().includes(k) || x.category.toLowerCase().includes(k) ||
+       (x.roadmap?.when ?? "").toLowerCase().includes(k)));
     const g = new Map<string, TechMapItem[]>();
     for (const r of rows) {
       const key = `${r.part} — ${r.section}`;
@@ -56,6 +63,14 @@ export default function TechMapPage() {
               <input className="bat-input" placeholder={t("Tìm: A*, Bloom, ONNX…", "Search: A*, Bloom, ONNX…")} value={q}
                      onChange={(e) => setQ(e.target.value)} aria-label={t("Tìm công nghệ", "Search technologies")} />
             </div>
+            {d.roadmap_counts && (
+              <p className="tm-roadmap-sum">
+                <b>{t(`Lộ trình cho ${d.counts.no ?? 0} mục chưa dùng:`, `Roadmap for the ${d.counts.no ?? 0} unused items:`)}</b>{" "}
+                {(["scale", "data", "replaced", "never"] as const).map((k) => (
+                  <span key={k} className={`tm-badge ${RM[k].cls}`}>{t(RM[k].vi, RM[k].en)} · {d.roadmap_counts?.[k] ?? 0}</span>
+                ))}
+              </p>
+            )}
             {groups.length === 0 && <p className="doc-note">{t("Không có mục nào khớp.", "No matching items.")}</p>}
             {groups.map(([g, rows]) => {
               const n = { used: 0, platform: 0, plan: 0, no: 0 };
@@ -77,7 +92,9 @@ export default function TechMapPage() {
                       <tr key={`${r.item}-${i}`}>
                         <td className="tm-item"><b>{r.item}</b><small>{r.category}</small></td>
                         <td><span className={`tm-badge ${ST[r.status].cls}`}>{t(ST[r.status].vi, ST[r.status].en)}</span></td>
-                        <td className="tm-note">{r.note}</td>
+                        <td className="tm-note">{r.note}
+                          {r.roadmap && <span className="tm-when"><span className={`tm-badge ${RM[r.roadmap.kind].cls}`}>{t(RM[r.roadmap.kind].vi, RM[r.roadmap.kind].en)}</span> {r.roadmap.when}</span>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -85,6 +102,7 @@ export default function TechMapPage() {
               </details>
               );
             })}
+            {d.retriage && <p className="doc-note">{d.retriage}</p>}
             <p className="doc-note">{d.source}</p>
           </>
         )}

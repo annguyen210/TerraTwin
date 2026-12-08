@@ -167,6 +167,8 @@ class Plot(Base):
     scored_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # Trạng thái lượt rà soát gần nhất: {"at", "modules": {id: {level, headline}}} — services/alert_current.py.
     alert_state: Mapped[str] = mapped_column(Text, default="")
+    # Mã định danh địa điểm 12 chữ số (Nghị định 326/2026/NĐ-CP) do NGƯỜI DÙNG KHAI — services/location_code.py (8/12/2026).
+    location_code: Mapped[str] = mapped_column(String(12), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
     owner: Mapped[User] = relationship(back_populates="plots")
@@ -1054,6 +1056,8 @@ _ADDED_COLUMNS = [
     ("users", "pilot_code", "VARCHAR(40) DEFAULT ''"),
     ("pilot_feedback", "cohort", "VARCHAR(40) DEFAULT ''"),
     ("pilot_feedback", "minutes_before", "INTEGER"),
+    # Mã định danh địa điểm 12 chữ số — Nghị định 326/2026/NĐ-CP (8/12/2026).
+    ("plots", "location_code", "VARCHAR(12) DEFAULT ''"),
 ]
 
 

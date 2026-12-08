@@ -151,8 +151,8 @@ export default function BatchPage() {
                 <button className="bat-btn" disabled={busy || !csv.trim()} onClick={submit}>
                   {busy ? t("Đang gửi…", "Submitting…") : t("Thẩm định danh mục", "Appraise portfolio")}
                 </button>
-                <small>{t("Nhận cột ma/lat/lon/area_ha hoặc vi_do/kinh_do/dien_tich; dấu , hoặc ; (Excel tiếng Việt).",
-                          "Accepts ma/lat/lon/area_ha or vi_do/kinh_do/dien_tich; comma or semicolon (Vietnamese Excel).")}</small>
+                <small>{t("Nhận cột ma/lat/lon/area_ha hoặc vi_do/kinh_do/dien_tich, tuỳ chọn ma_dinh_danh (12 chữ số, Nghị định 326/2026); dấu , hoặc ; (Excel tiếng Việt).",
+                          "Accepts ma/lat/lon/area_ha or vi_do/kinh_do/dien_tich, optional ma_dinh_danh (12-digit location ID, Decree 326/2026); comma or semicolon (Vietnamese Excel).")}</small>
               </div>
               {submitErr && <p className="bat-err">{submitErr}</p>}
               {rowErrors.length > 0 && (

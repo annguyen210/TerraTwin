@@ -7,6 +7,7 @@ import {
   listPlots,
   savePlot,
   scanAll,
+  setPlotLocationCode,
   signReport,
   trackEvent,
   waterSummary,
@@ -181,6 +182,7 @@ export default function Portfolio({
                 <span className="pf-meta">
                   {p.lat.toFixed(3)}, {p.lon.toFixed(3)}
                   {p.area_ha ? ` · ${p.area_ha} ha` : ""}
+                  {p.location_code ? ` · ${t("mã", "ID")} ${groupCode(p.location_code)}` : ""}
                 </span>
               </span>
             </button>
@@ -202,10 +204,47 @@ export default function Portfolio({
               ✕
             </button>
           </div>
+          {openId === p.id && <LocationCodeField plot={p} onSaved={refresh} />}
           {openId === p.id && <PlotHistory plotId={p.id} />}
         </div>
       ))}
     </div>
+  );
+}
+
+const groupCode = (c: string) => c.replace(/(\d{4})(?=\d)/g, "$1 ");
+
+/** Mã định danh địa điểm 12 chữ số (Nghị định 326/2026/NĐ-CP, từ 1/9/2026 — tra trên VNeID). Người dùng KHAI; TerraTwin chưa
+ *  đối chiếu được Cơ sở dữ liệu định danh địa điểm nên luôn ghi rõ. Mang theo sang CSV hàng loạt và OGC API. */
+function LocationCodeField({ plot, onSaved }: { plot: ServerPlot; onSaved: () => Promise<void> | void }) {
+  const { t } = useLang();
+  const [v, setV] = useState(plot.location_code ? groupCode(plot.location_code) : "");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true); setMsg(null);
+    try {
+      await setPlotLocationCode(plot.id, v);
+      setMsg(t("Đã lưu.", "Saved."));
+      await onSaved();
+    } catch (err) {
+      setMsg((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <form className="pf-code" onSubmit={save}>
+      <label htmlFor={`pf-code-${plot.id}`}>{t("Mã định danh địa điểm (12 chữ số, xem trên VNeID)", "Location identifier (12 digits, see VNeID)")}</label>
+      <span className="pf-code-row">
+        <input id={`pf-code-${plot.id}`} className="bat-input" inputMode="numeric" autoComplete="off" maxLength={20} value={v}
+               onChange={(e) => setV(e.target.value)} placeholder="0000 0000 0000" />
+        <button className="bat-btn ghost" type="submit" disabled={saving}>{saving ? t("Đang lưu…", "Saving…") : t("Lưu mã", "Save ID")}</button>
+      </span>
+      <small>{msg ?? t("Nghị định 326/2026/NĐ-CP. Bạn tự khai — TerraTwin chưa đối chiếu với cơ sở dữ liệu quốc gia. Để trống rồi lưu để xoá.",
+                       "Decree 326/2026. Self-declared — TerraTwin has not checked it against the national database. Clear and save to remove.")}</small>
+    </form>
   );
 }
 
