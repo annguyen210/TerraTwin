@@ -169,9 +169,24 @@ def test_api_version_bao_commit_dang_chay(monkeypatch):
     from app.main import app
 
     monkeypatch.setenv("RENDER_GIT_COMMIT", "daa6676" + "0" * 33)
-    assert TestClient(app).get("/api/version").json() == {"commit": "daa6676" + "0" * 33}
+    from app.version import APP_VERSION
+    assert TestClient(app).get("/api/version").json() == {"commit": "daa6676" + "0" * 33, "version": APP_VERSION}
     monkeypatch.delenv("RENDER_GIT_COMMIT")
-    assert TestClient(app).get("/api/version").json() == {"commit": None}
+    assert TestClient(app).get("/api/version").json() == {"commit": None, "version": APP_VERSION}
+
+
+def test_so_phien_ban_khop_ba_cho():
+    """Phát hành v1.0.0 (8/12/2026): backend/app/version.py, frontend/package.json và mục đầu CHANGELOG.md phải cùng số."""
+    import json
+    import re
+    from app.version import APP_VERSION
+    assert re.fullmatch(r"\d+\.\d+\.\d+", APP_VERSION)
+    from pathlib import Path
+    root = Path(_ROOT)
+    pkg = json.loads((root / "frontend" / "package.json").read_text(encoding="utf-8"))
+    assert pkg["version"] == APP_VERSION
+    head = re.search(r"^## \[(\d+\.\d+\.\d+)\]", (root / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+    assert head and head.group(1) == APP_VERSION
 
 
 def test_deploy_api_kich_hoat_dung_ten_workflow():

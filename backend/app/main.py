@@ -631,7 +631,8 @@ async def version() -> dict:
     """Commit đang chạy (5/12/2026) — Render tự đặt RENDER_GIT_COMMIT. 4–5/12 Render bỏ sót 2 lượt tự triển khai dù CI đạt
     hết, backend kẹt bản cũ mà không ai biết; workflow deploy-api.yml đọc số này để phát hiện và gọi Deploy Hook. Repo
     công khai nên mã commit không phải bí mật."""
-    return {"commit": os.environ.get("RENDER_GIT_COMMIT") or None}
+    from app.version import APP_VERSION
+    return {"commit": os.environ.get("RENDER_GIT_COMMIT") or None, "version": APP_VERSION}
 
 
 def _llm_status() -> dict:
@@ -640,6 +641,11 @@ def _llm_status() -> dict:
     return {"available": bool(i.get("available")), "provider": i.get("provider"), "vendor": i.get("vendor"), "model": i.get("model"),
             "vision": bool(i.get("vision")), "vision_model": i.get("vision_model"), "last_call": i.get("last_call"),
             "asr": asr.available(), "asr_model": asr.model()}
+
+
+def _app_version() -> str:
+    from app.version import APP_VERSION
+    return APP_VERSION
 
 
 @app.get("/api/health")
@@ -720,7 +726,7 @@ def health(request: Request) -> dict:
 
     # Kiểm 25/10/2026: nguồn chính bị chặn mà dự phòng còn chạy → "fallback" (số liệu vẫn thật), KHÔNG phải "degraded".
     return {"status": "degraded" if q["degraded"] else ("fallback" if q["fallback"] else "ok"),
-            "service": "terratwin", "modules": len(list_modules()),
+            "service": "terratwin", "version": _app_version(), "modules": len(list_modules()),
             "quota": q, "jobs": jobs.stats(), "email": email,
             "rate_limit": {"per_ip_per_min": _RATE, "light_per_ip_per_min": _RATE_LIGHT,
                            # header đã dùng để nhận IP của CHÍNH lượt gọi này (không trả IP) — kiểm được không bịa được

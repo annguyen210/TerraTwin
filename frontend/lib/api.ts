@@ -1848,6 +1848,7 @@ export type HealthStatus = {
   // fallback (25/10/2026): nguồn chính bị chặn nhưng nguồn dự phòng (MET Norway) còn chạy — số liệu vẫn thật.
   status: "ok" | "fallback" | "degraded";
   service: string;
+  version?: string;
   modules: number;
   quota: {
     exhausted: string[];

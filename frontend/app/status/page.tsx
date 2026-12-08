@@ -49,6 +49,7 @@ export default function StatusPage() {
 
       <main className="doc-body" style={{ maxWidth: 640 }}>
         <h1>{t("Trạng thái hệ thống", "System status")}</h1>
+        {h?.version && <p className="ws-hint">{t(`TerraTwin phiên bản ${h.version}`, `TerraTwin version ${h.version}`)} · <a href="https://github.com/annguyen210/TerraTwin/blob/main/CHANGELOG.md">{t("ghi chú phát hành", "release notes")}</a></p>}
 
         {err && (
           <p className="ws-err">
