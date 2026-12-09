@@ -615,6 +615,16 @@ def list_plots(user: User = Depends(auth.current_user),
     return [_plot_out(p) for p in rows]
 
 
+@router.get("/api/plots/dashboard")
+def plots_dashboard(lang: str = "vi", user: User = Depends(auth.current_user),
+                    db: Session = Depends(get_session)) -> dict:
+    """Bảng điều khiển danh mục (9/12/2026, trang /danh-muc) — MỞ TỨC THÌ từ dữ liệu đã có (điểm, cảnh báo gần nhất, lịch sử
+    nước radar trong bộ nhớ đệm), không quét lại. Xem services/portfolio_dashboard.py."""
+    from app.services import portfolio_dashboard, reqlang
+    reqlang.set_lang(lang)
+    return portfolio_dashboard.build(db, user)
+
+
 @router.get("/api/plots/overview")
 def plots_overview(heavy: bool = False,
                    user: User = Depends(auth.current_user),

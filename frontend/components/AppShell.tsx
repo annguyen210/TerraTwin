@@ -12,7 +12,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, CalendarCheck, Columns2, LayoutDashboard, Map as MapIcon, Search, ShieldCheck } from "lucide-react";
+import { Building2, CalendarCheck, Columns2, Cpu, LayoutDashboard, Map as MapIcon, Search, ShieldCheck } from "lucide-react";
 import CommandPalette, { openCommandPalette } from "@/components/CommandPalette";
 import Account from "@/components/Account";
 import InstallApp from "@/components/InstallApp";
@@ -26,9 +26,11 @@ const NAV = [
   { href: "/so-sanh", vi: "So sánh", en: "Compare", icon: Columns2 },
   { href: "/kiem", vi: "Kiểm", en: "Verify", icon: ShieldCheck },
   { href: "/eudr", vi: "Doanh nghiệp", en: "Business", icon: Building2 },
+  // 9/12/2026: phần phía sau (API, mô hình AI, radar, ký số) hiện ra thành một mục — chỉ trên máy tính; điện thoại giữ 5 tab
+  { href: "/he-thong", vi: "Hệ thống", en: "System", icon: Cpu, desktopOnly: true },
 ];
 /** Các trang thuộc mục "Doanh nghiệp" (EUDR, lô hàng, sàng lọc hàng loạt, bên mua, thí điểm). */
-export const BIZ_PATHS = ["/eudr", "/lo", "/batch", "/buyer", "/thi-diem"];
+export const BIZ_PATHS = ["/eudr", "/lo", "/batch", "/buyer", "/thi-diem", "/danh-muc", "/chi-so-bao-hiem"];
 
 function active(path: string, href: string) {
   if (href === "/") return path === "/" || path.startsWith("/plot");
@@ -94,7 +96,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
       <CommandPalette admin={user?.role === "admin"} />
       <InstallApp />
       <nav className="tt-tabbar" aria-label={t("Điều hướng", "Navigation")}>
-        {NAV.map((n) => (
+        {NAV.filter((n) => !("desktopOnly" in n)).map((n) => (
           <Link key={n.href} href={n.href} className={active(path, n.href) ? "on" : ""} aria-current={active(path, n.href) ? "page" : undefined}>
             <n.icon size={20} strokeWidth={2} aria-hidden="true" />
             <span>{t(n.vi, n.en)}</span>

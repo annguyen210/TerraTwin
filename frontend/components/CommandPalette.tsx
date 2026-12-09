@@ -23,6 +23,8 @@ const ITEMS: Item[] = [
   { href: "/lo", vi: "Lô hàng — cân bằng khối lượng", en: "Lots — mass balance" },
   { href: "/kiem", vi: "Kiểm hồ sơ (cả khi không có mạng)", en: "Verify a dossier (works offline)" },
   { href: "/so-sanh", vi: "So sánh 2–4 thửa đất", en: "Compare 2–4 plots" },
+  { href: "/danh-muc", vi: "Bảng điều khiển danh mục — bản đồ, cảnh báo, ngập radar theo năm, cụm rủi ro", en: "Portfolio dashboard — map, alerts, radar floods by year, clusters" },
+  { href: "/he-thong", vi: "Trung tâm hệ thống — API, mô hình AI, radar, số liệu sống", en: "System centre — API, AI models, radar, live figures" },
   { href: "/chi-so-bao-hiem", vi: "Bảo hiểm — chỉ số ngập viễn thám, mưa (thử ngược)", en: "Insurance — remote-sensing flood & rain index (backtest)" },
   { href: "/mo-hinh", vi: "Thẻ mô hình AI (kể cả cái trượt)", en: "AI model cards (incl. failures)" },
   { href: "/tai-khoan", vi: "Tài khoản của tôi — thông tin, dữ liệu, lịch sử", en: "My account — details, data, history" },

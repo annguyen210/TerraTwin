@@ -130,7 +130,8 @@ export default function Portfolio({
 
   return (
     <div className="portfolio">
-      <div className="pf-head"><Folder size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Danh mục thửa đất", "Plot portfolio")}</div>
+      <div className="pf-head"><Folder size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Danh mục thửa đất", "Plot portfolio")}
+        {plots.length > 0 && <a className="pf-dash" href="/danh-muc">{t("Bảng điều khiển →", "Dashboard →")}</a>}</div>
 
       {coord && (
         <div className="pf-actions">

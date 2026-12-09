@@ -20,6 +20,8 @@ const ALLOW: Record<string, { revalidate: number; params: string[] }> = {
   // trang /mo-hinh (tab mở sẵn khi thi) và /cong-nghe — đọc từ tệp kiểm định đã commit, chỉ đổi khi triển khai backend
   "api/models/cards": { revalidate: 1800, params: ["lang"] },
   "api/tech-map": { revalidate: 1800, params: [] },
+  // /he-thong (9/12/2026): số đếm tổng của hệ thống — máy chủ tự lưu 10 phút, ở đây lưu thêm để trang hiện ngay lúc máy ngủ
+  "api/system/inventory": { revalidate: 600, params: [] },
 };
 
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {

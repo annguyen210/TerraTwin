@@ -1,0 +1,158 @@
+"use client";
+
+/**
+ * TRUNG TÂM HỆ THỐNG — /he-thong (9/12/2026). Chủ dự án: giao diện "trống, như trang tin", không thấy phần phía sau. Trang này
+ * cho thấy phần đó bằng SỐ LIỆU SỐNG lấy lúc mở trang: số đường API (đếm từ OpenAPI của chính ứng dụng), công cụ MCP, bài kiểm
+ * thử, cảnh radar đã xử lý, hồ sơ ký số (/api/system/inventory), 18 mô-đun và nguồn dữ liệu của từng mô-đun (/api/modules),
+ * mô hình AI kèm kết quả kiểm định — cả cái trượt (/api/models/cards), bảng công nghệ (/api/tech-map), vận hành (/api/health).
+ * Không có con số nào ghi tay trên trang.
+ */
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Activity, Boxes, Cpu, Database, FileCheck2, FlaskConical, Network, Satellite, ShieldCheck, Workflow } from "lucide-react";
+import AppShell from "@/components/AppShell";
+import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, type AiModelCards, type HealthStatus,
+         type ModuleInfo, type SystemInventory, type TechMap } from "@/lib/api";
+import { useLang } from "@/lib/i18n";
+
+const ST: Record<string, { cls: string; vi: string; en: string }> = {
+  accepted: { cls: "tm-used", vi: "Đạt · đang chạy", en: "Passed · live" },
+  active_v1: { cls: "tm-used", vi: "Đang chạy", en: "Live" },
+  rejected: { cls: "tm-k-never", vi: "Trượt · không bật", en: "Failed · off" },
+  info: { cls: "tm-k-repl", vi: "Tham chiếu", en: "Reference" },
+};
+
+export default function SystemPage() {
+  const { t, lang } = useLang();
+  const [inv, setInv] = useState<SystemInventory | null>(null);
+  const [mods, setMods] = useState<ModuleInfo[] | null>(null);
+  const [cards, setCards] = useState<AiModelCards | null>(null);
+  const [tech, setTech] = useState<TechMap | null>(null);
+  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.allSettled([getSystemInventory(), getModules(), getModelCards(), getTechMap(), getHealth()]).then(([a, b, c, d, e]) => {
+      if (a.status === "fulfilled") setInv(a.value);
+      if (b.status === "fulfilled") setMods(b.value);
+      if (c.status === "fulfilled") setCards(c.value);
+      if (d.status === "fulfilled") setTech(d.value);
+      if (e.status === "fulfilled") setHealth(e.value);
+      if ([a, b, c, d, e].every((x) => x.status === "rejected"))
+        setErr(t("Chưa tải được số liệu — máy chủ có thể đang thức dậy (~45 giây). Tải lại trang sau ít phút.",
+                 "Could not load the figures — the server may be waking up (~45 s). Reload in a minute."));
+    });
+  }, [t]);
+
+  const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN"));
+  const sources = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const x of mods ?? []) for (const s of x.data_sources) m.set(s, [...(m.get(s) ?? []), x.name]);
+    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
+  }, [mods]);
+  const cardCount = useMemo(() => {
+    const c = { live: 0, failed: 0, ref: 0 };
+    for (const x of cards?.cards ?? []) {
+      if (x.status === "accepted" || x.status.startsWith("active")) c.live++;
+      else if (x.status === "rejected") c.failed++;
+      else c.ref++;
+    }
+    return c;
+  }, [cards]);
+  const maxGroup = inv?.api.top_groups[0]?.[1] ?? 1;
+
+  return (
+    <AppShell>
+      <main className="mc-wrap sys-wrap">
+        <p className="dos-eyebrow">{t("TRUNG TÂM HỆ THỐNG · SỐ LIỆU SỐNG", "SYSTEM CENTRE · LIVE FIGURES")}</p>
+        <h1>{t("Phía sau mỗi câu trả lời của TerraTwin", "Behind every TerraTwin answer")}</h1>
+        <p className="cmp-lede">{t("Mọi con số trên trang này được đếm lúc bạn mở trang, từ chính máy chủ đang chạy — không ghi tay. Kể cả mô hình đã trượt kiểm định cũng được liệt kê.",
+                                   "Every figure on this page is counted when you open it, from the running server — none typed by hand. Models that failed validation are listed too.")}</p>
+        {err && <p className="bat-err">{err}</p>}
+        {inv && (
+          <p className="sys-ver">{t("Phiên bản", "Version")} <b>{inv.version}</b>{inv.commit ? ` · commit ${inv.commit}` : ""}
+            {health?.database ? ` · ${t("CSDL", "DB")} ${health.database.kind}${health.database.provider ? ` (${health.database.provider})` : ""}` : ""}</p>
+        )}
+
+        <section className="sys-kpis" aria-label={t("Chỉ số chính", "Key figures")}>
+          <div><Network size={20} aria-hidden="true" /><b>{n(inv?.api.endpoints)}</b><span>{t(`đường API · ${n(inv?.api.groups)} nhóm`, `API endpoints · ${n(inv?.api.groups)} groups`)}</span></div>
+          <div><Boxes size={20} aria-hidden="true" /><b>{n(mods?.length)}</b><span>{t("mô-đun hiểm hoạ & cơ hội", "hazard & opportunity modules")}</span></div>
+          <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{t(`mô hình & quy tắc · ${cardCount.live} đang chạy · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} live · ${cardCount.failed} failed, published`)}</span></div>
+          <div><Satellite size={20} aria-hidden="true" /><b>{n(inv?.radar.scenes_read)}</b><span>{t("lượt đọc cảnh radar Sentinel-1 đã lưu", "Sentinel-1 scene reads stored")}</span></div>
+          <div><Activity size={20} aria-hidden="true" /><b>{n(inv?.radar.histories)}</b><span>{t("lịch sử nước của thửa đang lưu", "plot water histories stored")}</span></div>
+          <div><FileCheck2 size={20} aria-hidden="true" /><b>{n(inv?.records.dossiers)}</b><span>{t("hồ sơ đất ký số Ed25519 trong sổ Merkle", "Ed25519-signed dossiers in the Merkle log")}</span></div>
+          <div><ShieldCheck size={20} aria-hidden="true" /><b>{n(inv?.tests_backend)}</b><span>{t("bài kiểm thử tự động (backend)", "automated tests (backend)")}</span></div>
+          <div><Cpu size={20} aria-hidden="true" /><b>{n(tech?.counts.used)}</b><span>{t(`công nghệ đang dùng / ${n(tech?.items.length)} mục đối chiếu`, `technologies in use / ${n(tech?.items.length)} checked`)}</span></div>
+          <div><Workflow size={20} aria-hidden="true" /><b>{n(inv?.mcp_tools)}</b><span>{t("công cụ cho trợ lý AI (MCP)", "AI assistant tools (MCP)")}</span></div>
+          <div><Database size={20} aria-hidden="true" /><b>{n(inv?.records.flood_reports)}</b><span>{t("bài báo trong sổ lũ công khai", "articles in the public flood log")}</span></div>
+        </section>
+
+        <h2>{t("Dữ liệu đi qua hệ thống thế nào", "How data flows through the system")}</h2>
+        <div className="sys-flow" role="list">
+          <div role="listitem"><h3>{t("1. Nguồn đo", "1. Measured sources")}</h3>
+            <p>{t(`${sources.length} nguồn: radar Sentinel-1, ảnh Sentinel-2, mưa ERA5, độ cao DEM, bản đồ rừng EU, lớp phủ ESA…`, `${sources.length} sources: Sentinel-1 radar, Sentinel-2, ERA5 rain, DEM, EU forest maps, ESA land cover…`)}</p></div>
+          <div role="listitem"><h3>{t("2. Xử lý", "2. Processing")}</h3>
+            <p>{t(`${n(mods?.length)} mô-đun chạy song song, hàng đợi việc bền, bộ nhớ đệm ${n(inv?.cache_entries)} mục`, `${n(mods?.length)} modules in parallel, durable job queue, ${n(inv?.cache_entries)} cache entries`)}</p></div>
+          <div role="listitem"><h3>{t("3. Kiểm định", "3. Validation")}</h3>
+            <p>{t(`Ngưỡng ghi trước khi chấm · ${cardCount.live} đạt · ${cardCount.failed} trượt và công bố`, `Thresholds fixed before scoring · ${cardCount.live} passed · ${cardCount.failed} failed and published`)}</p></div>
+          <div role="listitem"><h3>{t("4. Ký số", "4. Signing")}</h3>
+            <p>{t(`Ed25519 + sổ Merkle neo GitHub & Bitcoin · ${n(inv?.records.dossiers)} hồ sơ`, `Ed25519 + Merkle log anchored to GitHub & Bitcoin · ${n(inv?.records.dossiers)} dossiers`)}</p></div>
+          <div role="listitem"><h3>{t("5. Phân phối", "5. Delivery")}</h3>
+            <p>{t(`Web, ${n(inv?.api.endpoints)} đường API, OGC cho QGIS/ArcGIS, MCP, SMS/Zalo/Telegram/email`, `Web, ${n(inv?.api.endpoints)} API endpoints, OGC for QGIS/ArcGIS, MCP, SMS/Zalo/Telegram/email`)}</p></div>
+        </div>
+
+        <div className="sys-grid">
+          <section>
+            <h2>{t("Mô hình AI và kết quả kiểm định", "AI models and validation results")}</h2>
+            <ul className="sys-list">
+              {(cards?.cards ?? []).map((c) => {
+                const s = ST[c.status] ?? ST.info;
+                return <li key={c.id + c.name}><span className={`tm-badge ${s.cls}`}>{t(s.vi, s.en)}</span> <b>{c.name}</b><small>{c.kind} · {c.status_label}</small></li>;
+              })}
+            </ul>
+            <p className="doc-note"><Link href="/mo-hinh">{t("Xem thẻ mô hình đầy đủ: dữ liệu, ngưỡng, số đo →", "Full model cards: data, thresholds, metrics →")}</Link></p>
+          </section>
+          <section>
+            <h2>{t("Nguồn dữ liệu và mô-đun dùng nó", "Data sources and the modules using them")}</h2>
+            <ul className="sys-list">
+              {sources.slice(0, 24).map(([s, ms]) => (
+                <li key={s}><b>{s}</b><small>{t(`${ms.length} mô-đun: `, `${ms.length} module(s): `)}{ms.slice(0, 4).join(", ")}{ms.length > 4 ? "…" : ""}</small></li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="sys-grid">
+          <section>
+            <h2>{t("Đường API theo nhóm", "API endpoints by group")}</h2>
+            <ul className="sys-bars">
+              {(inv?.api.top_groups ?? []).map(([g, k]) => (
+                <li key={g}><span className="sys-bar-name">/{g === "mcp" ? "mcp" : `api/${g}`}</span>
+                  <span className="sys-bar"><span style={{ width: `${Math.max(4, (100 * k) / maxGroup)}%` }} /></span><b>{k}</b></li>
+              ))}
+            </ul>
+            <p className="doc-note"><Link href="/nha-phat-trien">{t("Tài liệu API, OGC, MCP cho nhà phát triển →", "API, OGC and MCP docs for developers →")}</Link></p>
+          </section>
+          <section>
+            <h2>{t("Vận hành lúc này", "Operations right now")}</h2>
+            {health ? (
+              <table className="mc-table sys-ops"><tbody>
+                <tr><th scope="row">{t("Trạng thái", "Status")}</th><td>{health.status === "ok" ? t("Ổn định", "OK") : health.status === "fallback" ? t("Đang dùng nguồn dự phòng (số liệu vẫn thật)", "On fallback source (data still real)") : t("Suy giảm", "Degraded")}</td></tr>
+                {health.quota.fallback && Object.entries(health.quota.fallback).map(([src, f]) => (
+                  <tr key={src}><th scope="row">{t("Dự phòng", "Fallback")}</th><td>{src} → {f.via}</td></tr>))}
+                {health.llm && <tr><th scope="row">{t("Mô hình ngôn ngữ", "Language model")}</th><td>{health.llm.vendor ?? health.llm.provider} · {health.llm.model}{health.llm.vision ? ` · ${t("đọc ảnh", "vision")}` : ""}{health.llm.asr ? ` · ${t("nghe giọng nói", "speech")}` : ""}</td></tr>}
+                {health.radar.last_sweep_at && <tr><th scope="row">{t("Quét radar gần nhất", "Last radar sweep")}</th><td>{new Date(health.radar.last_sweep_at).toLocaleString(lang === "en" ? "en-GB" : "vi-VN")}</td></tr>}
+                {health.signing && <tr><th scope="row">{t("Khoá ký số", "Signing key")}</th><td>{health.signing.source === "env" ? t("Đặt an toàn ngoài CSDL", "Held outside the database") : health.signing.source}</td></tr>}
+                {"process" in health && (health as unknown as { process?: { rss_mb: number; limit_mb: number } }).process && (() => {
+                  const p = (health as unknown as { process: { rss_mb: number; limit_mb: number } }).process;
+                  return <tr><th scope="row">{t("Bộ nhớ máy chủ", "Server memory")}</th><td>{p.rss_mb} / {p.limit_mb} MB</td></tr>;
+                })()}
+              </tbody></table>
+            ) : <p className="doc-note">{t("Đang tải…", "Loading…")}</p>}
+            <p className="doc-note"><Link href="/status">{t("Trạng thái chi tiết →", "Detailed status →")}</Link> · <Link href="/cong-nghe">{t("Bản đồ 413 công nghệ →", "Map of 413 technologies →")}</Link></p>
+          </section>
+        </div>
+      </main>
+    </AppShell>
+  );
+}

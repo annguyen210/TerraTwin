@@ -1461,6 +1461,15 @@ def climate2050_endpoint(lat: float, lon: float, request: Request, lang: str = "
     return climate_2050.assess(lat, lon)
 
 
+@app.get("/api/system/inventory")
+def system_inventory(db: Session = Depends(get_session)) -> dict:
+    """Kiểm kê hệ thống (9/12/2026) — số liệu SỐNG cho trang /he-thong: số đường API, công cụ MCP, bài kiểm thử, cảnh radar
+    đã đọc, hồ sơ ký số… Chỉ số tổng, không dữ liệu riêng. Lưu 10 phút (đếm bảng tốn truy vấn)."""
+    from app.services import cache_store, system_inventory as si
+    data, state = cache_store.swr("system-inventory:v1", lambda: si.build(db), fresh_s=600, stale_s=3600)
+    return {**(data or {}), "cache_state": state}
+
+
 @app.get("/api/tech-map")
 def tech_map() -> dict:
     """Bản đồ công nghệ (26/11/2026): đủ 413 mục trong danh sách nâng cấp của chủ dự án — mục nào đang dùng ở đâu trong

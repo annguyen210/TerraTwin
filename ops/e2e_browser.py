@@ -199,6 +199,18 @@ with sync_playwright() as p:
         return "form đủ ô + dẫn nghị định, không chạy radar"
     index_page()
 
+    @step("Trung tâm hệ thống (/he-thong): số đường API, mô-đun, mô hình đếm từ máy chủ đang chạy")
+    def system_page():
+        # 9/12/2026: chỉ đọc. Số đường API đếm từ OpenAPI của chính ứng dụng — phải > 200 (không sót router con).
+        page.goto(WEB + "/he-thong", wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_text("đường API", exact=False).first.wait_for(timeout=90_000)
+        kpis = page.locator(".sys-kpis b").all_inner_texts()
+        api = int(kpis[0].replace(".", "").replace(",", "")) if kpis and kpis[0][:1].isdigit() else 0
+        assert api > 200, kpis
+        assert page.locator(".sys-list li").count() >= 10           # thẻ mô hình + nguồn dữ liệu
+        return f"{api} đường API · {len(kpis)} ô số liệu"
+    system_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

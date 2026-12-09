@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.5.0] — 2026-12-09
+
+### Thêm
+- **Bảng điều khiển danh mục** `/danh-muc` cho ngân hàng, bảo hiểm, hợp tác xã: bản đồ ảnh vệ tinh mọi thửa đã lưu, tô màu
+  theo mức cảnh báo của lượt rà soát gần nhất (viền xanh khi radar từng thấy nước); ô chỉ số (thửa, % đang cảnh báo, điểm
+  trung bình, thửa radar từng thấy nước, mã định danh đã khai); **năm nào nhiều thửa cùng có nước radar** (rủi ro tương quan
+  — một trận lũ đánh nhiều thửa); cụm thửa gần nhau (DBSCAN); bảng từng thửa, xuất CSV; nút quét lại toàn bộ. Mở TỨC THÌ từ
+  dữ liệu đã có (`GET /api/plots/dashboard`), không quét lại 18 mô-đun khi mở trang.
+- **Trung tâm hệ thống** `/he-thong`: số liệu SỐNG của phần phía sau, đếm lúc mở trang — 289 đường API (đếm từ OpenAPI của
+  chính ứng dụng), 18 mô-đun và nguồn dữ liệu của từng mô-đun, 23 mô hình & quy tắc kèm kết quả kiểm định (kể cả cái trượt),
+  lượt đọc cảnh radar đã lưu, hồ sơ ký số, số bài kiểm thử tự động, công cụ MCP, sơ đồ luồng dữ liệu 5 bước, vận hành lúc
+  này (nguồn dự phòng, mô hình ngôn ngữ, bộ nhớ máy chủ). `GET /api/system/inventory` — chỉ số tổng, không dữ liệu riêng,
+  không đếm tài khoản.
+- Mục "Hệ thống" trên thanh điều hướng (máy tính); lối vào bảng điều khiển từ danh mục thửa, trang đầu và ô tìm nhanh;
+  bước E2E kiểm trang hệ thống (đường API > 200).
+
 ## [1.4.0] — 2026-12-09
 
 ### Thêm
@@ -173,6 +189,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.5.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.5.0
 [1.4.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.4.0
 [1.3.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.3.0
 [1.2.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.2.0

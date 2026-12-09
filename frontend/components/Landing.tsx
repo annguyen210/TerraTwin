@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  BadgeCheck, Check, ClipboardList, Umbrella, Cpu, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen,
+  BadgeCheck, Check, ClipboardList, Umbrella, LayoutGrid, Cpu, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen,
   Package, Radar, ScanSearch, Settings, ShieldCheck, Sprout, TreePine, Waves, X, type LucideIcon,
 } from "lucide-react";
 
@@ -284,6 +284,8 @@ export default function Landing({
           <div className="lp-extra-row"><DataSaverToggle />
             <button className="lp-ws" onClick={onWorkspace}><Settings size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Khu làm việc", "Workspace")}</button>
             <Link href="/batch" className="lp-buyer-cta"><ClipboardList size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ngân hàng: thẩm định cả danh mục thửa từ CSV", "Banks: appraise a portfolio from CSV")}</Link>
+            <Link href="/danh-muc" className="lp-buyer-cta"><LayoutGrid size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bảng điều khiển danh mục: bản đồ, cảnh báo, rủi ro tương quan", "Portfolio dashboard: map, alerts, correlated risk")}</Link>
+            <Link href="/he-thong" className="lp-buyer-cta"><Cpu size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Trung tâm hệ thống: API, mô hình AI, radar — số liệu sống", "System centre: API, AI models, radar — live figures")}</Link>
             <Link href="/chi-so-bao-hiem" className="lp-buyer-cta"><Umbrella size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Bảo hiểm: thử ngược chỉ số ngập viễn thám trên ảnh radar", "Insurers: backtest a remote-sensing flood index on radar")}</Link>
             <span className="lp3-note">{t(`Thêm ${nModules} công cụ chuyên sâu trong tab "Chuyên sâu" của mỗi thửa. Cảnh báo thiên tai chỉ để tham khảo — bản tin chính thức: nchmf.gov.vn.`,
               `Plus ${nModules} in-depth tools in each plot's "In depth" tab. Disaster alerts are for reference — official bulletins: nchmf.gov.vn.`)}</span>
