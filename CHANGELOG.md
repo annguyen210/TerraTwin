@@ -11,6 +11,14 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   2/11 mùa chạm ngưỡng (2021, 2023), ngưỡng tự đặt 100,7 mm; mùa 10–1: 2/10 (2020–21, 2023–24). Bảng tự ẩn cột radar và ghi
   rõ là chỉ số đứng một mình.
 
+### Sửa theo rà mã tự động (PR #78)
+- Chế độ "chỉ mưa" độc lập hẳn với radar: không bị cắt theo mùa radar khi thửa đã có lịch sử, không bị chặn khi radar tắt;
+  để trống tháng thì dùng mùa lũ của điểm (cùng bản ERA5, không tốn thêm lượt).
+- Mỗi lượt tính có thể tải 10 năm số liệu mưa từ nguồn dùng chung → tính vào hạn mức thao tác nặng theo IP / tài khoản.
+- Ngưỡng mưa tự đặt chỉ dùng các mùa nằm trọn trong 2016–2025 (mùa 10/2025–1/2026 không còn lấy mưa 2026); tháng phải đủ
+  mọi ngày; tổng 3 ngày phải cùng một mùa (hợp đồng cả năm không cộng mưa 31/12 sang năm sau); nhập ngưỡng tay không cần
+  5 mùa nền. Trang ghi "số liệu mưa" thay vì "radar" cho khoảng ngày của chỉ số đứng một mình.
+
 ## [1.2.0] — 2026-12-09
 
 ### Thêm

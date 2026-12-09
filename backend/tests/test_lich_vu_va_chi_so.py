@@ -338,6 +338,7 @@ def test_chi_so_mua_dung_mot_minh_khong_can_radar(monkeypatch):
     monkeypatch.setattr(cache_store, "get", lambda k: None)                       # không có radar, không có mùa lũ lưu sẵn
     monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
     monkeypatch.setattr(flood_season, "_rain_rows", lambda la, lo: rain)
+    monkeypatch.setattr(flood_season, "season", lambda la, lo: None)              # chưa tính được mùa lũ của điểm
     c = TestClient(app)
     q = "/api/water/index-backtest?lat=10.3&lon=105.2&mode=rain"
     assert c.get(q).json()["ok"] is False                                        # chưa biết mùa lũ → bảo chọn tháng
@@ -346,3 +347,33 @@ def test_chi_so_mua_dung_mot_minh_khong_can_radar(monkeypatch):
     assert j["years_observed"] >= 10 and j["expected_payout_per_year"] > 0 and "TRONG MẪU" in j["rain"]["in_sample_note"]
     assert c.get("/api/water/index-backtest?lat=10.3&lon=105.2&mode=both&months=10").json() == {"cached": False}  # cần radar
     assert not fi.rain_backtest([], [10])["ok"] and not fi.rain_backtest(rain, [])["ok"]
+
+
+def test_chi_so_mua_doc_lap_voi_radar_va_nguong_tay(monkeypatch):
+    """Rà mã PR #78: chế độ chỉ mưa không bị cắt theo mùa radar, không bị chặn khi radar tắt; mùa trống → mùa lũ của điểm;
+    ngưỡng tay không cần 5 mùa nền; hợp đồng cả năm không lấy mưa tháng 12 năm trước cho tháng 1."""
+    from datetime import date, timedelta
+
+    from fastapi.testclient import TestClient
+
+    from app import routes_water
+    from app.main import app
+    from app.services import cache_store, flood_index as fi, flood_season
+    rain = _rain_rows(list(range(2016, 2027)), {2018: 150, 2021: 160})
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": False})          # radar TẮT
+    hist = {**_hist([], first="2020-01-01", last="2022-12-01")}                    # radar chỉ phủ 2020–2022
+    monkeypatch.setattr(cache_store, "get", lambda k: hist if k.startswith("water:") else None)
+    monkeypatch.setattr(flood_season, "_rain_rows", lambda la, lo: rain)
+    monkeypatch.setattr(flood_season, "season", lambda la, lo: {"months": [10]})
+    j = TestClient(app).get("/api/water/index-backtest?lat=10.3&lon=105.2&mode=rain").json()
+    assert j["ok"] and j["radar_available"] is False and j["trigger"]["months"] == [10] and j["years_observed"] >= 10
+    few = [x for x in rain if x["date"] >= "2023-01-01"]
+    assert fi.rain_backtest(few, [10])["ok"] is False                              # tự đặt ngưỡng cần ≥ 5 mùa nền
+    assert fi.rain_backtest(few, [10], rain_mm=100)["ok"] is True                   # ngưỡng tay: được
+    rows, d = [], date(2016, 1, 1)
+    while d <= date(2025, 12, 31):
+        big = (d.month == 12 and d.day >= 30) or (d.month == 1 and d.day == 1)
+        rows.append({"date": d.isoformat(), "precip": 100.0 if big else 1.0})
+        d += timedelta(days=1)
+    yr = fi.rain_index(rows, list(range(2016, 2026)), list(range(1, 13)), 250.0, 1)
+    assert not any(v["triggered"] and v["date"][5:7] == "01" for v in yr["per_year"].values())   # 31/12+1/1 không cộng sang năm sau

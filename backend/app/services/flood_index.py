@@ -84,6 +84,7 @@ def rain_index(rows: list[dict], years: list[int], months: list[int], threshold_
 
     KHÔNG dùng để kết luận đợt nước nào là lũ: quy tắc "mưa lớn trong 12 ngày trước đợt" khi dùng để TÁCH nước tưới đã TRƯỢT
     kiểm định đăng ký trước 17/10/2026 (data/eval/flood_season_v2_result.json). Ở đây mưa chỉ là chỉ số độc lập để so."""
+    import calendar
     from datetime import date as _d, timedelta as _td
 
     from app.services.flood_season import percentile, three_day_sums
@@ -91,22 +92,25 @@ def rain_index(rows: list[dict], years: list[int], months: list[int], threshold_
     for x in rows:
         ym = (int(x["date"][:4]), int(x["date"][5:7]))
         days[ym] = days.get(ym, 0) + 1
-    have = {ym for ym, n in days.items() if n >= 28}          # tháng đủ ngày (rà mã 9/12/2026: tháng thiếu ngày làm ngưỡng thấp)
+    # tháng ĐỦ mọi ngày (rà mã PR #78: "≥ 28 ngày" để lọt tháng 31 ngày bị cắt — tháng thiếu làm ngưỡng thấp đi)
+    have = {ym for ym, n in days.items() if n >= calendar.monthrange(*ym)[1]}
     best: dict[int, tuple[float, str]] = {}
     for d, v in three_day_sums(rows).items():
         y, m = int(d[:4]), int(d[5:7])
         d0 = _d.fromisoformat(d)
-        # cả 3 ngày của tổng phải thuộc tháng bảo hiểm — mưa 30–31/12 không được tính cho mùa chỉ có tháng 1 (rà mã 9/12/2026)
-        if any((d0 - _td(days=k)).month not in months for k in range(3)):
+        # cả 3 ngày phải thuộc tháng bảo hiểm VÀ cùng một mùa — mưa 30–31/12 không được tính cho mùa sau (rà mã PR #77, #78)
+        back = [d0 - _td(days=k) for k in range(3)]
+        if any(b.month not in months or _sy(b.year, b.month, start) != _sy(y, m, start) for b in back):
             continue
         sy = _sy(y, m, start)
         if sy not in best or v > best[sy][0]:
             best[sy] = (v, d)
     full = {sy for sy in best if all(ym in have for ym in _season_months(sy, months, start))}
-    base = [best[sy][0] for sy in full if 2016 <= sy <= 2025]
-    if len(base) < 5:
-        return None
+    # mùa nền: MỌI tháng nằm trong 2016–2025 (rà mã PR #78: mùa 10/2025–1/2026 từng lấy cả mưa 2026 để đặt ngưỡng)
+    base = [best[sy][0] for sy in full if all(2016 <= yy <= 2025 for yy, _ in _season_months(sy, months, start))]
     auto = threshold_mm is None
+    if auto and len(base) < 5:           # tự nhập ngưỡng thì không cần mùa nền (rà mã PR #78)
+        return None
     thr = round(percentile(base, RAIN_AUTO_PCT), 1) if auto else float(threshold_mm)
     per = {y: {"max3_mm": round(best[y][0], 1), "date": best[y][1], "triggered": best[y][0] >= thr}
            for y in years if y in best and y in full}

@@ -284,9 +284,10 @@ def _cached_history(lat: float, lon: float) -> dict | None:
 
 
 @router.get("/api/water/index-backtest")
-def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: int = 1, months: str = "",
+def water_index_backtest(request: Request, lat: float, lon: float, cover: str = "25", min_scenes: int = 1, months: str = "",
                          sum_insured: float | None = None, exclude_crop_starts: bool = False,
-                         mode: str = "radar", rain_mm: float | None = None, lang: str = "vi") -> dict:
+                         mode: str = "radar", rain_mm: float | None = None, lang: str = "vi",
+                         user: User | None = Depends(auth.optional_user)) -> dict:
     """Thử ngược một ngưỡng bảo hiểm chỉ số viễn thám (services/flood_index.py) trên lịch sử radar ĐÃ đọc của thửa.
     `months` = "9,10,11" (trống = mùa lũ của điểm). Chưa đọc radar → {"cached": false}: giao diện gọi POST /api/water/history
     trước (đúng luồng có hạn mức), xong thì gọi lại đây."""
@@ -301,17 +302,28 @@ def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: 
     if not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12) or mode not in flood_index.MODES \
             or bad_rain:
         raise HTTPException(422, tr("Tham số ngoài khoảng cho phép.", "Parameter out of range."))
-    r = _cached_history(lat, lon)
     mlist = [int(m) for m in months.split(",")] if months.strip() else None
-    if r is None and mode == "rain":
-        # v1.3 (9/12/2026): chỉ số MƯA không cần radar — kết quả tức thì, không xếp việc đọc ảnh, không trừ hạn mức radar.
+    if mode == "rain":
+        # v1.3 (9/12/2026): chỉ số MƯA độc lập với radar — luôn tính trên chuỗi mưa đầy đủ của điểm (rà mã PR #78: trước đây có
+        # radar thì bị cắt theo mùa radar, radar tắt thì bị chặn 409). Mỗi lần tính có thể tải 10 năm ERA5 từ nguồn dùng
+        # chung → tính vào hạn mức "screen" theo IP / tài khoản như các thao tác nặng khác.
+        if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+            raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
+        from app.routes_eudr import enforce_quota
         from app.services import flood_season
-        ms = mlist or ((flood_season.season_cached(lat, lon) or {}).get("months") or [])
+        enforce_quota("screen", request, user)
+        ms = mlist
+        if not ms:                       # trống = mùa lũ của điểm (cùng bản ERA5 với chuỗi mưa — không tốn thêm lượt)
+            try:
+                ms = (flood_season.season(lat, lon) or {}).get("months") or []
+            except Exception:  # noqa: BLE001
+                ms = []
         try:
             rows = flood_season._rain_rows(lat, lon) if ms else None
         except Exception:  # noqa: BLE001
             rows = None
-        return {"cached": True, **flood_index.rain_backtest(rows or [], ms, rain_mm=rain_mm, sum_insured=sum_insured)}
+        return {"cached": True, **flood_index.rain_backtest(rows or [], ms or [], rain_mm=rain_mm, sum_insured=sum_insured)}
+    r = _cached_history(lat, lon)
     if r is None:
         return {"cached": False}
     # Chỉ số thứ hai — mưa ERA5 (9/12/2026): cùng bản 2016–2025 lớp mùa lũ đã đọc (bộ nhớ đệm 30 ngày), thêm đuôi 2026. Nguồn
