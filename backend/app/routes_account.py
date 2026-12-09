@@ -669,6 +669,8 @@ def rename_plot(plot_id: int, body: PlotRenameIn, user: User = Depends(auth.curr
     p = db.get(Plot, plot_id)
     if p is None or p.user_id != user.id:
         raise HTTPException(404, "Không tìm thấy thửa đất.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in body.name):
+        raise HTTPException(422, "Tên thửa có ký tự điều khiển không hợp lệ.")   # NUL làm PostgreSQL lỗi 500 (rà mã PR #79)
     name = " ".join(body.name.split())
     if not name:
         raise HTTPException(422, "Tên thửa không được để trống.")

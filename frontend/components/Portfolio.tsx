@@ -225,7 +225,8 @@ function RenameField({ plot, onSaved }: { plot: ServerPlot; onSaved: () => Promi
     if (!v.trim() || v.trim() === plot.name) return;
     setSaving(true); setMsg(null);
     try {
-      await renamePlot(plot.id, v);
+      const saved = await renamePlot(plot.id, v);
+      setV(saved.name);                                  // hiện đúng tên máy chủ đã lưu (đã gộp khoảng trắng)
       setMsg(t("Đã đổi tên.", "Renamed."));
       await onSaved();
     } catch (err) {
