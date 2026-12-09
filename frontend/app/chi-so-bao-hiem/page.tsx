@@ -200,22 +200,23 @@ export default function IndexPage() {
             )}
             <table className="wh-rice-tbl">
               <caption className="sr-only">{t("Từng năm: có chạm ngưỡng không", "Each year: triggered or not")}</caption>
-              <thead><tr><th scope="col">{t("Năm", "Year")}</th><th scope="col">{t("Chi trả", "Pays out")}</th><th scope="col">{t("Radar: đợt nước", "Radar: water event")}</th>
+              <thead><tr><th scope="col">{t("Năm", "Year")}</th><th scope="col">{t("Chi trả", "Pays out")}</th>{res.radar_available !== false && <th scope="col">{t("Radar: đợt nước", "Radar: water event")}</th>}
                 {res.rain && <th scope="col">{t(`Mưa 3 ngày lớn nhất (ngưỡng ${res.rain.threshold_mm} mm)`, `Max 3-day rain (trigger ${res.rain.threshold_mm} mm)`)}</th>}</tr></thead>
               <tbody>{res.rows.map((r) => (
                 <tr key={r.year}>
                   <th scope="row">{r.label ?? r.year}</th>
                   <td>{r.triggered ? t("Có", "Yes") : t("Không", "No")}</td>
-                  <td>{r.event ? <>{r.event.start}{r.event.end !== r.event.start ? ` → ${r.event.end}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
-                    {r.event.crop_start && <small> · {t("trùng lần cho nước đầu vụ", "on season-start flooding")}</small>}</> : "—"}</td>
+                  {res.radar_available !== false && <td>{r.event ? <>{r.event.start}{r.event.end !== r.event.start ? ` → ${r.event.end}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
+                    {r.event.crop_start && <small> · {t("trùng lần cho nước đầu vụ", "on season-start flooding")}</small>}</> : "—"}</td>}
                   {res.rain && <td>{r.rain ? <>{r.rain.max3_mm} mm · {r.rain.date}{r.rain.triggered && <b> · {t("vượt", "over")}</b>}</> : "—"}</td>}
                 </tr>))}</tbody>
             </table>
             {res.rain && (
               <p className="ws-hint">
-                <b>{t("Hai chỉ số khớp nhau:", "Agreement between the two indices:")}</b>{" "}
-                {t(`cả hai ${res.rain.agreement.both} năm · chỉ radar ${res.rain.agreement.radar_only} · chỉ mưa ${res.rain.agreement.rain_only} · không cái nào ${res.rain.agreement.neither}`,
-                   `both ${res.rain.agreement.both} yrs · radar only ${res.rain.agreement.radar_only} · rain only ${res.rain.agreement.rain_only} · neither ${res.rain.agreement.neither}`)}
+                <b>{res.rain.agreement ? t("Hai chỉ số khớp nhau:", "Agreement between the two indices:") : t("Chỉ số mưa:", "Rainfall index:")}</b>{" "}
+                {res.rain.agreement ? t(`cả hai ${res.rain.agreement.both} năm · chỉ radar ${res.rain.agreement.radar_only} · chỉ mưa ${res.rain.agreement.rain_only} · không cái nào ${res.rain.agreement.neither}`,
+                   `both ${res.rain.agreement.both} yrs · radar only ${res.rain.agreement.radar_only} · rain only ${res.rain.agreement.rain_only} · neither ${res.rain.agreement.neither}`)
+                  : t("chưa có radar để so — chỉ số mưa đứng một mình", "no radar to compare yet — rainfall index on its own")}
                 {res.rain.auto && t(` · ngưỡng mưa tự đặt ${res.rain.threshold_mm} mm (~5 năm vượt một lần, ERA5 2016–2025)`, ` · auto rain trigger ${res.rain.threshold_mm} mm (~1-in-5-year, ERA5 2016–2025)`)}
                 <br /><small>{res.rain.note} {res.rain.source}.{res.rain.in_sample_note ? ` ${res.rain.in_sample_note}` : ""}</small>
               </p>

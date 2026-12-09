@@ -323,3 +323,26 @@ def test_lam_moi_demo_gap_loi_mang_giu_ban_luu_day_du(monkeypatch):
     monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
     out = wh.history(10.3, 105.2, use_cache=False)
     assert out is good and puts == []                                            # bản đầy đủ còn nguyên, không ghi gì
+
+
+def test_chi_so_mua_dung_mot_minh_khong_can_radar(monkeypatch):
+    """v1.3: chế độ 'chỉ mưa' trả kết quả ngay khi thửa CHƯA có lịch sử radar — không xếp việc đọc ảnh."""
+    from fastapi.testclient import TestClient
+
+    from app import routes_water
+    from app.main import app
+    from app.services import cache_store, flood_index as fi, flood_season
+    from app.services import water_history as wh
+    rain = _rain_rows(list(range(2016, 2027)), {2018: 150, 2021: 160})
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": True})
+    monkeypatch.setattr(cache_store, "get", lambda k: None)                       # không có radar, không có mùa lũ lưu sẵn
+    monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    monkeypatch.setattr(flood_season, "_rain_rows", lambda la, lo: rain)
+    c = TestClient(app)
+    q = "/api/water/index-backtest?lat=10.3&lon=105.2&mode=rain"
+    assert c.get(q).json()["ok"] is False                                        # chưa biết mùa lũ → bảo chọn tháng
+    j = c.get(q + "&months=10&sum_insured=10000000").json()
+    assert j["cached"] and j["ok"] and j["radar_available"] is False and j["years_triggered"] == 2
+    assert j["years_observed"] >= 10 and j["expected_payout_per_year"] > 0 and "TRONG MẪU" in j["rain"]["in_sample_note"]
+    assert c.get("/api/water/index-backtest?lat=10.3&lon=105.2&mode=both&months=10").json() == {"cached": False}  # cần radar
+    assert not fi.rain_backtest([], [10])["ok"] and not fi.rain_backtest(rain, [])["ok"]

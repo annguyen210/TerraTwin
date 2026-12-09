@@ -3081,7 +3081,8 @@ export type IndexRainYear = { max3_mm: number; date: string; triggered: boolean 
 export type IndexBacktest = { cached: boolean; ok?: boolean; message?: string; blind?: boolean; mode?: IndexMode;
   radar_years_triggered?: number;
   rain?: { threshold_mm: number; auto: boolean; source: string; years_triggered: number; note: string; in_sample_note?: string | null;
-           agreement: { both: number; radar_only: number; rain_only: number; neither: number } };
+           agreement: { both: number; radar_only: number; rain_only: number; neither: number } | null };
+  radar_available?: boolean;
   trigger?: { cover: string; min_scenes: number; months: number[] }; season_months?: number[]; outside_season?: boolean;
   years_observed?: number; years_triggered?: number;
   rows?: { year: number; label?: string; triggered: boolean; radar?: boolean; event: IndexEvent | null; rain?: IndexRainYear | null }[];

@@ -288,3 +288,58 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
         out["expected_payout_per_year"] = round(float(sum_insured) * k / n)
         out["expected_payout_ci95"] = [int(round(float(sum_insured) * lo, -3)), int(round(float(sum_insured) * hi, -3))]  # tròn nghìn
     return out
+
+
+def rain_backtest(rain_rows: list[dict], months: list[int], rain_mm: float | None = None,
+                  sum_insured: float | None = None) -> dict:
+    """CHỈ SỐ MƯA ĐỨNG MỘT MÌNH (v1.3, 9/12/2026) — không cần lịch sử radar của thửa: kết quả tức thì ở bất kỳ điểm nào có số
+    liệu mưa (công ty bảo hiểm thử chỉ số thời tiết không phải chờ radar đọc vài phút). Cùng định nghĩa với rain_index."""
+    chosen = sorted({int(m) for m in months if 1 <= int(m) <= 12})
+    if not chosen:
+        return {"ok": False, "message": tr("Chưa xác định được mùa lũ của điểm — hãy chọn các tháng bảo hiểm.",
+                                           "The point's flood season is unknown — choose the insured months.")}
+    if not rain_rows:
+        return {"ok": False, "message": tr("Chưa lấy được số liệu mưa ERA5 của điểm (nguồn có thể đang giới hạn lượt) — thử lại sau.",
+                                           "Could not get ERA5 rainfall for this point (the source may be rate-limiting) — try again later.")}
+    start = season_start(chosen)
+    y0, y1 = int(rain_rows[0]["date"][:4]), int(rain_rows[-1]["date"][:4])
+    rain = rain_index(rain_rows, list(range(y0 - 1, y1 + 1)), chosen, rain_mm, start)
+    if rain is None or len(rain["per_year"]) < 3:
+        return {"ok": False, "message": tr("Số liệu mưa phủ đủ dưới 3 mùa cho các tháng này.",
+                                           "Rainfall covers fewer than 3 full seasons for these months.")}
+    per = rain["per_year"]
+    years = sorted(per)
+    rows = [{"year": y, "label": season_label(y, start), "triggered": per[y]["triggered"], "radar": False, "event": None,
+             "rain": per[y]} for y in years]
+    n, k = len(years), sum(1 for x in rows if x["triggered"])
+    lo, hi = _wilson(k, n)
+    out = {
+        "ok": True, "mode": "rain", "radar_available": False,
+        "trigger": {"cover": None, "min_scenes": None, "months": chosen},
+        "years_observed": n, "years_triggered": k, "rows": rows, "season_start": start, "season_wraps": start != 1,
+        "freq": round(k / n, 3), "freq_ci95": [round(lo, 3), round(hi, 3)], "return_period_years": round(n / k, 1) if k else None,
+        "first": rain_rows[0]["date"], "last": rain_rows[-1]["date"],
+        "rain": {"threshold_mm": rain["threshold_mm"], "auto": rain["auto"], "source": rain["source"],
+                 "in_sample_note": rain.get("in_sample_note"), "years_triggered": k,
+                 "agreement": None,
+                 "note": tr("Chỉ số mưa đứng một mình — chưa có lịch sử radar của thửa để đặt cạnh. Mở thửa trên bản đồ để radar đọc "
+                            "(vài phút), rồi chọn “cả hai cùng năm” để so hai nguồn.",
+                            "Rainfall index on its own — the plot has no radar history to compare yet. Open the plot on the map so "
+                            "radar reads it (a few minutes), then pick “both” to compare the two sources.")},
+        "basis_risk": tr(
+            "Rủi ro cơ sở: mưa lớn tại điểm không có nghĩa là ruộng ngập hay mất mùa (nước có thể thoát, hoặc lũ đến từ thượng nguồn "
+            "khi tại chỗ không mưa), và ngược lại. Số liệu mưa là tái phân tích lưới ~9–25 km, không phải trạm đo tại ruộng.",
+            "Basis risk: heavy rain at the point does not mean the field flooded or the crop failed (water may drain, or floods "
+            "may come from upstream without local rain), and vice versa. Rainfall is gridded reanalysis (~9–25 km), not a field "
+            "gauge."),
+        "note": tr(
+            "Thử ngược trên số liệu mưa tái phân tích, không phải mô hình dự báo. Không phải tư vấn định phí; sản phẩm bảo hiểm chỉ "
+            "số thời tiết (Nghị định 346/2026/NĐ-CP) cần được Bộ Tài chính chấp thuận.",
+            "Backtest on reanalysis rainfall, not a forecast model. Not pricing advice; weather-index insurance products (Decree "
+            "346/2026/ND-CP) need Ministry of Finance approval."),
+    }
+    if sum_insured and sum_insured > 0:
+        out["sum_insured"] = round(float(sum_insured))
+        out["expected_payout_per_year"] = round(float(sum_insured) * k / n)
+        out["expected_payout_ci95"] = [int(round(float(sum_insured) * lo, -3)), int(round(float(sum_insured) * hi, -3))]
+    return out

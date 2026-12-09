@@ -302,9 +302,18 @@ def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: 
             or bad_rain:
         raise HTTPException(422, tr("Tham số ngoài khoảng cho phép.", "Parameter out of range."))
     r = _cached_history(lat, lon)
+    mlist = [int(m) for m in months.split(",")] if months.strip() else None
+    if r is None and mode == "rain":
+        # v1.3 (9/12/2026): chỉ số MƯA không cần radar — kết quả tức thì, không xếp việc đọc ảnh, không trừ hạn mức radar.
+        from app.services import flood_season
+        ms = mlist or ((flood_season.season_cached(lat, lon) or {}).get("months") or [])
+        try:
+            rows = flood_season._rain_rows(lat, lon) if ms else None
+        except Exception:  # noqa: BLE001
+            rows = None
+        return {"cached": True, **flood_index.rain_backtest(rows or [], ms, rain_mm=rain_mm, sum_insured=sum_insured)}
     if r is None:
         return {"cached": False}
-    mlist = [int(m) for m in months.split(",")] if months.strip() else None
     # Chỉ số thứ hai — mưa ERA5 (9/12/2026): cùng bản 2016–2025 lớp mùa lũ đã đọc (bộ nhớ đệm 30 ngày), thêm đuôi 2026. Nguồn
     # bị giới hạn lượt thì chỉ số radar vẫn chạy; chế độ cần mưa thì báo rõ.
     from app.services import flood_season

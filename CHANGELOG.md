@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.3.0] — 2026-12-09
+
+### Thêm
+- **Chỉ số mưa chạy tức thì, không cần radar:** chế độ "chỉ mưa" ở `/chi-so-bao-hiem` trả kết quả ngay ở bất kỳ điểm nào có số
+  liệu mưa — không xếp việc đọc ảnh radar (vài phút), không trừ hạn mức radar. Đo thật ở Thoại Sơn (An Giang), tháng 7–11:
+  2/11 mùa chạm ngưỡng (2021, 2023), ngưỡng tự đặt 100,7 mm; mùa 10–1: 2/10 (2020–21, 2023–24). Bảng tự ẩn cột radar và ghi
+  rõ là chỉ số đứng một mình.
+
 ## [1.2.0] — 2026-12-09
 
 ### Thêm
@@ -145,6 +153,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.3.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.3.0
 [1.2.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.2.0
 [1.1.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.1.0
 [1.0.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.0.0
