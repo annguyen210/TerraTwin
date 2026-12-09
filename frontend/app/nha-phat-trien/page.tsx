@@ -19,6 +19,9 @@ const GROUPS: { vi: string; en: string; items: Ep[] }[] = [
     { m: "POST", p: "/api/passport", key: false, vi: "Sổ tay thửa: địa hình, lịch sử hiểm hoạ 10 năm", en: "Land passport: terrain, 10-year hazard history" },
     { m: "POST", p: "/api/water/history", key: false, vi: "Bắt đầu đọc lịch sử nước radar Sentinel-1 (chạy nền, trả job_id)", en: "Start reading Sentinel-1 radar water history (background job, returns job_id)" },
     { m: "GET", p: "/api/water/history/{job_id}", key: false, vi: "Tiến độ / kết quả lịch sử nước, kèm chỉ số ngập đo thật", en: "Progress / result of the water history, with the measured flood index" },
+    { m: "GET", p: "/api/water/index-backtest?lat=…&lon=…&cover=50&mode=both", key: false, vi: "Thử ngược chỉ số ngập viễn thám cho bảo hiểm (radar + mưa ERA5): số năm chi trả, khoảng tin cậy, rủi ro cơ sở", en: "Backtest a remote-sensing flood index for insurance (radar + ERA5 rain): payout years, confidence interval, basis risk" },
+    { m: "GET", p: "/api/water/rice-calendar.csv?lat=…&lon=…", key: false, vi: "Lịch vụ lúa đo bằng radar (CSV cho hồ sơ MRV), cận dưới", en: "Radar crop calendar for rice (CSV for MRV records), a lower bound" },
+    { m: "PATCH", p: "/api/plots/{id}/location-code", key: true, vi: "Khai mã định danh địa điểm 12 chữ số (Nghị định 326/2026) cho thửa đã lưu", en: "Declare the 12-digit location identifier (Decree 326/2026) for a saved plot" },
     { m: "POST", p: "/api/compare", key: false, vi: "So sánh 2–4 thửa trên cùng bộ số đo", en: "Compare 2–4 plots on the same measurements" },
     { m: "POST", p: "/api/listing/check", key: false, vi: "Kiểm lời rao: từng câu Khớp / Mâu thuẫn / Không đủ dữ liệu", en: "Check a listing: each claim Consistent / Contradicted / Not enough data" },
   ] },
@@ -114,7 +117,7 @@ export default function DevPortal() {
         <section className="dev-sec dev-grid">
           <div className="pr-aud-card">
             <h3><Bot size={16} aria-hidden="true" className="ui-ic" /> {t("Trợ lý AI (MCP)", "AI assistants (MCP)")}</h3>
-            <p>{t("Thêm máy chủ MCP chỉ đọc vào trợ lý AI của bạn — tự tra hồ sơ, kiểm tệp, đối chiếu tin rao, đọc lịch sử nước:", "Add the read-only MCP server to your AI assistant — it looks up dossiers, verifies files, checks listings and reads water history:")}</p>
+            <p>{t("Thêm máy chủ MCP chỉ đọc vào trợ lý AI của bạn — tự tra hồ sơ, kiểm tệp, đối chiếu tin rao, đọc lịch sử nước, lịch vụ lúa và thử ngược chỉ số bảo hiểm:", "Add the read-only MCP server to your AI assistant — it looks up dossiers, verifies files, checks listings, reads water history and the rice crop calendar, and backtests insurance indices:")}</p>
             <code className="eu-hash">{BASE}/mcp</code>
           </div>
           <div className="pr-aud-card">

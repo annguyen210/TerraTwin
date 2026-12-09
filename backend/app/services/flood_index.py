@@ -23,6 +23,32 @@ from app.services.reqlang import tr
 from app.services.water_history import _wilson
 
 COVER_ORDER = {"10–25%": 1, "25–50%": 2, "≥50%": 3}
+MODES = ("radar", "rain", "both", "either")
+RAIN_AUTO_PCT = 80.0          # ngưỡng mưa mặc định: tổng mưa 3 ngày lớn nhất mùa bảo hiểm mà ~5 năm mới vượt một lần
+
+
+def rain_index(rows: list[dict], years: list[int], months: list[int], threshold_mm: float | None = None) -> dict | None:
+    """CHỈ SỐ THỨ HAI — mưa (9/12/2026). Mỗi năm: tổng mưa 3 ngày lớn nhất (ERA5 tại điểm) trong các tháng bảo hiểm; chạm ngưỡng
+    khi ≥ `threshold_mm`. Mặc định ngưỡng = phân vị 80 của các giá trị năm 2016–2025 (≈ 5 năm mới vượt một lần) — một ĐỊNH
+    NGHĨA chu kỳ lặp như bảo hiểm chỉ số thời tiết vẫn làm, không phải ngưỡng chỉnh cho khớp radar.
+
+    KHÔNG dùng để kết luận đợt nước nào là lũ: quy tắc "mưa lớn trong 12 ngày trước đợt" khi dùng để TÁCH nước tưới đã TRƯỢT
+    kiểm định đăng ký trước 17/10/2026 (data/eval/flood_season_v2_result.json). Ở đây mưa chỉ là chỉ số độc lập để so."""
+    from app.services.flood_season import percentile, three_day_sums
+    best: dict[int, tuple[float, str]] = {}
+    for d, v in three_day_sums(rows).items():
+        y, m = int(d[:4]), int(d[5:7])
+        if m in months and (y not in best or v > best[y][0]):
+            best[y] = (v, d)
+    base = [best[y][0] for y in best if 2016 <= y <= 2025]
+    if len(base) < 5:
+        return None
+    auto = threshold_mm is None
+    thr = round(percentile(base, RAIN_AUTO_PCT), 1) if auto else float(threshold_mm)
+    per = {y: {"max3_mm": round(best[y][0], 1), "date": best[y][1], "triggered": best[y][0] >= thr} for y in years if y in best}
+    return {"threshold_mm": thr, "auto": auto, "per_year": per,
+            "source": tr("Mưa ngày ERA5 (ECMWF) qua Open-Meteo Archive, tại toạ độ điểm",
+                         "ERA5 (ECMWF) daily rainfall via Open-Meteo Archive, at the point")}
 COVER_ALIASES = {"10": "10–25%", "25": "25–50%", "50": "≥50%"}
 
 
@@ -37,13 +63,16 @@ def _crop_windows(r: dict) -> list[tuple[str, str]]:
 
 
 def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list[int] | None = None,
-             sum_insured: float | None = None, exclude_crop_starts: bool = False) -> dict:
+             sum_insured: float | None = None, exclude_crop_starts: bool = False,
+             rain_rows: list[dict] | None = None, rain_mm: float | None = None, mode: str = "radar") -> dict:
     """Thử ngược ngưỡng trên kết quả lịch sử nước `r` (đã chú giải). Luôn trả dict có `ok`.
 
     Đo 8/12/2026 trên ruộng thật (Thoại Sơn, An Giang): mùa lũ của điểm (tháng 7–11) trùng lịch cho nước vụ Thu Đông và
     Đông Xuân → ngưỡng 25% "chạm" 9/10 năm, gần như toàn bộ là nước ĐẦU VỤ chứ không phải lũ. Vì vậy mỗi năm chạm ngưỡng
     được đánh dấu có trùng lần cho nước đầu vụ hay không, và `exclude_crop_starts` bỏ hẳn các đợt trùng."""
     cover = COVER_ALIASES.get(str(cover), cover)
+    if mode not in MODES:
+        return {"ok": False, "message": tr("Cách kết hợp không hợp lệ.", "Invalid combination mode.")}
     if cover not in COVER_ORDER:
         return {"ok": False, "message": tr("Mức phủ không hợp lệ (10, 25 hoặc 50).", "Invalid cover level (10, 25 or 50).")}
     if not r.get("available") or not r.get("first") or not r.get("last"):
@@ -87,12 +116,25 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
         # Một năm: giữ đợt mạnh nhất; cùng mức thì ưu tiên đợt KHÔNG trùng đầu vụ (để không gắn nhãn oan cả năm).
         if cur is None or (COVER_ORDER[ev["cover"]], not on_crop) > (COVER_ORDER[cur["cover"]], not cur["crop_start"]):
             by_year[y] = ev
-    rows = [{"year": y, "triggered": y in by_year, "event": by_year.get(y)} for y in years]
-    n, k = len(years), len(by_year)
-    n_crop = sum(1 for v in by_year.values() if v["crop_start"])
+    rain = rain_index(rain_rows, years, chosen, rain_mm) if rain_rows else None
+    if mode != "radar" and rain is None:
+        return {"ok": False, "message": tr("Chưa lấy được số liệu mưa ERA5 của điểm (nguồn có thể đang giới hạn lượt) — thử lại "
+                                           "sau, hoặc dùng chỉ số radar.",
+                                           "Could not get ERA5 rainfall for this point (the source may be rate-limiting) — try "
+                                           "again later, or use the radar index.")}
+    rp = (rain or {}).get("per_year", {})
+
+    def hit(y: int) -> bool:
+        a, b = y in by_year, bool(rp.get(y, {}).get("triggered"))
+        return {"radar": a, "rain": b, "both": a and b, "either": a or b}[mode]
+    rows = [{"year": y, "triggered": hit(y), "radar": y in by_year, "event": by_year.get(y),
+             "rain": rp.get(y)} for y in years]
+    n, k = len(years), sum(1 for x in rows if x["triggered"])
+    n_crop = 0 if mode == "rain" else sum(1 for y, v in by_year.items() if v["crop_start"] and hit(y))
     lo, hi = _wilson(k, n)
     out = {
-        "ok": True, "trigger": {"cover": cover, "min_scenes": min_scenes, "months": chosen},
+        "ok": True, "mode": mode, "trigger": {"cover": cover, "min_scenes": min_scenes, "months": chosen},
+        "radar_years_triggered": len(by_year),
         "season_months": season, "outside_season": bool(season) and any(m not in season for m in chosen),
         "years_observed": n, "years_triggered": k, "rows": rows,
         "has_crop_calendar": bool(crop), "exclude_crop_starts": bool(exclude_crop_starts),
@@ -111,6 +153,19 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
             "Backtest on measured radar images, not a model. Not pricing advice; remote-sensing index insurance products "
             "(Decree 346/2026/ND-CP) need Ministry of Finance approval."),
     }
+    if rain:
+        both = sum(1 for x in rows if x["radar"] and x["rain"] and x["rain"]["triggered"])
+        r_only = sum(1 for x in rows if x["radar"] and not (x["rain"] and x["rain"]["triggered"]))
+        w_only = sum(1 for x in rows if not x["radar"] and x["rain"] and x["rain"]["triggered"])
+        out["rain"] = {"threshold_mm": rain["threshold_mm"], "auto": rain["auto"], "source": rain["source"],
+                       "years_triggered": sum(1 for v in rp.values() if v["triggered"]),
+                       "agreement": {"both": both, "radar_only": r_only, "rain_only": w_only, "neither": n - both - r_only - w_only},
+                       "note": tr("Mưa là chỉ số THỨ HAI độc lập để so, không dùng để kết luận đợt nước nào là lũ (quy tắc tách nước "
+                                  "tưới bằng mưa đã trượt kiểm định 17/10/2026). Năm radar có nước mà mưa không lớn thường là nước "
+                                  "chủ động cho vào ruộng — nhưng cũng có thể là lũ từ thượng nguồn.",
+                                  "Rainfall is an independent SECOND index for comparison, not proof of which water event was a "
+                                  "flood (the rain-based irrigation filter failed its check on 17 Oct 2026). Years with radar water "
+                                  "but little rain are often deliberate field flooding — or floods from upstream.")}
     if k and n_crop * 2 >= k:
         out["crop_warning"] = tr(
             f"{n_crop}/{k} năm chạm ngưỡng rơi ĐÚNG lần cho nước đầu vụ mà radar thấy trên ruộng này. Radar không tách được "
@@ -120,7 +175,7 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
             "tell floods from deliberate field flooding — the index is likely measuring farming and would pay out wrongly. Turn "
             "on \"exclude season-start water\", raise the minimum scenes, or pick months outside the crop calendar; check the "
             "official local cropping calendar.")
-    if exclude_crop_starts and n_skipped and n_skipped >= k:
+    if exclude_crop_starts and n_skipped and n_skipped >= k and mode != "rain":
         # Đo 8/12/2026 (Thoại Sơn, Tháp Mười): bỏ hết đợt trùng đầu vụ thì còn 0/10 năm — "0" ở đây KHÔNG có nghĩa là không
         # ngập, mà là radar không tách được hai loại nước. Nói ra, không để con số 0 đứng một mình.
         out["exclusion_note"] = tr(

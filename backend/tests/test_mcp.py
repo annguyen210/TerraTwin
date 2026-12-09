@@ -34,7 +34,8 @@ def test_bat_tay_va_danh_sach_cong_cu(env):  # noqa: F811
     assert _rpc(c, "notifications/initialized", id_=None).status_code == 202
     assert _rpc(c, "ping").json()["result"] == {}
     tools = _rpc(c, "tools/list").json()["result"]["tools"]
-    assert {t["name"] for t in tools} == {"get_dossier", "verify_dossier_document", "check_listing", "water_history"}
+    assert {t["name"] for t in tools} == {"get_dossier", "verify_dossier_document", "check_listing", "water_history",
+                                          "rice_calendar", "flood_index_backtest"}
     assert all(t["annotations"]["readOnlyHint"] and t["inputSchema"]["type"] == "object" for t in tools)
 
 
@@ -100,6 +101,32 @@ def test_lich_su_nuoc_chi_doc_bo_nho_dem(env, monkeypatch):  # noqa: F811
     assert sc == {"enabled": True, "lat": 16.46, "lon": 107.59, "cached": False}
     monkeypatch.setattr(routes_water, "gate", lambda: {"passed": False})
     assert _tool(c, "water_history", {"lat": 16.46, "lon": 107.59})["structuredContent"]["enabled"] is False
+
+
+def test_lich_vu_va_chi_so_bao_hiem_qua_mcp_chi_doc_bo_nho_dem(env, monkeypatch):  # noqa: F811
+    """v1.1 (9/12/2026): hai công cụ mới đọc ĐÚNG kết quả đã có, không khởi chạy radar."""
+    c, _ = env
+    from app import routes_water
+    from app.services import cache_store, rice_calendar, water_history
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": True})
+    monkeypatch.setattr(water_history, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    a = {"lat": 10.295, "lon": 105.23}
+    store = {}
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k))
+    assert _tool(c, "rice_calendar", a)["structuredContent"]["cached"] is False
+    series = [[f"{y}-{m:02d}-01", -9.0, -20.0 if m in (4, 8, 12) else -11.0] for y in range(2018, 2022) for m in range(1, 13)]
+    hist = {"available": True, "first": "2018-01-01", "last": "2021-12-01", "series": series,
+            "events": [{"start": "2019-10-01", "end": "2019-10-01", "peak_cover": "≥50%", "n_scenes": 2}],
+            "flood_season": {"months": [9, 10, 11]}}
+    hist["rice_calendar"] = rice_calendar.build({"available": True, "series": series}, 90.0)
+    store[water_history.cache_key(10.295, 105.23)] = hist
+    monkeypatch.setattr(water_history, "_annotate", lambda r, la=None, lo=None: r)
+    rc = _tool(c, "rice_calendar", a)["structuredContent"]
+    assert rc["cached"] and len(rc["rice_calendar"]["seasons"]) == 12
+    fi = _tool(c, "flood_index_backtest", {**a, "cover": "50"})["structuredContent"]
+    assert fi["ok"] and fi["years_triggered"] == 1 and fi["years_observed"] == 4
+    bad = _tool(c, "flood_index_backtest", {**a, "months": [13]})
+    assert bad["isError"]
 
 
 @pytest.mark.parametrize("args", [{}, {"lat": "16", "lon": 107.5}, {"lat": 16.4}])

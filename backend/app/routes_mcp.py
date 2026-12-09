@@ -36,7 +36,9 @@ router = APIRouter()
 
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 DEFAULT_VERSION = "2025-06-18"
-SERVER_INFO = {"name": "terratwin", "title": "TerraTwin — sự thật về một mảnh đất", "version": "1.0.0"}
+from app.version import APP_VERSION  # noqa: E402
+
+SERVER_INFO = {"name": "terratwin", "title": "TerraTwin — sự thật về một mảnh đất", "version": APP_VERSION}
 INSTRUCTIONS = (
     "TerraTwin đo một thửa đất ở Việt Nam bằng vệ tinh (radar Sentinel-1 từ 2017, độ cao, khoảng cách sông/biển) và phát "
     "hành hồ sơ đất số có chữ ký Ed25519 trong sổ công khai. Dùng get_dossier khi người dùng đưa mã hồ sơ (12 ký tự) hoặc "
@@ -73,6 +75,28 @@ TOOLS: list[dict] = [
                     "mở thửa ở đó để radar đọc (vài phút), không suy ra 'không ngập'.",
      "inputSchema": {"type": "object", "properties": {"lat": _LAT, "lon": _LON}, "required": ["lat", "lon"],
                      "additionalProperties": False},
+     "annotations": {**_RO, "openWorldHint": False}},
+    # 9/12/2026 (v1.1): hai công cụ mới cho ngân hàng / bảo hiểm / hợp tác xã — cùng nguyên tắc chỉ đọc bộ nhớ đệm.
+    {"name": "rice_calendar", "title": "Lịch vụ lúa đo bằng radar",
+     "description": "Các lần cho nước đầu vụ radar thấy trên một thửa ruộng mỗi năm từ 2017 (cho hồ sơ MRV đề án 1 triệu ha lúa). "
+                    "CẬN DƯỚI: ảnh 6–12 ngày một lần nên có thể lọt đầu vụ; không kiểm được tưới ngập – khô xen kẽ giữa vụ. "
+                    "Chỉ đọc kết quả đã có (cached=false: mở thửa trên terratwin-web.vercel.app để radar đọc).",
+     "inputSchema": {"type": "object", "properties": {"lat": _LAT, "lon": _LON}, "required": ["lat", "lon"],
+                     "additionalProperties": False},
+     "annotations": {**_RO, "openWorldHint": False}},
+    {"name": "flood_index_backtest", "title": "Thử ngược chỉ số ngập viễn thám (bảo hiểm)",
+     "description": "Với một ngưỡng (mức nước phủ thửa 10/25/50%, số lần chụp tối thiểu, tháng bảo hiểm): bao nhiêu năm từ 2017 "
+                    "radar chạm ngưỡng, khoảng tin cậy 95%, từng năm, và cảnh báo rủi ro cơ sở khi năm chạm ngưỡng trùng lần cho "
+                    "nước đầu vụ (Nghị định 346/2026 về bảo hiểm chỉ số viễn thám). Chỉ số radar, chỉ đọc kết quả đã có. "
+                    "Không phải tư vấn định phí.",
+     "inputSchema": {"type": "object", "properties": {
+                        "lat": _LAT, "lon": _LON,
+                        "cover": {"type": "string", "enum": ["10", "25", "50"], "description": "Mức nước phủ thửa tối thiểu (%)"},
+                        "min_scenes": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Số lần chụp tối thiểu của đợt"},
+                        "months": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 12},
+                                   "description": "Tháng bảo hiểm; bỏ trống = mùa lũ của chính điểm"},
+                        "exclude_crop_starts": {"type": "boolean", "description": "Bỏ đợt trùng lần cho nước đầu vụ (ruộng lúa)"}},
+                     "required": ["lat", "lon"], "additionalProperties": False},
      "annotations": {**_RO, "openWorldHint": False}},
 ]
 
@@ -151,6 +175,38 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
             return {"enabled": False, "note": reqlang.tr("Lịch sử nước radar chưa bật (chưa qua cổng kiểm chứng).",
                                                          "Radar water history is not enabled (verification gate not passed).")}
         return {"enabled": True, **water_history.summary(float(lat), float(lon))}
+    if name in ("rice_calendar", "flood_index_backtest"):
+        from app.routes_water import gate
+        from app.services import cache_store, flood_index, water_history
+        if not gate()["passed"]:
+            return {"enabled": False, "note": reqlang.tr("Lịch sử nước radar chưa bật (chưa qua cổng kiểm chứng).",
+                                                         "Radar water history is not enabled (verification gate not passed).")}
+        hit = cache_store.get(water_history.cache_key(float(lat), float(lon)))
+        if hit is None:
+            return {"enabled": True, "cached": False,
+                    "note": reqlang.tr("Chưa ai mở thửa này — mở trên terratwin-web.vercel.app để radar đọc (vài phút), rồi hỏi lại.",
+                                       "Nobody has opened this plot yet — open it on terratwin-web.vercel.app so radar reads it "
+                                       "(a few minutes), then ask again.")}
+        r = water_history._annotate(hit, float(lat), float(lon))
+        if name == "rice_calendar":
+            rc = r.get("rice_calendar")
+            return {"enabled": True, "cached": True, "rice_calendar": rc,
+                    **({} if rc else {"note": reqlang.tr("Khung đo không phải ruộng (WorldCover < 50% trồng trọt), hoặc radar không "
+                                                         "nhìn thấy mặt nước ở đây — không có lịch vụ.",
+                                                         "The frame is not cropland (WorldCover < 50%), or radar cannot see water "
+                                                         "here — no crop calendar.")})}
+        cover = str(args.get("cover") or "25")
+        ms = args.get("months")
+        if ms is not None and not (isinstance(ms, list) and all(isinstance(m, int) and 1 <= m <= 12 for m in ms)):
+            raise ToolError(reqlang.tr("months là danh sách số tháng 1–12.", "months must be a list of month numbers 1–12."))
+        n = args.get("min_scenes", 1)
+        if not (isinstance(n, int) and 1 <= n <= 10):
+            raise ToolError(reqlang.tr("min_scenes là số nguyên 1–10.", "min_scenes must be an integer 1–10."))
+        out = flood_index.backtest(r, cover=cover, min_scenes=n, months=ms or None,
+                                   exclude_crop_starts=bool(args.get("exclude_crop_starts")))
+        if not out.get("ok") and out.get("message") and not out.get("blind"):
+            raise ToolError(out["message"])
+        return {"enabled": True, "cached": True, **out}
     raise KeyError(name)
 
 

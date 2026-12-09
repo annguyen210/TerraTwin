@@ -21,6 +21,9 @@ DEMO_PLOTS: list[tuple[float, float, str]] = [
     (15.8890, 108.2500, "Điện Bàn, Quảng Nam"),
     # thửa mẫu trang đầu trước 29/10/2026 + thửa demo dự phòng đi thi (lũ 28/10/2020, UNOSAT 29/10/2020)
     (16.5751, 107.4952, "Đồng lúa Quảng Điền, Huế"), (17.6118, 106.5026, "Hoàn Lão, Quảng Trị"),
+    # ruộng lúa mẫu của lịch vụ lúa + chỉ số ngập bảo hiểm (9/12/2026, frontend app/chi-so-bao-hiem SAMPLE): đo thật 8/12 —
+    # mọi năm chạm ngưỡng trùng lần cho nước đầu vụ (rủi ro cơ sở), đúng điều trang bảo hiểm cần cho khách thấy
+    (10.2950, 105.2300, "Ruộng lúa Thoại Sơn, An Giang — mẫu bảo hiểm chỉ số"),
 ]
 
 # Tin mẫu của trang đầu — GIỐNG HỆT frontend/lib/demo.ts DEMO_LISTING (tests/test_listing_check.py kiểm hai bản khớp).

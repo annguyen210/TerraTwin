@@ -90,6 +90,27 @@ def water_history_start(body: WaterIn, request: Request, lang: str = "vi",
     return {"state": "queued", "job_id": job_id}
 
 
+# Kiểm 9/12/2026 trên production: lượt cron 18:27 UTC 8/12 ghi thửa mẫu Tuệ Tĩnh "cached", vài giờ sau bản lưu (hạn 6 ngày)
+# hết hạn → khách mở thửa mẫu phải chờ 1–3 phút. Cron GitHub chạy thưa hơn lịch (8–18 giờ/lần thay vì 6) nên "chỉ đọc khi
+# đã mất" để hở. Nay bản lưu cũ quá 3 ngày là đọc lại ngay (chỉ tốn phần cảnh mới) — còn dư 3 ngày cho cron trễ.
+DEMO_REFRESH_AGE_S = 3 * 24 * 3600
+
+
+def _demo_stale(hit: dict) -> bool:
+    """Bản lưu lịch sử nước đã cũ quá DEMO_REFRESH_AGE_S? Không có giờ tính (bản lưu rất cũ / dữ liệu thử) → coi là còn mới."""
+    from datetime import datetime, timezone
+    c = (hit or {}).get("computed")
+    if not c:
+        return False
+    try:
+        t = datetime.fromisoformat(str(c).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - t).total_seconds() > DEMO_REFRESH_AGE_S
+
+
 @router.post("/api/water/warm-demo")
 def water_warm_demo(authorization: str | None = Header(default=None), x_cron_key: str | None = Header(default=None),
                     db: Session = Depends(get_session)) -> dict:
@@ -104,14 +125,17 @@ def water_warm_demo(authorization: str | None = Header(default=None), x_cron_key
     _require_cron_or_admin(authorization, x_cron_key, db)
     out = []
     for lat, lon, name in demo_plots.DEMO_PLOTS:
-        if cache_store.get(water_history.cache_key(lat, lon)) is not None:
+        hit = cache_store.get(water_history.cache_key(lat, lon))
+        if hit is not None and not _demo_stale(hit):
             out.append({"name": name, "water": "cached"})
             continue
+        refresh = hit is not None
         label = f"Lịch sử nước {lat:.4f},{lon:.4f}"
         running = db.query(Job).filter(Job.kind == water_history.JOB_KIND, Job.label == label,
                                        Job.state.in_(("queued", "running"))).first()
-        jid = running.id if running else jobs_db.submit(db, water_history.JOB_KIND, {"lat": lat, "lon": lon}, label=label)
-        out.append({"name": name, "water": "running" if running else "queued", "job_id": jid})
+        args = {"lat": lat, "lon": lon, **({"refresh": True} if refresh else {})}
+        jid = running.id if running else jobs_db.submit(db, water_history.JOB_KIND, args, label=label)
+        out.append({"name": name, "water": "running" if running else ("refreshing" if refresh else "queued"), "job_id": jid})
 
     def _landcover():
         for lat, lon, _ in demo_plots.DEMO_PLOTS:
@@ -134,7 +158,8 @@ def water_warm_demo(authorization: str | None = Header(default=None), x_cron_key
             r = s1_unet.water_share_bg(lat, lon, min(ds, key=lambda d: p50.get(d, 0)))
             st = "cached" if isinstance(r, dict) else (r or "unreadable")
             unet[st] = unet.get(st, 0) + 1
-    return {"plots": out, "n_cached": sum(1 for o in out if o["water"] == "cached"), "n_total": len(out), "unet_demo": unet}
+    return {"plots": out, "n_cached": sum(1 for o in out if o["water"] in ("cached", "refreshing")), "n_total": len(out),
+            "n_refreshing": sum(1 for o in out if o["water"] == "refreshing"), "unet_demo": unet}
 
 
 class ConfirmIn(BaseModel):
@@ -261,7 +286,7 @@ def _cached_history(lat: float, lon: float) -> dict | None:
 @router.get("/api/water/index-backtest")
 def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: int = 1, months: str = "",
                          sum_insured: float | None = None, exclude_crop_starts: bool = False,
-                         lang: str = "vi") -> dict:
+                         mode: str = "radar", rain_mm: float | None = None, lang: str = "vi") -> dict:
     """Thử ngược một ngưỡng bảo hiểm chỉ số viễn thám (services/flood_index.py) trên lịch sử radar ĐÃ đọc của thửa.
     `months` = "9,10,11" (trống = mùa lũ của điểm). Chưa đọc radar → {"cached": false}: giao diện gọi POST /api/water/history
     trước (đúng luồng có hạn mức), xong thì gọi lại đây."""
@@ -271,14 +296,24 @@ def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: 
     reqlang.set_lang(lang)
     if months and not re.fullmatch(r"\s*\d{1,2}(\s*,\s*\d{1,2})*\s*", months):
         raise HTTPException(422, tr("Tháng dạng 9,10,11.", "Months as 9,10,11."))
-    if not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12):
+    bad_rain = rain_mm is not None and not 1 <= rain_mm <= 2000
+    if not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12) or mode not in flood_index.MODES \
+            or bad_rain:
         raise HTTPException(422, tr("Tham số ngoài khoảng cho phép.", "Parameter out of range."))
     r = _cached_history(lat, lon)
     if r is None:
         return {"cached": False}
     mlist = [int(m) for m in months.split(",")] if months.strip() else None
+    # Chỉ số thứ hai — mưa ERA5 (9/12/2026): cùng bản 2016–2025 lớp mùa lũ đã đọc (bộ nhớ đệm 30 ngày), thêm đuôi 2026. Nguồn
+    # bị giới hạn lượt thì chỉ số radar vẫn chạy; chế độ cần mưa thì báo rõ.
+    from app.services import flood_season
+    try:
+        rain_rows = flood_season._rain_rows(lat, lon)
+    except Exception:  # noqa: BLE001
+        rain_rows = None
     return {"cached": True, **flood_index.backtest(r, cover=cover, min_scenes=min_scenes, months=mlist, sum_insured=sum_insured,
-                                                      exclude_crop_starts=exclude_crop_starts)}
+                                                      exclude_crop_starts=exclude_crop_starts, rain_rows=rain_rows,
+                                                      rain_mm=rain_mm, mode=mode)}
 
 
 @router.get("/api/water/rice-calendar.csv")

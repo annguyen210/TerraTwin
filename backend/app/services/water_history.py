@@ -674,8 +674,10 @@ def _register() -> None:
     @jobs_db.register(JOB_KIND)
     def _handle(args: dict) -> dict:
         jid = args.get("_job_id")
+        # refresh (9/12/2026): hâm thửa demo TRƯỚC khi bản lưu hết hạn — bỏ qua kết quả cũ; cảnh đã đọc vẫn lấy từ bộ nhớ
+        # đệm từng cảnh (400 ngày) nên chỉ tốn phần cảnh mới.
         return history(float(args["lat"]), float(args["lon"]),
-                       progress=lambda p: jobs_db.report_progress(jid, p))
+                       progress=lambda p: jobs_db.report_progress(jid, p), use_cache=not args.get("refresh"))
 
 
 _register()

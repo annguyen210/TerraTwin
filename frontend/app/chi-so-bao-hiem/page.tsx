@@ -9,8 +9,20 @@
 import { useEffect, useState } from "react";
 import { Umbrella } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { indexBacktest, waterPoll, waterStart, waterStatus, type IndexBacktest } from "@/lib/api";
+import { indexBacktest, waterPoll, waterStart, waterStatus, type IndexBacktest, type IndexMode } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+
+// Ruộng lúa mẫu (= backend demo_plots.DEMO_PLOTS, hâm sẵn radar mỗi lượt cron): đo thật 8/12/2026 — mọi năm chạm ngưỡng trùng
+// lần cho nước đầu vụ, đúng thứ khách bảo hiểm cần thấy trước khi thiết kế sản phẩm.
+const SAMPLE = { lat: "10.29500", lon: "105.23000" };
+
+// Chỉ số thứ hai — mưa ERA5 (9/12/2026): độc lập với radar; cho khách thấy hai chỉ số khớp nhau năm nào và tự chọn cách kết hợp.
+const MODES: { v: IndexMode; vi: string; en: string }[] = [
+  { v: "radar", vi: "Chỉ radar (nước phủ thửa)", en: "Radar only (water on plot)" },
+  { v: "rain", vi: "Chỉ mưa (ERA5 tại điểm)", en: "Rainfall only (ERA5 at point)" },
+  { v: "both", vi: "Cả hai cùng năm (ít chi sai hơn)", en: "Both in the same year (fewer false payouts)" },
+  { v: "either", vi: "Một trong hai (ít bỏ sót hơn)", en: "Either one (fewer misses)" },
+];
 
 const COVERS = [{ v: "10", vi: "≥ 10% thửa", en: "≥ 10% of plot" }, { v: "25", vi: "≥ 25% thửa", en: "≥ 25% of plot" },
                 { v: "50", vi: "≥ 50% thửa", en: "≥ 50% of plot" }];
@@ -24,6 +36,8 @@ export default function IndexPage() {
   const [months, setMonths] = useState<number[]>([]);
   const [sum, setSum] = useState("");
   const [excludeCrop, setExcludeCrop] = useState(false);
+  const [mode, setMode] = useState<IndexMode>("radar");
+  const [rainMm, setRainMm] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<IndexBacktest | null>(null);
@@ -46,7 +60,8 @@ export default function IndexPage() {
       return;
     }
     setErr(null); setBusy(t("Đang thử ngược… (máy chủ có thể cần ~45 giây để thức)", "Backtesting… (the server may need ~45 s to wake)"));
-    const opts = () => ({ cover, minScenes, months: useMonths, sumInsured: sum ? Number(sum.replace(/\D/g, "")) : null, excludeCrop });
+    const opts = () => ({ cover, minScenes, months: useMonths, sumInsured: sum ? Number(sum.replace(/\D/g, "")) : null, excludeCrop,
+                          mode, rainMm: rainMm ? Number(rainMm.replace(",", ".")) : null });
     try {
       let r = await indexBacktest(la, lo, opts());
       if (!r.cached) {
@@ -95,6 +110,11 @@ export default function IndexPage() {
             <label>{t("Đợt kéo dài tối thiểu (số lần chụp radar)", "Minimum duration (radar passes)")}
               <select className="bat-input" value={minScenes} onChange={(e) => setMinScenes(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 1 ? t("1 lần (bất kỳ)", "1 (any)") : t(`${n} lần (≈ ${n * 6}–${n * 12} ngày)`, `${n} (≈ ${n * 6}–${n * 12} days)`)}</option>)}</select></label>
+            <label>{t("Chỉ số dùng để chi trả", "Index used for payout")}
+              <select className="bat-input" value={mode} onChange={(e) => setMode(e.target.value as IndexMode)}>
+                {MODES.map((m) => <option key={m.v} value={m.v}>{lang === "en" ? m.en : m.vi}</option>)}</select></label>
+            <label>{t("Ngưỡng mưa 3 ngày (mm, để trống = mức ~5 năm mới vượt một lần)", "3-day rainfall trigger (mm, empty = ~1-in-5-year level)")}
+              <input className="bat-input" inputMode="decimal" value={rainMm} onChange={(e) => setRainMm(e.target.value)} placeholder="100" /></label>
             <label>{t("Số tiền bảo hiểm mỗi thửa (đồng, tuỳ chọn)", "Sum insured per plot (VND, optional)")}
               <input className="bat-input" inputMode="numeric" value={sum} onChange={(e) => setSum(e.target.value)} placeholder="20.000.000" /></label>
           </div>
@@ -107,6 +127,10 @@ export default function IndexPage() {
           <label className="idx-check"><input type="checkbox" checked={excludeCrop} onChange={(e) => setExcludeCrop(e.target.checked)} />
             {t(" Bỏ đợt nước trùng lần cho nước đầu vụ (ruộng lúa)", " Exclude water events that coincide with season-start field flooding (rice)")}</label>
           <div className="bat-row">
+            {(lat !== SAMPLE.lat || lon !== SAMPLE.lon) && (
+              <button className="bat-btn ghost" disabled={!!busy} onClick={() => { setLat(SAMPLE.lat); setLon(SAMPLE.lon); setMonths([]); setRes(null); }}>
+                {t("Dùng ruộng lúa mẫu (Thoại Sơn, An Giang)", "Use the sample rice field (Thoai Son, An Giang)")}</button>
+            )}
             <button className="bat-btn" onClick={() => run()} disabled={!!busy || enabled === false}>{busy ? t("Đang chạy…", "Running…") : t("Thử ngược ngưỡng này", "Backtest this trigger")}</button>
             {months.length > 0 && <button className="bat-btn ghost" onClick={() => { setMonths([]); run([]); }} disabled={!!busy}>{t("Dùng mùa lũ của điểm", "Use the point's flood season")}</button>}
           </div>
@@ -135,15 +159,26 @@ export default function IndexPage() {
             )}
             <table className="wh-rice-tbl">
               <caption className="sr-only">{t("Từng năm: có chạm ngưỡng không", "Each year: triggered or not")}</caption>
-              <thead><tr><th scope="col">{t("Năm", "Year")}</th><th scope="col">{t("Chạm ngưỡng", "Triggered")}</th><th scope="col">{t("Đợt nước quyết định", "Deciding water event")}</th></tr></thead>
+              <thead><tr><th scope="col">{t("Năm", "Year")}</th><th scope="col">{t("Chi trả", "Pays out")}</th><th scope="col">{t("Radar: đợt nước", "Radar: water event")}</th>
+                {res.rain && <th scope="col">{t(`Mưa 3 ngày lớn nhất (ngưỡng ${res.rain.threshold_mm} mm)`, `Max 3-day rain (trigger ${res.rain.threshold_mm} mm)`)}</th>}</tr></thead>
               <tbody>{res.rows.map((r) => (
                 <tr key={r.year}>
                   <th scope="row">{r.year}</th>
                   <td>{r.triggered ? t("Có", "Yes") : t("Không", "No")}</td>
                   <td>{r.event ? <>{r.event.start}{r.event.end !== r.event.start ? ` → ${r.event.end}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
                     {r.event.crop_start && <small> · {t("trùng lần cho nước đầu vụ", "on season-start flooding")}</small>}</> : "—"}</td>
+                  {res.rain && <td>{r.rain ? <>{r.rain.max3_mm} mm · {r.rain.date}{r.rain.triggered && <b> · {t("vượt", "over")}</b>}</> : "—"}</td>}
                 </tr>))}</tbody>
             </table>
+            {res.rain && (
+              <p className="ws-hint">
+                <b>{t("Hai chỉ số khớp nhau:", "Agreement between the two indices:")}</b>{" "}
+                {t(`cả hai ${res.rain.agreement.both} năm · chỉ radar ${res.rain.agreement.radar_only} · chỉ mưa ${res.rain.agreement.rain_only} · không cái nào ${res.rain.agreement.neither}`,
+                   `both ${res.rain.agreement.both} yrs · radar only ${res.rain.agreement.radar_only} · rain only ${res.rain.agreement.rain_only} · neither ${res.rain.agreement.neither}`)}
+                {res.rain.auto && t(` · ngưỡng mưa tự đặt ${res.rain.threshold_mm} mm (~5 năm vượt một lần, ERA5 2016–2025)`, ` · auto rain trigger ${res.rain.threshold_mm} mm (~1-in-5-year, ERA5 2016–2025)`)}
+                <br /><small>{res.rain.note} {res.rain.source}.</small>
+              </p>
+            )}
             <p className="doc-note">{res.basis_risk}</p>
             <p className="doc-note">{res.note}</p>
           </section>
@@ -158,6 +193,8 @@ export default function IndexPage() {
                    "A year triggers when an event starts in an insured month and meets both the cover and the minimum passes. Only years with radar over every insured month count.")}</li>
             <li>{t("Ở ruộng lúa, lần cho nước đầu vụ cũng là “nước phủ”: mỗi năm chạm ngưỡng được đối chiếu với lịch vụ đo bằng radar, và có thể bỏ hẳn các đợt trùng.",
                    "On rice fields, season-start flooding also reads as “water cover”: each triggered year is checked against the radar crop calendar, and coinciding events can be excluded.")}</li>
+            <li>{t("Chỉ số thứ hai — mưa: tổng mưa 3 ngày lớn nhất trong tháng bảo hiểm (ERA5 tại điểm). Đặt cạnh radar để thấy năm nào hai nguồn cùng báo; chọn “cả hai cùng năm” để bớt chi sai, “một trong hai” để bớt bỏ sót. Mưa không dùng để kết luận đợt nước nào là lũ.",
+                   "Second index — rainfall: the largest 3-day total in the insured months (ERA5 at the point). Shown next to radar so you see which years both sources agree; pick “both” to cut false payouts, “either” to cut misses. Rainfall is not used to decide which water event was a flood.")}</li>
           </ul>
         </section>
       </main>

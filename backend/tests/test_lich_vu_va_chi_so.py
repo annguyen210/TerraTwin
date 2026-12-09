@@ -137,6 +137,9 @@ def test_api_chi_so_va_csv_lich_vu_chi_doc_bo_nho_dem(monkeypatch):
     monkeypatch.setattr(cache_store, "get", lambda k: store.get(k))
     monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
     monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    from app.services import flood_season
+    rain = {"rows": None}
+    monkeypatch.setattr(flood_season, "_rain_rows", lambda la, lo: rain["rows"])     # không gọi Open-Meteo thật
     c = TestClient(app)
     q = "lat=10.295&lon=105.23"
     assert c.get(f"/api/water/index-backtest?{q}").json() == {"cached": False}
@@ -144,6 +147,12 @@ def test_api_chi_so_va_csv_lich_vu_chi_doc_bo_nho_dem(monkeypatch):
     store[wh.cache_key(10.295, 105.23)] = hist
     j = c.get(f"/api/water/index-backtest?{q}&cover=50&sum_insured=5000000").json()
     assert j["cached"] and j["ok"] and j["years_triggered"] == 1 and j["expected_payout_per_year"] > 0
+    assert c.get(f"/api/water/index-backtest?{q}&mode=rain").json()["ok"] is False         # chưa có mưa → nói rõ
+    rain["rows"] = _rain_rows(list(range(2016, 2027)), {2018: 150})
+    jr = c.get(f"/api/water/index-backtest?{q}&cover=50&mode=both").json()
+    assert jr["ok"] and jr["mode"] == "both" and "agreement" in jr["rain"]
+    assert c.get(f"/api/water/index-backtest?{q}&mode=xyz").status_code == 422
+    assert c.get(f"/api/water/index-backtest?{q}&mode=rain&rain_mm=0").status_code == 422
     assert c.get(f"/api/water/index-backtest?{q}&months=9;10").status_code == 422
     assert c.get(f"/api/water/index-backtest?{q}&min_scenes=0").status_code == 422
     assert c.get("/api/water/index-backtest?lat=40&lon=105").status_code == 422
@@ -164,3 +173,46 @@ def test_loi_thuong_ruong_lua_khong_noi_chac_la_lu():
     rice = {**base, "rice_calendar": {"seasons": [{"start": "2020-08-23", "end": "2020-08-29"}]}}
     p = wh.plain_points(rice)[2]
     assert p.startswith("Ruộng lúa: 1/2") and "có lịch sử ngập" not in p
+
+
+def test_ruong_mau_cua_trang_bao_hiem_duoc_ham_san_radar():
+    """Nút 'Dùng ruộng lúa mẫu' (/chi-so-bao-hiem) phải trỏ đúng một thửa trong DEMO_PLOTS — cron hâm sẵn, demo không phải chờ."""
+    import re
+    from pathlib import Path
+
+    from app.services import demo_plots
+    src = (Path(__file__).resolve().parents[2] / "frontend" / "app" / "chi-so-bao-hiem" / "page.tsx").read_text(encoding="utf-8")
+    m = re.search(r'const SAMPLE = \{ lat: "([\d.]+)", lon: "([\d.]+)" \}', src)
+    assert m, "không thấy SAMPLE trong trang"
+    assert (round(float(m[1]), 4), round(float(m[2]), 4)) in {(round(a, 4), round(b, 4)) for a, b, _ in demo_plots.DEMO_PLOTS}
+
+
+def _rain_rows(years, peaks):
+    """Mưa ngày 0 mm, trừ 3 ngày liên tiếp quanh 15/10 mỗi năm có tổng `peaks[y]`."""
+    from datetime import date, timedelta
+    rows, d = [], date(years[0], 1, 1)
+    while d <= date(years[-1], 12, 31):
+        p = peaks.get(d.year, 0) / 3 if date(d.year, 10, 14) <= d <= date(d.year, 10, 16) else 0.0
+        rows.append({"date": d.isoformat(), "precip": p})
+        d += timedelta(days=1)
+    return rows
+
+
+def test_chi_so_mua_doc_lap_va_cach_ket_hop():
+    from app.services import flood_index as fi
+    peaks = {y: 60 for y in range(2016, 2027)} | {2018: 150, 2020: 160}
+    rain = _rain_rows(list(range(2016, 2027)), peaks)
+    r = _hist([_ev("2018-10-10"), _ev("2019-10-10")])
+    radar = fi.backtest(r, cover="50", rain_rows=rain)
+    assert radar["mode"] == "radar" and radar["years_triggered"] == 2 and radar["radar_years_triggered"] == 2
+    ri = radar["rain"]
+    assert ri["auto"] and 60 <= ri["threshold_mm"] < 150                  # phân vị 80 của 10 năm 2016–2025
+    assert ri["years_triggered"] == 2 and ri["agreement"] == {"both": 1, "radar_only": 1, "rain_only": 1, "neither": 7}
+    assert "trượt kiểm định" in ri["note"]
+    assert fi.backtest(r, cover="50", rain_rows=rain, mode="rain")["years_triggered"] == 2
+    assert fi.backtest(r, cover="50", rain_rows=rain, mode="both")["years_triggered"] == 1     # chỉ 2018
+    assert fi.backtest(r, cover="50", rain_rows=rain, mode="either")["years_triggered"] == 3
+    assert fi.backtest(r, cover="50", rain_rows=rain, mode="rain", rain_mm=200)["years_triggered"] == 0
+    assert not fi.backtest(r, cover="50", mode="rain")["ok"]                # chế độ cần mưa mà không có số liệu → nói rõ
+    assert not fi.backtest(r, cover="50", rain_rows=rain, mode="hon")["ok"]
+    assert fi.rain_index(_rain_rows([2024, 2025], {}), [2024], [10]) is None   # < 5 năm nền → không đặt ngưỡng

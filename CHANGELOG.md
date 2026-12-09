@@ -3,6 +3,25 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.2.0] — 2026-12-09
+
+### Thêm
+- **Chỉ số thứ hai — mưa** cho công cụ bảo hiểm `/chi-so-bao-hiem`: tổng mưa 3 ngày lớn nhất trong tháng bảo hiểm (ERA5 tại
+  điểm, dùng chung bản lớp mùa lũ đã đọc), ngưỡng mặc định ≈ 5 năm mới vượt một lần; bảng khớp nhau giữa radar và mưa từng
+  năm; chọn cách chi trả: chỉ radar, chỉ mưa, **cả hai cùng năm** (ít chi sai) hoặc **một trong hai** (ít bỏ sót). Đo thật ở
+  Thoại Sơn (An Giang): radar chạm ngưỡng 3 năm, mưa 2 năm, **không năm nào trùng** — đúng loại rủi ro cơ sở khách bảo hiểm
+  cần thấy. Mưa **không** dùng để kết luận đợt nước nào là lũ: quy tắc đó đã trượt kiểm định đăng ký trước 17/10/2026.
+- **Máy chủ MCP** thêm 2 công cụ chỉ đọc cho trợ lý AI của ngân hàng, bảo hiểm: `rice_calendar` và `flood_index_backtest`.
+- Nút **"Dùng ruộng lúa mẫu"** trên trang bảo hiểm; ruộng mẫu Thoại Sơn được hâm sẵn radar cùng các thửa demo.
+- Tài liệu `/nha-phat-trien`: thêm các đường dẫn chỉ số bảo hiểm, CSV lịch vụ, mã định danh địa điểm.
+- Quét trợ năng axe hằng ngày thêm trang `/chi-so-bao-hiem` (đã chạy thử trên bản thật: 0 lỗi, cả giao diện sáng và tối).
+
+### Sửa
+- **Thửa demo có thể trống đúng lúc khách mở.** Kiểm trên bản thật 9/12/2026: lượt cron 18:27 UTC ghi thửa mẫu Tuệ Tĩnh "đã có",
+  vài giờ sau bản lưu (hạn 6 ngày) hết hạn — vì cron GitHub chạy thưa hơn lịch (8–18 giờ/lần thay vì 6). Nay bản lưu cũ quá
+  3 ngày là đọc lại ngay (chỉ tốn các cảnh radar mới), còn dư 3 ngày cho cron trễ.
+- Máy chủ MCP báo đúng số phiên bản ứng dụng (trước đây ghi cứng 1.0.0).
+
 ## [1.1.0] — 2026-12-08
 
 Bản nâng cấp sau đợt tra cứu công nghệ và chính sách mới năm 2026 (Sentinel-1C/1D, NISAR, Đề án 1 triệu ha lúa, Nghị định
@@ -105,5 +124,6 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.2.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.2.0
 [1.1.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.1.0
 [1.0.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.0.0

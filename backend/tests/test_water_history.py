@@ -130,7 +130,7 @@ def test_ham_nong_thua_demo_can_khoa_cron_bo_qua_thua_da_co(monkeypatch):
         assert c.post("/api/water/warm-demo").status_code == 401
         assert c.post("/api/water/warm-demo", headers={"X-Cron-Key": "sai"}).status_code == 401
         r = c.post("/api/water/warm-demo", headers={"X-Cron-Key": "khoa-thu"}).json()
-        assert r["n_total"] == len(demo_plots.DEMO_PLOTS) == 16 and r["n_cached"] == 1
+        assert r["n_total"] == len(demo_plots.DEMO_PLOTS) == 17 and r["n_cached"] == 1
         assert r["plots"][0]["water"] == "cached" and all(p["water"] == "queued" for p in r["plots"][1:])
         again = c.post("/api/water/warm-demo", headers={"X-Cron-Key": "khoa-thu"}).json()
         assert all(p["water"] == "running" for p in again["plots"][1:])          # gọi lại không xếp đôi
@@ -198,3 +198,33 @@ def test_tom_tat_chi_doc_bo_nho_dem_khong_chay_radar(monkeypatch):
         assert b == {"lat": 10.07, "lon": 106.57, "cached": False}
         assert c.get("/api/water/summary", params={"points": "1,2"}).status_code == 422
         assert c.get("/api/water/summary", params={"points": ";".join(["16.5,107.5"] * 51)}).status_code == 422
+
+
+def test_ham_nong_lam_moi_thua_demo_truoc_khi_ban_luu_het_han(monkeypatch):
+    """9/12/2026: bản lưu cũ quá 3 ngày → xếp việc ĐỌC LẠI (refresh) thay vì đợi hết hạn 6 ngày mới đọc."""
+    from datetime import datetime, timedelta, timezone
+
+    from fastapi.testclient import TestClient
+
+    from app import routes_water
+    from app.main import app
+    from app.services import aef_landuse, cache_store, demo_plots, jobs_db, water_history as wh
+    monkeypatch.setenv("TERRATWIN_CRON_KEY", "khoa-thu")
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": False})
+    monkeypatch.setattr(aef_landuse, "change", lambda la, lo: {"available": True})
+    iso = lambda d: (datetime.now(timezone.utc) - timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    old, fresh = demo_plots.DEMO_PLOTS[0], demo_plots.DEMO_PLOTS[1]
+    store = {wh.cache_key(old[0], old[1]): {"available": True, "computed": iso(4)},
+             wh.cache_key(fresh[0], fresh[1]): {"available": True, "computed": iso(1)}}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k in store else (None if k.startswith("water:") else real_get(k)))
+    sent = []
+    real_submit = jobs_db.submit
+    monkeypatch.setattr(jobs_db, "submit", lambda db, kind, args, label="": (sent.append(args), real_submit(db, kind, args, label=label))[1])
+    with TestClient(app) as c:
+        r = c.post("/api/water/warm-demo", headers={"X-Cron-Key": "khoa-thu"}).json()
+    by = {p["name"]: p["water"] for p in r["plots"]}
+    assert by[old[2]] == "refreshing" and by[fresh[2]] == "cached" and r["n_refreshing"] == 1
+    assert {"lat": old[0], "lon": old[1], "refresh": True} in sent
+    assert routes_water._demo_stale({"computed": iso(3.5)}) and not routes_water._demo_stale({"computed": iso(2)})
+    assert not routes_water._demo_stale({}) and not routes_water._demo_stale({"computed": "hong"})

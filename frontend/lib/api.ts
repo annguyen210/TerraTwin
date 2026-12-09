@@ -3076,18 +3076,25 @@ export function riceCalendarCsvUrl(lat: number, lon: number) {
 }
 // Chỉ số ngập viễn thám cho bảo hiểm (backend flood_index.py, 8/12/2026) — thử ngược một ngưỡng trên lịch sử radar.
 export type IndexEvent = { start: string; end: string; cover: string; n_scenes: number; crop_start: boolean };
-export type IndexBacktest = { cached: boolean; ok?: boolean; message?: string; blind?: boolean;
+export type IndexMode = "radar" | "rain" | "both" | "either";
+export type IndexRainYear = { max3_mm: number; date: string; triggered: boolean };
+export type IndexBacktest = { cached: boolean; ok?: boolean; message?: string; blind?: boolean; mode?: IndexMode;
+  radar_years_triggered?: number;
+  rain?: { threshold_mm: number; auto: boolean; source: string; years_triggered: number; note: string;
+           agreement: { both: number; radar_only: number; rain_only: number; neither: number } };
   trigger?: { cover: string; min_scenes: number; months: number[] }; season_months?: number[]; outside_season?: boolean;
-  years_observed?: number; years_triggered?: number; rows?: { year: number; triggered: boolean; event: IndexEvent | null }[];
+  years_observed?: number; years_triggered?: number;
+  rows?: { year: number; triggered: boolean; radar?: boolean; event: IndexEvent | null; rain?: IndexRainYear | null }[];
   freq?: number; freq_ci95?: [number, number]; return_period_years?: number | null; first?: string; last?: string;
   has_crop_calendar?: boolean; exclude_crop_starts?: boolean; years_triggered_on_crop_start?: number; events_excluded_crop_start?: number;
   crop_warning?: string; irrigation_warning?: string; exclusion_note?: string; basis_risk?: string; note?: string;
   sum_insured?: number; expected_payout_per_year?: number; expected_payout_ci95?: [number, number] };
 export function indexBacktest(lat: number, lon: number, o: { cover: string; minScenes: number; months: number[];
-                              sumInsured?: number | null; excludeCrop: boolean }) {
+                              sumInsured?: number | null; excludeCrop: boolean; mode?: IndexMode; rainMm?: number | null }) {
   const q = new URLSearchParams({ lat: lat.toFixed(5), lon: lon.toFixed(5), cover: o.cover, min_scenes: String(o.minScenes),
-    months: o.months.join(","), exclude_crop_starts: String(o.excludeCrop), lang: curLang() });
+    months: o.months.join(","), exclude_crop_starts: String(o.excludeCrop), mode: o.mode ?? "radar", lang: curLang() });
   if (o.sumInsured) q.set("sum_insured", String(o.sumInsured));
+  if (o.rainMm) q.set("rain_mm", String(o.rainMm));
   return getJson<IndexBacktest>(`/api/water/index-backtest?${q}`, "Không thử ngược được chỉ số");
 }
 
