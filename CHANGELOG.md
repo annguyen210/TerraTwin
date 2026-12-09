@@ -19,6 +19,16 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Mục "Hệ thống" trên thanh điều hướng (máy tính); lối vào bảng điều khiển từ danh mục thửa, trang đầu và ô tìm nhanh;
   bước E2E kiểm trang hệ thống (đường API > 200).
 
+### Sửa theo rà mã tự động (19 nhận xét trên PR #80)
+- Bảng điều khiển: đăng xuất / đổi tài khoản thì xoá danh mục cũ ngay; cảnh báo quá 48 giờ không còn tính là đang cảnh báo
+  (cùng quy tắc với cảnh báo hiện hành); thửa đã rà soát mà không có cảnh báo hiện "an toàn" thay vì "chưa rà soát"; nói
+  "trong cùng năm" thay vì "cùng lúc"; đợt nước vắt qua năm mới tính cả năm sau; bỏ nút "quét lại toàn bộ" (quét xem không
+  cập nhật bảng — gây hiểu nhầm); danh mục trên 500 thửa không xét cụm trên trang; CSV bọc cả ký tự xuống dòng .
+- Kiểm kê hệ thống: chỉ trả những số trang hiển thị (bỏ số đếm nội bộ); mục bộ nhớ đệm hết hạn không tính; truy vấn lỗi
+  trả "—" chứ không phải số 0 giả; làm mới nền dùng phiên CSDL riêng.
+- Trang hệ thống: nhãn mô hình theo kết quả kiểm định ("đạt / trượt kiểm định"), không khẳng định "đang chạy"; mỗi nguồn số
+  liệu hiện ngay khi về; E2E chờ số về rồi mới chấm; bài E2E trang đầu đếm 6 mục điều hướng.
+
 ## [1.4.0] — 2026-12-09
 
 ### Thêm

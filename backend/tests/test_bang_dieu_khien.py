@@ -33,7 +33,9 @@ def test_bang_dieu_khien_tu_du_lieu_da_co_khong_quet_lai(monkeypatch):
     me = c.get("/api/auth/me", headers=h).json()
     with SessionLocal() as db:                                     # lượt rà soát nền ghi trạng thái cảnh báo
         p = db.query(Plot).filter(Plot.user_id == me["id"], Plot.lat == 10.30).one()
-        p.alert_state = json.dumps({"at": "2026-12-09", "modules": {"flood": {"level": "danger", "headline": "Mưa lớn"}}})
+        from datetime import datetime, timezone
+        p.alert_state = json.dumps({"at": datetime.now(timezone.utc).isoformat(),
+                                    "modules": {"flood": {"level": "danger", "headline": "Mưa lớn"}}})
         db.commit()
     d = c.get("/api/plots/dashboard", headers=h).json()
     k = d["kpis"]
@@ -41,7 +43,9 @@ def test_bang_dieu_khien_tu_du_lieu_da_co_khong_quet_lai(monkeypatch):
     assert d["levels"]["danger"] == 1 and d["plots"][0]["level"] == "danger" and d["plots"][0]["headline"] == "Mưa lớn"
     assert {"year": 2020, "plots": 3, "share_pct": 75.0} in d["flood_years"] and d["worst_year"]["plots"] == 3
     assert d["clusters"] and d["clusters"][0]["n"] == 3 and d["clusters"][0]["with_water"] == 3      # 3 thửa An Giang gần nhau
-    assert "3/4 thửa cùng có nước radar" in d["headline"]
+    assert "trong năm 2020 có 3/4 thửa có nước radar" in d["headline"]
+    others = [p for p in d["plots"] if p["level"] != "danger"]
+    assert all(p["level"] == "unknown" for p in others)                  # chưa có lượt rà soát nào → chưa biết
     assert c.get("/api/plots/dashboard").status_code == 401
 
 
@@ -50,4 +54,20 @@ def test_kiem_ke_he_thong_dem_tu_ung_dung_that():
     j = TestClient(app).get("/api/system/inventory").json()
     assert j["api"]["endpoints"] >= 250 and j["api"]["groups"] >= 50              # đếm từ OpenAPI, không sót router con
     assert j["mcp_tools"] == 6 and j["tests_backend"] and j["tests_backend"] > 1000
-    assert set(j["records"]) >= {"dossiers", "plots", "lots", "flood_reports"} and "users" not in j["records"]
+    assert set(j["records"]) == {"dossiers", "flood_reports"}            # chỉ số trang hiển thị — không số đếm nội bộ
+
+
+def test_muc_canh_bao_het_han_48_gio_va_ra_soat_khong_canh_bao_la_an_toan():
+    """Rà mã PR #80: lượt rà soát > 48 giờ → chưa biết; lượt rà soát không có cảnh báo → an toàn."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+
+    from app.services import portfolio_dashboard as pd
+    now = datetime.now(timezone.utc)
+    st = lambda at, mods: SimpleNamespace(alert_state=json.dumps({"at": at.isoformat(), "modules": mods}))
+    danger = {"flood": {"level": "danger", "headline": "x"}}
+    assert pd._level(st(now - timedelta(hours=2), danger), now)[0] == "danger"
+    assert pd._level(st(now - timedelta(hours=50), danger), now)[0] == "unknown"
+    assert pd._level(st(now - timedelta(hours=2), {}), now)[0] == "safe"
+    assert pd._level(SimpleNamespace(alert_state=""), now)[0] == "unknown"
+    assert pd._level(st((now - timedelta(hours=1)).replace(tzinfo=None), danger), now)[0] == "danger"   # giờ không múi giờ

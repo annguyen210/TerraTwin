@@ -90,7 +90,8 @@ with sync_playwright() as p:
         assert page.locator(".lp4-cap").count() == 8, "thiếu 8 năng lực"
         page.get_by_text("Chứng minh vườn không phá rừng").first.wait_for(timeout=60_000)
         page.get_by_role("link", name="Lấy ranh và kiểm một vườn").first.wait_for()
-        assert page.locator(".tt-nav a").count() == 5, "thiếu thanh điều hướng"
+        # 9/12/2026: thêm mục "Hệ thống" (chỉ máy tính) → 6 mục; thanh tab điện thoại vẫn 5
+        assert page.locator(".tt-nav a").count() == 6, "thiếu thanh điều hướng"
         page.wait_for_timeout(4500)                       # để màn quét vệ tinh chạy xong
         shot(page, "01-landing", full=False)
         shot(page, "01b-landing-full")
@@ -204,8 +205,13 @@ with sync_playwright() as p:
         # 9/12/2026: chỉ đọc. Số đường API đếm từ OpenAPI của chính ứng dụng — phải > 200 (không sót router con).
         page.goto(WEB + "/he-thong", wait_until="domcontentloaded", timeout=120_000)
         page.get_by_text("đường API", exact=False).first.wait_for(timeout=90_000)
-        kpis = page.locator(".sys-kpis b").all_inner_texts()
-        api = int(kpis[0].replace(".", "").replace(",", "")) if kpis and kpis[0][:1].isdigit() else 0
+        kpis, api = [], 0
+        for _ in range(60):                       # số về sau khi trang chạy + gọi API (CSP chặn wait_for_function chuỗi)
+            kpis = page.locator(".sys-kpis b").all_inner_texts()
+            if kpis and kpis[0][:1].isdigit() and page.locator(".sys-list li").count() >= 10:
+                api = int(kpis[0].replace(".", "").replace(",", ""))
+                break
+            page.wait_for_timeout(1000)
         assert api > 200, kpis
         assert page.locator(".sys-list li").count() >= 10           # thẻ mô hình + nguồn dữ liệu
         return f"{api} đường API · {len(kpis)} ô số liệu"

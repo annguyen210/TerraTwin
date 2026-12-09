@@ -15,10 +15,12 @@ import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, t
          type ModuleInfo, type SystemInventory, type TechMap } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
+// Nhãn theo KẾT QUẢ KIỂM ĐỊNH, không khẳng định "đang chạy" (rà mã PR #80: thẻ đạt vẫn có thể không bật ở máy chủ này) —
+// trạng thái chạy cụ thể nằm ở dòng status_label của từng thẻ, in ngay bên dưới.
 const ST: Record<string, { cls: string; vi: string; en: string }> = {
-  accepted: { cls: "tm-used", vi: "Đạt · đang chạy", en: "Passed · live" },
-  active_v1: { cls: "tm-used", vi: "Đang chạy", en: "Live" },
-  rejected: { cls: "tm-k-never", vi: "Trượt · không bật", en: "Failed · off" },
+  accepted: { cls: "tm-used", vi: "Đạt kiểm định", en: "Passed" },
+  active_v1: { cls: "tm-used", vi: "Đạt kiểm định", en: "Passed" },
+  rejected: { cls: "tm-k-never", vi: "Trượt kiểm định", en: "Failed" },
   info: { cls: "tm-k-repl", vi: "Tham chiếu", en: "Reference" },
 };
 
@@ -31,17 +33,20 @@ export default function SystemPage() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
+  const [healthFailed, setHealthFailed] = useState(false);
   useEffect(() => {
-    Promise.allSettled([getSystemInventory(), getModules(), getModelCards(), getTechMap(), getHealth()]).then(([a, b, c, d, e]) => {
-      if (a.status === "fulfilled") setInv(a.value);
-      if (b.status === "fulfilled") setMods(b.value);
-      if (c.status === "fulfilled") setCards(c.value);
-      if (d.status === "fulfilled") setTech(d.value);
-      if (e.status === "fulfilled") setHealth(e.value);
-      if ([a, b, c, d, e].every((x) => x.status === "rejected"))
-        setErr(t("Chưa tải được số liệu — máy chủ có thể đang thức dậy (~45 giây). Tải lại trang sau ít phút.",
-                 "Could not load the figures — the server may be waking up (~45 s). Reload in a minute."));
-    });
+    // Mỗi nguồn hiện NGAY khi về — một nguồn treo không giữ cả trang (rà mã PR #80).
+    let failed = 0;
+    const fail = () => {
+      failed += 1;
+      if (failed === 5) setErr(t("Chưa tải được số liệu — máy chủ có thể đang thức dậy (~45 giây). Tải lại trang sau ít phút.",
+                                 "Could not load the figures — the server may be waking up (~45 s). Reload in a minute."));
+    };
+    getSystemInventory().then(setInv).catch(fail);
+    getModules().then(setMods).catch(fail);
+    getModelCards().then(setCards).catch(fail);
+    getTechMap().then(setTech).catch(fail);
+    getHealth().then(setHealth).catch(() => { setHealthFailed(true); fail(); });
   }, [t]);
 
   const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN"));
@@ -77,9 +82,9 @@ export default function SystemPage() {
         <section className="sys-kpis" aria-label={t("Chỉ số chính", "Key figures")}>
           <div><Network size={20} aria-hidden="true" /><b>{n(inv?.api.endpoints)}</b><span>{t(`đường API · ${n(inv?.api.groups)} nhóm`, `API endpoints · ${n(inv?.api.groups)} groups`)}</span></div>
           <div><Boxes size={20} aria-hidden="true" /><b>{n(mods?.length)}</b><span>{t("mô-đun hiểm hoạ & cơ hội", "hazard & opportunity modules")}</span></div>
-          <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{t(`mô hình & quy tắc · ${cardCount.live} đang chạy · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} live · ${cardCount.failed} failed, published`)}</span></div>
+          <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{t(`mô hình & quy tắc · ${cardCount.live} đạt · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} passed · ${cardCount.failed} failed, published`)}</span></div>
           <div><Satellite size={20} aria-hidden="true" /><b>{n(inv?.radar.scenes_read)}</b><span>{t("lượt đọc cảnh radar Sentinel-1 đã lưu", "Sentinel-1 scene reads stored")}</span></div>
-          <div><Activity size={20} aria-hidden="true" /><b>{n(inv?.radar.histories)}</b><span>{t("lịch sử nước của thửa đang lưu", "plot water histories stored")}</span></div>
+          <div><Activity size={20} aria-hidden="true" /><b>{n(inv?.radar.histories)}</b><span>{t("lịch sử nước theo vị trí đã dựng, còn hạn", "water histories built per location, still valid")}</span></div>
           <div><FileCheck2 size={20} aria-hidden="true" /><b>{n(inv?.records.dossiers)}</b><span>{t("hồ sơ đất ký số Ed25519 trong sổ Merkle", "Ed25519-signed dossiers in the Merkle log")}</span></div>
           <div><ShieldCheck size={20} aria-hidden="true" /><b>{n(inv?.tests_backend)}</b><span>{t("bài kiểm thử tự động (backend)", "automated tests (backend)")}</span></div>
           <div><Cpu size={20} aria-hidden="true" /><b>{n(tech?.counts.used)}</b><span>{t(`công nghệ đang dùng / ${n(tech?.items.length)} mục đối chiếu`, `technologies in use / ${n(tech?.items.length)} checked`)}</span></div>
@@ -148,7 +153,7 @@ export default function SystemPage() {
                   return <tr><th scope="row">{t("Bộ nhớ máy chủ", "Server memory")}</th><td>{p.rss_mb} / {p.limit_mb} MB</td></tr>;
                 })()}
               </tbody></table>
-            ) : <p className="doc-note">{t("Đang tải…", "Loading…")}</p>}
+            ) : <p className="doc-note">{healthFailed ? t("Chưa đọc được trạng thái vận hành — xem trang trạng thái.", "Could not read operations status — see the status page.") : t("Đang tải…", "Loading…")}</p>}
             <p className="doc-note"><Link href="/status">{t("Trạng thái chi tiết →", "Detailed status →")}</Link> · <Link href="/cong-nghe">{t("Bản đồ 413 công nghệ →", "Map of 413 technologies →")}</Link></p>
           </section>
         </div>

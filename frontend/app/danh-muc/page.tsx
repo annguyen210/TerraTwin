@@ -4,14 +4,14 @@
  * BẢNG ĐIỀU KHIỂN DANH MỤC — /danh-muc (9/12/2026) cho ngân hàng, bảo hiểm, hợp tác xã: mọi thửa đã lưu trên một màn —
  * bản đồ vệ tinh tô theo mức cảnh báo, chỉ số chính, phân bố mức/hạng, năm nào NHIỀU thửa cùng có nước radar (rủi ro tương
  * quan), cụm thửa gần nhau (DBSCAN), bảng thửa xuất CSV. Mở TỨC THÌ từ dữ liệu đã có (backend services/portfolio_dashboard.py);
- * "Quét lại toàn bộ" mới chạy 18 mô-đun cho mọi thửa.
+ * mức cảnh báo cập nhật theo lượt rà soát nền (không có nút "quét lại" — quét xem không ghi vào thửa, rà mã PR #80).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Download, LayoutGrid, RefreshCw } from "lucide-react";
+import { Download, LayoutGrid } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { getPlotsDashboard, getPortfolioOverview, getToken, type PlotsDashboard } from "@/lib/api";
+import { getPlotsDashboard, getToken, type PlotsDashboard } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { MapPlot } from "@/components/PortfolioMap";
 
@@ -25,7 +25,7 @@ const LV: Record<string, { vi: string; en: string; cls: string }> = {
 function csvCell(v: unknown): string {
   const s = v == null ? "" : String(v);
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;                       // chống công thức Excel
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;   // cả \r (rà mã PR #80)
 }
 
 export default function DashboardPage() {
@@ -33,16 +33,24 @@ export default function DashboardPage() {
   const [d, setD] = useState<PlotsDashboard | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [rescan, setRescan] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setErr(null);
     getPlotsDashboard().then(setD).catch((e) => setErr((e as Error).message));
   }, []);
   useEffect(() => {
-    const ok = !!getToken();
-    setAuthed(ok);
-    if (ok) load();
+    // Đăng xuất / đăng nhập tài khoản khác ngay trong trang (setToken phát "tt-auth") → xoá danh mục cũ, nạp lại theo phiên
+    // mới (rà mã PR #80: trước đây thửa, mã định danh, nút xuất CSV vẫn hiện sau khi đăng xuất).
+    const sync = () => {
+      const ok = !!getToken();
+      setAuthed(ok);
+      setD(null);
+      if (ok) load();
+    };
+    sync();
+    window.addEventListener("tt-auth", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("tt-auth", sync); window.removeEventListener("storage", sync); };
   }, [load]);
 
   const mapPlots: MapPlot[] = useMemo(() => (d?.plots ?? []).map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, level: p.level,
@@ -62,16 +70,6 @@ export default function DashboardPage() {
     a.download = "terratwin-danh-muc.csv";
     a.click();
     URL.revokeObjectURL(a.href);
-  }
-
-  async function fullRescan() {
-    setRescan(t("Đang quét lại 18 mô-đun cho mọi thửa… (có thể mất 1–2 phút)", "Rescanning 18 modules for every plot… (1–2 min)"));
-    try {
-      const o = await getPortfolioOverview();
-      setRescan(o.available ? (o.headline ?? t("Đã quét xong.", "Done.")) : (o.message ?? t("Chưa quét được.", "Could not scan.")));
-    } catch (e) {
-      setRescan((e as Error).message);
-    }
   }
 
   return (
@@ -94,7 +92,7 @@ export default function DashboardPage() {
               <div><b>{fmt(d.kpis.at_risk_pct, "%")}</b><span>{t(`đang có cảnh báo (${d.kpis.at_risk} thửa)`, `with an alert (${d.kpis.at_risk} plots)`)}</span></div>
               <div><b>{fmt(d.kpis.avg_score)}</b><span>{t("điểm TerraScore trung bình (7 ngày tới)", "average TerraScore (next 7 days)")}</span></div>
               <div><b>{fmt(d.kpis.radar_wet)}/{fmt(d.kpis.radar_read)}</b><span>{t("thửa radar từng thấy nước / đã đọc radar", "plots with radar water / radar read")}</span></div>
-              <div><b>{d.worst_year ? `${d.worst_year.plots}` : "—"}</b><span>{d.worst_year ? t(`thửa cùng có nước năm ${d.worst_year.year} (rủi ro tương quan)`, `plots wet together in ${d.worst_year.year} (correlated risk)`) : t("chưa có năm nào nhiều thửa cùng ngập", "no year with several plots wet")}</span></div>
+              <div><b>{d.worst_year ? `${d.worst_year.plots}` : "—"}</b><span>{d.worst_year ? t(`thửa có nước radar trong năm ${d.worst_year.year} — năm nhiều nhất`, `plots with radar water in ${d.worst_year.year} — the most in one year`) : t("chưa có năm nào nhiều thửa có nước", "no year with several plots wet")}</span></div>
               <div><b>{fmt(d.kpis.codes)}/{fmt(d.kpis.plots)}</b><span>{t("thửa đã khai mã định danh 12 số", "plots with a 12-digit location ID")}</span></div>
             </section>
 
@@ -108,14 +106,16 @@ export default function DashboardPage() {
                 </p>
               </section>
               <section>
-                <h2>{t("Năm nào nhiều thửa cùng có nước", "Years when many plots were wet together")}</h2>
+                <h2>{t("Mỗi năm bao nhiêu thửa có nước radar", "Plots with radar water, per year")}</h2>
                 {d.flood_years.length ? (
                   <ul className="sys-bars">
                     {d.flood_years.map((y) => (
                       <li key={y.year}><span className="sys-bar-name">{y.year}</span>
                         <span className="sys-bar"><span style={{ width: `${(100 * y.plots) / maxYear}%` }} /></span><b>{y.plots}</b></li>))}
                   </ul>
-                ) : <p className="doc-note">{t("Chưa thửa nào được đọc radar — mở từng thửa trên bản đồ để đọc.", "No plot read by radar yet — open each plot on the map.")}</p>}
+                ) : <p className="doc-note">{d.kpis.radar_read
+                  ? t(`Radar đã đọc ${d.kpis.radar_read} thửa, chưa thấy đợt nước nào.`, `Radar has read ${d.kpis.radar_read} plot(s); no water events seen.`)
+                  : t("Chưa thửa nào được đọc radar — mở từng thửa trên bản đồ để đọc.", "No plot read by radar yet — open each plot on the map.")}</p>}
                 <p className="doc-note">{d.notes.radar}</p>
                 <h2>{t("Cụm thửa gần nhau", "Clusters of nearby plots")}</h2>
                 {d.clusters.length ? (
@@ -124,7 +124,9 @@ export default function DashboardPage() {
                       <li key={i}><b>{t(`${c.n} thửa (${c.share_pct}% danh mục) trong bán kính ~${Math.max(c.radius_km, 0.1)} km`, `${c.n} plots (${c.share_pct}%) within ~${Math.max(c.radius_km, 0.1)} km`)}</b>
                         <small>{t(`${c.at_risk} đang cảnh báo · ${c.with_water} radar từng thấy nước · `, `${c.at_risk} on alert · ${c.with_water} radar-wet · `)}{c.names.join(", ")}</small></li>))}
                   </ul>
-                ) : <p className="doc-note">{t(`Không có cụm ≥ ${d.min_pts} thửa trong bán kính ${d.eps_km} km.`, `No cluster of ≥ ${d.min_pts} plots within ${d.eps_km} km.`)}</p>}
+                ) : <p className="doc-note">{d.clusters_skipped
+                  ? t("Danh mục quá lớn để xét cụm ngay trên trang (trên 500 thửa) — dùng thẩm định hàng loạt.", "Portfolio too large to cluster on the page (over 500 plots) — use batch appraisal.")
+                  : t(`Không có cụm ≥ ${d.min_pts} thửa trong bán kính ${d.eps_km} km.`, `No cluster of ≥ ${d.min_pts} plots within ${d.eps_km} km.`)}</p>}
                 <p className="doc-note">{d.notes.clusters}</p>
               </section>
             </div>
@@ -134,11 +136,9 @@ export default function DashboardPage() {
                 <h2>{t("Từng thửa", "Each plot")}</h2>
                 <span className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportCsv}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Xuất CSV", "Export CSV")}</button>
-                  <button className="bat-btn ghost" onClick={fullRescan} disabled={!!rescan && rescan.startsWith(t("Đang", "Rescanning"))}><RefreshCw size={15} aria-hidden="true" className="ui-ic" /> {t("Quét lại toàn bộ", "Rescan all")}</button>
                   <button className="bat-btn ghost" onClick={load}>{t("Tải lại", "Reload")}</button>
                 </span>
               </div>
-              {rescan && <p className="ws-hint" role="status">{rescan}</p>}
               <div className="pd-tablewrap">
                 <table className="mc-table pd-table">
                   <thead><tr><th scope="col">{t("Thửa", "Plot")}</th><th scope="col">{t("Mức", "Level")}</th><th scope="col">{t("Điểm · hạng", "Score · grade")}</th>

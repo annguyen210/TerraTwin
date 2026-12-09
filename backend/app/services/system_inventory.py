@@ -8,9 +8,11 @@ CSDL / bộ nhớ đệm / danh sách đường đi của ứng dụng — khôn
 """
 from __future__ import annotations
 
+import logging
 import os
 import re
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -50,26 +52,31 @@ def test_count() -> int | None:
     return n
 
 
-def _count(db: Session, model) -> int:
-    try:
-        return int(db.execute(select(func.count()).select_from(model)).scalar() or 0)
-    except Exception:  # noqa: BLE001 — bảng chưa có ở CSDL cũ: không làm hỏng cả trang
-        db.rollback()
-        return 0
+_log = logging.getLogger("terratwin.inventory")
 
 
-def _cache_prefix(db: Session, prefix: str) -> int:
-    from app.db import KVCache
+def _count(db: Session, model, *where) -> int | None:
+    """Số dòng; None (không phải 0) khi truy vấn lỗi — trang hiện "—" thay vì một số 0 giả (rà mã PR #80)."""
     try:
-        return int(db.execute(select(func.count()).select_from(KVCache).where(KVCache.key.like(f"{prefix}:%"))).scalar() or 0)
+        q = select(func.count()).select_from(model)
+        for w in where:
+            q = q.where(w)
+        return int(db.execute(q).scalar() or 0)
     except Exception:  # noqa: BLE001
+        _log.warning("kiểm kê: đếm %s lỗi", getattr(model, "__tablename__", model), exc_info=True)
         db.rollback()
-        return 0
+        return None
+
+
+def _cache_prefix(db: Session, prefix: str) -> int | None:
+    """Mục bộ nhớ đệm CÒN HẠN theo nhóm (rà mã PR #80: mục hết hạn chưa bị xoá không được tính)."""
+    from app.db import KVCache
+    return _count(db, KVCache, KVCache.key.like(f"{prefix}:%"), KVCache.expires_at > datetime.utcnow())
 
 
 def build(db: Session) -> dict:
-    from app.db import (Alert, BatchRun, Dossier, DossierCheck, EudrSet, FieldPhoto, KVCache, Lot, Observation, Plot,
-                        WaterConfirm)
+    """Chỉ những số trang /he-thong HIỂN THỊ (rà mã PR #80: không trả số đếm nội bộ khác như lô hàng nháp, bộ sàng lọc)."""
+    from app.db import Dossier, KVCache
     from app.routes_mcp import TOOLS
     from app.services import flood_reports
     from app.version import APP_VERSION
@@ -84,21 +91,12 @@ def build(db: Session) -> dict:
         "mcp_tools": len(TOOLS),
         "tests_backend": test_count(),
         "radar": {
-            "scenes_read": _cache_prefix(db, "s1vv"),        # cảnh Sentinel-1 đã đọc số đo cho một khung thửa (lưu 400 ngày)
-            "histories": _cache_prefix(db, "water"),         # lịch sử nước của thửa đang còn trong bộ nhớ đệm
+            "scenes_read": _cache_prefix(db, "s1vv"),        # lượt đọc số đo cảnh Sentinel-1 cho một khung đo, còn hạn (400 ngày)
+            "histories": _cache_prefix(db, "water"),         # lịch sử nước theo VỊ TRÍ đã dựng, còn hạn (không chỉ thửa đã lưu)
         },
-        "cache_entries": _count(db, KVCache),
+        "cache_entries": _count(db, KVCache, KVCache.expires_at > datetime.utcnow()),
         "records": {
-            "dossiers": _count(db, Dossier),
-            "dossier_checks": _count(db, DossierCheck),
-            "plots": _count(db, Plot),
-            "batch_runs": _count(db, BatchRun),
-            "lots": _count(db, Lot),
-            "eudr_sets": _count(db, EudrSet),
-            "alerts": _count(db, Alert),
-            "observations": _count(db, Observation),
-            "field_photos": _count(db, FieldPhoto),
-            "water_confirms": _count(db, WaterConfirm),
+            "dossiers": _count(db, Dossier),                 # hồ sơ ký số — sổ minh bạch vốn công khai
             "flood_reports": n_reports,
         },
     }

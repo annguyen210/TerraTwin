@@ -2153,7 +2153,7 @@ export type PlotsDashboard = { available: boolean; message?: string; headline: s
   flood_years: { year: number; plots: number; share_pct: number }[]; worst_year: { year: number; plots: number; share_pct: number } | null;
   clusters: { n: number; share_pct: number; center: { lat: number; lon: number }; radius_km: number; at_risk: number; with_water: number;
               names: string[] }[];
-  eps_km: number; min_pts: number; cells: { cell: string; plots: number; at_risk: number }[]; plots: DashboardPlot[];
+  eps_km: number; min_pts: number; clusters_skipped?: boolean; cells: { cell: string; plots: number; at_risk: number }[]; plots: DashboardPlot[];
   notes: { radar: string; level: string; clusters: string } };
 export function getPlotsDashboard() {
   return authed<PlotsDashboard>(`/api/plots/dashboard?lang=${curLang()}`, { method: "GET" }, "Không tải được bảng điều khiển danh mục");
@@ -3370,9 +3370,8 @@ export function getTechMap() {
 /** Kiểm kê hệ thống (/he-thong, 9/12/2026) — số liệu sống của phần phía sau, chỉ số tổng. */
 export type SystemInventory = { version: string; commit: string | null;
   api: { endpoints: number; groups: number; top_groups: [string, number][] }; mcp_tools: number; tests_backend: number | null;
-  radar: { scenes_read: number; histories: number }; cache_entries: number;
-  records: { dossiers: number; dossier_checks: number; plots: number; batch_runs: number; lots: number; eudr_sets: number;
-             alerts: number; observations: number; field_photos: number; water_confirms: number; flood_reports: number | null } };
+  radar: { scenes_read: number | null; histories: number | null }; cache_entries: number | null;
+  records: { dossiers: number | null; flood_reports: number | null } };
 export function getSystemInventory() {
   return publicJson<SystemInventory>("/api/system/inventory", "Không tải được kiểm kê hệ thống");
 }

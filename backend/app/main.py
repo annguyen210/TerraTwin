@@ -1462,11 +1462,17 @@ def climate2050_endpoint(lat: float, lon: float, request: Request, lang: str = "
 
 
 @app.get("/api/system/inventory")
-def system_inventory(db: Session = Depends(get_session)) -> dict:
+def system_inventory() -> dict:
     """Kiểm kê hệ thống (9/12/2026) — số liệu SỐNG cho trang /he-thong: số đường API, công cụ MCP, bài kiểm thử, cảnh radar
     đã đọc, hồ sơ ký số… Chỉ số tổng, không dữ liệu riêng. Lưu 10 phút (đếm bảng tốn truy vấn)."""
+    from app.db import SessionLocal
     from app.services import cache_store, system_inventory as si
-    data, state = cache_store.swr("system-inventory:v1", lambda: si.build(db), fresh_s=600, stale_s=3600)
+
+    def _compute() -> dict:
+        # Phiên CSDL RIÊNG: swr có thể chạy lại ở luồng nền SAU khi request đóng phiên của nó (rà mã PR #80).
+        with SessionLocal() as s:
+            return si.build(s)
+    data, state = cache_store.swr("system-inventory:v2", _compute, fresh_s=600, stale_s=3600)
     return {**(data or {}), "cache_state": state}
 
 
