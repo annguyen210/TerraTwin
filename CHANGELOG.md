@@ -17,8 +17,9 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **Chỉ số thứ hai — mưa** cho công cụ bảo hiểm `/chi-so-bao-hiem`: tổng mưa 3 ngày lớn nhất trong tháng bảo hiểm (ERA5 tại
   điểm, dùng chung bản lớp mùa lũ đã đọc), ngưỡng mặc định ≈ 5 năm mới vượt một lần; bảng khớp nhau giữa radar và mưa từng
   năm; chọn cách chi trả: chỉ radar, chỉ mưa, **cả hai cùng năm** (ít chi sai) hoặc **một trong hai** (ít bỏ sót). Đo thật ở
-  Thoại Sơn (An Giang): radar chạm ngưỡng 3 năm, mưa 2 năm, **không năm nào trùng** — đúng loại rủi ro cơ sở khách bảo hiểm
-  cần thấy. Mưa **không** dùng để kết luận đợt nước nào là lũ: quy tắc đó đã trượt kiểm định đăng ký trước 17/10/2026.
+  Thoại Sơn (An Giang), tháng 7–11, với cách đếm mùa đã sửa (chỉ mùa radar quan sát đủ): radar chạm ngưỡng 2/8 mùa (2020,
+  2025 — cả hai trùng lần nước mặt ruộng đầu vụ), mưa 1/8 (2021), **không mùa nào cả hai cùng báo** — đúng loại rủi ro cơ sở
+  khách bảo hiểm cần thấy. (Bản nháp trước khi sửa cách đếm ghi "3 năm / 2 năm" — đã đính chính 9/12/2026.) Mưa **không** dùng để kết luận đợt nước nào là lũ: quy tắc đó đã trượt kiểm định đăng ký trước 17/10/2026.
 - **Máy chủ MCP** thêm 2 công cụ chỉ đọc cho trợ lý AI của ngân hàng, bảo hiểm: `rice_calendar` và `flood_index_backtest`.
 - Nút **"Dùng ruộng lúa mẫu"** trên trang bảo hiểm; ruộng mẫu Thoại Sơn được hâm sẵn radar cùng các thửa demo.
 - Tài liệu `/nha-phat-trien`: thêm các đường dẫn chỉ số bảo hiểm, CSV lịch vụ, mã định danh địa điểm.
