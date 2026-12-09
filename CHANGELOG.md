@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.4.0] — 2026-12-09
+
+### Thêm
+- **Đổi tên thửa đã lưu** (`PATCH /api/plots/{id}/name`, ô "Tên thửa" trong danh mục thửa): chỉ đổi tên, không đụng điểm,
+  hạng, giờ chấm, mã định danh. Trước đây muốn đổi tên phải lưu lại cùng toạ độ, việc đó ghi giờ chấm thành "vừa chấm" —
+  nói sai về độ mới của điểm số.
+
+### Sửa
+- Tên 10 thửa trong tài khoản chủ dự án còn đuôi "(Claude chọn)" do một phiên kiểm thử trước lưu vào — chữ đã bỏ khỏi mã
+  nguồn từ trước nhưng còn trong dữ liệu đã lưu. Bỏ đuôi đó bằng chức năng đổi tên mới (không đổi điểm, giờ chấm).
+
 ## [1.3.0] — 2026-12-09
 
 ### Thêm
@@ -162,6 +173,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.4.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.4.0
 [1.3.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.3.0
 [1.2.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.2.0
 [1.1.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.1.0

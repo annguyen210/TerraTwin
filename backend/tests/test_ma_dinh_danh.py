@@ -44,3 +44,20 @@ def test_luu_sua_xoa_ma_tren_thua_va_ogc():
     assert c.patch(f"/api/plots/{pid}/location-code", json={"location_code": ""}, headers=h).json()["location_code"] == ""
     other = _login(c)
     assert c.patch(f"/api/plots/{pid}/location-code", json={"location_code": "111122223333"}, headers=other).status_code == 404
+
+
+def test_doi_ten_thua_chi_doi_ten_khong_dong_diem_va_gio_cham():
+    """9/12/2026: đổi tên thửa không được ghi đè điểm, hạng, giờ chấm, mã định danh."""
+    from app.main import app
+    c = TestClient(app)
+    h = _login(c)
+    p = c.post("/api/plots", json={"name": "Ruộng (Claude chọn)", "location": {"lat": 10.7, "lon": 105.11667, "area_ha": 0.5},
+                                    "score": 71, "grade": "B", "location_code": "012345678901"}, headers=h).json()
+    r = c.patch(f"/api/plots/{p['id']}/name", json={"name": "  Châu Đốc,   An Giang  "}, headers=h)
+    assert r.status_code == 200
+    q = r.json()
+    assert q["name"] == "Châu Đốc, An Giang"
+    assert (q["score"], q["grade"], q["scored_at"], q["area_ha"], q["location_code"]) == \
+           (p["score"], p["grade"], p["scored_at"], p["area_ha"], p["location_code"])
+    assert c.patch(f"/api/plots/{p['id']}/name", json={"name": "   "}, headers=h).status_code == 422
+    assert c.patch(f"/api/plots/{p['id']}/name", json={"name": "x"}, headers=_login(c)).status_code == 404

@@ -91,6 +91,10 @@ class PlotCodeIn(BaseModel):
     location_code: str = Field(default="", max_length=24)
 
 
+class PlotRenameIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+
+
 class PlotOut(BaseModel):
     id: int
     name: str
@@ -654,6 +658,22 @@ def create_plot(body: PlotIn, user: User = Depends(auth.current_user),
     db.add(p)
     db.commit()
     db.refresh(p)
+    return _plot_out(p)
+
+
+@router.patch("/api/plots/{plot_id}/name", response_model=PlotOut)
+def rename_plot(plot_id: int, body: PlotRenameIn, user: User = Depends(auth.current_user),
+                db: Session = Depends(get_session)) -> PlotOut:
+    """Đổi TÊN một thửa đã lưu — chỉ tên (9/12/2026). Trước đây muốn đổi tên phải lưu lại cùng toạ độ, việc đó ghi đè điểm,
+    hạng và GIỜ CHẤM thành "vừa chấm" — nói sai về độ mới của điểm số."""
+    p = db.get(Plot, plot_id)
+    if p is None or p.user_id != user.id:
+        raise HTTPException(404, "Không tìm thấy thửa đất.")
+    name = " ".join(body.name.split())
+    if not name:
+        raise HTTPException(422, "Tên thửa không được để trống.")
+    p.name = name
+    db.commit()
     return _plot_out(p)
 
 

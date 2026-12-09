@@ -6,6 +6,7 @@ import {
   deletePlot,
   listPlots,
   savePlot,
+  renamePlot,
   scanAll,
   setPlotLocationCode,
   signReport,
@@ -204,11 +205,45 @@ export default function Portfolio({
               ✕
             </button>
           </div>
+          {openId === p.id && <RenameField plot={p} onSaved={refresh} />}
           {openId === p.id && <LocationCodeField plot={p} onSaved={refresh} />}
           {openId === p.id && <PlotHistory plotId={p.id} />}
         </div>
       ))}
     </div>
+  );
+}
+
+/** Đổi tên thửa đã lưu (9/12/2026) — chỉ tên, không làm mới điểm hay giờ chấm. */
+function RenameField({ plot, onSaved }: { plot: ServerPlot; onSaved: () => Promise<void> | void }) {
+  const { t } = useLang();
+  const [v, setV] = useState(plot.name);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!v.trim() || v.trim() === plot.name) return;
+    setSaving(true); setMsg(null);
+    try {
+      await renamePlot(plot.id, v);
+      setMsg(t("Đã đổi tên.", "Renamed."));
+      await onSaved();
+    } catch (err) {
+      setMsg((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <form className="pf-code" onSubmit={save}>
+      <label htmlFor={`pf-name-${plot.id}`}>{t("Tên thửa", "Plot name")}</label>
+      <span className="pf-code-row">
+        <input id={`pf-name-${plot.id}`} className="bat-input" maxLength={200} value={v} onChange={(e) => setV(e.target.value)} />
+        <button className="bat-btn ghost" type="submit" disabled={saving || !v.trim() || v.trim() === plot.name}>
+          {saving ? t("Đang lưu…", "Saving…") : t("Đổi tên", "Rename")}</button>
+      </span>
+      {msg && <small role="status">{msg}</small>}
+    </form>
   );
 }
 

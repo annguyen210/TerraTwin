@@ -613,6 +613,11 @@ export function savePlot(
     "Không lưu được thửa đất");
 }
 
+/** Đổi tên một thửa đã lưu (chỉ tên — không đụng điểm, hạng, giờ chấm). */
+export function renamePlot(id: number, name: string) {
+  return authed<ServerPlot>(`/api/plots/${id}/name`, { method: "PATCH", body: JSON.stringify({ name }) }, "Không đổi được tên thửa");
+}
+
 /** Khai / sửa / xoá ("") mã định danh địa điểm 12 chữ số của một thửa đã lưu. */
 export function setPlotLocationCode(id: number, code: string) {
   return authed<ServerPlot>(`/api/plots/${id}/location-code?lang=${curLang()}`,
