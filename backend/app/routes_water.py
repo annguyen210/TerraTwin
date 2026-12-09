@@ -294,8 +294,9 @@ def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: 
 
     from app.services import flood_index
     reqlang.set_lang(lang)
-    if months and not re.fullmatch(r"\s*\d{1,2}(\s*,\s*\d{1,2})*\s*", months):
-        raise HTTPException(422, tr("Tháng dạng 9,10,11.", "Months as 9,10,11."))
+    if months and (not re.fullmatch(r"\s*\d{1,2}(\s*,\s*\d{1,2})*\s*", months)
+                   or any(not 1 <= int(m) <= 12 for m in months.split(","))):
+        raise HTTPException(422, tr("Tháng dạng 9,10,11 (mỗi tháng 1–12).", "Months as 9,10,11 (each 1–12)."))
     bad_rain = rain_mm is not None and not 1 <= rain_mm <= 2000
     if not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12) or mode not in flood_index.MODES \
             or bad_rain:
@@ -307,10 +308,12 @@ def water_index_backtest(lat: float, lon: float, cover: str = "25", min_scenes: 
     # Chỉ số thứ hai — mưa ERA5 (9/12/2026): cùng bản 2016–2025 lớp mùa lũ đã đọc (bộ nhớ đệm 30 ngày), thêm đuôi 2026. Nguồn
     # bị giới hạn lượt thì chỉ số radar vẫn chạy; chế độ cần mưa thì báo rõ.
     from app.services import flood_season
-    try:
-        rain_rows = flood_season._rain_rows(lat, lon)
-    except Exception:  # noqa: BLE001
-        rain_rows = None
+    rain_rows = None
+    if mode != "radar":                 # chỉ radar → không chờ tải mưa, không tốn lượt nguồn (rà mã 9/12/2026)
+        try:
+            rain_rows = flood_season._rain_rows(lat, lon)
+        except Exception:  # noqa: BLE001
+            rain_rows = None
     return {"cached": True, **flood_index.backtest(r, cover=cover, min_scenes=min_scenes, months=mlist, sum_insured=sum_insured,
                                                       exclude_crop_starts=exclude_crop_starts, rain_rows=rain_rows,
                                                       rain_mm=rain_mm, mode=mode)}
@@ -335,6 +338,8 @@ def water_rice_calendar_csv(lat: float, lon: float, lang: str = "vi"):
     w = csv.writer(buf)
     w.writerow([f"# TerraTwin — lich vu lua do bang radar Sentinel-1 · {lat:.5f} {lon:.5f} · {r.get('first')} → {r.get('last')}"])
     w.writerow(["# CAN DUOI: lan cho nuoc roi giua hai lan chup (6-12 ngay) hoac gieo sa tren ruong da rut can se bi lot"])
+    w.writerow(["# CO THE CO DAU VU GIA: lu tu song cung la nuoc mat ruong; ngay la UNG VIEN, can doi chieu nhat ky dong ruong"])
+    w.writerow(["# KHONG kiem duoc tuoi ngap - kho xen ke (AWD) giua vu bang radar bang C"])
     w.writerows(rice_calendar.csv_rows(rc))
     return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="terratwin-lich-vu-{lat:.4f}-{lon:.4f}.csv"'})

@@ -5490,3 +5490,4 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .tm-k-data { border-color: #9aa86b; }
 .tm-k-repl { border-color: var(--line-2); }
 .tm-k-never { border-color: #c2412e; }
+.idx-form { border: 0; padding: 0; margin: 0; min-width: 0; }

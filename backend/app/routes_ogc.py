@@ -125,6 +125,7 @@ def _plot_features(db: Session, user: User) -> list[dict]:
              "properties": {"name": p.name, "area_ha": p.area_ha, "score_7d": p.score, "grade_7d": p.grade,
                             # Mã định danh địa điểm 12 chữ số (Nghị định 326/2026) — người dùng khai, chưa đối chiếu
                             "location_code": getattr(p, "location_code", "") or None,
+                            "location_code_source": "user_declared" if getattr(p, "location_code", "") else None,
                             "scored_at": p.scored_at.isoformat(timespec="seconds") + "Z" if p.scored_at else None,
                             "created_at": p.created_at.isoformat(timespec="seconds") + "Z" if p.created_at else None}}
             for p in rows]

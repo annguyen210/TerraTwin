@@ -9,7 +9,9 @@ lũ. Khi lúa lên, thân lá làm tín hiệu tăng lại. Dùng ĐÚNG chuỗi
 vị 50 và 25 của VV trong khung 100 m), không đọc thêm ảnh nào.
 
 QUY TẮC (giữ nguyên ngưỡng đã dùng cho lịch sử nước, không chỉnh theo dữ liệu dưới đây):
-  · Cảnh "nước mặt ruộng" khi phân vị 25 < −18 dB (≥ 25% khung đo là mặt nước lộ).
+  · Cảnh "nước mặt ruộng" khi phân vị 25 < −18 dB (≥ 25% khung đo là mặt nước lộ) VÀ thấp hơn nền phân vị 25 của chính thửa
+    ≥ 3 dB — cùng hai điều kiện của bộ dò lịch sử nước (rà mã 9/12/2026: chỉ "tối" mà không tụt so với nền thì một khung đo
+    luôn tối sẽ sinh ra đầu vụ giả). Khung có mặt nước thường xuyên / nền đã tối sẵn → không dựng lịch vụ.
   · Các cảnh như vậy cách nhau ≤ 24 ngày ghép thành một đợt nước.
   · Một đợt nước là ĐẦU VỤ MỚI khi cách đợt trước ≥ 45 ngày (một vụ lúa ĐBSCL dài ~90–110 ngày; cùng một lần làm đất
     không bị tách thành hai vụ).
@@ -38,13 +40,16 @@ MERGE_GAP_DAYS = 24        # = water_history.MERGE_GAP_DAYS
 NEW_SEASON_GAP_DAYS = 45
 CROP_MIN_PCT = 50.0        # = water_history.CROP_PCT — chỉ tính khi khung đo là ruộng
 SPARSE_GAP_DAYS = 9        # trung vị khoảng cách giữa hai lần chụp > 9 ngày (≈ 12 ngày) → năm thưa ảnh, dễ lọt
+HOLE_DAYS = 30             # có khoảng trống > 30 ngày không ảnh trong năm → cũng tính là năm thưa (rà mã 9/12/2026)
+DROP_DB = 3.0              # = water_history.DROP_DB
 
 
-def water_episodes(series: list) -> list[dict]:
-    """Các đợt nước mặt ruộng từ chuỗi [[ngày, p50, p25], ...] đã xếp theo ngày."""
+def water_episodes(series: list, base_p25: float | None = None) -> list[dict]:
+    """Các đợt nước mặt ruộng từ chuỗi [[ngày, p50, p25], ...] đã xếp theo ngày. `base_p25`: nền phân vị 25 của chính thửa —
+    có thì cảnh phải thấp hơn nền ≥ DROP_DB."""
     out: list[dict] = []
     for d, _p50, p25 in series:
-        if p25 is None or p25 >= WATER_DB:
+        if p25 is None or p25 >= WATER_DB or (base_p25 is not None and p25 > base_p25 - DROP_DB):
             continue
         dd = date.fromisoformat(d[:10])
         if out and (dd - out[-1]["_end"]).days <= MERGE_GAP_DAYS:
@@ -56,10 +61,10 @@ def water_episodes(series: list) -> list[dict]:
     return out
 
 
-def season_starts(series: list) -> list[dict]:
+def season_starts(series: list, base_p25: float | None = None) -> list[dict]:
     """Đợt nước bắt đầu một vụ mới (cách đợt trước ≥ NEW_SEASON_GAP_DAYS); đợt sát sau được gộp vào cùng vụ."""
     out: list[dict] = []
-    for e in water_episodes(series):
+    for e in water_episodes(series, base_p25):
         if out and (e["_start"] - out[-1]["_end"]).days < NEW_SEASON_GAP_DAYS:
             out[-1]["_end"] = e["_end"]
             out[-1]["n_scenes"] += e["n_scenes"]
@@ -76,17 +81,26 @@ def _median_gap(days: list[date]) -> float | None:
     return float(statistics.median((b - a).days for a, b in zip(days, days[1:])))
 
 
+def _max_gap(days: list[date]) -> int | None:
+    if len(days) < 2:
+        return None
+    return max((b - a).days for a, b in zip(days, days[1:]))
+
+
 def build(r: dict, crop_pct: float | None) -> dict | None:
     """Lịch vụ của thửa từ kết quả lịch sử nước `r`. None khi không phải ruộng (WorldCover < 50% trồng trọt), là đô thị /
     dưới tán cây (radar không thấy mặt nước), hoặc chuỗi quá ngắn."""
-    if not r.get("available") or r.get("urban") or r.get("canopy"):
+    if not r.get("available") or r.get("urban") or r.get("canopy") or r.get("water_surface"):
         return None
     if crop_pct is None or crop_pct < CROP_MIN_PCT:
         return None
     series = r.get("series") or []
     if len(series) < 20:
         return None
-    starts = season_starts(series)
+    base_p25 = (r.get("baseline_db") or {}).get("p25")
+    if base_p25 is not None and base_p25 < WATER_DB:
+        return None                     # nền đã tối như nước — không tách được lần cho nước mới
+    starts = season_starts(series, base_p25)
     first, last = date.fromisoformat(series[0][0][:10]), date.fromisoformat(series[-1][0][:10])
     by_year: dict[int, list[date]] = {}
     for d, *_ in series:
@@ -95,10 +109,11 @@ def build(r: dict, crop_pct: float | None) -> dict | None:
     years = []
     for y in sorted(by_year):
         s_y = [s["start"] for s in starts if int(s["start"][:4]) == y]
-        gap = _median_gap(by_year[y])
+        gap, hole = _median_gap(by_year[y]), _max_gap(by_year[y])
         partial = (y == first.year and first > date(y, 1, 31)) or (y == last.year and last < date(y, 12, 1))
         years.append({"year": y, "n_starts": len(s_y), "starts": s_y, "n_scenes": len(by_year[y]),
-                      "median_gap_days": gap, "sparse": bool(gap and gap > SPARSE_GAP_DAYS), "partial": partial})
+                      "median_gap_days": gap, "max_gap_days": hole,
+                      "sparse": bool((gap and gap > SPARSE_GAP_DAYS) or (hole and hole > HOLE_DAYS)), "partial": partial})
     full = [y for y in years if not y["partial"]]
     dense = [y for y in full if not y["sparse"]]
     best = max((y["n_starts"] for y in full), default=0)

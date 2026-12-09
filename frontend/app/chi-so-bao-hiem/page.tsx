@@ -27,6 +27,23 @@ const MODES: { v: IndexMode; vi: string; en: string }[] = [
 const COVERS = [{ v: "10", vi: "≥ 10% thửa", en: "≥ 10% of plot" }, { v: "25", vi: "≥ 25% thửa", en: "≥ 25% of plot" },
                 { v: "50", vi: "≥ 50% thửa", en: "≥ 50% of plot" }];
 
+// Rà mã 9/12/2026: parseFloat("10.29x") = 10.29 và "1e6".replace(/\D/g, "") = "16" — nhận đầu vào lỗi rồi tính trên số KHÁC số
+// trên màn hình. Nay chỉ nhận đúng dạng số; sai thì báo.
+const COORD = /^-?\d{1,3}(\.\d+)?$/;
+const parseCoord = (s: string) => { const v = s.trim().replace(",", "."); return COORD.test(v) ? Number(v) : NaN; };
+const parseMoney = (s: string): number | null | undefined => {      // null = để trống · undefined = sai dạng
+  const v = s.trim();
+  if (!v) return null;
+  if (!/^\d[\d.,\s]*$/.test(v)) return undefined;
+  const n = Number(v.replace(/[.,\s]/g, ""));
+  return n > 0 ? n : undefined;
+};
+const parseMm = (s: string): number | null | undefined => {
+  const v = s.trim().replace(",", ".");
+  if (!v) return null;
+  return /^\d+(\.\d+)?$/.test(v) && Number(v) >= 1 ? Number(v) : undefined;
+};
+
 export default function IndexPage() {
   const { t, lang } = useLang();
   const [lat, setLat] = useState("");
@@ -34,6 +51,9 @@ export default function IndexPage() {
   const [cover, setCover] = useState("50");
   const [minScenes, setMinScenes] = useState(1);
   const [months, setMonths] = useState<number[]>([]);
+  // Tháng tự điền từ mùa lũ của thửa vừa chạy — đổi sang thửa khác thì bỏ, không thành lựa chọn tay (rà mã 9/12/2026)
+  const [monthsAuto, setMonthsAuto] = useState(false);
+  const [resFor, setResFor] = useState("");
   const [sum, setSum] = useState("");
   const [excludeCrop, setExcludeCrop] = useState(false);
   const [mode, setMode] = useState<IndexMode>("radar");
@@ -54,14 +74,17 @@ export default function IndexPage() {
   const pct = (v: number) => `${Math.round(v * 100)}%`;
 
   async function run(useMonths: number[] = months) {
-    const la = parseFloat(lat.replace(",", ".")), lo = parseFloat(lon.replace(",", "."));
+    const la = parseCoord(lat), lo = parseCoord(lon);
+    setRes(null);                       // không để kết quả của thửa trước nằm dưới ô nhập mới (rà mã 9/12/2026)
     if (!(la >= 8 && la <= 24 && lo >= 102 && lo <= 110)) {
-      setErr(t("Toạ độ phải nằm trong Việt Nam (vĩ độ 8–24, kinh độ 102–110).", "Coordinates must be within Vietnam (lat 8–24, lon 102–110)."));
+      setErr(t("Toạ độ phải là số thập phân trong Việt Nam (vĩ độ 8–24, kinh độ 102–110), vd 10.29500.", "Coordinates must be decimal numbers within Vietnam (lat 8–24, lon 102–110), e.g. 10.29500."));
       return;
     }
+    const money = parseMoney(sum), mm = parseMm(rainMm);
+    if (money === undefined) { setErr(t("Số tiền bảo hiểm chỉ gồm chữ số (có thể có dấu chấm ngăn nghìn), vd 20.000.000.", "Sum insured must be digits (thousand separators allowed), e.g. 20,000,000.")); return; }
+    if (mm === undefined) { setErr(t("Ngưỡng mưa là số mm ≥ 1, vd 100.", "Rainfall trigger must be a number of mm ≥ 1, e.g. 100.")); return; }
     setErr(null); setBusy(t("Đang thử ngược… (máy chủ có thể cần ~45 giây để thức)", "Backtesting… (the server may need ~45 s to wake)"));
-    const opts = () => ({ cover, minScenes, months: useMonths, sumInsured: sum ? Number(sum.replace(/\D/g, "")) : null, excludeCrop,
-                          mode, rainMm: rainMm ? Number(rainMm.replace(",", ".")) : null });
+    const opts = () => ({ cover, minScenes, months: useMonths, sumInsured: money, excludeCrop, mode, rainMm: mm });
     try {
       let r = await indexBacktest(la, lo, opts());
       if (!r.cached) {
@@ -72,15 +95,22 @@ export default function IndexPage() {
           await new Promise((ok) => setTimeout(ok, 4000));
           const s = await waterPoll(id);
           if (s.state === "error") throw new Error(s.message || t("Đọc radar lỗi — thử lại sau.", "Radar read failed — try again later."));
+          // Xong mà radar không dựng được lịch sử (quá ít cảnh) → nói lý do, không im lặng (rà mã 9/12/2026)
+          if (s.state === "done" && s.result && s.result.available === false)
+            throw new Error(s.result.message || t("Radar không dựng được lịch sử nước cho thửa này.", "Radar could not build a water history for this plot."));
           if (s.state === "done") id = null;
           else setBusy(s.progress ? t(`Đang đọc ảnh radar của thửa: ${s.progress.done}/${s.progress.total} cảnh (lần đầu mất vài phút)…`,
                                       `Reading the plot's radar images: ${s.progress.done}/${s.progress.total} (a few minutes the first time)…`)
                                   : t("Đang xếp hàng đọc ảnh radar…", "Queued to read radar images…"));
         }
         r = await indexBacktest(la, lo, opts());
+        if (!r.cached) throw new Error(t("Đã đọc radar nhưng máy chủ chưa lưu kết quả — thử lại sau ít phút.", "Radar was read but the result is not stored yet — try again in a few minutes."));
       }
+      if (r.ok && (r.mode ?? "radar") !== mode)
+        throw new Error(t("Máy chủ chưa cập nhật bản có chỉ số mưa — thử lại sau ít phút.", "The server has not been updated with the rainfall index yet — try again in a few minutes."));
       setRes(r);
-      if (r.trigger && useMonths.length === 0) setMonths(r.trigger.months);
+      setResFor(`${la}, ${lo}`);
+      if (r.trigger && useMonths.length === 0) { setMonths(r.trigger.months); setMonthsAuto(true); }
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -88,7 +118,14 @@ export default function IndexPage() {
     }
   }
 
-  const toggleMonth = (m: number) => setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m].sort((a, b) => a - b)));
+  const toggleMonth = (m: number) => {
+    setMonthsAuto(false);
+    setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m].sort((a, b) => a - b)));
+  };
+  const setCoord = (which: "lat" | "lon", v: string) => {
+    if (which === "lat") setLat(v); else setLon(v);
+    if (monthsAuto) { setMonths([]); setMonthsAuto(false); }
+  };
 
   return (
     <AppShell>
@@ -101,15 +138,18 @@ export default function IndexPage() {
 
         <section className="bat-card">
           <h2>{t("Thửa và ngưỡng chi trả", "Plot and trigger")}</h2>
+          {/* khoá ô nhập khi đang chạy — kết quả luôn ứng với đúng toạ độ đã gửi (rà mã 9/12/2026) */}
+          <fieldset className="idx-form" disabled={!!busy}>
           <div className="eu-fields">
-            <label>{t("Vĩ độ", "Latitude")}<input className="bat-input" inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="10.29500" /></label>
-            <label>{t("Kinh độ", "Longitude")}<input className="bat-input" inputMode="decimal" value={lon} onChange={(e) => setLon(e.target.value)} placeholder="105.23000" /></label>
+            <label>{t("Vĩ độ", "Latitude")}<input className="bat-input" inputMode="decimal" value={lat} onChange={(e) => setCoord("lat", e.target.value)} placeholder="10.29500" /></label>
+            <label>{t("Kinh độ", "Longitude")}<input className="bat-input" inputMode="decimal" value={lon} onChange={(e) => setCoord("lon", e.target.value)} placeholder="105.23000" /></label>
             <label>{t("Mức nước phủ tối thiểu", "Minimum water cover")}
               <select className="bat-input" value={cover} onChange={(e) => setCover(e.target.value)}>
                 {COVERS.map((c) => <option key={c.v} value={c.v}>{lang === "en" ? c.en : c.vi}</option>)}</select></label>
-            <label>{t("Đợt kéo dài tối thiểu (số lần chụp radar)", "Minimum duration (radar passes)")}
+            {/* Đếm SỐ LẦN radar thấy nước trong đợt, không đo được số ngày ngập liên tục (rà mã 9/12/2026: trước ghi "≈ n×6–12 ngày") */}
+            <label>{t("Số lần radar thấy nước trong đợt (tối thiểu)", "Minimum radar detections in the event")}
               <select className="bat-input" value={minScenes} onChange={(e) => setMinScenes(Number(e.target.value))}>
-                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 1 ? t("1 lần (bất kỳ)", "1 (any)") : t(`${n} lần (≈ ${n * 6}–${n * 12} ngày)`, `${n} (≈ ${n * 6}–${n * 12} days)`)}</option>)}</select></label>
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 1 ? t("1 lần (bất kỳ)", "1 (any)") : t(`${n} lần`, `${n}`)}</option>)}</select></label>
             <label>{t("Chỉ số dùng để chi trả", "Index used for payout")}
               <select className="bat-input" value={mode} onChange={(e) => setMode(e.target.value as IndexMode)}>
                 {MODES.map((m) => <option key={m.v} value={m.v}>{lang === "en" ? m.en : m.vi}</option>)}</select></label>
@@ -126,13 +166,14 @@ export default function IndexPage() {
           </fieldset>
           <label className="idx-check"><input type="checkbox" checked={excludeCrop} onChange={(e) => setExcludeCrop(e.target.checked)} />
             {t(" Bỏ đợt nước trùng lần cho nước đầu vụ (ruộng lúa)", " Exclude water events that coincide with season-start field flooding (rice)")}</label>
+          </fieldset>
           <div className="bat-row">
             {(lat !== SAMPLE.lat || lon !== SAMPLE.lon) && (
-              <button className="bat-btn ghost" disabled={!!busy} onClick={() => { setLat(SAMPLE.lat); setLon(SAMPLE.lon); setMonths([]); setRes(null); }}>
+              <button className="bat-btn ghost" disabled={!!busy} onClick={() => { setLat(SAMPLE.lat); setLon(SAMPLE.lon); setMonths([]); setMonthsAuto(false); setRes(null); }}>
                 {t("Dùng ruộng lúa mẫu (Thoại Sơn, An Giang)", "Use the sample rice field (Thoai Son, An Giang)")}</button>
             )}
             <button className="bat-btn" onClick={() => run()} disabled={!!busy || enabled === false}>{busy ? t("Đang chạy…", "Running…") : t("Thử ngược ngưỡng này", "Backtest this trigger")}</button>
-            {months.length > 0 && <button className="bat-btn ghost" onClick={() => { setMonths([]); run([]); }} disabled={!!busy}>{t("Dùng mùa lũ của điểm", "Use the point's flood season")}</button>}
+            {months.length > 0 && !monthsAuto && <button className="bat-btn ghost" onClick={() => { setMonths([]); run([]); }} disabled={!!busy}>{t("Dùng mùa lũ của điểm", "Use the point's flood season")}</button>}
           </div>
           {busy && <p className="ws-hint" role="status">{busy}</p>}
           {err && <p className="bat-err">{err}</p>}
@@ -141,7 +182,7 @@ export default function IndexPage() {
         {res && res.cached && res.ok === false && <p className="bat-err">{res.message}</p>}
         {res && res.ok && res.rows && (
           <section className="bat-card" aria-live="polite">
-            <h2>{t(`Kết quả: ${res.years_triggered}/${res.years_observed} năm chạm ngưỡng`, `Result: ${res.years_triggered}/${res.years_observed} years triggered`)}</h2>
+            <h2>{t(`Kết quả cho ${resFor}: ${res.years_triggered}/${res.years_observed} ${res.season_wraps ? "mùa" : "năm"} chi trả`, `Result for ${resFor}: ${res.years_triggered}/${res.years_observed} ${res.season_wraps ? "seasons" : "years"} pay out`)}</h2>
             {/* "0 năm" sau khi bỏ đợt trùng đầu vụ KHÔNG có nghĩa là ít ngập — nói TRƯỚC các ô số */}
             {res.exclusion_note && <p className="wh-surface" role="alert"><b>{t("Đọc trước khi dùng con số:", "Read before using the numbers:")}</b> {res.exclusion_note}</p>}
             <div className="bat-tiles rp-tiles">
@@ -163,7 +204,7 @@ export default function IndexPage() {
                 {res.rain && <th scope="col">{t(`Mưa 3 ngày lớn nhất (ngưỡng ${res.rain.threshold_mm} mm)`, `Max 3-day rain (trigger ${res.rain.threshold_mm} mm)`)}</th>}</tr></thead>
               <tbody>{res.rows.map((r) => (
                 <tr key={r.year}>
-                  <th scope="row">{r.year}</th>
+                  <th scope="row">{r.label ?? r.year}</th>
                   <td>{r.triggered ? t("Có", "Yes") : t("Không", "No")}</td>
                   <td>{r.event ? <>{r.event.start}{r.event.end !== r.event.start ? ` → ${r.event.end}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
                     {r.event.crop_start && <small> · {t("trùng lần cho nước đầu vụ", "on season-start flooding")}</small>}</> : "—"}</td>
@@ -176,7 +217,7 @@ export default function IndexPage() {
                 {t(`cả hai ${res.rain.agreement.both} năm · chỉ radar ${res.rain.agreement.radar_only} · chỉ mưa ${res.rain.agreement.rain_only} · không cái nào ${res.rain.agreement.neither}`,
                    `both ${res.rain.agreement.both} yrs · radar only ${res.rain.agreement.radar_only} · rain only ${res.rain.agreement.rain_only} · neither ${res.rain.agreement.neither}`)}
                 {res.rain.auto && t(` · ngưỡng mưa tự đặt ${res.rain.threshold_mm} mm (~5 năm vượt một lần, ERA5 2016–2025)`, ` · auto rain trigger ${res.rain.threshold_mm} mm (~1-in-5-year, ERA5 2016–2025)`)}
-                <br /><small>{res.rain.note} {res.rain.source}.</small>
+                <br /><small>{res.rain.note} {res.rain.source}.{res.rain.in_sample_note ? ` ${res.rain.in_sample_note}` : ""}</small>
               </p>
             )}
             <p className="doc-note">{res.basis_risk}</p>

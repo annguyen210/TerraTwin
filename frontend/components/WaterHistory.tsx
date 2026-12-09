@@ -56,7 +56,7 @@ function RiceCalendarView({ rc, lat, lon }: { rc: RiceCalendar; lat: number; lon
       <p className="doc-note">{rc.limits}</p>
       <p className="wh-rice-actions">
         <a className="bat-btn ghost" href={riceCalendarCsvUrl(lat, lon)} download>{t("Tải CSV cho hồ sơ MRV", "Download CSV for MRV records")}</a>
-        <a className="bat-btn ghost" href={`/chi-so-bao-hiem?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`}>{t("Thử chỉ số bảo hiểm ngập cho thửa này", "Backtest a flood index for this plot")}</a>
+        <a className="bat-btn ghost" href={`/chi-so-bao-hiem?lat=${lat}&lon=${lon}`}>{t("Thử chỉ số bảo hiểm ngập cho thửa này", "Backtest a flood index for this plot")}</a>
       </p>
     </details>
   );

@@ -335,17 +335,18 @@ def plain_points(r: dict) -> list[str] | None:
                    "For a buyer: this land has a flooding history. Ask the seller and neighbours about these events (how high, "
                    "how long until it drained); ask the commune office about flood history and dyke/canal plans before paying "
                    "a deposit.")
-        # Ruộng lúa (8/12/2026): kiểm trên Thoại Sơn, An Giang — mọi đợt "trong mùa lũ" đều chồng lên lần cho nước ĐẦU VỤ mà
-        # lịch vụ radar thấy. Radar không tách được hai loại nước, nên không được nói chắc "đất này có lịch sử ngập".
+        # Ruộng lúa (8/12/2026, sửa 9/12): kiểm trên Thoại Sơn, An Giang — mọi đợt "trong mùa lũ" đều chồng lên một lần nước mặt
+        # ruộng đầu vụ mà lịch vụ radar ghi. Lịch vụ dựng từ CÙNG các ảnh radar nên sự trùng không chứng minh là nước tưới (rà mã
+        # 9/12/2026) — chỉ cho biết radar không tách được hai loại nước. Câu cho người mua giữ cả hai khả năng, không phủ nhận lũ.
         crop = [(s["start"], s["end"]) for s in ((r.get("rice_calendar") or {}).get("seasons") or [])]
         n_crop = sum(1 for e in counted if any(e["start"] <= b and (e.get("end") or e["start"]) >= a for a, b in crop))
         if n_crop and n_crop * 2 >= len(counted):
-            buyer = tr(f"Ruộng lúa: {n_crop}/{len(counted)} lần nước phủ trùng đúng lần cho nước đầu vụ mà radar thấy — có thể là "
-                       "nước cho vào ruộng để làm đất, gieo sạ, không phải lũ. Radar không tách được hai loại nước: hỏi người "
-                       "canh tác và UBND xã nước lũ lên tới đâu trước khi đặt cọc.",
-                       f"Rice field: {n_crop}/{len(counted)} water events coincide with season-start field flooding seen by radar — "
-                       "it may be water let in for land preparation and sowing, not floods. Radar cannot tell the two apart: ask "
-                       "the farmers and the commune office how high floods reach before paying a deposit.")
+            buyer = tr(f"Ruộng lúa: {n_crop}/{len(counted)} lần nước phủ rơi đúng mùa làm đất, gieo sạ — radar không tách được lũ với "
+                       "nước cho vào ruộng, nên có thể là lũ, cũng có thể là nước tưới. Hỏi người canh tác và UBND xã: các năm đó "
+                       "nước lũ lên tới đâu, mấy ngày thì rút, trước khi đặt cọc.",
+                       f"Rice field: {n_crop}/{len(counted)} water events fall in the land-preparation and sowing period — radar cannot "
+                       "tell floods from water let into the field, so they may be floods or irrigation. Ask the farmers and the "
+                       "commune office how high floods reached in those years and how long they lasted before paying a deposit.")
         return [
             tr(f"Đã từng có nước phủ thửa: {len(counted)} lần từ {y0}{' (trong mùa mưa lũ)' if seasonal else ''}, gần nhất "
                f"{_vn_date(last)}.",
@@ -617,6 +618,12 @@ def history(lat: float, lon: float, radius_m: float = RADIUS_M, today: date | No
             "cảnh đó có thể bị lọt. Mở lại thửa sau vài giờ để đọc lại phần thiếu.",
             f"{len(failed)} radar scene(s) could not be read (network error after {RETRY_ROUNDS + 1} tries) — a water event "
             "falling on those scenes may be missed. Reopen the plot in a few hours to re-read the missing part.")
+    if failed and not use_cache:
+        # Làm mới thửa demo (refresh) mà còn cảnh lỗi mạng: bản lưu ĐẦY ĐỦ còn hạn thì giữ nguyên — ghi đè bằng bản thiếu ảnh
+        # (hạn 6 giờ) sẽ làm thửa mẫu trống sớm hơn (rà mã 9/12/2026). Lượt cron sau đọc lại.
+        old = cache_store.get(key)
+        if old is not None and old.get("available") and not old.get("n_failed"):
+            return _annotate(old, lat, lon)
     cache_store.put(key, out, ttl_seconds=_PARTIAL_TTL if failed else _RESULT_TTL)
     return _annotate(out, lat, lon)
 

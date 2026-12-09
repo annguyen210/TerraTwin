@@ -133,3 +133,19 @@ def test_lich_vu_va_chi_so_bao_hiem_qua_mcp_chi_doc_bo_nho_dem(env, monkeypatch)
 def test_toa_do_sai(env, args):  # noqa: F811
     c, _ = env
     assert _tool(c, "water_history", args)["isError"] is True
+
+
+def test_mcp_chi_so_tu_choi_true_lam_so(env, monkeypatch):  # noqa: F811
+    """Rà mã 9/12/2026 (PR #77): [true] không được thành tháng 1; "false" (chuỗi) không được thành bỏ đợt trùng đầu vụ."""
+    c, _ = env
+    from app import routes_water
+    from app.services import cache_store, water_history
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": True})
+    hist = {"available": True, "first": "2018-01-01", "last": "2022-12-01", "events": [], "flood_season": {"months": [9, 10]}}
+    monkeypatch.setattr(cache_store, "get", lambda k: hist if k.startswith("water:") else None)
+    monkeypatch.setattr(water_history, "_annotate", lambda r, la=None, lo=None: r)
+    a = {"lat": 10.3, "lon": 105.2}
+    assert _tool(c, "flood_index_backtest", {**a, "months": [True]})["isError"]
+    assert _tool(c, "flood_index_backtest", {**a, "min_scenes": True})["isError"]
+    assert _tool(c, "flood_index_backtest", {**a, "exclude_crop_starts": "false"})["isError"]
+    assert not _tool(c, "flood_index_backtest", {**a, "exclude_crop_starts": False}).get("isError")

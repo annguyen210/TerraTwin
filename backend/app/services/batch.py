@@ -252,7 +252,7 @@ def run(rows: list[dict], on_progress=None) -> dict:
 
 CSV_COLUMNS = ["ref", "lat", "lon", "area_ha", "land_group", "land_label", "risk_level",
                "score", "grade", "drivers", "flood_10y", "drought_10y", "landslide_10y",
-               "wildfire_10y", "real_data_ratio", "error", "location_code"]
+               "wildfire_10y", "real_data_ratio", "error", "location_code", "location_code_source"]
 
 
 def _cell(v) -> str:
@@ -278,7 +278,10 @@ def to_csv(rows: list[dict]) -> str:
             r.get("land_group"), r.get("land_label"), r.get("risk_level"),
             r.get("score"), r.get("grade"), "; ".join(r.get("drivers") or []),
             h.get("flood"), h.get("drought"), h.get("landslide"), h.get("wildfire"),
-            r.get("real_data_ratio"), r.get("error"), r.get("location_code") or "")])
+            r.get("real_data_ratio"), r.get("error"),
+            # Mã nhóm 4 số để Excel không làm mất số 0 đầu / đổi sang dạng 1.23E+11 (rà mã 9/12/2026); kèm nguồn: tự khai.
+            location_code.grouped(r.get("location_code") or ""),
+            location_code.SOURCE if r.get("location_code") else "")])
     # BOM để Excel trên Windows mở đúng tiếng Việt.
     return "\ufeff" + buf.getvalue()
 

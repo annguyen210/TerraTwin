@@ -76,13 +76,13 @@ def test_chi_so_dem_nam_cham_nguong_theo_muc_phu_va_so_canh():
     from app.services import flood_index as fi
     r = _hist([_ev("2017-10-01"), _ev("2018-09-20", "25–50%"), _ev("2020-10-10", "≥50%", 3), _ev("2021-03-01")])
     b = fi.backtest(r, cover="50")
-    assert b["ok"] and b["years_observed"] == 10            # 2017–2026: 2026 có đủ tháng 9–11 (đến 21/11)
-    assert b["years_triggered"] == 2 and b["return_period_years"] == 5.0   # 2017 + 2020 (2018 chỉ 25–50%, 2021 ngoài mùa)
+    assert b["ok"] and b["years_observed"] == 9             # 2017–2025: 2026 KHÔNG tính — tháng 11 mới tới ngày 21 (còn dở)
+    assert b["years_triggered"] == 2 and b["return_period_years"] == 4.5   # 2017 + 2020 (2018 chỉ 25–50%, 2021 ngoài mùa)
     assert 0 < b["freq_ci95"][0] < b["freq"] < b["freq_ci95"][1] < 1
     assert fi.backtest(r, cover="25")["years_triggered"] == 3
     assert fi.backtest(r, cover="50", min_scenes=3)["years_triggered"] == 1
     p = fi.backtest(r, cover="50", sum_insured=10_000_000)
-    assert p["expected_payout_per_year"] == 2_000_000 and p["expected_payout_ci95"][0] < 2_000_000 < p["expected_payout_ci95"][1]
+    assert p["expected_payout_per_year"] == 2_222_222 and p["expected_payout_ci95"][0] < 2_222_222 < p["expected_payout_ci95"][1]
 
 
 def test_nam_rada_chua_phu_du_thang_bao_hiem_khong_tinh():
@@ -158,7 +158,8 @@ def test_api_chi_so_va_csv_lich_vu_chi_doc_bo_nho_dem(monkeypatch):
     assert c.get("/api/water/index-backtest?lat=40&lon=105").status_code == 422
     r = c.get(f"/api/water/rice-calendar.csv?{q}")
     assert r.status_code == 200 and r.text.startswith("﻿") and "vu_bat_dau" in r.text
-    assert r.text.count("\n") == 3 + len(hist["rice_calendar"]["seasons"])
+    assert r.text.count("\n") == 5 + len(hist["rice_calendar"]["seasons"])       # 4 dòng ghi chú + dòng tiêu đề
+    assert "DAU VU GIA" in r.text and "AWD" in r.text                                 # cảnh báo HAI chiều (rà mã 9/12/2026)
     monkeypatch.setattr(routes_water, "gate", lambda: {"passed": False})
     assert c.get(f"/api/water/index-backtest?{q}").status_code == 409
 
@@ -207,7 +208,7 @@ def test_chi_so_mua_doc_lap_va_cach_ket_hop():
     assert radar["mode"] == "radar" and radar["years_triggered"] == 2 and radar["radar_years_triggered"] == 2
     ri = radar["rain"]
     assert ri["auto"] and 60 <= ri["threshold_mm"] < 150                  # phân vị 80 của 10 năm 2016–2025
-    assert ri["years_triggered"] == 2 and ri["agreement"] == {"both": 1, "radar_only": 1, "rain_only": 1, "neither": 7}
+    assert ri["years_triggered"] == 2 and ri["agreement"] == {"both": 1, "radar_only": 1, "rain_only": 1, "neither": 6}
     assert "trượt kiểm định" in ri["note"]
     assert fi.backtest(r, cover="50", rain_rows=rain, mode="rain")["years_triggered"] == 2
     assert fi.backtest(r, cover="50", rain_rows=rain, mode="both")["years_triggered"] == 1     # chỉ 2018
@@ -216,3 +217,109 @@ def test_chi_so_mua_doc_lap_va_cach_ket_hop():
     assert not fi.backtest(r, cover="50", mode="rain")["ok"]                # chế độ cần mưa mà không có số liệu → nói rõ
     assert not fi.backtest(r, cover="50", rain_rows=rain, mode="hon")["ok"]
     assert fi.rain_index(_rain_rows([2024, 2025], {}), [2024], [10]) is None   # < 5 năm nền → không đặt ngưỡng
+
+
+def test_mua_vat_qua_nam_moi_la_mot_mua_va_thang_thieu_anh_khong_tinh():
+    """Rà mã 9/12/2026: mùa 10–1 (miền Trung) đếm là MỘT mùa; tháng không có cảnh radar nào → mùa đó không vào mẫu số."""
+    from app.services import flood_index as fi
+    assert fi.season_start([10, 11, 12, 1]) == 10 and fi.season_start([9, 10, 11]) == 1 and fi.season_start([12, 1, 2]) == 12
+    ev = [_ev("2018-12-20"), _ev("2019-01-05"), _ev("2020-01-10")]         # 2 đợt cùng mùa 2018–19 + 1 đợt mùa 2019–20
+    r = _hist(ev, first="2017-01-05", last="2023-03-10")
+    b = fi.backtest(r, cover="50", months=[10, 11, 12, 1])
+    assert b["season_wraps"] and [x["label"] for x in b["rows"]][:2] == ["2017–18", "2018–19"]
+    trig = [x["label"] for x in b["rows"] if x["triggered"]]
+    assert trig == ["2018–19", "2019–20"] and b["years_observed"] == 6        # 2017–18 … 2022–23
+    # chuỗi có tháng 11/2020 không ảnh nào → mùa 2020–21 bị loại khỏi mẫu số
+    series = [[f"{y}-{m:02d}-05", -9.0, -11.0] for y in range(2017, 2024) for m in range(1, 13)
+              if not (y == 2020 and m == 11) and (y, m) <= (2023, 3)]
+    b2 = fi.backtest({**r, "series": series}, cover="50", months=[10, 11, 12, 1])
+    assert "2020–21" not in [x["label"] for x in b2["rows"]] and b2["years_observed"] == 5
+
+
+def test_mat_nuoc_thuong_xuyen_khong_dua_ra_chi_so_0():
+    from app.services import flood_index as fi
+    b = fi.backtest(_hist([], water_surface={"pct": 40}), cover="50")
+    assert b["blind"] and not b["ok"]
+
+
+def test_mua_co_ca_dot_trung_va_khong_trung_dau_vu_khong_tinh_la_trung():
+    """Rà mã 9/12/2026: mùa có đợt KHÔNG trùng đầu vụ cũng đạt ngưỡng → không đếm vào 'chỉ nhờ đợt trùng đầu vụ'."""
+    from app.services import flood_index as fi
+    crop = {"seasons": [{"start": "2018-09-01", "end": "2018-09-10"}]}
+    r = _hist([_ev("2018-09-05", "≥50%"), _ev("2018-10-20", "25–50%")], rice_calendar=crop)
+    b = fi.backtest(r, cover="25")
+    assert b["years_triggered"] == 1 and b["years_triggered_on_crop_start"] == 0 and "crop_warning" not in b
+
+
+def test_lich_vu_doi_tut_so_voi_nen_va_bo_qua_mat_nuoc_thuong_xuyen():
+    from app.services import rice_calendar as rc
+    s = _series("2018-01-01", 3 * 365 - 60, _wet_days("2018-01-01", 102, 222, 468), wet_p25=-19.0)
+    assert len(rc.season_starts(s)) == 3
+    assert rc.season_starts(s, base_p25=-17.0) == []                   # −19 chỉ thấp hơn nền −17 có 2 dB < 3 dB → không tính
+    assert rc.build({"available": True, "series": s, "water_surface": {"pct": 30}}, 90.0) is None
+    assert rc.build({"available": True, "series": s, "baseline_db": {"p25": -19.5}}, 90.0) is None
+    holey = [x for x in s if not ("2018-05-01" <= x[0] <= "2018-06-15")]  # trống > 30 ngày giữa năm 2018
+    y18 = next(y for y in rc.build({"available": True, "series": holey}, 90.0)["years"] if y["year"] == 2018)
+    assert y18["sparse"] and y18["max_gap_days"] > 30
+
+
+def test_ma_dinh_danh_chi_nhan_chu_so_ascii():
+    import pytest
+
+    from app.services import location_code as lc
+    with pytest.raises(ValueError):
+        lc.normalize("٠١٢٣٤٥٦٧٨٩٠١")                                    # chữ số Ả Rập — \d nhận nhưng không khớp mã ASCII
+    assert lc.grouped("012345678901") == "0123 4567 8901" and lc.normalize(lc.grouped("012345678901")) == "012345678901"
+
+
+def test_tong_mua_3_ngay_phai_nam_tron_trong_thang_bao_hiem_va_bao_trong_mau():
+    """Rà mã 9/12/2026 (PR #77): mưa 30–31/12 không được tính cho mùa chỉ có tháng 1; ngưỡng tự đặt phải nói là trong mẫu."""
+    from datetime import date, timedelta
+
+    from app.services import flood_index as fi
+    rows, d = [], date(2016, 1, 1)
+    while d <= date(2025, 12, 31):
+        big = (d.month == 12 and d.day >= 30) or (d.month == 1 and d.day == 1)   # 3 ngày vắt qua năm mới
+        rows.append({"date": d.isoformat(), "precip": 100.0 if big else 1.0})
+        d += timedelta(days=1)
+    ri = fi.rain_index(rows, list(range(2017, 2026)), [1], None, 1)
+    assert ri and max(v["max3_mm"] for v in ri["per_year"].values()) < 150        # tổng 300 mm vắt năm KHÔNG được tính
+    assert "TRONG MẪU" in ri["in_sample_note"]
+    assert "in_sample_note" not in fi.rain_index(rows, [2020], [1], 50.0, 1)       # tự nhập ngưỡng → không cần ghi chú
+
+
+def test_che_do_chi_radar_khong_tai_mua_va_mcp_tu_choi_kieu_sai(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import routes_water
+    from app.main import app
+    from app.services import cache_store, flood_season
+    from app.services import water_history as wh
+    s = _series("2018-01-01", 3 * 365, set())
+    store = {wh.cache_key(10.3, 105.2): {**_hist([_ev("2018-10-01")], first="2018-01-01", last=s[-1][0]), "series": s}}
+    monkeypatch.setattr(routes_water, "gate", lambda: {"passed": True})
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k))
+    monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
+    monkeypatch.setattr(flood_season, "_rain_rows", lambda la, lo: (_ for _ in ()).throw(AssertionError("không được tải mưa")))
+    j = TestClient(app).get("/api/water/index-backtest?lat=10.3&lon=105.2&cover=50").json()
+    assert j["ok"] and "rain" not in j                                           # chỉ radar: không chờ nguồn mưa
+
+
+def test_lam_moi_demo_gap_loi_mang_giu_ban_luu_day_du(monkeypatch):
+    """Rà mã 9/12/2026 (PR #77): refresh còn cảnh lỗi → giữ bản lưu đầy đủ, không ghi đè bằng bản thiếu ảnh hạn 6 giờ."""
+    from app.services import cache_store, mpc
+    from app.services import water_history as wh
+    good = {"available": True, "n_scenes": 300, "first": "2017-01-01", "last": "2026-11-01", "events": [], "series": []}
+    store = {wh.cache_key(10.3, 105.2): good}
+    puts = []
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k))
+    monkeypatch.setattr(cache_store, "put", lambda k, v, ttl_seconds: puts.append(k))
+    feats = [{"id": f"s{i}", "properties": {"datetime": f"2020-{1 + i // 28:02d}-{1 + i % 28:02d}T00:00:00Z",
+                                             "sat:orbit_state": "descending", "sat:relative_orbit": 18}} for i in range(40)]
+    monkeypatch.setattr(wh, "_items", lambda box, until: feats)
+    monkeypatch.setattr(wh, "_scene_status", lambda item_id, box: ("error", None) if item_id == "s3" else
+                        ("ok", {"p10": -12.0, "p25": -11.0, "p50": -9.0, "p75": -7.0, "mean": -9.0}))
+    monkeypatch.setattr(wh.time, "sleep", lambda s: None)
+    monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
+    out = wh.history(10.3, 105.2, use_cache=False)
+    assert out is good and puts == []                                            # bản đầy đủ còn nguyên, không ghi gì

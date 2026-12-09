@@ -23,6 +23,7 @@ const ITEMS: Item[] = [
   { href: "/lo", vi: "Lô hàng — cân bằng khối lượng", en: "Lots — mass balance" },
   { href: "/kiem", vi: "Kiểm hồ sơ (cả khi không có mạng)", en: "Verify a dossier (works offline)" },
   { href: "/so-sanh", vi: "So sánh 2–4 thửa đất", en: "Compare 2–4 plots" },
+  { href: "/chi-so-bao-hiem", vi: "Bảo hiểm — chỉ số ngập viễn thám, mưa (thử ngược)", en: "Insurance — remote-sensing flood & rain index (backtest)" },
   { href: "/mo-hinh", vi: "Thẻ mô hình AI (kể cả cái trượt)", en: "AI model cards (incl. failures)" },
   { href: "/tai-khoan", vi: "Tài khoản của tôi — thông tin, dữ liệu, lịch sử", en: "My account — details, data, history" },
   // Kiểm A–Z 24/11/2026: "/admin" từng có HAI mục — khoá React trùng (key=href) để lại mục "bóng ma" khi lọc (gõ "so sanh"

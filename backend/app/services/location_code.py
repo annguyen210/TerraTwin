@@ -16,7 +16,7 @@ import re
 from app.services.reqlang import tr
 
 _STRIP = re.compile(r"[\s.\-_/]+")
-_DIGITS12 = re.compile(r"\d{12}")
+_DIGITS12 = re.compile(r"[0-9]{12}")          # chỉ chữ số ASCII — \d của Python nhận cả chữ số Ả Rập, Devanagari… (rà mã 9/12/2026)
 DECLARED_NOTE_VI = ("Mã định danh địa điểm (Nghị định 326/2026/NĐ-CP) do người dùng khai — TerraTwin chưa đối chiếu Cơ sở dữ "
                     "liệu định danh địa điểm; tra lại trên VNeID trước khi dùng cho giao dịch.")
 DECLARED_NOTE_EN = ("Location identifier (Decree 326/2026) declared by the user — not yet checked against the national location "
@@ -32,6 +32,15 @@ def normalize(raw: str | None) -> str:
         raise ValueError(tr("Mã định danh địa điểm phải đúng 12 chữ số (Nghị định 326/2026/NĐ-CP).",
                             "The location identifier must be exactly 12 digits (Decree 326/2026)."))
     return s
+
+
+def grouped(code: str) -> str:
+    """'012345678901' → '0123 4567 8901' — để Excel giữ nguyên là chữ (không mất số 0 đầu, không thành 1.23E+11); normalize()
+    bỏ dấu cách khi đọc lại."""
+    return " ".join(code[i:i + 4] for i in range(0, len(code), 4)) if code else ""
+
+
+SOURCE = "user_declared"   # OGC / CSV: nguồn của mã — người dùng tự khai, chưa đối chiếu Cơ sở dữ liệu định danh địa điểm
 
 
 def note() -> str:

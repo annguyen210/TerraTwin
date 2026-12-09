@@ -197,13 +197,17 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
                                                          "here — no crop calendar.")})}
         cover = str(args.get("cover") or "25")
         ms = args.get("months")
-        if ms is not None and not (isinstance(ms, list) and all(isinstance(m, int) and 1 <= m <= 12 for m in ms)):
+        # type(...) is int: bool là lớp con của int trong Python — [true] không được thành tháng 1 (rà mã 9/12/2026)
+        if ms is not None and not (isinstance(ms, list) and all(type(m) is int and 1 <= m <= 12 for m in ms)):
             raise ToolError(reqlang.tr("months là danh sách số tháng 1–12.", "months must be a list of month numbers 1–12."))
         n = args.get("min_scenes", 1)
-        if not (isinstance(n, int) and 1 <= n <= 10):
+        if not (type(n) is int and 1 <= n <= 10):
             raise ToolError(reqlang.tr("min_scenes là số nguyên 1–10.", "min_scenes must be an integer 1–10."))
+        ex = args.get("exclude_crop_starts", False)
+        if type(ex) is not bool:
+            raise ToolError(reqlang.tr("exclude_crop_starts là true hoặc false.", "exclude_crop_starts must be true or false."))
         out = flood_index.backtest(r, cover=cover, min_scenes=n, months=ms or None,
-                                   exclude_crop_starts=bool(args.get("exclude_crop_starts")))
+                                   exclude_crop_starts=ex)
         if not out.get("ok") and out.get("message") and not out.get("blind"):
             raise ToolError(out["message"])
         return {"enabled": True, "cached": True, **out}

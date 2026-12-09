@@ -27,38 +27,102 @@ MODES = ("radar", "rain", "both", "either")
 RAIN_AUTO_PCT = 80.0          # ngưỡng mưa mặc định: tổng mưa 3 ngày lớn nhất mùa bảo hiểm mà ~5 năm mới vượt một lần
 
 
-def rain_index(rows: list[dict], years: list[int], months: list[int], threshold_mm: float | None = None) -> dict | None:
-    """CHỈ SỐ THỨ HAI — mưa (9/12/2026). Mỗi năm: tổng mưa 3 ngày lớn nhất (ERA5 tại điểm) trong các tháng bảo hiểm; chạm ngưỡng
-    khi ≥ `threshold_mm`. Mặc định ngưỡng = phân vị 80 của các giá trị năm 2016–2025 (≈ 5 năm mới vượt một lần) — một ĐỊNH
-    NGHĨA chu kỳ lặp như bảo hiểm chỉ số thời tiết vẫn làm, không phải ngưỡng chỉnh cho khớp radar.
+COVER_ALIASES = {"10": "10–25%", "25": "25–50%", "50": "≥50%"}
+
+
+def season_start(months: list[int]) -> int:
+    """Tháng mở đầu mùa bảo hiểm. Mùa vắt qua năm mới (vd 10, 11, 12, 1 — mùa lũ miền Trung) bắt đầu ở đoạn chứa tháng 1,
+    lùi về tháng đầu của đoạn đó (10); không vắt năm → 1 (đếm theo năm dương lịch). Rà mã 9/12/2026: trước đây đếm theo năm
+    dương lịch nên một mùa 10–1 bị tách thành hai "năm"."""
+    ms = set(months)
+    if len(ms) == 12 or not (1 in ms and 12 in ms):
+        return 1
+    m = 12
+    while (m - 1) in ms:
+        m -= 1
+    return m
+
+
+def _sy(y: int, m: int, start: int) -> int:
+    """Năm của MÙA chứa tháng (y, m): mùa bắt đầu ở `start`; tháng trước `start` thuộc mùa của năm trước."""
+    return y if m >= start else y - 1
+
+
+def _season_months(sy: int, months: list[int], start: int) -> list[tuple[int, int]]:
+    return [(sy, m) for m in months if m >= start] + [(sy + 1, m) for m in months if m < start]
+
+
+def _observed_seasons(r: dict, months: list[int], start: int) -> list[int]:
+    """Các mùa radar QUAN SÁT ĐỦ: mọi tháng bảo hiểm của mùa có ≥ 1 cảnh đọc được, và không tháng nào là tháng của cảnh cuối
+    (tháng đó còn dở). Rà mã 9/12/2026: trước đây chỉ suy từ cảnh đầu/cuối — tháng thiếu ảnh hay tháng 11 mới tới ngày 21
+    vẫn vào mẫu số như một năm "không chạm ngưỡng", kéo tần suất và chi trả kỳ vọng xuống."""
+    fy, fm = int(r["first"][:4]), int(r["first"][5:7])
+    ly, lm = int(r["last"][:4]), int(r["last"][5:7])
+    series = r.get("series") or []
+    have = {(int(x[0][:4]), int(x[0][5:7])) for x in series} if series else None
+    out = []
+    for sy in range(fy - 1, ly + 1):
+        ok = True
+        for ym in _season_months(sy, months, start):
+            if not ((fy, fm) <= ym < (ly, lm)) or (have is not None and ym not in have):
+                ok = False
+                break
+        if ok:
+            out.append(sy)
+    return out
+
+
+def season_label(sy: int, start: int) -> str:
+    return str(sy) if start == 1 else f"{sy}–{(sy + 1) % 100:02d}"
+
+
+def rain_index(rows: list[dict], years: list[int], months: list[int], threshold_mm: float | None = None,
+               start: int = 1) -> dict | None:
+    """CHỈ SỐ THỨ HAI — mưa (9/12/2026). Mỗi MÙA: tổng mưa 3 ngày lớn nhất (ERA5 tại điểm) trong các tháng bảo hiểm; chạm ngưỡng
+    khi ≥ `threshold_mm`. Mặc định ngưỡng = phân vị 80 của các mùa 2016–2025 (≈ 5 năm mới vượt một lần) — một ĐỊNH NGHĨA chu
+    kỳ lặp như bảo hiểm chỉ số thời tiết vẫn làm, không phải ngưỡng chỉnh cho khớp radar.
 
     KHÔNG dùng để kết luận đợt nước nào là lũ: quy tắc "mưa lớn trong 12 ngày trước đợt" khi dùng để TÁCH nước tưới đã TRƯỢT
     kiểm định đăng ký trước 17/10/2026 (data/eval/flood_season_v2_result.json). Ở đây mưa chỉ là chỉ số độc lập để so."""
+    from datetime import date as _d, timedelta as _td
+
     from app.services.flood_season import percentile, three_day_sums
+    days: dict[tuple[int, int], int] = {}
+    for x in rows:
+        ym = (int(x["date"][:4]), int(x["date"][5:7]))
+        days[ym] = days.get(ym, 0) + 1
+    have = {ym for ym, n in days.items() if n >= 28}          # tháng đủ ngày (rà mã 9/12/2026: tháng thiếu ngày làm ngưỡng thấp)
     best: dict[int, tuple[float, str]] = {}
     for d, v in three_day_sums(rows).items():
         y, m = int(d[:4]), int(d[5:7])
-        if m in months and (y not in best or v > best[y][0]):
-            best[y] = (v, d)
-    base = [best[y][0] for y in best if 2016 <= y <= 2025]
+        d0 = _d.fromisoformat(d)
+        # cả 3 ngày của tổng phải thuộc tháng bảo hiểm — mưa 30–31/12 không được tính cho mùa chỉ có tháng 1 (rà mã 9/12/2026)
+        if any((d0 - _td(days=k)).month not in months for k in range(3)):
+            continue
+        sy = _sy(y, m, start)
+        if sy not in best or v > best[sy][0]:
+            best[sy] = (v, d)
+    full = {sy for sy in best if all(ym in have for ym in _season_months(sy, months, start))}
+    base = [best[sy][0] for sy in full if 2016 <= sy <= 2025]
     if len(base) < 5:
         return None
     auto = threshold_mm is None
     thr = round(percentile(base, RAIN_AUTO_PCT), 1) if auto else float(threshold_mm)
-    per = {y: {"max3_mm": round(best[y][0], 1), "date": best[y][1], "triggered": best[y][0] >= thr} for y in years if y in best}
+    per = {y: {"max3_mm": round(best[y][0], 1), "date": best[y][1], "triggered": best[y][0] >= thr}
+           for y in years if y in best and y in full}
     return {"threshold_mm": thr, "auto": auto, "per_year": per,
-            "source": tr("Mưa ngày ERA5 (ECMWF) qua Open-Meteo Archive, tại toạ độ điểm",
-                         "ERA5 (ECMWF) daily rainfall via Open-Meteo Archive, at the point")}
-COVER_ALIASES = {"10": "10–25%", "25": "25–50%", "50": "≥50%"}
-
-
-def _observed_years(first: str, last: str, months: list[int]) -> list[int]:
-    f, la = (int(first[:4]), int(first[5:7])), (int(last[:4]), int(last[5:7]))
-    return [y for y in range(f[0], la[0] + 1) if all(f <= (y, m) <= la for m in months)]
+            # Open-Meteo Archive mặc định "best match" (ERA5 / ERA5-Land của ECMWF) — ghi đúng như vậy (rà mã 9/12/2026)
+            "source": tr("Mưa ngày tái phân tích ECMWF (ERA5 / ERA5-Land, chế độ best match của Open-Meteo Archive), tại toạ độ điểm",
+                         "ECMWF reanalysis daily rainfall (ERA5 / ERA5-Land, Open-Meteo Archive best match), at the point"),
+            **({"in_sample_note": tr(
+                f"Ngưỡng tự đặt tính từ chính các mùa 2016–2025, nên số mùa chạm ngưỡng trong những năm đó là TRONG MẪU (theo định "
+                f"nghĩa khoảng {100 - RAIN_AUTO_PCT:g}%) — không phải dự báo. Muốn đánh giá công bằng, tự nhập ngưỡng mm.",
+                f"The auto trigger is computed from the 2016–2025 seasons themselves, so triggers in those years are IN-SAMPLE (about "
+                f"{100 - RAIN_AUTO_PCT:g}% by definition) — not a forecast. Enter your own mm trigger for a fair test.")} if auto else {})}
 
 
 def _crop_windows(r: dict) -> list[tuple[str, str]]:
-    """Khoảng [đầu, cuối] các lần cho nước đầu vụ mà lịch vụ radar (services/rice_calendar.py) đã thấy trên thửa."""
+    """Khoảng [đầu, cuối] các lần nước mặt ruộng đầu vụ mà lịch vụ radar (services/rice_calendar.py) đã ghi trên thửa."""
     return [(s["start"], s["end"]) for s in ((r.get("rice_calendar") or {}).get("seasons") or [])]
 
 
@@ -67,9 +131,10 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
              rain_rows: list[dict] | None = None, rain_mm: float | None = None, mode: str = "radar") -> dict:
     """Thử ngược ngưỡng trên kết quả lịch sử nước `r` (đã chú giải). Luôn trả dict có `ok`.
 
-    Đo 8/12/2026 trên ruộng thật (Thoại Sơn, An Giang): mùa lũ của điểm (tháng 7–11) trùng lịch cho nước vụ Thu Đông và
-    Đông Xuân → ngưỡng 25% "chạm" 9/10 năm, gần như toàn bộ là nước ĐẦU VỤ chứ không phải lũ. Vì vậy mỗi năm chạm ngưỡng
-    được đánh dấu có trùng lần cho nước đầu vụ hay không, và `exclude_crop_starts` bỏ hẳn các đợt trùng."""
+    Đo 8/12/2026 trên ruộng thật (Thoại Sơn, An Giang): mùa lũ của điểm (tháng 7–11) trùng mùa làm đất vụ Thu Đông và Đông
+    Xuân → mọi năm chạm ngưỡng đều chồng lên một lần nước mặt ruộng đầu vụ mà lịch vụ radar ghi. LƯU Ý (rà mã 9/12/2026): lịch
+    vụ dựng từ CÙNG các cảnh radar có nước, nên sự trùng này KHÔNG chứng minh đó là nước tưới — nó cho thấy radar không tách
+    được lũ với nước cho vào ruộng ở thửa này. Mỗi năm vẫn được đánh dấu để người dùng thấy; `exclude_crop_starts` bỏ hẳn."""
     cover = COVER_ALIASES.get(str(cover), cover)
     if mode not in MODES:
         return {"ok": False, "message": tr("Cách kết hợp không hợp lệ.", "Invalid combination mode.")}
@@ -83,70 +148,93 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
                               "sẽ luôn báo \"không chạm ngưỡng\", không dùng được để bảo hiểm.",
                               "Radar cannot see water at this plot (between buildings or under dense canopy) — a remote-sensing "
                               "index would always read \"not triggered\"; unusable for insurance.")}
+    if r.get("water_surface"):
+        # Rà mã 9/12/2026: khung đo có mặt nước thường xuyên → bộ dò so với NỀN của chính thửa (đã ướt sẵn) nên "mức phủ" không
+        # còn nghĩa như quảng cáo; trả 0 năm chạm ngưỡng ở đây là nói sai.
+        return {"ok": False, "blind": True,
+                "message": tr("Khung đo có mặt nước thường xuyên (ao, kênh, sông) — mức nước phủ thửa không diễn giải được, chỉ số "
+                              "viễn thám này không dùng được. Dời điểm vào giữa phần đất của thửa rồi thử lại.",
+                              "The frame contains permanent water (pond, canal, river) — plot water cover can't be interpreted, so "
+                              "this remote-sensing index is unusable. Move the point onto the land of the plot and retry.")}
     season = (r.get("flood_season") or {}).get("months") or []
     chosen = sorted({int(m) for m in (months or season) if 1 <= int(m) <= 12})
     if not chosen:
         return {"ok": False, "message": tr("Chưa xác định được mùa lũ của điểm — hãy chọn các tháng bảo hiểm.",
                                            "The point's flood season is unknown — choose the insured months.")}
-    years = _observed_years(r["first"], r["last"], chosen)
+    start = season_start(chosen)
+    years = _observed_seasons(r, chosen, start)
     if len(years) < 3:
-        return {"ok": False, "message": tr("Radar mới phủ đủ dưới 3 năm cho các tháng này — quá ít để thử ngược.",
-                                           "Fewer than 3 fully covered years for these months — too few to backtest.")}
+        return {"ok": False, "message": tr("Radar mới quan sát đủ dưới 3 mùa cho các tháng này — quá ít để thử ngược.",
+                                           "Fewer than 3 fully observed seasons for these months — too few to backtest.")}
     need = COVER_ORDER[cover]
     min_scenes = max(1, int(min_scenes))
     crop = _crop_windows(r)
     by_year: dict[int, dict] = {}
+    noncrop: set[int] = set()           # mùa có ÍT NHẤT MỘT đợt đạt ngưỡng KHÔNG trùng đầu vụ
     n_skipped = 0
     for e in r.get("events") or []:
-        y, m = int(e["start"][:4]), int(e["start"][5:7])
+        ey, m = int(e["start"][:4]), int(e["start"][5:7])
+        y = _sy(ey, m, start)
         if y not in years or m not in chosen:
             continue
         if COVER_ORDER.get(e.get("peak_cover"), 0) < need or int(e.get("n_scenes") or 1) < min_scenes:
             continue
-        # Chồng KHOẢNG, không chỉ ngày bắt đầu (kiểm 8/12/2026 trên Thoại Sơn: đợt 17→29/8/2020 phủ lần cho nước đầu vụ 23/8
-        # mà bắt đầu trước đó vài ngày — so ngày bắt đầu thì lọt).
+        # Chồng KHOẢNG, không chỉ ngày bắt đầu (kiểm 8/12/2026 trên Thoại Sơn: đợt 17→29/8/2020 phủ lần nước đầu vụ 23/8).
         e_end = e.get("end") or e["start"]
         on_crop = any(e["start"] <= b and e_end >= a for a, b in crop)
         if on_crop and exclude_crop_starts:
             n_skipped += 1
             continue
+        if not on_crop:
+            noncrop.add(y)
         cur = by_year.get(y)
-        ev = {"start": e["start"], "end": e.get("end") or e["start"], "cover": e["peak_cover"],
-              "n_scenes": int(e.get("n_scenes") or 1), "crop_start": on_crop}
-        # Một năm: giữ đợt mạnh nhất; cùng mức thì ưu tiên đợt KHÔNG trùng đầu vụ (để không gắn nhãn oan cả năm).
+        ev = {"start": e["start"], "end": e_end, "cover": e["peak_cover"], "n_scenes": int(e.get("n_scenes") or 1),
+              "crop_start": on_crop}
+        # Hiển thị: đợt mạnh nhất của mùa; cùng mức thì ưu tiên đợt KHÔNG trùng đầu vụ.
         if cur is None or (COVER_ORDER[ev["cover"]], not on_crop) > (COVER_ORDER[cur["cover"]], not cur["crop_start"]):
             by_year[y] = ev
-    rain = rain_index(rain_rows, years, chosen, rain_mm) if rain_rows else None
+    rain = rain_index(rain_rows, years, chosen, rain_mm, start) if rain_rows else None
     if mode != "radar" and rain is None:
         return {"ok": False, "message": tr("Chưa lấy được số liệu mưa ERA5 của điểm (nguồn có thể đang giới hạn lượt) — thử lại "
                                            "sau, hoặc dùng chỉ số radar.",
                                            "Could not get ERA5 rainfall for this point (the source may be rate-limiting) — try "
                                            "again later, or use the radar index.")}
     rp = (rain or {}).get("per_year", {})
+    if mode != "radar":
+        years = [y for y in years if y in rp]           # mùa thiếu số liệu mưa không được tính là "không chạm ngưỡng"
+        if len(years) < 3:
+            return {"ok": False, "message": tr("Số liệu mưa phủ đủ dưới 3 mùa cho các tháng này.",
+                                               "Rainfall covers fewer than 3 full seasons for these months.")}
 
     def hit(y: int) -> bool:
         a, b = y in by_year, bool(rp.get(y, {}).get("triggered"))
         return {"radar": a, "rain": b, "both": a and b, "either": a or b}[mode]
-    rows = [{"year": y, "triggered": hit(y), "radar": y in by_year, "event": by_year.get(y),
-             "rain": rp.get(y)} for y in years]
+    rows = [{"year": y, "label": season_label(y, start), "triggered": hit(y), "radar": y in by_year,
+             "event": by_year.get(y), "rain": rp.get(y)} for y in years]
     n, k = len(years), sum(1 for x in rows if x["triggered"])
-    n_crop = 0 if mode == "rain" else sum(1 for y, v in by_year.items() if v["crop_start"] and hit(y))
+    # Mùa chạm ngưỡng mà MỌI đợt đạt ngưỡng đều trùng đầu vụ (rà mã 9/12/2026: trước đây chỉ xét đợt đem ra hiển thị).
+    n_crop = 0 if mode == "rain" else sum(1 for y in by_year if y not in noncrop and hit(y))
     lo, hi = _wilson(k, n)
     out = {
         "ok": True, "mode": mode, "trigger": {"cover": cover, "min_scenes": min_scenes, "months": chosen},
         "radar_years_triggered": len(by_year),
         "season_months": season, "outside_season": bool(season) and any(m not in season for m in chosen),
-        "years_observed": n, "years_triggered": k, "rows": rows,
+        "years_observed": n, "years_triggered": k, "rows": rows, "season_start": start, "season_wraps": start != 1,
         "has_crop_calendar": bool(crop), "exclude_crop_starts": bool(exclude_crop_starts),
         "years_triggered_on_crop_start": n_crop, "events_excluded_crop_start": n_skipped,
         "freq": round(k / n, 3), "freq_ci95": [round(lo, 3), round(hi, 3)],
         "return_period_years": round(n / k, 1) if k else None,
         "first": r["first"], "last": r["last"],
         "basis_risk": tr(
+            "Rủi ro cơ sở: mưa lớn tại điểm không có nghĩa là ruộng ngập hay mất mùa (nước có thể thoát, hoặc lũ đến từ thượng nguồn "
+            "khi tại chỗ không mưa), và ngược lại. Số liệu mưa là tái phân tích lưới ~9–25 km, không phải trạm đo tại ruộng.",
+            "Basis risk: heavy rain at the point does not mean the field flooded or the crop failed (water may drain, or floods "
+            "may come from upstream without local rain), and vice versa. Rainfall is gridded reanalysis (~9–25 km), not a field "
+            "gauge.") if mode == "rain" else tr(
             "Rủi ro cơ sở: chỉ số chạm ngưỡng không có nghĩa là mất mùa, và ngược lại — đợt ngập ngắn hơn chu kỳ chụp 6–12 ngày "
-            "bị lọt nên tần suất ở đây thiên THẤP. Nên kết hợp kiểm tra thực địa mẫu hoặc chỉ số thứ hai (lượng mưa).",
+            "bị lọt nên tần suất radar ở đây thiên THẤP. Nên kết hợp kiểm tra thực địa mẫu hoặc chỉ số thứ hai (lượng mưa).",
             "Basis risk: a triggered index does not mean crop loss, and vice versa — floods shorter than the 6–12 day revisit "
-            "are missed, so the frequency here is biased LOW. Pair with sample field checks or a second index (rainfall)."),
+            "are missed, so the radar frequency here is biased LOW. Pair with sample field checks or a second index (rainfall)."),
         "note": tr(
             "Thử ngược trên ảnh radar đo thật, không phải mô hình. Không phải tư vấn định phí; sản phẩm bảo hiểm chỉ số viễn thám "
             "(Nghị định 346/2026/NĐ-CP) cần được Bộ Tài chính chấp thuận.",
@@ -158,23 +246,26 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
         r_only = sum(1 for x in rows if x["radar"] and not (x["rain"] and x["rain"]["triggered"]))
         w_only = sum(1 for x in rows if not x["radar"] and x["rain"] and x["rain"]["triggered"])
         out["rain"] = {"threshold_mm": rain["threshold_mm"], "auto": rain["auto"], "source": rain["source"],
+                       "in_sample_note": rain.get("in_sample_note"),
                        "years_triggered": sum(1 for v in rp.values() if v["triggered"]),
                        "agreement": {"both": both, "radar_only": r_only, "rain_only": w_only, "neither": n - both - r_only - w_only},
                        "note": tr("Mưa là chỉ số THỨ HAI độc lập để so, không dùng để kết luận đợt nước nào là lũ (quy tắc tách nước "
-                                  "tưới bằng mưa đã trượt kiểm định 17/10/2026). Năm radar có nước mà mưa không lớn thường là nước "
-                                  "chủ động cho vào ruộng — nhưng cũng có thể là lũ từ thượng nguồn.",
+                                  "tưới bằng mưa đã trượt kiểm định 17/10/2026). Năm radar có nước mà mưa không lớn có thể là nước chủ "
+                                  "động cho vào ruộng, cũng có thể là lũ từ thượng nguồn — hai con số này không nói được là cái nào.",
                                   "Rainfall is an independent SECOND index for comparison, not proof of which water event was a "
                                   "flood (the rain-based irrigation filter failed its check on 17 Oct 2026). Years with radar water "
-                                  "but little rain are often deliberate field flooding — or floods from upstream.")}
+                                  "but little rain may be deliberate field flooding or floods from upstream — these two numbers "
+                                  "cannot tell which.")}
     if k and n_crop * 2 >= k:
         out["crop_warning"] = tr(
-            f"{n_crop}/{k} năm chạm ngưỡng rơi ĐÚNG lần cho nước đầu vụ mà radar thấy trên ruộng này. Radar không tách được "
-            "lũ với nước cho vào ruộng — chỉ số nhiều khả năng đang đo việc canh tác và sẽ chi trả sai. Bật \"bỏ đợt trùng đầu "
-            "vụ\", tăng số cảnh tối thiểu, hoặc chọn tháng không trùng lịch vụ; đối chiếu lịch thời vụ chính thức của địa phương.",
-            f"{n_crop}/{k} triggered years fall EXACTLY on a season-start flooding the radar saw on this field. Radar cannot "
-            "tell floods from deliberate field flooding — the index is likely measuring farming and would pay out wrongly. Turn "
-            "on \"exclude season-start water\", raise the minimum scenes, or pick months outside the crop calendar; check the "
-            "official local cropping calendar.")
+            f"{n_crop}/{k} mùa chạm ngưỡng chỉ nhờ những đợt nước trùng đúng lần nước mặt ruộng đầu vụ mà lịch vụ radar ghi. Lịch vụ "
+            "dựng từ CÙNG các ảnh radar đó nên sự trùng này không chứng minh là nước tưới — nó cho thấy ở thửa này radar không tách "
+            "được lũ với nước cho vào ruộng, và chỉ số đơn thuần có thể chi trả sai. Dùng thêm chỉ số mưa (“cả hai cùng năm”), "
+            "tăng số lần radar thấy nước, hoặc đối chiếu lịch thời vụ chính thức của địa phương.",
+            f"{n_crop}/{k} triggered seasons trigger only through water events that coincide with season-start field water in the "
+            "radar crop calendar. That calendar is built from the SAME radar images, so the overlap does not prove irrigation — it "
+            "shows that here radar cannot tell floods from field flooding, and the index alone may pay out wrongly. Add the "
+            "rainfall index (“both”), require more radar detections, or check the official local cropping calendar.")
     if exclude_crop_starts and n_skipped and n_skipped >= k and mode != "rain":
         # Đo 8/12/2026 (Thoại Sơn, Tháp Mười): bỏ hết đợt trùng đầu vụ thì còn 0/10 năm — "0" ở đây KHÔNG có nghĩa là không
         # ngập, mà là radar không tách được hai loại nước. Nói ra, không để con số 0 đứng một mình.
@@ -186,7 +277,7 @@ def backtest(r: dict, cover: str = "25–50%", min_scenes: int = 1, months: list
             "does NOT mean the plot rarely floods: radar cannot tell floods from field flooding, so floods during land preparation "
             "are dropped too. A remote-sensing index alone is not enough here — add a second index (gauge water level, rainfall) "
             "or the official cropping calendar.")
-    if out["outside_season"] and (r.get("rice_calendar") or r.get("cropland")):
+    if mode != "rain" and out["outside_season"] and (r.get("rice_calendar") or r.get("cropland")):
         out["irrigation_warning"] = tr(
             "Đã chọn tháng ngoài mùa lũ trên khung đo là ruộng: nước tưới đầu vụ cũng là \"nước phủ\" và sẽ làm chỉ số chạm "
             "ngưỡng giả. Xem lịch vụ đo bằng radar trước khi chọn tháng.",

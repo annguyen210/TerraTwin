@@ -40,7 +40,9 @@ def test_doc_ma_dinh_danh_dia_diem_12_chu_so_nghi_dinh_326():
     assert len(errs) == 1 and errs[0]["line"] == 3 and "12 chữ số" in errs[0]["message"]
     out = batch.to_csv([{**rows[0], "risk_level": "safe"}])
     head, line = out.lstrip("﻿").splitlines()[:2]
-    assert head.endswith(",location_code") and line.endswith(",012345678901")
+    # nhóm 4 số để Excel giữ là chữ (không mất số 0 đầu); kèm nguồn "tự khai" (rà mã 9/12/2026); đọc lại được nguyên mã
+    assert head.endswith(",location_code,location_code_source") and line.endswith(",0123 4567 8901,user_declared")
+    assert batch.parse_csv("ma,lat,lon,ma_dinh_danh\nA,16.46,107.59,0123 4567 8901\n")[0][0]["location_code"] == "012345678901"
 
 
 def test_bao_loi_tung_dong_va_goi_y_dao_lat_lon():

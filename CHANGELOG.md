@@ -22,6 +22,27 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   3 ngày là đọc lại ngay (chỉ tốn các cảnh radar mới), còn dư 3 ngày cho cron trễ.
 - Máy chủ MCP báo đúng số phiên bản ứng dụng (trước đây ghi cứng 1.0.0).
 
+### Sửa theo rà mã tự động (37 nhận xét của Qodo và CodeAnt trên PR #76, #77, đã đọc và sửa từng điểm đúng)
+- **Chỉ số bảo hiểm đếm sai mẫu số:** năm chỉ được tính khi MỌI tháng bảo hiểm có ảnh radar đọc được, và bỏ tháng của
+  cảnh cuối (còn dở). Trước đây 2026 (ảnh mới tới 21/11) vẫn được tính đủ tháng 11.
+- **Mùa vắt qua năm mới** (vd tháng 10–1 ở miền Trung) nay đếm là MỘT mùa, nhãn "2024–25"; trước đây bị tách làm hai năm.
+- **Lời cảnh báo "trùng đầu vụ" nói đúng mức bằng chứng:** lịch vụ dựng từ cùng ảnh radar nên sự trùng không chứng minh là
+  nước tưới — chỉ cho thấy radar không tách được lũ với nước cho vào ruộng. Câu cho người mua giữ cả hai khả năng.
+  Mùa có cả đợt trùng và đợt không trùng đầu vụ không còn bị đếm là "chỉ nhờ đợt trùng".
+- **Lịch vụ lúa:** cảnh phải tụt ≥ 3 dB so với nền của chính thửa (như bộ dò lịch sử nước), bỏ qua khung có mặt nước
+  thường xuyên; năm có khoảng trống ảnh > 30 ngày cũng ghi "ảnh thưa"; CSV ghi cảnh báo HAI chiều (lọt đầu vụ VÀ đầu vụ giả).
+- **Khung đo có mặt nước thường xuyên** không còn ra "0 năm chạm ngưỡng" (không diễn giải được) mà báo rõ.
+- **Mưa:** tổng 3 ngày phải nằm trọn trong tháng bảo hiểm; tháng nền phải đủ ngày; ngưỡng tự đặt ghi rõ là trong mẫu; ghi
+  đúng nguồn (ERA5 / ERA5-Land, best match); chế độ chỉ radar không chờ tải mưa; chế độ chỉ mưa có lời giải thích rủi ro
+  cơ sở riêng.
+- **Mã định danh:** chỉ nhận chữ số ASCII; CSV ghi nhóm 4 số (Excel không làm mất số 0 đầu) kèm cột nguồn "user_declared";
+  OGC API thêm `location_code_source`.
+- **Trang bảo hiểm:** báo lý do khi radar không dựng được lịch sử; xoá kết quả cũ khi chạy lại, ghi toạ độ trên kết quả, khoá
+  ô nhập khi đang chạy; không giữ tháng của thửa trước; chỉ nhận số đúng dạng (không còn "1e6" thành 16 đồng, "10.29x" thành
+  10.29); bỏ nhãn "≈ n×6–12 ngày" (radar đếm số lần thấy nước, không đo được số ngày ngập); toạ độ gửi nguyên để khớp đúng
+  ô nhớ đệm; có trong ô tìm nhanh (Ctrl+K).
+- Làm mới thửa demo mà còn cảnh lỗi mạng thì giữ bản lưu đầy đủ, không ghi đè bằng bản thiếu ảnh; MCP từ chối `true` làm số.
+
 ## [1.1.0] — 2026-12-08
 
 Bản nâng cấp sau đợt tra cứu công nghệ và chính sách mới năm 2026 (Sentinel-1C/1D, NISAR, Đề án 1 triệu ha lúa, Nghị định
