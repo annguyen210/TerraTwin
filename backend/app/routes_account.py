@@ -625,6 +625,15 @@ def plots_dashboard(lang: str = "vi", user: User = Depends(auth.current_user),
     return portfolio_dashboard.build(db, user)
 
 
+@router.get("/api/plots/rice-calendar")
+def plots_rice_calendar(lang: str = "vi", user: User = Depends(auth.current_user),
+                        db: Session = Depends(get_session)) -> dict:
+    """Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc, không khởi chạy radar. services/rice_board.py."""
+    from app.services import reqlang, rice_board
+    reqlang.set_lang(lang)
+    return rice_board.build(db, user)
+
+
 @router.get("/api/plots/overview")
 def plots_overview(heavy: bool = False,
                    user: User = Depends(auth.current_user),

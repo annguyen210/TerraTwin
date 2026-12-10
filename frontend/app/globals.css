@@ -5579,3 +5579,21 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
   .pd-wrap .pd-tablewrap, .pd-wrap .sys-list { overflow: visible !important; max-height: none !important; }
   .pd-wrap .pd-table tr { break-inside: avoid; }
 }
+.bat-map { margin: 12px 0 16px; } .bat-map .pd-map { height: 380px; }
+/* Dòng thời gian nước radar ở /so-sanh (11/12/2026) */
+.wt-box { margin: 20px 0; }
+.wt-grid { display: grid; gap: 4px 2px; align-items: center; overflow-x: auto; }
+.wt-row { display: contents; }
+.wt-year { text-align: center; font-size: var(--fs-xs); color: var(--dim); font-variant-numeric: tabular-nums; }
+.wt-name { font-size: var(--fs-sm); font-weight: 600; padding-right: 8px; }
+.wt-name small { display: block; font-weight: 400; color: var(--dim); font-size: var(--fs-xs); }
+.wt-cell { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-height: 30px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.wt-cell i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.wt-unread { background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 4px, var(--line) 4px, var(--line) 6px); }
+/* Bảng lịch vụ lúa cả danh mục (11/12/2026) */
+.rb-box { margin: 24px 0; }
+.rb-table th small { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
+.rb-cell { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.rb-sparse { background: repeating-linear-gradient(45deg, transparent, transparent 4px, var(--line) 4px, var(--line) 6px); }
+.rb-state { color: var(--dim); font-size: var(--fs-sm); }
+@media print { .pd-wrap .rb-box .pd-actions { display: none !important; } }

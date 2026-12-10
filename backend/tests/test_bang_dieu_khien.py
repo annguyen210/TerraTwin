@@ -71,3 +71,29 @@ def test_muc_canh_bao_het_han_48_gio_va_ra_soat_khong_canh_bao_la_an_toan():
     assert pd._level(st(now - timedelta(hours=2), {}), now)[0] == "safe"
     assert pd._level(SimpleNamespace(alert_state=""), now)[0] == "unknown"
     assert pd._level(st((now - timedelta(hours=1)).replace(tzinfo=None), danger), now)[0] == "danger"   # giờ không múi giờ
+
+
+def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
+    """11/12/2026: thửa chưa đọc radar → 'unread' (không chạy radar); ruộng → số đầu vụ theo năm; không phải ruộng → nói lý do."""
+    from app.main import app
+    from app.services import cache_store
+    from app.services import water_history as wh
+    monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    c = TestClient(app)
+    h = _login(c)
+    for i, (la, lo) in enumerate([(10.30, 105.23), (10.40, 105.30), (21.00, 105.80)]):
+        c.post("/api/plots", json={"name": f"Ruộng {i}", "location": {"lat": la, "lon": lo}}, headers=h)
+    rice = {"available": True, "rice_calendar": {"years": [{"year": 2024, "n_starts": 3, "starts": ["2024-04-04", "2024-07-21", "2024-11-18"],
+                                                             "sparse": True, "partial": False}],
+                                                  "typical_per_year": None, "max_per_year": 3, "seasons": [{}, {}, {}]}}
+    town = {"available": True, "urban": {"built_pct": 70}, "rice_calendar": None}
+    store = {wh.cache_key(10.30, 105.23): rice, wh.cache_key(10.40, 105.30): town}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else real_get(k))
+    monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
+    d = c.get("/api/plots/rice-calendar", headers=h).json()
+    by = {r["name"]: r for r in d["rows"]}
+    assert by["Ruộng 0"]["state"] == "rice" and by["Ruộng 0"]["years"]["2024"]["n"] == 3 and by["Ruộng 0"]["years"]["2024"]["sparse"]
+    assert by["Ruộng 1"]["state"] == "urban" and by["Ruộng 2"]["state"] == "unread"
+    assert d["years"] == ["2024"] and d["counts"] == {"rice": 1, "unread": 1, "other": 1} and "CẬN DƯỚI" in d["note"]
+    assert c.get("/api/plots/rice-calendar").status_code == 401

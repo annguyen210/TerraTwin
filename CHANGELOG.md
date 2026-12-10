@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.7.0] — 2026-12-11
+
+### Thêm
+- **Bản đồ kết quả thẩm định hàng loạt** (`/batch`, kể cả kết quả mẫu cho khách): mọi thửa của lượt thẩm định trên ảnh vệ
+  tinh, tô theo mức rủi ro, viền xanh khi từng có đợt mưa vượt ngưỡng lũ trong 10 năm; bấm chấm để mở thửa.
+- **Bảng lịch vụ lúa của cả danh mục** (trong `/danh-muc`, cho hợp tác xã / hồ sơ MRV): mỗi thửa một hàng, mỗi năm một cột —
+  số lần nước mặt ruộng đầu vụ radar thấy; ô gạch cho năm ảnh thưa; thửa chưa đọc radar, khu đô thị, dưới tán cây, không phải
+  ruộng đều ghi rõ lý do; xuất CSV có dòng ghi chú "cận dưới". `GET /api/plots/rice-calendar` — chỉ đọc lịch sử nước đã có,
+  không khởi chạy radar (trần 100 thửa).
+- **Dòng thời gian nước radar** ở `/so-sanh`: 2–4 thửa đặt cạnh nhau theo năm, mỗi chấm là một đợt nước tô theo mức phủ;
+  thửa chưa đọc radar là ô gạch chéo, không vẽ thành "không có nước". Chỉ đọc bộ nhớ đệm.
+
 ## [1.6.0] — 2026-12-10
 
 ### Thêm
@@ -225,6 +237,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.7.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.7.0
 [1.6.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.6.0
 [1.5.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.5.0
 [1.4.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.4.0

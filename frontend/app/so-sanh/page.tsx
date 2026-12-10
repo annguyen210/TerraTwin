@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import { comparePlots, waterPoll, waterStart, waterStatus, type CompareResult } from "@/lib/api";
+import WaterTimeline from "@/components/WaterTimeline";
 import { useLang } from "@/lib/i18n";
 
 type Pt = { lat: number; lon: number; name?: string };
@@ -193,6 +194,7 @@ export default function ComparePage() {
             ))}
           </div>
         )}
+        {r && r.columns.length >= 2 && <WaterTimeline cols={r.columns} />}
         {r && <p className="dos-src">{r.note}</p>}
       </main>
     </AppShell>

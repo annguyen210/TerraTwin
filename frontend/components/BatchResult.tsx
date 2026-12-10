@@ -3,9 +3,13 @@
  * BẢNG KẾT QUẢ THẨM ĐỊNH DANH MỤC — dùng chung cho /batch (lượt thật + kết quả mẫu) và /bao-cao (báo cáo in, 6/12/2026).
  */
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { BatchRow, BatchSummary, PortfolioConcentration } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { badgeBg, levelOf } from "@/lib/riskScale";
+
+// Bản đồ kết quả (11/12/2026) — cùng thành phần với bảng điều khiển danh mục; maplibre chỉ nạp ở trình duyệt
+const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
 export const RANK: Record<string, number> = { danger: 0, warning: 1, safe: 2, unknown: 3 };
 export const LAND_VI: Record<string, [string, string]> = {
@@ -39,6 +43,7 @@ export function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
         {Object.entries(s.by_land).map(([g, n]) => `${land(g)} ${n}`).join(" · ")}
         {s.top_drivers.length > 0 && <> · {t("mối đe doạ hay gặp", "common threats")}: {s.top_drivers.map(([d, n]) => `${d} (${n})`).join(", ")}</>}
       </p>
+      <BatchMap rows={rows} />
       {s.concentration?.available && <ConcentrationView c={s.concentration} />}
       <div className="bat-table-wrap">
         <table className="bat-table">
@@ -72,6 +77,27 @@ export function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
 
 
 /** RỦI RO TẬP TRUNG THEO VỊ TRÍ (7/12/2026): các thửa gần nhau có thể cùng gặp một trận thiên tai. */
+/** Mọi thửa của lượt thẩm định trên ảnh vệ tinh, tô theo mức rủi ro; viền xanh: từng có đợt mưa vượt ngưỡng lũ trong 10 năm. */
+function BatchMap({ rows }: { rows: BatchRow[] }) {
+  const { t } = useLang();
+  const pts = rows.filter((r) => !r.error && Number.isFinite(r.lat) && Number.isFinite(r.lon))
+    .map((r, i) => ({ id: i, name: r.ref, lat: r.lat, lon: r.lon, level: r.risk_level, wet: (r.history_10y?.flood ?? 0) > 0 }));
+  if (!pts.length) return null;
+  return (
+    <div className="bat-map">
+      <PortfolioMap plots={pts} onOpen={(p) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; }}
+                    label={t(`Bản đồ ${pts.length} thửa của lượt thẩm định, tô theo mức rủi ro`, `Map of ${pts.length} appraised plots coloured by risk`)} />
+      <p className="pd-legend">
+        <span><i className="pd-dot pd-danger" aria-hidden="true" />{t("Nguy hiểm", "Danger")}</span>
+        <span><i className="pd-dot pd-warning" aria-hidden="true" />{t("Cảnh báo", "Warning")}</span>
+        <span><i className="pd-dot pd-safe" aria-hidden="true" />{t("An toàn", "Safe")}</span>
+        <span><i className="pd-dot pd-unknown" aria-hidden="true" />{t("Chưa rõ", "Unknown")}</span>
+        <span><i className="pd-dot pd-ring" aria-hidden="true" />{t("viền xanh: từng có đợt mưa vượt ngưỡng lũ trong 10 năm", "blue ring: flood-threshold rain in 10 years")}</span>
+      </p>
+    </div>
+  );
+}
+
 function ConcentrationView({ c }: { c: PortfolioConcentration }) {
   const { t, lang } = useLang();
   const num = (x: number) => x.toLocaleString(lang === "en" ? "en-GB" : "vi-VN");

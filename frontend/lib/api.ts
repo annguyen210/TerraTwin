@@ -2159,6 +2159,17 @@ export function getPlotsDashboard() {
   return authed<PlotsDashboard>(`/api/plots/dashboard?lang=${curLang()}`, { method: "GET" }, "Không tải được bảng điều khiển danh mục");
 }
 
+/** Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc. */
+export type RiceBoardRow = { id: number; name: string; lat: number; lon: number;
+  state: "rice" | "unread" | "unavailable" | "urban" | "canopy" | "water" | "not_rice" | string;
+  years?: Record<string, { n: number; starts: string[]; sparse: boolean; partial: boolean }>; typical?: number | null;
+  max?: number | null; n_seasons?: number };
+export type RiceBoard = { rows: RiceBoardRow[]; years: string[]; truncated: boolean; n_plots: number;
+  counts: { rice: number; unread: number; other: number }; note: string };
+export function getRiceBoard() {
+  return authed<RiceBoard>(`/api/plots/rice-calendar?lang=${curLang()}`, { method: "GET" }, "Không tải được lịch vụ lúa");
+}
+
 export function getPortfolioOverview() {
   return authed<PortfolioOverview>("/api/plots/overview", { method: "GET" },
     "Không quét được danh mục");
@@ -3077,6 +3088,7 @@ export type WaterJob = { state: "queued" | "running" | "done" | "error"; job_id?
   elapsed_s?: number; queued_s?: number };
 // Số đợt nước radar của nhiều thửa, CHỈ từ bộ nhớ đệm máy chủ (không chạy radar) — đặt cạnh điểm hiểm hoạ 7 ngày.
 export type WaterSummary = { lat: number; lon: number; cached: boolean; available?: boolean; n_events?: number;
+  events?: { start: string; end: string; cover: string | null }[];   // từng đợt (backend water_history.summary, 24/11/2026)
   n_in?: number; n_out?: number; first?: string | null; last?: string | null; last_event?: string | null;
   annual?: FloodAnnualIndex | null };
 export function waterSummary(points: { lat: number; lon: number }[]) {
