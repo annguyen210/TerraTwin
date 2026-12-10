@@ -194,7 +194,7 @@ export default function ComparePage() {
             ))}
           </div>
         )}
-        {r && r.columns.length >= 2 && <WaterTimeline cols={r.columns} />}
+        {r && r.columns.length >= 2 && <WaterTimeline cols={r.columns} stamp={r.columns.map((c) => (c.water_read ? 1 : 0)).join("")} />}
         {r && <p className="dos-src">{r.note}</p>}
       </main>
     </AppShell>

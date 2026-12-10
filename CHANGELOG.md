@@ -15,6 +15,16 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **Dòng thời gian nước radar** ở `/so-sanh`: 2–4 thửa đặt cạnh nhau theo năm, mỗi chấm là một đợt nước tô theo mức phủ;
   thửa chưa đọc radar là ô gạch chéo, không vẽ thành "không có nước". Chỉ đọc bộ nhớ đệm.
 
+### Sửa theo rà mã tự động (17 nhận xét trên PR #82)
+- Bảng lịch vụ: ruộng chưa dựng được lịch vụ (ít ảnh, nền radar tối) không còn bị ghi nhầm "không phải ruộng"; chỉ đọc các lớp
+  cần (đô thị, tán cây, mặt nước, ruộng) thay vì chú giải đầy đủ từng thửa; CSV không còn dòng ghi chú trước tiêu đề, thêm cột
+  độ phủ ảnh từng năm (đủ / thưa / năm dở); năm ảnh thưa có dấu † (in được); nút làm mới.
+- Dòng thời gian nước: đọc lại khi trang So sánh biết thêm thửa đã đọc radar; năm ngoài khoảng radar đã đọc là "chưa quan
+  sát" (ô gạch), không phải năm khô; năm có trên 4 đợt hiện "+N"; lỗi tải thì báo; bảng có vai trò và chữ đọc cho trình đọc
+  màn hình.
+- Bản đồ kết quả thẩm định: thửa thẩm định lỗi vẫn hiện (xám); không dựng lại bản đồ mỗi lần trang vẽ lại; bản in báo cáo
+  không còn ô bản đồ trống.
+
 ## [1.6.0] — 2026-12-10
 
 ### Thêm

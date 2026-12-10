@@ -83,14 +83,18 @@ def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
     h = _login(c)
     for i, (la, lo) in enumerate([(10.30, 105.23), (10.40, 105.30), (21.00, 105.80)]):
         c.post("/api/plots", json={"name": f"Ruộng {i}", "location": {"lat": la, "lon": lo}}, headers=h)
-    rice = {"available": True, "rice_calendar": {"years": [{"year": 2024, "n_starts": 3, "starts": ["2024-04-04", "2024-07-21", "2024-11-18"],
-                                                             "sparse": True, "partial": False}],
-                                                  "typical_per_year": None, "max_per_year": 3, "seasons": [{}, {}, {}]}}
-    town = {"available": True, "urban": {"built_pct": 70}, "rice_calendar": None}
-    store = {wh.cache_key(10.30, 105.23): rice, wh.cache_key(10.40, 105.30): town}
+    from app.services import rice_calendar
+    cal = {"years": [{"year": 2024, "n_starts": 3, "starts": ["2024-04-04", "2024-07-21", "2024-11-18"], "sparse": True, "partial": False}],
+           "typical_per_year": None, "max_per_year": 3, "seasons": [{}, {}, {}]}
+    store = {wh.cache_key(10.30, 105.23): {"available": True, "baseline_db": {"p25": -11}},
+             wh.cache_key(10.40, 105.30): {"available": True, "baseline_db": {"p25": -11}}}
     real_get = cache_store.get
     monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else real_get(k))
-    monkeypatch.setattr(wh, "_annotate", lambda r, la=None, lo=None: r)
+    monkeypatch.setattr(wh, "_annotate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không chạy cả _annotate")))
+    monkeypatch.setattr(wh, "urban", lambda la, lo: {"built_pct": 70} if la == 10.40 else None)
+    monkeypatch.setattr(wh, "canopy", lambda la, lo: None)
+    monkeypatch.setattr(wh, "cropland", lambda la, lo: {"crop_pct": 90.0})
+    monkeypatch.setattr(rice_calendar, "build", lambda r, crop: None if r.get("urban") else cal)
     d = c.get("/api/plots/rice-calendar", headers=h).json()
     by = {r["name"]: r for r in d["rows"]}
     assert by["Ruộng 0"]["state"] == "rice" and by["Ruộng 0"]["years"]["2024"]["n"] == 3 and by["Ruộng 0"]["years"]["2024"]["sparse"]

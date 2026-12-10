@@ -17,6 +17,7 @@ const STATE: Record<string, [string, string]> = {
   canopy: ["dưới tán cây — không có lịch vụ", "under canopy — no crop calendar"],
   water: ["mặt nước thường xuyên — không có lịch vụ", "permanent water — no crop calendar"],
   not_rice: ["không phải ruộng (WorldCover < 50% trồng trọt)", "not cropland (WorldCover < 50%)"],
+  no_calendar: ["ruộng nhưng chưa dựng được lịch vụ (quá ít ảnh hoặc nền radar tối sẵn)", "cropland but no calendar (too few images or dark radar baseline)"],
 };
 
 function csvCell(v: unknown): string {
@@ -39,12 +40,14 @@ export default function RiceBoard() {
 
   function exportCsv() {
     if (!b) return;
-    const head = ["ten", "lat", "lon", "trang_thai", ...b.years.map((y) => `dau_vu_${y}`), "ngay_dau_vu"];
+    // Rà mã PR #82: không dòng ghi chú trước tiêu đề (trình nhập CSV coi là tiêu đề); mỗi năm thêm cột độ phủ ảnh (đủ / thưa /
+    // dở) để người nhận MRV biết số nào đếm trên năm ảnh thưa; "cận dưới" ghi ở cột cuối của mỗi dòng.
+    const head = ["ten", "lat", "lon", "trang_thai", ...b.years.flatMap((y) => [`dau_vu_${y}`, `do_phu_anh_${y}`]), "ngay_dau_vu", "ghi_chu"];
+    const cover = (c?: { sparse: boolean; partial: boolean }) => (!c ? "" : c.partial ? "nam_do" : c.sparse ? "anh_thua" : "du");
     const lines = b.rows.map((r) => [r.name, r.lat, r.lon, r.state,
-      ...b.years.map((y) => (r.years?.[y] ? r.years[y].n : "")),
-      Object.values(r.years ?? {}).flatMap((y) => y.starts).join(" ")].map(csvCell).join(","));
-    const note = `# ${b.note.replace(/[\r\n]+/g, " ")}`;
-    const blob = new Blob(["﻿" + [csvCell(note), head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+      ...b.years.flatMap((y) => [r.years?.[y] ? r.years[y].n : "", cover(r.years?.[y])]),
+      Object.values(r.years ?? {}).flatMap((y) => y.starts).join(" "), "can_duoi"].map(csvCell).join(","));
+    const blob = new Blob(["﻿" + [head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "terratwin-lich-vu-danh-muc.csv";
@@ -58,6 +61,7 @@ export default function RiceBoard() {
         <h2><Sprout size={20} aria-hidden="true" className="ui-ic" /> {t("Lịch vụ lúa của cả danh mục (hợp tác xã, hồ sơ MRV)", "Rice crop calendar for the whole portfolio (co-ops, MRV)")}</h2>
         <span className="pd-actions">
           {!b && <button className="bat-btn ghost" onClick={load} disabled={busy}>{busy ? t("Đang dựng…", "Building…") : t("Xem lịch vụ lúa", "Show crop calendar")}</button>}
+          {b && <button className="bat-btn ghost" onClick={load} disabled={busy}>{busy ? t("Đang dựng…", "Building…") : t("Làm mới", "Refresh")}</button>}
           {b && <button className="bat-btn ghost" onClick={exportCsv}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Xuất CSV cho MRV", "Export CSV for MRV")}</button>}
         </span>
       </div>
@@ -78,14 +82,14 @@ export default function RiceBoard() {
                     ? b.years.map((y) => {
                         const c = r.years?.[y];
                         return <td key={y} className={`rb-cell${c?.sparse ? " rb-sparse" : ""}`} title={c ? c.starts.join(", ") : undefined}>
-                          {c ? c.n : "—"}{c?.partial && <sup>*</sup>}</td>;
+                          {c ? c.n : "—"}{c?.sparse && <span className="rb-mark" aria-label={t("năm ảnh thưa", "sparse year")}>†</span>}{c?.partial && <sup>*</sup>}</td>;
                       })
                     : <td colSpan={Math.max(1, b.years.length)} className="rb-state">{st(r.state)}</td>}
                 </tr>))}</tbody>
             </table>
           </div>
-          <p className="doc-note">{t("Ô gạch: năm ảnh thưa (12 ngày một lần chụp) — dễ lọt đầu vụ. * năm chưa trọn. Rê chuột vào ô để xem ngày.",
-                                     "Hatched: sparse year (12-day revisit) — starts easily missed. * partial year. Hover a cell for dates.")} {b.note}</p>
+          <p className="doc-note">{t("† và ô gạch: năm ảnh thưa (12 ngày một lần chụp) — dễ lọt đầu vụ. * năm chưa trọn. Rê chuột vào ô để xem ngày.",
+                                     "† and hatched: sparse year (12-day revisit) — starts easily missed. * partial year. Hover a cell for dates.")} {b.note}</p>
         </>
       )}
     </section>

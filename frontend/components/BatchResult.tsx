@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { useCallback, useMemo } from "react";
 import type { BatchRow, BatchSummary, PortfolioConcentration } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { badgeBg, levelOf } from "@/lib/riskScale";
@@ -76,16 +77,19 @@ export function ResultView({ s, rows }: { s: BatchSummary; rows: BatchRow[] }) {
 }
 
 
-/** RỦI RO TẬP TRUNG THEO VỊ TRÍ (7/12/2026): các thửa gần nhau có thể cùng gặp một trận thiên tai. */
-/** Mọi thửa của lượt thẩm định trên ảnh vệ tinh, tô theo mức rủi ro; viền xanh: từng có đợt mưa vượt ngưỡng lũ trong 10 năm. */
+/** Mọi thửa của lượt thẩm định trên ảnh vệ tinh, tô theo mức rủi ro; viền xanh: từng có đợt mưa vượt ngưỡng lũ trong 10 năm.
+ *  Thửa thẩm định lỗi vẫn hiện (xám "chưa rõ") nếu toạ độ hợp lệ — bản đồ khớp bảng (rà mã PR #82). */
 function BatchMap({ rows }: { rows: BatchRow[] }) {
   const { t } = useLang();
-  const pts = rows.filter((r) => !r.error && Number.isFinite(r.lat) && Number.isFinite(r.lon))
-    .map((r, i) => ({ id: i, name: r.ref, lat: r.lat, lon: r.lon, level: r.risk_level, wet: (r.history_10y?.flood ?? 0) > 0 }));
+  // nhớ mảng điểm + hàm mở theo rows — không dựng lại bản đồ mỗi lần trang vẽ lại (rà mã PR #82)
+  const pts = useMemo(() => rows.filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon))
+    .map((r, i) => ({ id: i, name: r.ref, lat: r.lat, lon: r.lon, level: r.error ? "unknown" : r.risk_level,
+                      wet: !r.error && (r.history_10y?.flood ?? 0) > 0 })), [rows]);
+  const open = useCallback((p: { lat: number; lon: number }) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; }, []);
   if (!pts.length) return null;
   return (
     <div className="bat-map">
-      <PortfolioMap plots={pts} onOpen={(p) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; }}
+      <PortfolioMap plots={pts} onOpen={open}
                     label={t(`Bản đồ ${pts.length} thửa của lượt thẩm định, tô theo mức rủi ro`, `Map of ${pts.length} appraised plots coloured by risk`)} />
       <p className="pd-legend">
         <span><i className="pd-dot pd-danger" aria-hidden="true" />{t("Nguy hiểm", "Danger")}</span>
@@ -98,6 +102,7 @@ function BatchMap({ rows }: { rows: BatchRow[] }) {
   );
 }
 
+/** RỦI RO TẬP TRUNG THEO VỊ TRÍ (7/12/2026): các thửa gần nhau có thể cùng gặp một trận thiên tai. */
 function ConcentrationView({ c }: { c: PortfolioConcentration }) {
   const { t, lang } = useLang();
   const num = (x: number) => x.toLocaleString(lang === "en" ? "en-GB" : "vi-VN");

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.services.reqlang import tr
 
-MAX_PLOTS = 100        # mỗi thửa đã đọc phải chú giải lại (lớp phủ đất, mùa lũ…) — trần để trang không chậm
+MAX_PLOTS = 100        # mỗi thửa đã đọc phải đọc lại lớp phủ đất (bộ nhớ đệm) — trần để trang không chậm
 
 
 def build(db: Session, user) -> dict:
@@ -29,10 +29,17 @@ def build(db: Session, user) -> dict:
         if not hit.get("available"):
             rows.append({**base, "state": "unavailable"})
             continue
-        r = water_history._annotate(hit, p.lat, p.lon)
-        rc = r.get("rice_calendar")
+        # Chỉ những lớp lịch vụ cần (đô thị, tán cây, mặt nước, ruộng) — không chạy cả _annotate (mùa lũ, sổ lũ…) cho từng thửa
+        # (rà mã PR #82: chậm và có thể gọi ra ngoài khi một lớp chưa có trong bộ nhớ đệm).
+        from app.services import rice_calendar
+        urb = water_history.urban(p.lat, p.lon)
+        can = None if urb else water_history.canopy(p.lat, p.lon)
+        ws = water_history.water_surface(hit.get("baseline_db"))
+        crop = water_history.cropland(p.lat, p.lon)
+        rc = rice_calendar.build({**hit, "urban": urb, "canopy": can, "water_surface": ws}, crop["crop_pct"] if crop else None)
         if not rc:
-            why = "urban" if r.get("urban") else "canopy" if r.get("canopy") else "water" if r.get("water_surface") else "not_rice"
+            # Lý do đúng: ruộng mà chưa dựng được (ít ảnh, nền tối) ≠ không phải ruộng (rà mã PR #82)
+            why = ("urban" if urb else "canopy" if can else "water" if ws else "no_calendar" if crop else "not_rice")
             rows.append({**base, "state": why})
             continue
         ys = {str(y["year"]): {"n": y["n_starts"], "starts": y["starts"], "sparse": y["sparse"], "partial": y["partial"]}
