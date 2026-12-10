@@ -18,8 +18,16 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Lối vào bản đồ sổ lũ ở trang đầu và ô tìm nhanh; bước E2E cho `/ban-do-lu`.
 
 ### Sửa
-- CHANGELOG 1.5.0: bỏ dòng còn nhắc nút "quét lại toàn bộ" (đã bỏ khi sửa theo rà mã) và ký hiệu 
- hiển thị sai.
+- CHANGELOG 1.5.0: bỏ dòng còn nhắc nút "quét lại toàn bộ" (đã bỏ khi sửa theo rà mã) và ký hiệu CR hiển thị sai.
+
+### Sửa theo rà mã tự động (14 nhận xét trên PR #81)
+- Ba bản đồ mới (danh mục, so sánh radar, sổ lũ) gọi `trackReady` — thiếu thì bật/tắt lớp nước, tô bài đã chọn không chạy
+  sau lần nạp đầu; hai bản đồ so sánh luôn chồng khít (CSS thắng quy tắc của thư viện bản đồ).
+- Cảnh "trước" không được nằm trong bất kỳ đợt nước nào bộ dò đã ghi; cảnh "sau" là ngày quyết định mức phủ cao nhất của đợt.
+- Ô ảnh radar tải lỗi thì báo rõ (chỗ trống chỉ là ảnh nền quang học, không phải radar).
+- Bản đồ sổ lũ: bấm chỗ nhiều bài chồng nhau hiện HẾT các bài; ghi nguồn ranh huyện (geoBoundaries ADM2 2020, CC BY 3.0 IGO);
+  đếm riêng bài có ranh huyện; lọc theo tỉnh thì nói rõ bài nhiều tỉnh tô cả tỉnh khác.
+- In báo cáo danh mục: giờ in là lúc bấm in; danh sách cụm không bị cắt khi in.
 
 ## [1.5.0] — 2026-12-09
 
