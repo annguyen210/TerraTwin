@@ -217,6 +217,25 @@ with sync_playwright() as p:
         return f"{api} đường API · {len(kpis)} ô số liệu"
     system_page()
 
+    @step("Bản đồ sổ lũ công khai (/ban-do-lu): đủ bài, bấm một bài ra tóm tắt + đường dẫn gốc")
+    def flood_map_page():
+        # 10/12/2026: chỉ đọc — dữ liệu từ OGC API flood-reports (49 bài).
+        page.goto(WEB + "/ban-do-lu", wait_until="domcontentloaded", timeout=120_000)
+        rows = page.locator(".fm-row")
+        n = 0
+        for _ in range(90):
+            n = rows.count()
+            if n >= 40:
+                break
+            page.wait_for_timeout(1000)
+        assert n >= 40, n
+        rows.first.click()
+        card = page.locator(".fm-card")
+        card.wait_for(timeout=10_000)
+        assert card.locator("a[href^='http']").count() == 1
+        return f"{n} bài, bấm ra tóm tắt + bài gốc"
+    flood_map_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

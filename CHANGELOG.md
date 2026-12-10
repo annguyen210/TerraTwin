@@ -3,13 +3,31 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.6.0] — 2026-12-10
+
+### Thêm
+- **So sánh radar trước – sau một đợt nước**: mỗi đợt trong lịch sử nước có nút mở hai bản đồ ảnh radar Sentinel-1 chồng
+  nhau — trái là cảnh KHÔ gần nhất trước đợt (cách ≥ 5 ngày, trong 120 ngày), phải là cảnh ướt nhất của đợt; kéo thanh để
+  so, bật/tắt lớp nước (xanh: VV < −18 dB), kéo hoặc phóng một bên thì bên kia theo. Chỉ dùng chuỗi radar đã đọc; không có
+  cảnh khô thì không hiện nút (không bịa cặp so sánh). `lib/radarCompare.ts` + bài kiểm.
+- **Bản đồ sổ lũ công khai** `/ban-do-lu`: 49 bài báo ghi ngập trên bản đồ Việt Nam — ranh huyện 2020 tô theo năm, lọc theo
+  năm / tỉnh, bấm vùng hoặc dòng để đọc tóm tắt và mở bài gốc, biểu đồ số bài theo năm. Dữ liệu từ OGC API – Features của
+  chính TerraTwin; ghi rõ đây là bằng chứng báo chí, không phải bản đồ vùng ngập đo được.
+- **In / lưu PDF báo cáo danh mục** ở `/danh-muc`: bản in nền trắng có tiêu đề, giờ in, chỉ số, biểu đồ năm, cụm và bảng từng
+  thửa (bản đồ WebGL không in được nên ẩn).
+- Lối vào bản đồ sổ lũ ở trang đầu và ô tìm nhanh; bước E2E cho `/ban-do-lu`.
+
+### Sửa
+- CHANGELOG 1.5.0: bỏ dòng còn nhắc nút "quét lại toàn bộ" (đã bỏ khi sửa theo rà mã) và ký hiệu 
+ hiển thị sai.
+
 ## [1.5.0] — 2026-12-09
 
 ### Thêm
 - **Bảng điều khiển danh mục** `/danh-muc` cho ngân hàng, bảo hiểm, hợp tác xã: bản đồ ảnh vệ tinh mọi thửa đã lưu, tô màu
   theo mức cảnh báo của lượt rà soát gần nhất (viền xanh khi radar từng thấy nước); ô chỉ số (thửa, % đang cảnh báo, điểm
   trung bình, thửa radar từng thấy nước, mã định danh đã khai); **năm nào nhiều thửa cùng có nước radar** (rủi ro tương quan
-  — một trận lũ đánh nhiều thửa); cụm thửa gần nhau (DBSCAN); bảng từng thửa, xuất CSV; nút quét lại toàn bộ. Mở TỨC THÌ từ
+  — một trận lũ đánh nhiều thửa); cụm thửa gần nhau (DBSCAN); bảng từng thửa, xuất CSV. Mở TỨC THÌ từ
   dữ liệu đã có (`GET /api/plots/dashboard`), không quét lại 18 mô-đun khi mở trang.
 - **Trung tâm hệ thống** `/he-thong`: số liệu SỐNG của phần phía sau, đếm lúc mở trang — 289 đường API (đếm từ OpenAPI của
   chính ứng dụng), 18 mô-đun và nguồn dữ liệu của từng mô-đun, 23 mô hình & quy tắc kèm kết quả kiểm định (kể cả cái trượt),
@@ -23,7 +41,7 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Bảng điều khiển: đăng xuất / đổi tài khoản thì xoá danh mục cũ ngay; cảnh báo quá 48 giờ không còn tính là đang cảnh báo
   (cùng quy tắc với cảnh báo hiện hành); thửa đã rà soát mà không có cảnh báo hiện "an toàn" thay vì "chưa rà soát"; nói
   "trong cùng năm" thay vì "cùng lúc"; đợt nước vắt qua năm mới tính cả năm sau; bỏ nút "quét lại toàn bộ" (quét xem không
-  cập nhật bảng — gây hiểu nhầm); danh mục trên 500 thửa không xét cụm trên trang; CSV bọc cả ký tự xuống dòng .
+  cập nhật bảng — gây hiểu nhầm); danh mục trên 500 thửa không xét cụm trên trang; CSV bọc cả ký tự về đầu dòng (CR).
 - Kiểm kê hệ thống: chỉ trả những số trang hiển thị (bỏ số đếm nội bộ); mục bộ nhớ đệm hết hạn không tính; truy vấn lỗi
   trả "—" chứ không phải số 0 giả; làm mới nền dùng phiên CSDL riêng.
 - Trang hệ thống: nhãn mô hình theo kết quả kiểm định ("đạt / trượt kiểm định"), không khẳng định "đang chạy"; mỗi nguồn số
@@ -199,6 +217,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.6.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.6.0
 [1.5.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.5.0
 [1.4.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.4.0
 [1.3.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.3.0

@@ -6,12 +6,17 @@
  * TỰ ĐỌC khi mở thửa (báo cáo kiểm toàn bộ 12/10/2026, mục 4): đã có trong cache thì hiện ngay; chưa có thì xếp
  * hàng chạy nền với thanh tiến độ — người dùng xem phần khác trong lúc chờ, không phải bấm rồi ngồi đợi.
  */
+import dynamic from "next/dynamic";
+import { comparePair } from "@/lib/radarCompare";
 import { publishFact } from "@/lib/plotFacts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
 import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
          type LoginError, type PressMatch, type RiceCalendar, type WaterAnswer, type WaterConfirmCount, type WaterHistoryResult, type WaterScene } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+
+// So sánh radar trước – sau (10/12/2026): maplibre chỉ nạp khi người dùng bấm, không làm nặng trang thửa
+const RadarCompare = dynamic(() => import("@/components/RadarCompare"), { ssr: false });
 
 const COVER_COLOR: Record<string, string> = { "≥50%": "#1d5e87", "25–50%": "#3d8fc4", "10–25%": "#8cc3e6" };
 const OUT_COLOR = "#9aa86b";      // đợt NGOÀI mùa lũ (thường nước tưới / nuôi trồng) — tô khác màu đợt trong mùa lũ
@@ -275,7 +280,8 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [focus, setFocus] = useState<{ date: string; n: number } | null>(null);   // đợt nước đang xem trên bản đồ
+  const [focus, setFocus] = useState<{ date: string; n: number } | null>(null);
+  const [compare, setCompare] = useState<string | null>(null);       // ngày bắt đầu của đợt đang so sánh trước – sau   // đợt nước đang xem trên bản đồ
 
   const gen = useRef(0);                                        // đổi thửa giữa chừng → bỏ kết quả của thửa cũ
   const started = useRef<number>(0);                            // lúc bắt đầu đọc — hiện thời gian thật, không hứa suông
@@ -462,6 +468,18 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
                   {!invite && <PressLine m={e.press} />}
                   {onScene && <button type="button" className="wh-off" onClick={() => setFocus({ date: wettestOfEvent(r, e.dates ?? [e.start]), n: Date.now() })}>
                     {t("Xem ảnh radar trên bản đồ", "Show radar image on the map")}</button>}
+                  {(() => {
+                    const pair = comparePair(r.series, { start: e.start, dates: e.dates });
+                    return pair && (
+                      <button type="button" className="wh-off" aria-expanded={compare === e.start}
+                              onClick={() => setCompare(compare === e.start ? null : e.start)}>
+                        {compare === e.start ? t("Ẩn so sánh trước – sau", "Hide before – after") : t("So sánh radar trước – sau", "Compare radar before – after")}</button>
+                    );
+                  })()}
+                  {compare === e.start && (() => {
+                    const pair = comparePair(r.series, { start: e.start, dates: e.dates });
+                    return pair && <RadarCompare lat={lat} lon={lon} before={pair.before} after={pair.after} onClose={() => setCompare(null)} />;
+                  })()}
                   <ConfirmEvent lat={lat} lon={lon} start={e.start} count={counts[e.start]} onSaved={saved} />
                 </li>
               ))}

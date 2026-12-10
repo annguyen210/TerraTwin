@@ -3372,6 +3372,11 @@ export type SystemInventory = { version: string; commit: string | null;
   api: { endpoints: number; groups: number; top_groups: [string, number][] }; mcp_tools: number; tests_backend: number | null;
   radar: { scenes_read: number | null; histories: number | null }; cache_entries: number | null;
   records: { dossiers: number | null; flood_reports: number | null } };
+/** Sổ lũ công khai dạng GeoJSON (OGC API – Features `flood-reports`) cho trang /ban-do-lu (10/12/2026). */
+export function getFloodRegistry() {
+  return publicJson<{ type: "FeatureCollection"; features: unknown[]; numberMatched?: number }>(
+    "/api/ogc/collections/flood-reports/items?limit=200", "Không tải được sổ lũ");
+}
 export function getSystemInventory() {
   return publicJson<SystemInventory>("/api/system/inventory", "Không tải được kiểm kê hệ thống");
 }

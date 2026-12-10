@@ -22,6 +22,8 @@ const ALLOW: Record<string, { revalidate: number; params: string[] }> = {
   "api/tech-map": { revalidate: 1800, params: [] },
   // /he-thong (9/12/2026): số đếm tổng của hệ thống — máy chủ tự lưu 10 phút, ở đây lưu thêm để trang hiện ngay lúc máy ngủ
   "api/system/inventory": { revalidate: 600, params: [] },
+  // /ban-do-lu (10/12/2026): sổ lũ công khai dạng GeoJSON — chỉ đổi khi triển khai backend
+  "api/ogc/collections/flood-reports/items": { revalidate: 3600, params: ["limit"] },
 };
 
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {

@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Download, LayoutGrid } from "lucide-react";
+import { Download, LayoutGrid, Printer } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { getPlotsDashboard, getToken, type PlotsDashboard } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -86,6 +86,11 @@ export default function DashboardPage() {
         {d && !d.available && <p className="doc-lede">{d.message} <Link href="/">{t("Mở bản đồ →", "Open the map →")}</Link></p>}
         {d && d.available && (
           <>
+            {/* Chỉ hiện khi in (10/12/2026): báo cáo danh mục cho hội đồng tín dụng / thẩm định — bản đồ WebGL không in được nên ẩn */}
+            <div className="pd-print-head" aria-hidden="true">
+              <b>TerraTwin — {t("Báo cáo danh mục thửa", "Portfolio report")}</b>
+              <span>{t("In lúc", "Printed")} {new Date().toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} · {t(`${d.kpis.plots} thửa`, `${d.kpis.plots} plots`)} · terratwin-web.vercel.app/danh-muc</span>
+            </div>
             <p className="doc-lede pd-head">{d.headline}</p>
             <section className="sys-kpis" aria-label={t("Chỉ số danh mục", "Portfolio figures")}>
               <div><b>{fmt(d.kpis.plots)}</b><span>{t("thửa trong danh mục", "plots in portfolio")}{d.kpis.area_ha ? ` · ${fmt(d.kpis.area_ha)} ha` : ""}</span></div>
@@ -136,6 +141,7 @@ export default function DashboardPage() {
                 <h2>{t("Từng thửa", "Each plot")}</h2>
                 <span className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportCsv}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Xuất CSV", "Export CSV")}</button>
+                  <button className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" className="ui-ic" /> {t("In / lưu PDF", "Print / save PDF")}</button>
                   <button className="bat-btn ghost" onClick={load}>{t("Tải lại", "Reload")}</button>
                 </span>
               </div>
