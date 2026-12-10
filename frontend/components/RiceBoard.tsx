@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Download, Sprout } from "lucide-react";
 import { getRiceBoard, type RiceBoard as Board } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { csvCell } from "@/lib/csv";
 
 const STATE: Record<string, [string, string]> = {
   unread: ["chưa đọc radar — mở thửa để đọc", "radar not read — open the plot"],
@@ -20,12 +21,6 @@ const STATE: Record<string, [string, string]> = {
   no_landcover: ["chưa có lớp phủ đất — bấm Làm mới để đọc tiếp", "land cover not loaded yet — press Refresh to continue"],
   no_calendar: ["ruộng nhưng chưa dựng được lịch vụ (quá ít ảnh hoặc nền radar tối sẵn)", "cropland but no calendar (too few images or dark radar baseline)"],
 };
-
-function csvCell(v: unknown): string {
-  const s = v == null ? "" : String(v);
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
 
 export default function RiceBoard() {
   const { t, lang } = useLang();

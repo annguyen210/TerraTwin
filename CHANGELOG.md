@@ -3,6 +3,21 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.9.0] — 2026-12-13
+
+### Thêm
+- **Bản đồ tần suất chi trả** trong mục "Cả danh mục của bạn" (`/chi-so-bao-hiem`): mỗi thửa một chấm trên ảnh vệ tinh — đỏ
+  chạm ngưỡng ≥ 1/3 số mùa, cam có mùa chạm, xanh chưa mùa nào chạm, xám chưa thử ngược được; viền xanh khi có mùa chỉ chạm nhờ
+  đợt trùng đầu vụ. Bấm chấm mở thửa. **Xuất CSV theo thửa** (mùa quan sát, mùa chạm, tần suất, chi trả kỳ vọng) và **theo mùa**
+  (thửa chạm ngưỡng, tiền phải chi) để gửi công ty bảo hiểm.
+- **Lịch nước theo tháng của cả danh mục** (`/danh-muc`): mỗi thửa một hàng, 12 cột tháng — số năm tháng đó radar thấy nước /
+  số năm có ảnh; hàng tổng "% thửa-năm có nước" và 3 tháng cả danh mục hay có nước nhất. Thửa đô thị, dưới tán cây, mặt nước
+  ghi rõ lý do, không vẽ thành khô; xuất CSV. `GET /api/plots/month-board` (`services/month_board.py`) — chỉ đọc lịch sử nước đã
+  có, lớp phủ đất đọc mới tối đa 10 thửa mỗi lượt.
+- **Mưa trung bình theo tháng (ERA5)** ngay dưới lịch nước theo tháng của từng thửa — cột đậm là mùa lũ của điểm, để so tháng
+  mưa lớn với tháng radar thấy nước. Lấy từ số mưa mùa lũ đã tính sẵn (`flood_season.monthly_mm`), không gọi thêm.
+- `lib/csv.ts` dùng chung cho các nút xuất CSV (chặn công thức Excel, BOM UTF-8) + bài kiểm `test-csv.mjs`.
+
 ## [1.8.0] — 2026-12-12
 
 ### Thêm
@@ -272,6 +287,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.9.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.9.0
 [1.8.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.8.0
 [1.7.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.7.0
 [1.6.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.6.0

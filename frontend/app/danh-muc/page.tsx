@@ -15,6 +15,7 @@ import { getPlotsDashboard, getToken, type PlotsDashboard } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { MapPlot } from "@/components/PortfolioMap";
 import RiceBoard from "@/components/RiceBoard";
+import MonthBoard from "@/components/MonthBoard";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
@@ -169,6 +170,7 @@ export default function DashboardPage() {
               </div>
               <p className="doc-note">{d.notes.level}</p>
             </section>
+            <MonthBoard />
             <RiceBoard />
           </>
         )}

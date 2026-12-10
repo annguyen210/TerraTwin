@@ -7,10 +7,21 @@
  * Rà mã PR #83: kết quả xoá khi đổi ngưỡng hoặc đổi tài khoản, trả lời của lượt cũ bị bỏ; số tiền sai báo lỗi như biểu mẫu
  * từng thửa; chế độ mưa ở trên chưa áp dụng cho cả danh mục thì nói thẳng; mọi thửa không thử ngược được đều có lý do.
  */
-import { useEffect, useRef, useState } from "react";
-import { Layers } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { Download, Layers } from "lucide-react";
+import { downloadCsv } from "@/lib/csv";
 import { getIndexPortfolio, getToken, type IndexMode, type IndexPortfolio as Res } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+
+const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
+
+// Màu chấm theo tần suất chạm ngưỡng (13/12/2026): đỏ ≥ 1/3 số mùa, cam có chạm, xanh chưa chạm, xám chưa thử ngược được
+function level(p: Res["plots"][number]): string {
+  if (p.state !== "ok" || !p.years_observed) return "unknown";
+  const r = (p.years_triggered ?? 0) / p.years_observed;
+  return r >= 1 / 3 ? "danger" : r > 0 ? "warning" : "safe";
+}
 
 export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsured, excludeCrop }:
   { cover: string; minScenes: number; months: number[]; mode: IndexMode; sumInsured: number | null | undefined; excludeCrop: boolean }) {
@@ -32,6 +43,10 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
     window.addEventListener("tt-auth", sync);
     return () => window.removeEventListener("tt-auth", sync);
   }, []);
+
+  // hook phải đứng trước mọi lệnh return sớm
+  const pts = useMemo(() => (r?.plots ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
+    .map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, level: level(p), wet: (p.crop_only_seasons ?? 0) > 0 })), [r]);
 
   if (authed === false) {
     return <section className="bat-card"><h2><Layers size={20} aria-hidden="true" className="ui-ic" /> {t("Cả danh mục của bạn", "Your whole portfolio")}</h2>
@@ -56,6 +71,19 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
     }
   }
   const max = Math.max(1, ...(r?.seasons ?? []).map((s) => s.triggered));
+  const openPlot = (p: { lat: number; lon: number }) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; };
+  function exportPlots() {
+    if (!r) return;
+    downloadCsv("terratwin-chi-so-ca-danh-muc-theo-thua.csv",
+      ["ten", "lat", "lon", "trang_thai", "mua_quan_sat", "mua_cham_nguong", "tan_suat", "mua_chi_cham_nho_dau_vu", "chi_tra_ky_vong_nam_vnd"],
+      r.plots.map((p) => [p.name, p.lat, p.lon, p.state, p.years_observed ?? "", p.years_triggered ?? "", p.freq ?? "", p.crop_only_seasons ?? "",
+        r.sum_insured && p.years_observed ? Math.round(((p.years_triggered ?? 0) / p.years_observed) * r.sum_insured) : ""]));
+  }
+  function exportSeasons() {
+    if (!r) return;
+    downloadCsv("terratwin-chi-so-ca-danh-muc-theo-mua.csv", ["mua", "thua_quan_sat", "thua_cham_nguong", "ty_le_%", "tien_phai_chi_vnd"],
+      r.seasons.map((s) => [s.label, s.observed, s.triggered, s.share_pct, s.payout ?? ""]));
+  }
   const why = r ? ([
     [r.unread, "chưa đọc radar", "radar not read"],
     [r.blind, "radar không nhìn thấy nước (đô thị, tán cây, mặt nước)", "radar-blind (urban, canopy, water)"],
@@ -85,6 +113,23 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
             {r.expected_payout_per_year != null && <div><b>{fmt(r.expected_payout_per_year)} đ</b><span>{t(`chi trả kỳ vọng mỗi năm (phí thuần) trên tổng ${fmt(r.total_insured ?? 0)} đ bảo hiểm`, `expected payout per year (pure premium) on ${fmt(r.total_insured ?? 0)} VND insured`)}</span></div>}
             {r.crop_warning_plots > 0 && <div><b>{r.crop_warning_plots}</b><span>{t("thửa có mùa chạm ngưỡng chỉ nhờ đợt trùng đầu vụ — rủi ro cơ sở", "plots with seasons triggering only via season-start water — basis risk")}</span></div>}
           </div>
+          {pts.length > 0 && (
+            <div className="bat-map">
+              <PortfolioMap plots={pts} onOpen={openPlot}
+                            label={t(`Bản đồ ${pts.length} thửa, tô theo tần suất chạm ngưỡng chỉ số`, `Map of ${pts.length} plots coloured by trigger frequency`)} />
+              <p className="pd-legend">
+                <span><i className="pd-dot pd-danger" aria-hidden="true" />{t("chạm ngưỡng ≥ 1/3 số mùa", "triggers in ≥ 1/3 of seasons")}</span>
+                <span><i className="pd-dot pd-warning" aria-hidden="true" />{t("có mùa chạm", "some seasons trigger")}</span>
+                <span><i className="pd-dot pd-safe" aria-hidden="true" />{t("chưa mùa nào chạm", "no season triggered")}</span>
+                <span><i className="pd-dot pd-unknown" aria-hidden="true" />{t("chưa thử ngược được", "not backtested")}</span>
+                <span><i className="pd-dot pd-ring" aria-hidden="true" />{t("viền xanh: có mùa chỉ chạm nhờ đợt đầu vụ", "blue ring: a season triggers only via season-start water")}</span>
+              </p>
+            </div>
+          )}
+          <p className="pd-actions">
+            <button className="bat-btn ghost" onClick={exportPlots}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("CSV theo thửa", "CSV by plot")}</button>
+            <button className="bat-btn ghost" onClick={exportSeasons} disabled={!r.seasons.length}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("CSV theo mùa", "CSV by season")}</button>
+          </p>
           {why.length > 0 && <p className="ip-skip">{t("Chưa thử ngược: ", "Not backtested: ")}{why.map(([n, vi, en]) => `${n} ${t(vi, en)}`).join(" · ")}</p>}
           {r.seasons.length > 0 ? (
             <ul className="sys-bars ip-bars">

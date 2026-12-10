@@ -5619,3 +5619,16 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .ip-bars b small { font-weight: 400; color: var(--dim); }
 .mcal-fail { background: repeating-linear-gradient(-45deg, transparent, transparent 3px, #c2412e66 3px, #c2412e66 5px); }
 .ip-skip { margin: 4px 0 0; font-size: var(--fs-xs); color: var(--dim); }
+
+/* Lịch nước theo tháng của cả danh mục + hàng mưa ERA5 (13/12/2026) */
+.mb-table td.mb-cell { text-align: center; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; min-width: 34px; padding: 4px 2px; }
+.mb-table th small { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
+.mb-3 { background: #1d5e87; color: #fff; } .mb-2 { background: #4a8fbf; color: #fff; } .mb-1 { background: #a9cde6; color: #0d2a3d; }
+.mb-0 { background: color-mix(in srgb, var(--line) 60%, transparent); color: var(--dim); }
+.mb-none { background: repeating-linear-gradient(45deg, transparent, transparent 3px, var(--line) 3px, var(--line) 5px); color: var(--dim); }
+.mb-total th, .mb-total td { font-weight: 700; border-top: 2px solid var(--line); }
+.mb-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+.mcal-rain { display: flex; align-items: flex-end; justify-content: center; height: 30px; }
+.mcal-rain i { display: block; width: 70%; background: #9fb6c6; border-radius: 2px 2px 0 0; }
+.mcal-rain.in i { background: #2f6f9a; }
+@media print { .rb-box .pd-actions, .bat-card .pd-actions { display: none !important; } }

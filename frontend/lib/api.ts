@@ -2160,6 +2160,16 @@ export function getPlotsDashboard() {
 }
 
 /** Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc. */
+/** Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. */
+export type MonthBoardRow = { id: number; name: string; lat: number; lon: number; state: string;
+  months?: { wet: number; seen: number }[]; first?: string; last?: string; n_years?: number; n_events?: number };
+export type MonthBoard = { n_plots: number; truncated: boolean; max_plots: number; evaluated: number; rows: MonthBoardRow[];
+  months: { month: number; plot_years_wet: number; plot_years_seen: number; plots_wet: number; share_pct: number | null }[];
+  peak_months: number[]; counts: Record<string, number>; note: string };
+export function getMonthBoard() {
+  return authed<MonthBoard>(`/api/plots/month-board?lang=${curLang()}`, { method: "GET" }, "Không tải được lịch nước theo tháng");
+}
+
 export type RiceBoardRow = { id: number; name: string; lat: number; lon: number;
   state: "rice" | "unread" | "unavailable" | "urban" | "canopy" | "water" | "not_rice" | string;
   years?: Record<string, { n: number; starts: string[]; sparse: boolean; partial: boolean }>; typical?: number | null;
@@ -2176,7 +2186,8 @@ export type IndexPortfolio = { n_plots: number; evaluated: number; truncated: bo
   trigger: { cover: string; min_scenes: number; months: number[] | null; exclude_crop_starts: boolean };
   seasons: { label: string; year: number; observed: number; triggered: number; share_pct: number; payout?: number }[];
   worst: { label: string; year: number; observed: number; triggered: number; share_pct: number; payout?: number } | null;
-  plots: { id: number; name: string; state: string; freq?: number; years_observed?: number; years_triggered?: number }[];
+  plots: { id: number; name: string; lat: number; lon: number; state: string; freq?: number; years_observed?: number;
+            years_triggered?: number; crop_only_seasons?: number; message?: string }[];
   crop_warning_plots: number; note: string; sum_insured?: number; expected_payout_per_year?: number; total_insured?: number };
 export function getIndexPortfolio(o: { cover: string; minScenes: number; months: number[]; sumInsured?: number | null; excludeCrop: boolean }) {
   const q = new URLSearchParams({ cover: o.cover, min_scenes: String(o.minScenes), months: o.months.join(","),
@@ -3094,7 +3105,8 @@ export type WaterHistoryResult = { available: boolean; message?: string; n_scene
   canopy?: { tree_pct: number; note: string } | null;
   cropland?: { crop_pct: number; note: string } | null;
   n_in?: number; n_out?: number; out_note?: string | null; out_kind?: "irrigation" | "weather" | null;
-  flood_season?: { months: number[]; core: number[]; text: string; window?: string; source?: string; rule_v?: number };
+  flood_season?: { months: number[]; core: number[]; text: string; window?: string; source?: string; rule_v?: number;
+                   monthly_mm?: number[] | null };
   // Một câu lời thường (việc b, 2/11/2026) — backend water_history.plain
   plain?: { level: "water" | "dry" | "blind" | "water_body"; count: number; text: string; short: string } | null;
   press?: PressSummary };

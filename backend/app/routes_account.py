@@ -625,6 +625,14 @@ def plots_dashboard(lang: str = "vi", user: User = Depends(auth.current_user),
     return portfolio_dashboard.build(db, user)
 
 
+@router.get("/api/plots/month-board")
+def plots_month_board(lang: str = "vi", user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    """Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. services/month_board.py."""
+    from app.services import month_board, reqlang
+    reqlang.set_lang(lang)
+    return month_board.build(db, user)
+
+
 @router.get("/api/plots/rice-calendar")
 def plots_rice_calendar(lang: str = "vi", user: User = Depends(auth.current_user),
                         db: Session = Depends(get_session)) -> dict:

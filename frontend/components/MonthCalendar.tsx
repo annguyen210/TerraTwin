@@ -14,6 +14,11 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
   const { t } = useLang();
   const g = useMemo(() => monthGrid(r.series, r.events, r.failed_dates ?? []), [r]);
   if (!g.years.length) return null;                 // một năm cũng đủ dựng lưới (rà mã PR #83)
+  // Mưa trung bình từng tháng (ERA5) mà mùa lũ của điểm được tính ra — đặt ngay dưới lưới nước (13/12/2026). Chỉ có khi lớp mùa
+  // lũ đã tính cho điểm (có đợt nước + cổng mùa lũ đạt); không có thì không vẽ, không gọi thêm.
+  const rain = r.flood_season?.monthly_mm?.length === 12 ? r.flood_season.monthly_mm : null;
+  const rainMax = Math.max(1, ...(rain ?? [0]));
+  const season = new Set(r.flood_season?.months ?? []);
   const M = t("T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split(" ");
   const top = g.monthWetYears.map((k, m) => [m, k, g.monthSeenYears[m]] as const).filter(([, k]) => k > 0)
     .sort((a, b) => b[1] / Math.max(1, b[2]) - a[1] / Math.max(1, a[2])).slice(0, 3);
@@ -38,6 +43,16 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
             })}
           </div>
         ))}
+        {rain && (
+          <div className="mcal-row mcal-rainrow" role="row">
+            <span className="mcal-y" role="rowheader">{t("Mưa TB", "Rain")}</span>
+            {rain.map((mm, m) => (
+              <span key={m} role="cell" className={`mcal-rain${season.has(m + 1) ? " in" : ""}`} title={t(`${M[m]}: mưa trung bình ${Math.round(mm)} mm`, `${M[m]}: mean rainfall ${Math.round(mm)} mm`)}>
+                <i style={{ height: `${Math.max(4, (100 * mm) / rainMax)}%` }} aria-hidden="true" />
+                <span className="sr-only">{M[m]}: {Math.round(mm)} mm</span>
+              </span>))}
+          </div>
+        )}
         <div className="mcal-row mcal-sum" role="row">
           <span className="mcal-y" role="rowheader">{t("Số năm", "Years")}</span>
           {g.monthWetYears.map((k, m) => <span key={m} role="cell" className="mcal-n">{g.monthSeenYears[m] ? `${k}/${g.monthSeenYears[m]}` : "—"}</span>)}
@@ -50,6 +65,8 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
         <span><i className="mcal-c mcal-none" aria-hidden="true" />{t("không có ảnh", "no image")}</span>
         {(r.failed_dates?.length ?? 0) > 0 && <span><i className="mcal-c mcal-fail" aria-hidden="true" />{t("chỉ có ảnh đọc lỗi", "failed images only")}</span>}
       </p>
+      {rain && <p className="doc-note">{t(`Hàng "Mưa TB": lượng mưa trung bình từng tháng ${r.flood_season?.window ?? ""} (ERA5, ECMWF); cột đậm là mùa lũ của điểm — đặt cạnh lịch nước để so tháng mưa lớn với tháng radar thấy nước.`,
+                                          `"Rain" row: mean monthly rainfall ${r.flood_season?.window ?? ""} (ERA5, ECMWF); dark bars are the point's flood season — set beside the water calendar to compare rainy months with months radar saw water.`)}</p>}
       <p className="doc-note">{t("Cùng các đợt nước ở trên, xếp theo tháng — không thêm phép đo. Ở ruộng lúa, tháng có nước có thể là lúc cho nước vào ruộng đầu vụ.",
                                  "The same water events as above, laid out by month — no extra measurement. On rice fields a wet month may be season-start irrigation.")}</p>
     </details>

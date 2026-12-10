@@ -155,3 +155,48 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
     assert c.get("/api/plots/index-portfolio?cover=70", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio?months=9,13", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio").status_code == 401
+
+
+def test_lich_nuoc_theo_thang_ca_danh_muc(monkeypatch):
+    """13/12/2026: thửa × 12 tháng (năm có nước / năm có ảnh); thửa đô thị ghi rõ, không vẽ thành khô; không đọc radar."""
+    from app.main import app
+    from app.services import cache_store, landuse, month_board
+    from app.services import water_history as wh
+    cells, years = month_board.grid([["2020-10-05", -19, -21], ["2020-10-17", -9, -11], ["2021-10-02", -9, -11],
+                                     ["2021-03-01", -9, -11]], [{"start": "2020-10-05", "dates": ["2020-10-05"]}])
+    assert cells[9] == {"wet": 1, "seen": 2} and cells[2] == {"wet": 0, "seen": 1} and cells[0] == {"wet": 0, "seen": 0}
+    assert years == [2020, 2021]
+    monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    monkeypatch.setattr(wh, "urban", lambda la, lo: {"built_pct": 80} if la == 21.0 else None)
+    monkeypatch.setattr(wh, "canopy", lambda la, lo: None)
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: {"hist": {}})
+    c = TestClient(app)
+    h = _login(c)
+    for i, (la, lo) in enumerate([(10.30, 105.23), (21.0, 105.8), (11.0, 106.0)]):
+        c.post("/api/plots", json={"name": f"Thửa {i}", "location": {"lat": la, "lon": lo}}, headers=h)
+    hist = {"available": True, "first": "2020-01-05", "last": "2021-12-20", "baseline_db": {"p25": -11},
+            "series": [["2020-10-05", -19, -21], ["2021-10-02", -19.5, -21], ["2021-04-02", -9, -11]],
+            "events": [{"start": "2020-10-05", "dates": ["2020-10-05"]}, {"start": "2021-10-02", "dates": ["2021-10-02"]}]}
+    store = {wh.cache_key(10.30, 105.23): hist, wh.cache_key(21.0, 105.8): hist}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else real_get(k))
+    d = c.get("/api/plots/month-board", headers=h).json()
+    st = {r["name"]: r["state"] for r in d["rows"]}
+    assert st == {"Thửa 0": "ok", "Thửa 1": "urban", "Thửa 2": "unread"}
+    oct_ = d["months"][9]
+    assert oct_["plot_years_wet"] == 2 and oct_["plot_years_seen"] == 2 and oct_["share_pct"] == 100.0
+    assert d["months"][3]["share_pct"] == 0.0 and d["months"][0]["share_pct"] is None   # tháng 1 không có ảnh ≠ khô
+    assert d["peak_months"][0] == 10 and d["counts"]["urban"] == 1 and d["evaluated"] == 1
+    assert c.get("/api/plots/month-board").status_code == 401
+
+
+def test_mua_theo_thang_di_kem_mua_lu(monkeypatch):
+    """13/12/2026: lớp mùa lũ đưa kèm mưa trung bình 12 tháng đã tính sẵn (không gọi thêm ERA5)."""
+    from app.services import flood_season
+    from app.services import water_history as wh
+    mm = [10, 5, 20, 60, 150, 200, 210, 250, 300, 400, 250, 80]
+    monkeypatch.setattr(flood_season, "gate_passed", lambda: True)
+    monkeypatch.setattr(flood_season, "season", lambda la, lo: {"months": [9, 10, 11], "core": [10], "monthly_mm": mm})
+    monkeypatch.setattr(wh, "_frame_pct", lambda la, lo: {})
+    out = wh.seasons(16.5, 107.5, {"events": [{"start": "2020-10-05"}]})
+    assert out["flood_season"]["monthly_mm"] == mm
