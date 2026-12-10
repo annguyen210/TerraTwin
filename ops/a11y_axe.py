@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 WEB = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "https://terratwin-web.vercel.app"
 AXE = open(sys.argv[2] if len(sys.argv) > 2 else "node_modules/axe-core/axe.min.js", encoding="utf-8").read()
-PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/chi-so-bao-hiem", "/tai-khoan",
+PAGES = ["/", "plot", "/hom-nay", "/so-sanh", "/kiem", "/eudr", "/batch", "/lo", "/mo-hinh", "/cong-nghe", "/chi-so-bao-hiem", "/thuc-dia", "/tai-khoan",
          "/dung-thu", "/status"]
 SLEEP_PAGES = ["/", "/so-sanh", "/eudr", "/hom-nay", "/kiem"]
 # Trang hồ sơ /h/<mã> chưa từng được quét (cần mã hồ sơ có thật) — 6/12/2026 lần quét tay đầu tiên bắt 2 lỗi tương phản ở

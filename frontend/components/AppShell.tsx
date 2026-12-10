@@ -30,7 +30,7 @@ const NAV = [
   { href: "/he-thong", vi: "Hệ thống", en: "System", icon: Cpu, desktopOnly: true },
 ];
 /** Các trang thuộc mục "Doanh nghiệp" (EUDR, lô hàng, sàng lọc hàng loạt, bên mua, thí điểm). */
-export const BIZ_PATHS = ["/eudr", "/lo", "/batch", "/buyer", "/thi-diem", "/danh-muc", "/chi-so-bao-hiem"];
+export const BIZ_PATHS = ["/eudr", "/lo", "/batch", "/buyer", "/thi-diem", "/danh-muc", "/chi-so-bao-hiem", "/thuc-dia"];
 
 function active(path: string, href: string) {
   if (href === "/") return path === "/" || path.startsWith("/plot");

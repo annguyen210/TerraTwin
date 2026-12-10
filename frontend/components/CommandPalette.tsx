@@ -24,6 +24,7 @@ const ITEMS: Item[] = [
   { href: "/kiem", vi: "Kiểm hồ sơ (cả khi không có mạng)", en: "Verify a dossier (works offline)" },
   { href: "/so-sanh", vi: "So sánh 2–4 thửa đất", en: "Compare 2–4 plots" },
   { href: "/danh-muc", vi: "Bảng điều khiển danh mục — bản đồ, cảnh báo, ngập radar theo năm, cụm rủi ro", en: "Portfolio dashboard — map, alerts, radar floods by year, clusters" },
+  { href: "/thuc-dia", vi: "Thực địa thông minh — chọn thửa cần hỏi, lộ trình ngắn nhất cho từng đội, phiếu tại ruộng", en: "Smart field campaign — plots to visit, shortest route per team, field sheet" },
   { href: "/ban-do-lu", vi: "Bản đồ sổ lũ công khai — báo chí ghi ngập theo huyện, theo năm", en: "Public flood log map — press flood reports by district and year" },
   { href: "/he-thong", vi: "Trung tâm hệ thống — API, mô hình AI, radar, số liệu sống", en: "System centre — API, AI models, radar, live figures" },
   { href: "/chi-so-bao-hiem", vi: "Bảo hiểm — chỉ số ngập viễn thám, mưa (thử ngược)", en: "Insurance — remote-sensing flood & rain index (backtest)" },

@@ -3,6 +3,29 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.10.0] — 2026-12-14
+
+### Thêm — Thực địa thông minh (`/thuc-dia`)
+Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏi tận ruộng để có sự thật mặt đất cho radar.
+- **Chọn thửa cần hỏi** từ lịch sử nước đã có (không chạy radar): mỗi đợt nước 1–5 năm gần nhất chưa xác nhận, và **ca đối
+  chứng** (thửa radar không thấy đợt nào — đo cả bỏ sót). Thửa radar không nhìn thấy (đô thị, tán cây, mặt nước) bị loại.
+  Tầng: mức phủ × trong / ngoài / chưa rõ mùa lũ. Hậu nghiệm Bayes Beta(1 + radar sai, 1 + radar đúng) theo tầng, đếm từ xác
+  nhận đã có. Hai chế độ: **ước lượng** (lấy mẫu phân tầng, phân bổ Neyman — số đo không thiên lệch) và **săn lỗi** (Thompson
+  Sampling — dồn vào nhóm dễ sai, ghi rõ không dùng để báo độ chính xác).
+- **Lộ trình**: chia đội bằng Kruskal (cắt K−1 cạnh dài nhất của cây khung), điểm tập kết bằng Weiszfeld kiểm chéo PSO, và 6 bộ
+  giải TSP chạy thật trên cùng ma trận — nhánh và cận (chính xác ≤ 10 điểm, cận dưới Prim), cây khung ×2, láng giềng gần + 2-opt,
+  luyện kim mô phỏng, di truyền, đàn kiến; bảng so sánh độ dài + thời gian; công bố cận dưới và khoảng cách tối đa tới tối ưu.
+  Ngân sách vòng lặp cố định → cùng hạt giống ra cùng kế hoạch; 60 điểm ≈ 2 giây.
+- **Bản đồ lộ trình** (mỗi đội một màu, điểm dừng đánh số, điểm tập kết ★), **tải GPX** cho ứng dụng bản đồ điện thoại, phiếu
+  CSV, nút chỉ đường.
+- **Phiếu tại ruộng**: mỗi điểm dừng một máy trạng thái (chưa tới → đã tới → đã hỏi / không tới được); câu trả lời ghi vào xác
+  nhận đợt nước (`/api/water/confirm`) và quan sát thực địa (`/api/observations`) sẵn có — lần lập sau hậu nghiệm cập nhật.
+- `POST /api/field/plan` (`services/field_campaign.py`, `services/route_opt.py`); 15 bài kiểm (nhánh và cận khớp vét cạn, Kruskal
+  = Prim, 2-xấp xỉ, Weiszfeld khớp PSO, Neyman, Thompson lặp lại được, máy trạng thái, API).
+- Bản đồ công nghệ: 12 mục chuyển sang **đang dùng** vì có mã chạy thật + bài kiểm (DFS, Prim/Kruskal, quay lui, nhánh và cận,
+  luyện kim, di truyền, PSO, đàn kiến, định lý Bayes, bandit nhiều tay, Thompson Sampling, máy trạng thái) — 131 đang dùng,
+  229 không dùng kèm lý do.
+
 ## [1.9.0] — 2026-12-13
 
 ### Thêm
@@ -298,6 +321,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.10.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.10.0
 [1.9.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.9.0
 [1.8.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.8.0
 [1.7.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.7.0

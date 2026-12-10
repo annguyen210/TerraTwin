@@ -2160,6 +2160,22 @@ export function getPlotsDashboard() {
 }
 
 /** Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc. */
+/** Kế hoạch đi thực địa (14/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
+export type FieldQuestion = { kind: "event" | "control"; stratum: string; event_start?: string; event_end?: string; cover?: string; since?: string };
+export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number; n_candidates: number; total_km: number; note: string;
+  skipped: { unread: number; unavailable: number; blind: number; no_landcover: number; answered: number };
+  strata: { key: string; label: string; candidates: number; chosen_questions: number; radar_wrong: number; radar_right: number; posterior_error_mean: number }[];
+  stops: { plot_id: number; name: string; lat: number; lon: number; state: string; questions: FieldQuestion[] }[];
+  teams: { team: number; order: number[]; length_km: number; best_solver: string; optimal: boolean; lower_bound_km: number; gap_pct: number | null;
+           depot: { lat: number; lon: number; method: string; agree_m?: number; sum_km?: number };
+           solvers: { solver: string; length_km: number; ms: number; optimal: boolean }[] }[];
+  selection_log: unknown[] };
+export function planField(o: { mode: "estimate" | "hunt"; stops: number; teams: number; years: number; seed: number; base: [number, number] | null }) {
+  return authed<FieldPlan>(`/api/field/plan?lang=${curLang()}`, { method: "POST", body: JSON.stringify({
+    mode: o.mode, stops: o.stops, teams: o.teams, years: o.years, seed: o.seed,
+    ...(o.base ? { base_lat: o.base[0], base_lon: o.base[1] } : {}) }) }, "Không lập được kế hoạch thực địa");
+}
+
 /** Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. */
 export type MonthBoardRow = { id: number; name: string; lat: number; lon: number; state: string;
   months?: { wet: number; seen: number }[]; first?: string; last?: string; n_years?: number; n_events?: number };

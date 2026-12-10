@@ -170,6 +170,7 @@ export default function DashboardPage() {
               </div>
               <p className="doc-note">{d.notes.level}</p>
             </section>
+            <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link></p>
             <MonthBoard />
             <RiceBoard />
           </>

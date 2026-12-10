@@ -625,6 +625,30 @@ def plots_dashboard(lang: str = "vi", user: User = Depends(auth.current_user),
     return portfolio_dashboard.build(db, user)
 
 
+class FieldPlanIn(BaseModel):
+    mode: str = Field(default="estimate", pattern="^(estimate|hunt)$")
+    stops: int = Field(default=12, ge=1, le=50)
+    teams: int = Field(default=1, ge=1, le=5)
+    seed: int = Field(default=0, ge=0, le=2_147_483_647)
+    years: int = Field(default=3, ge=1, le=5)
+    base_lat: float | None = Field(default=None, ge=8.0, le=24.0)
+    base_lon: float | None = Field(default=None, ge=102.0, le=110.0)
+
+
+@router.post("/api/field/plan")
+def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.current_user),
+               db: Session = Depends(get_session)) -> dict:
+    """Kế hoạch đi thực địa (14/12/2026): chọn thửa cần hỏi (Neyman / Thompson Sampling) + lộ trình (nhiều bộ giải TSP).
+    Chỉ đọc lịch sử nước đã có; không lưu gì. services/field_campaign.py + services/route_opt.py."""
+    from app.services import field_campaign, reqlang
+    reqlang.set_lang(lang)
+    if (body.base_lat is None) != (body.base_lon is None):
+        raise HTTPException(422, "Điểm xuất phát cần đủ cả vĩ độ và kinh độ.")
+    base = (body.base_lat, body.base_lon) if body.base_lat is not None else None
+    return field_campaign.plan(db, user, mode=body.mode, stops=body.stops, teams=body.teams, seed=body.seed,
+                               base=base, years=body.years)
+
+
 @router.get("/api/plots/month-board")
 def plots_month_board(lang: str = "vi", user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
     """Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. services/month_board.py."""

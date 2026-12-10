@@ -5634,3 +5634,28 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 @media print { .rb-box .pd-actions, .bat-card .pd-actions { display: none !important; } }
 .mb-3 { background: #173f5c; } .mb-1 { background: #bcd8ec; }
 .ip-list { margin: 6px 0 0; font-size: var(--fs-sm); } .ip-list ul { margin: 6px 0 0; padding-left: 18px; columns: 2 260px; }
+
+/* Thực địa thông minh /thuc-dia (14/12/2026) */
+.fd-form { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.fd-mode { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; }
+.fd-mode input { grid-row: span 2; margin-top: 3px; } .fd-mode span { color: var(--dim); font-size: var(--fs-sm); }
+.fd-mode.on { border-color: var(--accent, #2e86de); background: color-mix(in srgb, var(--accent, #2e86de) 8%, transparent); }
+.fd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.fd-row label { display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--dim); }
+.fd-row input { padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm, 6px); background: var(--panel); color: var(--text); }
+.fm-map { min-height: 380px; margin: 12px 0; }
+.fm-depot { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: 14px; border: 2px solid #fff; box-shadow: 0 1px 4px #0006; }
+.fm-stop { min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; background: #fff; color: #111; border: 3px solid; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; box-shadow: 0 1px 4px #0006; }
+.fm-stop.done { background: #17a673; color: #fff; }
+.fd-team { border-top: 4px solid var(--line); }
+.fd-solvers { margin: 6px 0 10px; } .fd-solvers table { margin-top: 6px; } .fd-best th, .fd-best td { font-weight: 700; }
+.fd-stops { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.fd-stop-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.fd-state { font-size: var(--fs-xs); padding: 2px 8px; border-radius: 10px; background: var(--line); }
+.fd-answered .fd-state { background: #17a673; color: #fff; } .fd-skipped .fd-state { background: #8a96a0; color: #fff; } .fd-visited .fd-state { background: #2e86de; color: #fff; }
+.fd-mini { padding: 4px 10px; font-size: var(--fs-xs); min-height: 32px; } .fd-mini.on { background: var(--text); color: var(--bg, #fff); }
+.fd-nav { font-size: var(--fs-sm); }
+.fd-qs { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 6px; font-size: var(--fs-sm); }
+.fd-ans { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; }
+.fd-ans input[type=date] { padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+@media print { .fd-form, .fd-solvers, .fd-ans button, .fd-mini { display: none !important; } }

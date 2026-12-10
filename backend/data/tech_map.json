@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-08",
+ "updated": "2026-12-14",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 119,
-  "no": 241,
+  "used": 131,
+  "no": 229,
   "plan": 8
  },
  "items": [
@@ -395,12 +395,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "DFS",
-   "status": "no",
-   "note": "Đã dùng Dijkstra/A* có trọng số cho lưới; BFS/DFS không đủ (không có trọng số).",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Dijkstra/A* đang chạy; BFS/DFS chỉ hợp đồ thị không trọng số."
-   }
+   "status": "used",
+   "note": "Quay lui theo chiều sâu trong nhánh và cận + duyệt trước cây khung để dựng lộ trình 2-xấp xỉ — services/route_opt.py (trang /thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -459,12 +455,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "Kruskal & Prim (Minimum Spanning Tree)",
-   "status": "no",
-   "note": "Không có bài toán cây khung nhỏ nhất.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi thiết kế mạng trạm đo/kênh dẫn tối thiểu cho một vùng."
-   }
+   "status": "used",
+   "note": "Prim: cận dưới của nhánh và cận + lộ trình 2-xấp xỉ; Kruskal (hợp–tìm): chia điểm thực địa cho nhiều đội — services/route_opt.py (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -547,24 +539,16 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Backtracking",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Quay lui liệt kê thứ tự thăm thửa trong nhánh và cận (≤ 10 điểm) — services/route_opt.py (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Branch and Bound",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Giải CHÍNH XÁC lộ trình thực địa ≤ 10 điểm, cắt nhánh bằng cận dưới cây khung Prim; bài kiểm khớp vét cạn — services/route_opt.py."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -579,48 +563,32 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Simulated Annealing",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Luyện kim mô phỏng (bước 2-opt) cho lộ trình thực địa nhiều điểm, so cùng 5 bộ giải khác — services/route_opt.py (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Genetic Algorithms",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Thuật toán di truyền (lai OX, đột biến đảo đoạn, chọn giải đấu) + 2-opt cuối cho lộ trình thực địa — services/route_opt.py."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Particle Swarm Optimization (PSO)",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Bầy đàn tìm điểm tập kết mỗi đội (bài toán Weber), kiểm chéo với Weiszfeld — services/route_opt.py (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "2. Thuật toán (Algorithms)",
    "category": "Quy hoạch động & Tối ưu",
    "item": "Ant Colony Optimization",
-   "status": "no",
-   "note": "Không có bài toán tối ưu tổ hợp; các mô hình học bằng gradient.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có bài toán xếp lịch/phân bổ thật (chia đội kiểm thực địa cho nhiều xã, chọn điểm sơ tán) — dùng bộ giải chuẩn (OR-Tools) trước, thuật toán tiến hoá/bầy đàn sau."
-   }
+   "status": "used",
+   "note": "Hệ đàn kiến (ACS) + 2-opt cho lộ trình thực địa — services/route_opt.py (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -1271,12 +1239,8 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Xác suất & Thống kê",
    "item": "Bayes' Theorem",
-   "status": "no",
-   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi gộp nhiều nguồn bằng chứng có độ tin cậy khác nhau cho một thửa (radar + báo + người dân xác nhận) — cập nhật Bayes thay cho đếm."
-   }
+   "status": "used",
+   "note": "Hậu nghiệm Beta(1 + radar sai, 1 + radar đúng) theo từng tầng đợt nước, cập nhật từ xác nhận thực địa — services/field_campaign.py (/thuc-dia)."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -3531,24 +3495,16 @@
    "section": "4. Học tăng cường & Hệ thống Gợi ý (RL & RecSys)",
    "category": "Reinforcement Learning",
    "item": "Multi-Armed Bandits",
-   "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
-   }
+   "status": "used",
+   "note": "Mỗi tầng đợt nước là một tay; chế độ \"săn lỗi\" chọn tầng để đi hỏi — services/field_campaign.py (/thuc-dia)."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "4. Học tăng cường & Hệ thống Gợi ý (RL & RecSys)",
    "category": "Reinforcement Learning",
    "item": "Contextual Bandits (LinUCB, Thompson Sampling)",
-   "status": "no",
-   "note": "Chưa có đủ lượt tương tác người dùng để học tăng cường; quyết định cảnh báo cần giải thích được.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10.000 phản hồi thật về cảnh báo (đúng/hụt) và kiểm định đăng ký trước — chỉ cho thứ tự, giờ gửi tin; quyết định CÓ cảnh báo hay không vẫn theo quy tắc giải thích được."
-   }
+   "status": "used",
+   "note": "Thompson Sampling trên hậu nghiệm Beta để chọn thửa đi thực địa (tầng thay cho ngữ cảnh; không dùng LinUCB) — services/field_campaign.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -3663,12 +3619,8 @@
    "section": "1. Phát triển Phần mềm & Kiến trúc Ứng dụng",
    "category": "Frontend Engineering",
    "item": "State Management (Zustand, Redux Toolkit, State Machines - XState)",
-   "status": "no",
-   "note": "Trạng thái React cục bộ đủ; không cần Zustand/Redux/XState.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi trạng thái dùng chung giữa nhiều trang gây lỗi đo được."
-   }
+   "status": "used",
+   "note": "Máy trạng thái điểm dừng thực địa (chưa tới → đã tới → đã hỏi / không tới được) bằng bảng chuyển tự viết, cùng bảng ở backend và trang — không dùng Zustand/Redux/XState."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -4283,11 +4235,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 14/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái.",
  "roadmap_counts": {
-  "replaced": 50,
-  "scale": 93,
-  "data": 82,
+  "replaced": 49,
+  "scale": 92,
+  "data": 72,
   "never": 16
  },
  "legend_roadmap": {
