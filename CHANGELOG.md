@@ -14,9 +14,20 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   số năm có ảnh; hàng tổng "% thửa-năm có nước" và 3 tháng cả danh mục hay có nước nhất. Thửa đô thị, dưới tán cây, mặt nước
   ghi rõ lý do, không vẽ thành khô; xuất CSV. `GET /api/plots/month-board` (`services/month_board.py`) — chỉ đọc lịch sử nước đã
   có, lớp phủ đất đọc mới tối đa 10 thửa mỗi lượt.
-- **Mưa trung bình theo tháng (ERA5)** ngay dưới lịch nước theo tháng của từng thửa — cột đậm là mùa lũ của điểm, để so tháng
-  mưa lớn với tháng radar thấy nước. Lấy từ số mưa mùa lũ đã tính sẵn (`flood_season.monthly_mm`), không gọi thêm.
+- **Mưa trung bình theo tháng** (tái phân tích ERA5 / ERA5-Land qua Open-Meteo, chế độ best match) ngay dưới lịch nước theo
+  tháng của từng thửa — cột đậm là mùa lũ của điểm, để so tháng mưa lớn với tháng radar thấy nước. Lấy từ số mưa mùa lũ đã tính
+  sẵn (`flood_season.monthly_mm`), không gọi thêm; thửa chưa có đợt nước cũng hiện nếu số mưa đã lưu (`rain_monthly`).
 - `lib/csv.ts` dùng chung cho các nút xuất CSV (chặn công thức Excel, BOM UTF-8) + bài kiểm `test-csv.mjs`.
+
+### Sửa theo rà mã tự động (11 nhận xét trên PR #84)
+- Đăng xuất hay đổi tài khoản ở thẻ trình duyệt khác cũng xoá kết quả cả danh mục đang mở.
+- WorldCover đọc lỗi: thửa ghi "chưa có lớp phủ đất" thay vì bị đếm như thửa thường (đô thị có thể bị tính là khô) — áp cho cả
+  bảo hiểm cả danh mục, lịch tháng cả danh mục và bảng lịch vụ (`water_history.landcover_ready`).
+- CSV bảo hiểm kèm điều khoản đã chạy trên mỗi dòng (mức phủ, số lần, tháng, bỏ đợt đầu vụ, số tiền, số thửa); CSV lịch tháng
+  tách hai cột số mỗi tháng (ô "1/2" bị Excel đổi thành ngày).
+- Bản đồ: không dựng lại mỗi lần trang vẽ lại; vùng chạm 28 px cho mỗi chấm; danh sách thửa dạng liên kết cho bàn phím và trình
+  đọc màn hình.
+- Lịch tháng cả danh mục: chưa quan sát được thửa nào thì không nói "chưa thấy nước"; màu ô đạt độ tương phản 4,5:1.
 
 ## [1.8.0] — 2026-12-12
 

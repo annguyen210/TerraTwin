@@ -5623,8 +5623,8 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 /* Lịch nước theo tháng của cả danh mục + hàng mưa ERA5 (13/12/2026) */
 .mb-table td.mb-cell { text-align: center; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; min-width: 34px; padding: 4px 2px; }
 .mb-table th small { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
-.mb-3 { background: #1d5e87; color: #fff; } .mb-2 { background: #4a8fbf; color: #fff; } .mb-1 { background: #a9cde6; color: #0d2a3d; }
-.mb-0 { background: color-mix(in srgb, var(--line) 60%, transparent); color: var(--dim); }
+.mb-3 { background: #1d5e87; color: #fff; } .mb-2 { background: #2f6f9a; color: #fff; } .mb-1 { background: #a9cde6; color: #0d2a3d; }
+.mb-0 { background: color-mix(in srgb, var(--line) 60%, transparent); color: var(--text); }
 .mb-none { background: repeating-linear-gradient(45deg, transparent, transparent 3px, var(--line) 3px, var(--line) 5px); color: var(--dim); }
 .mb-total th, .mb-total td { font-weight: 700; border-top: 2px solid var(--line); }
 .mb-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
@@ -5632,3 +5632,5 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .mcal-rain i { display: block; width: 70%; background: #9fb6c6; border-radius: 2px 2px 0 0; }
 .mcal-rain.in i { background: #2f6f9a; }
 @media print { .rb-box .pd-actions, .bat-card .pd-actions { display: none !important; } }
+.mb-3 { background: #173f5c; } .mb-1 { background: #bcd8ec; }
+.ip-list { margin: 6px 0 0; font-size: var(--fs-sm); } .ip-list ul { margin: 6px 0 0; padding-left: 18px; columns: 2 260px; }

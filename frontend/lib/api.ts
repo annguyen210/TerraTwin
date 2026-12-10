@@ -3107,6 +3107,7 @@ export type WaterHistoryResult = { available: boolean; message?: string; n_scene
   n_in?: number; n_out?: number; out_note?: string | null; out_kind?: "irrigation" | "weather" | null;
   flood_season?: { months: number[]; core: number[]; text: string; window?: string; source?: string; rule_v?: number;
                    monthly_mm?: number[] | null };
+  rain_monthly?: { monthly_mm: number[]; window?: string } | null;
   // Một câu lời thường (việc b, 2/11/2026) — backend water_history.plain
   plain?: { level: "water" | "dry" | "blind" | "water_body"; count: number; text: string; short: string } | null;
   press?: PressSummary };

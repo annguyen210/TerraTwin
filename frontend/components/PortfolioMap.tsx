@@ -48,17 +48,19 @@ export default function PortfolioMap({ plots, onOpen, label }: { plots: MapPlot[
                      paint: { "circle-radius": 13, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": "#4fb3ff" } });
       map.addLayer({ id: "plots-dot", type: "circle", source: "plots",
                      paint: { "circle-radius": 8, "circle-color": ["get", "color"], "circle-stroke-width": 2, "circle-stroke-color": "#ffffff" } });
+      // vùng chạm vô hình bán kính 14 px (≥ 24 px theo WCAG 2.5.8) — chấm 16 px khó chạm trên điện thoại (rà mã PR #84)
+      map.addLayer({ id: "plots-hit", type: "circle", source: "plots", paint: { "circle-radius": 14, "circle-color": "#000000", "circle-opacity": 0.01 } });
       // (không lớp chữ: kiểu bản đồ không có nguồn glyph — tên thửa nằm trong bảng ngay dưới bản đồ)
       const b = new maplibregl.LngLatBounds();
       plots.forEach((p) => b.extend([p.lon, p.lat]));
       map.fitBounds(b, { padding: 60, maxZoom: 13, duration: 0 });
-      map.on("click", "plots-dot", (e) => {
+      map.on("click", "plots-hit", (e) => {
         const id = Number(e.features?.[0]?.properties?.id);
         const p = plots.find((x) => x.id === id);
         if (p) onOpen(p);
       });
-      map.on("mouseenter", "plots-dot", () => { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", "plots-dot", () => { map.getCanvas().style.cursor = ""; });
+      map.on("mouseenter", "plots-hit", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "plots-hit", () => { map.getCanvas().style.cursor = ""; });
     });
     return () => { map.remove(); mapRef.current = null; };
   }, [plots, onOpen]);

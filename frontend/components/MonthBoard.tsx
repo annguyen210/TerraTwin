@@ -38,9 +38,11 @@ export default function MonthBoard() {
   }
   function exportCsv() {
     if (!b) return;
-    const head = ["ten", "lat", "lon", "trang_thai", ...Array.from({ length: 12 }, (_, m) => `thang_${m + 1}_nam_co_nuoc/nam_co_anh`)];
-    const rows = b.rows.map((r) => [r.name, r.lat, r.lon, r.state, ...(r.months ?? Array(12).fill(null)).map((c) => (c ? `${c.wet}/${c.seen}` : ""))]);
-    rows.push(["CA DANH MUC", "", "", "ty_le_thua_nam_co_nuoc_%", ...b.months.map((x) => (x.share_pct ?? ""))]);
+    // Hai cột số mỗi tháng — ô "1/2" bị Excel tự đổi thành ngày (rà mã PR #84)
+    const head = ["ten", "lat", "lon", "trang_thai", ...Array.from({ length: 12 }, (_, m) => [`t${m + 1}_nam_co_nuoc`, `t${m + 1}_nam_co_anh`]).flat()];
+    const rows: unknown[][] = b.rows.map((r) => [r.name, r.lat, r.lon, r.state,
+      ...(r.months ?? Array(12).fill(null)).flatMap((c) => (c ? [c.wet, c.seen] : ["", ""]))]);
+    rows.push(["CA DANH MUC (thua-nam)", "", "", "", ...b.months.flatMap((x) => [x.plot_years_wet, x.plot_years_seen])]);
     downloadCsv("terratwin-lich-nuoc-theo-thang-danh-muc.csv", head, rows);
   }
 
@@ -57,10 +59,12 @@ export default function MonthBoard() {
       {b && (
         <>
           <p className="ws-hint">
-            {b.peak_months.length
+            {b.evaluated === 0
+              ? t("Chưa thửa nào có lịch sử radar đọc được để dựng lịch — chưa nói được tháng nào có nước.", "No plot has a readable radar history yet — no month can be called wet or dry.")
+              : b.peak_months.length
               ? t(`Tháng cả danh mục hay có nước nhất: ${b.peak_months.map((m) => `T${m} (${b.months[m - 1].share_pct}% thửa-năm)`).join(", ")}.`,
                   `Wettest months across the portfolio: ${b.peak_months.map((m) => `${M[m - 1]} (${b.months[m - 1].share_pct}% plot-years)`).join(", ")}.`)
-              : t("Chưa thửa nào radar thấy nước.", "Radar has not seen water on any plot yet.")}
+              : t("Radar chưa thấy nước ở thửa nào trong các tháng có ảnh.", "Radar has not seen water on any plot in the imaged months.")}
             {" "}{t(`${b.evaluated}/${b.n_plots} thửa có lịch.`, `${b.evaluated}/${b.n_plots} plots with a calendar.`)}
             {b.truncated && t(` Chỉ xét ${b.max_plots} thửa đầu.`, ` First ${b.max_plots} plots only.`)}</p>
           <div className="pd-tablewrap">

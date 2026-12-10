@@ -150,8 +150,14 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
     from app.services import index_portfolio
     monkeypatch.setattr(index_portfolio, "LANDCOVER_FETCHES", 1)
     monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: None)
+    monkeypatch.setattr(landuse, "fetch_raw", lambda la, lo, r=100: {"hist": {}})
     lc = c.get("/api/plots/index-portfolio?months=9,10,11", headers=h).json()
     assert lc["evaluated"] == 1 and lc["no_landcover"] == 2
+    # đọc WorldCover lỗi → "chưa có lớp phủ đất", không đếm như thửa thường (rà mã PR #84)
+    monkeypatch.setattr(index_portfolio, "LANDCOVER_FETCHES", 10)
+    monkeypatch.setattr(landuse, "fetch_raw", lambda la, lo, r=100: None)
+    fl = c.get("/api/plots/index-portfolio?months=9,10,11", headers=h).json()
+    assert fl["evaluated"] == 0 and fl["no_landcover"] == 3
     assert c.get("/api/plots/index-portfolio?cover=70", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio?months=9,13", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio").status_code == 401
@@ -187,6 +193,11 @@ def test_lich_nuoc_theo_thang_ca_danh_muc(monkeypatch):
     assert oct_["plot_years_wet"] == 2 and oct_["plot_years_seen"] == 2 and oct_["share_pct"] == 100.0
     assert d["months"][3]["share_pct"] == 0.0 and d["months"][0]["share_pct"] is None   # tháng 1 không có ảnh ≠ khô
     assert d["peak_months"][0] == 10 and d["counts"]["urban"] == 1 and d["evaluated"] == 1
+    # WorldCover đọc lỗi → thửa không bị vẽ thành khô (rà mã PR #84)
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: None)
+    monkeypatch.setattr(landuse, "fetch_raw", lambda la, lo, r=100: None)
+    d2 = c.get("/api/plots/month-board", headers=h).json()
+    assert d2["evaluated"] == 0 and d2["counts"]["no_landcover"] == 2 and all(m["share_pct"] is None for m in d2["months"])
     assert c.get("/api/plots/month-board").status_code == 401
 
 
@@ -200,3 +211,18 @@ def test_mua_theo_thang_di_kem_mua_lu(monkeypatch):
     monkeypatch.setattr(wh, "_frame_pct", lambda la, lo: {})
     out = wh.seasons(16.5, 107.5, {"events": [{"start": "2020-10-05"}]})
     assert out["flood_season"]["monthly_mm"] == mm
+
+
+def test_thua_kho_van_co_mua_theo_thang_da_luu(monkeypatch):
+    """Rà mã PR #84: thửa chưa có đợt nước vẫn nhận mưa theo tháng đã lưu (chỉ bộ nhớ đệm, không gọi ERA5)."""
+    from app.services import flood_reports, flood_season
+    from app.services import water_history as wh
+    mm = [10.0] * 11 + [99.0]
+    monkeypatch.setattr(wh, "_frame_pct", lambda la, lo: {})
+    monkeypatch.setattr(flood_season, "season", lambda la, lo: (_ for _ in ()).throw(AssertionError("không gọi ERA5")))
+    monkeypatch.setattr(flood_season, "season_cached", lambda la, lo: {"months": [9], "monthly_mm": mm, "window": "2016–2025"})
+    monkeypatch.setattr(flood_reports, "annotate", lambda r, la, lo: {})
+    r = {"available": True, "events": [], "n_events": 0, "baseline_db": {"p25": -11}, "series": [["2020-05-01", -9, -11]],
+         "first": "2020-05-01", "last": "2021-05-01", "n_scenes": 1}
+    out = wh._annotate(r, 16.5, 107.5)
+    assert out["rain_monthly"] == {"monthly_mm": mm, "window": "2016–2025"} and not out.get("flood_season")

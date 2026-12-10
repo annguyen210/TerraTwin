@@ -16,7 +16,9 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
   if (!g.years.length) return null;                 // một năm cũng đủ dựng lưới (rà mã PR #83)
   // Mưa trung bình từng tháng (ERA5) mà mùa lũ của điểm được tính ra — đặt ngay dưới lưới nước (13/12/2026). Chỉ có khi lớp mùa
   // lũ đã tính cho điểm (có đợt nước + cổng mùa lũ đạt); không có thì không vẽ, không gọi thêm.
-  const rain = r.flood_season?.monthly_mm?.length === 12 ? r.flood_season.monthly_mm : null;
+  const rain = r.flood_season?.monthly_mm?.length === 12 ? r.flood_season.monthly_mm
+             : r.rain_monthly?.monthly_mm?.length === 12 ? r.rain_monthly.monthly_mm : null;      // thửa khô: mưa đã lưu (rà mã PR #84)
+  const rainWindow = r.flood_season?.window ?? r.rain_monthly?.window ?? "";
   const rainMax = Math.max(1, ...(rain ?? [0]));
   const season = new Set(r.flood_season?.months ?? []);
   const M = t("T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split(" ");
@@ -65,8 +67,8 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
         <span><i className="mcal-c mcal-none" aria-hidden="true" />{t("không có ảnh", "no image")}</span>
         {(r.failed_dates?.length ?? 0) > 0 && <span><i className="mcal-c mcal-fail" aria-hidden="true" />{t("chỉ có ảnh đọc lỗi", "failed images only")}</span>}
       </p>
-      {rain && <p className="doc-note">{t(`Hàng "Mưa TB": lượng mưa trung bình từng tháng ${r.flood_season?.window ?? ""} (ERA5, ECMWF); cột đậm là mùa lũ của điểm — đặt cạnh lịch nước để so tháng mưa lớn với tháng radar thấy nước.`,
-                                          `"Rain" row: mean monthly rainfall ${r.flood_season?.window ?? ""} (ERA5, ECMWF); dark bars are the point's flood season — set beside the water calendar to compare rainy months with months radar saw water.`)}</p>}
+      {rain && <p className="doc-note">{t(`Hàng "Mưa TB": lượng mưa trung bình từng tháng ${rainWindow} — tái phân tích ERA5 / ERA5-Land qua Open-Meteo (chế độ best match)${season.size ? "; cột đậm là mùa lũ của điểm" : ""}. Đặt cạnh lịch nước để so tháng mưa lớn với tháng radar thấy nước.`,
+                                          `"Rain" row: mean monthly rainfall ${rainWindow} — ERA5 / ERA5-Land reanalysis via Open-Meteo (best match)${season.size ? "; dark bars are the point's flood season" : ""}. Set beside the water calendar to compare rainy months with months radar saw water.`)}</p>}
       <p className="doc-note">{t("Cùng các đợt nước ở trên, xếp theo tháng — không thêm phép đo. Ở ruộng lúa, tháng có nước có thể là lúc cho nước vào ruộng đầu vụ.",
                                  "The same water events as above, laid out by month — no extra measurement. On rice fields a wet month may be season-start irrigation.")}</p>
     </details>

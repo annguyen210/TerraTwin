@@ -36,11 +36,11 @@ def grid(series: list, events: list) -> tuple[list[dict], list[int]]:
 
 def build(db: Session, user) -> dict:
     from app.db import Plot
-    from app.services import cache_store, landuse, water_history
+    from app.services import cache_store, water_history
     q = select(Plot).where(Plot.user_id == user.id)
     n_plots = db.execute(select(func.count()).select_from(q.subquery())).scalar_one()
     plots = db.execute(q.order_by(Plot.created_at).limit(MAX_PLOTS)).scalars().all()
-    rows, budget = [], LANDCOVER_FETCHES
+    rows, budget = [], [LANDCOVER_FETCHES]
     tot_wet, tot_seen, plots_wet = [0] * 12, [0] * 12, [0] * 12
     for p in plots:
         base = {"id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon}
@@ -51,11 +51,9 @@ def build(db: Session, user) -> dict:
         if not hit.get("available"):
             rows.append({**base, "state": "unavailable"})
             continue
-        if landuse.cached_raw(p.lat, p.lon, water_history.RADIUS_M) is None:
-            if budget <= 0:
-                rows.append({**base, "state": "no_landcover"})
-                continue
-            budget -= 1
+        if not water_history.landcover_ready(p.lat, p.lon, budget):     # hết lượt đọc mới hoặc đọc lỗi (rà mã PR #84)
+            rows.append({**base, "state": "no_landcover"})
+            continue
         if water_history.urban(p.lat, p.lon):
             rows.append({**base, "state": "urban"})
             continue

@@ -272,6 +272,19 @@ def urban(lat: float, lon: float) -> dict | None:
                        "mean no flooding; ask residents, local authorities or the city's flood-spot map.")}
 
 
+def landcover_ready(lat: float, lon: float, budget: list[int]) -> bool:
+    """WorldCover của khung đo đã có chưa — đọc bộ nhớ đệm; chưa có thì đọc mới nếu còn lượt (budget[0], dùng chung cả lượt).
+    False khi hết lượt HOẶC đọc lỗi: khi đó urban()/canopy() trả None không có nghĩa "không phải đô thị", nên bảng danh mục
+    ghi "chưa có lớp phủ đất" thay vì đếm thửa như khô (rà mã PR #84)."""
+    from app.services import landuse
+    if landuse.cached_raw(lat, lon, RADIUS_M) is not None:
+        return True
+    if budget[0] <= 0:
+        return False
+    budget[0] -= 1
+    return landuse.fetch_raw(lat, lon, RADIUS_M) is not None
+
+
 def _annotate(r: dict, lat: float | None = None, lon: float | None = None) -> dict:
     if r.get("available"):
         r = {**r, "water_surface": water_surface(r.get("baseline_db"))}
@@ -281,6 +294,13 @@ def _annotate(r: dict, lat: float | None = None, lon: float | None = None) -> di
             crop = cropland(lat, lon)
             r["cropland"] = crop if r.get("n_events") else None
             r.update(seasons(lat, lon, r))
+            if not r.get("flood_season"):
+                # Thửa chưa có đợt nước: lớp mùa lũ không chạy, nhưng mưa theo tháng đã lưu thì vẫn đưa cho lịch tháng
+                # (chỉ đọc bộ nhớ đệm, không gọi ERA5 — rà mã PR #84).
+                from app.services import flood_season as fs
+                s = fs.season_cached(lat, lon)
+                r["rain_monthly"] = ({"monthly_mm": s["monthly_mm"], "window": s.get("window")}
+                                     if s and len(s.get("monthly_mm") or []) == 12 else None)
             # Lịch vụ lúa đo bằng radar (8/12/2026) — cùng chuỗi, không đọc thêm ảnh; chỉ ở khung đo là ruộng.
             from app.services import rice_calendar
             r["rice_calendar"] = rice_calendar.build(r, crop["crop_pct"] if crop else None)

@@ -25,16 +25,14 @@ LANDCOVER_FETCHES = 10     # số thửa tối đa mỗi lượt được đọc
 
 def _plot_history(p, auto_months: bool, budget: list[int]) -> tuple[str, dict | None]:
     """(trạng thái, lịch sử nước + đúng các lớp chỉ số cần). Trạng thái: ok / unread / unavailable / no_landcover / no_season."""
-    from app.services import cache_store, flood_season, landuse, rice_calendar, water_history
+    from app.services import cache_store, flood_season, rice_calendar, water_history
     hit = cache_store.get(water_history.cache_key(p.lat, p.lon))
     if hit is None:
         return "unread", None
     if not hit.get("available"):
         return "unavailable", None
-    if landuse.cached_raw(p.lat, p.lon, water_history.RADIUS_M) is None:
-        if budget[0] <= 0:
-            return "no_landcover", None
-        budget[0] -= 1
+    if not water_history.landcover_ready(p.lat, p.lon, budget):       # hết lượt đọc mới hoặc đọc lỗi
+        return "no_landcover", None
     s = flood_season.season_cached(p.lat, p.lon) if flood_season.gate_passed() else None
     if auto_months and not s:
         # Mùa lũ của điểm chỉ được tính khi có người mở lịch sử nước có đợt nước — thửa khô chưa có. Không gọi ERA5 ở đây;

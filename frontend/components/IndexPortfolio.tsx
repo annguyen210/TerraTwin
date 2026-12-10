@@ -7,7 +7,7 @@
  * Rà mã PR #83: kết quả xoá khi đổi ngưỡng hoặc đổi tài khoản, trả lời của lượt cũ bị bỏ; số tiền sai báo lỗi như biểu mẫu
  * từng thửa; chế độ mưa ở trên chưa áp dụng cho cả danh mục thì nói thẳng; mọi thửa không thử ngược được đều có lý do.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, Layers } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
@@ -40,11 +40,14 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
   useEffect(() => {
     const sync = () => { setAuthed(!!getToken()); reset(); };
     setAuthed(!!getToken());
+    // tt-auth: đổi phiên trong thẻ này; storage: đăng xuất / đổi tài khoản ở THẺ KHÁC (rà mã PR #84)
     window.addEventListener("tt-auth", sync);
-    return () => window.removeEventListener("tt-auth", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("tt-auth", sync); window.removeEventListener("storage", sync); };
   }, []);
 
-  // hook phải đứng trước mọi lệnh return sớm
+  // hook phải đứng trước mọi lệnh return sớm; openPlot ổn định để bản đồ không dựng lại mỗi lần trang vẽ lại (rà mã PR #84)
+  const openPlot = useCallback((p: { lat: number; lon: number }) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; }, []);
   const pts = useMemo(() => (r?.plots ?? []).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
     .map((p) => ({ id: p.id, name: p.name, lat: p.lat, lon: p.lon, level: level(p), wet: (p.crop_only_seasons ?? 0) > 0 })), [r]);
 
@@ -71,19 +74,24 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
     }
   }
   const max = Math.max(1, ...(r?.seasons ?? []).map((s) => s.triggered));
-  const openPlot = (p: { lat: number; lon: number }) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; };
+  // Điều khoản đã chạy đi kèm MỖI dòng CSV — tệp chuyển đi không kèm trang vẫn biết ngưỡng nào ra số này (rà mã PR #84)
+  const terms = r ? [r.trigger.cover, r.trigger.min_scenes, r.trigger.months?.length ? r.trigger.months.join(" ") : "mua_lu_tung_thua",
+                     r.trigger.exclude_crop_starts ? "co" : "khong", r.sum_insured ?? "", `${r.evaluated}/${r.n_plots}${r.truncated ? ` (tran ${r.max_plots})` : ""}`] : [];
+  const termHead = ["nguong_phu_%", "so_lan_thay_nuoc_toi_thieu", "thang_bao_hiem", "bo_dot_dau_vu", "so_tien_moi_thua_vnd", "thua_thu_nguoc/tong"];
   function exportPlots() {
     if (!r) return;
     downloadCsv("terratwin-chi-so-ca-danh-muc-theo-thua.csv",
-      ["ten", "lat", "lon", "trang_thai", "mua_quan_sat", "mua_cham_nguong", "tan_suat", "mua_chi_cham_nho_dau_vu", "chi_tra_ky_vong_nam_vnd"],
+      ["ten", "lat", "lon", "trang_thai", "mua_quan_sat", "mua_cham_nguong", "tan_suat", "mua_chi_cham_nho_dau_vu", "chi_tra_ky_vong_nam_vnd", ...termHead],
       r.plots.map((p) => [p.name, p.lat, p.lon, p.state, p.years_observed ?? "", p.years_triggered ?? "", p.freq ?? "", p.crop_only_seasons ?? "",
-        r.sum_insured && p.years_observed ? Math.round(((p.years_triggered ?? 0) / p.years_observed) * r.sum_insured) : ""]));
+        r.sum_insured && p.years_observed ? Math.round(((p.years_triggered ?? 0) / p.years_observed) * r.sum_insured) : "", ...terms]));
   }
   function exportSeasons() {
     if (!r) return;
-    downloadCsv("terratwin-chi-so-ca-danh-muc-theo-mua.csv", ["mua", "thua_quan_sat", "thua_cham_nguong", "ty_le_%", "tien_phai_chi_vnd"],
-      r.seasons.map((s) => [s.label, s.observed, s.triggered, s.share_pct, s.payout ?? ""]));
+    downloadCsv("terratwin-chi-so-ca-danh-muc-theo-mua.csv", ["mua", "thua_quan_sat", "thua_cham_nguong", "ty_le_%", "tien_phai_chi_vnd", ...termHead],
+      r.seasons.map((s) => [s.label, s.observed, s.triggered, s.share_pct, s.payout ?? "", ...terms]));
   }
+  const CAT: Record<string, [string, string]> = { danger: ["chạm ≥ 1/3 số mùa", "triggers ≥ 1/3 of seasons"], warning: ["có mùa chạm", "some seasons trigger"],
+                                                   safe: ["chưa mùa nào chạm", "no season triggered"], unknown: ["chưa thử ngược được", "not backtested"] };
   const why = r ? ([
     [r.unread, "chưa đọc radar", "radar not read"],
     [r.blind, "radar không nhìn thấy nước (đô thị, tán cây, mặt nước)", "radar-blind (urban, canopy, water)"],
@@ -124,6 +132,14 @@ export default function IndexPortfolio({ cover, minScenes, months, mode, sumInsu
                 <span><i className="pd-dot pd-unknown" aria-hidden="true" />{t("chưa thử ngược được", "not backtested")}</span>
                 <span><i className="pd-dot pd-ring" aria-hidden="true" />{t("viền xanh: có mùa chỉ chạm nhờ đợt đầu vụ", "blue ring: a season triggers only via season-start water")}</span>
               </p>
+              {/* cùng nội dung bản đồ dưới dạng liên kết — bàn phím và trình đọc màn hình mở được từng thửa (rà mã PR #84) */}
+              <details className="ip-list">
+                <summary>{t(`Danh sách ${pts.length} thửa theo tần suất chạm ngưỡng`, `List of ${pts.length} plots by trigger frequency`)}</summary>
+                <ul>{[...r.plots].sort((a, b) => (b.state === "ok" ? (b.years_triggered ?? 0) / (b.years_observed || 1) : -1) - (a.state === "ok" ? (a.years_triggered ?? 0) / (a.years_observed || 1) : -1))
+                  .map((p) => { const c = CAT[level(p)]; return (
+                    <li key={p.id}><a href={`/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}>{p.name}</a> — {t(c[0], c[1])}
+                      {p.state === "ok" ? t(` (${p.years_triggered}/${p.years_observed} mùa)`, ` (${p.years_triggered}/${p.years_observed} seasons)`) : ""}</li>); })}</ul>
+              </details>
             </div>
           )}
           <p className="pd-actions">
