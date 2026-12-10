@@ -4,7 +4,8 @@
  */
 export function csvCell(v: unknown): string {
   const s = v == null ? "" : String(v);
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  // khoảng trắng / xuống dòng đứng trước = + - @ cũng bị chặn — "\n=1+1" lọt qua phép kiểm ký tự đầu (rà mã PR #84)
+  const safe = /^\s*[=+\-@]|^[\t\r\n]/.test(s) ? `'${s}` : s;
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
