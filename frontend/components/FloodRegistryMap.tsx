@@ -5,7 +5,7 @@
  * theo năm. Bấm một vùng → chọn bài đó. Dữ liệu: OGC API – Features `flood-reports` của chính TerraTwin.
  */
 import { useEffect, useRef } from "react";
-import maplibregl, { whenStyleReady } from "@/lib/maplibre";
+import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type FloodFeature = { type: "Feature"; id: string | number; geometry: unknown;
@@ -19,7 +19,7 @@ export const yearColor = (y: number) => {
 };
 
 export default function FloodRegistryMap({ features, selected, onSelect, label }:
-  { features: FloodFeature[]; selected: string | number | null; onSelect: (id: string | number) => void; label: string }) {
+  { features: FloodFeature[]; selected: (string | number)[]; onSelect: (ids: string[]) => void; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
 
@@ -41,17 +41,24 @@ export default function FloodRegistryMap({ features, selected, onSelect, label }
       },
       center: [106.5, 16.2], zoom: 4.6, attributionControl: { compact: true },
     });
+    trackReady(map);                      // không có thì chọn bài sau lần nạp đầu không tô viền (rà mã PR #81)
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const fc = { type: "FeatureCollection" as const,
       features: features.map((f, i) => ({ ...f, id: i, properties: { ...f.properties, fid: String(f.id), color: yearColor(Number(f.properties.published.slice(0, 4))) } })) };
     whenStyleReady(map, () => {
-      map.addSource("fr", { type: "geojson", data: fc as never });
+      // Ranh huyện: geoBoundaries VNM ADM2 2020 — CC BY 3.0 IGO, phải ghi nguồn (rà mã PR #81)
+      map.addSource("fr", { type: "geojson", data: fc as never,
+                            attribution: "Ranh huyện: geoBoundaries VNM ADM2 2020 (Chính phủ Việt Nam qua HDX, CC BY 3.0 IGO)" });
       map.addLayer({ id: "fr-fill", type: "fill", source: "fr", paint: { "fill-color": ["get", "color"], "fill-opacity": 0.55 } });
       map.addLayer({ id: "fr-line", type: "line", source: "fr", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0.8 } });
       map.addLayer({ id: "fr-sel", type: "line", source: "fr", filter: ["==", ["get", "fid"], ""],
                      paint: { "line-color": "#ffd23f", "line-width": 3 } });
-      map.on("click", "fr-fill", (e) => { const fid = e.features?.[0]?.properties?.fid; if (fid != null) onSelect(fid); });
+      // Một huyện có thể nằm trong nhiều bài (vd Quảng Điền) — trả HẾT các bài tại điểm bấm, không chỉ bài trên cùng (rà mã PR #81)
+      map.on("click", "fr-fill", (e) => {
+        const ids = [...new Set((e.features ?? []).map((f) => String(f.properties?.fid)).filter((x) => x && x !== "undefined"))];
+        if (ids.length) onSelect(ids);
+      });
       map.on("mouseenter", "fr-fill", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "fr-fill", () => { map.getCanvas().style.cursor = ""; });
     });
@@ -62,7 +69,7 @@ export default function FloodRegistryMap({ features, selected, onSelect, label }
     const map = mapRef.current;
     if (!map) return;
     whenStyleReady(map, () => {
-      if (map.getLayer("fr-sel")) map.setFilter("fr-sel", ["==", ["get", "fid"], selected == null ? "" : String(selected)]);
+      if (map.getLayer("fr-sel")) map.setFilter("fr-sel", ["in", ["get", "fid"], ["literal", selected.map(String)]]);
     });
   }, [selected]);
 

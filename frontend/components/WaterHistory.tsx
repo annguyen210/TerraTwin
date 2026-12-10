@@ -280,8 +280,8 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [focus, setFocus] = useState<{ date: string; n: number } | null>(null);
-  const [compare, setCompare] = useState<string | null>(null);       // ngày bắt đầu của đợt đang so sánh trước – sau   // đợt nước đang xem trên bản đồ
+  const [focus, setFocus] = useState<{ date: string; n: number } | null>(null);   // đợt nước đang xem trên bản đồ
+  const [compare, setCompare] = useState<string | null>(null);   // ngày bắt đầu của đợt đang so sánh trước – sau
 
   const gen = useRef(0);                                        // đổi thửa giữa chừng → bỏ kết quả của thửa cũ
   const started = useRef<number>(0);                            // lúc bắt đầu đọc — hiện thời gian thật, không hứa suông
@@ -469,7 +469,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
                   {onScene && <button type="button" className="wh-off" onClick={() => setFocus({ date: wettestOfEvent(r, e.dates ?? [e.start]), n: Date.now() })}>
                     {t("Xem ảnh radar trên bản đồ", "Show radar image on the map")}</button>}
                   {(() => {
-                    const pair = comparePair(r.series, { start: e.start, dates: e.dates });
+                    const pair = comparePair(r.series, e, r.events);
                     return pair && (
                       <button type="button" className="wh-off" aria-expanded={compare === e.start}
                               onClick={() => setCompare(compare === e.start ? null : e.start)}>
@@ -477,7 +477,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
                     );
                   })()}
                   {compare === e.start && (() => {
-                    const pair = comparePair(r.series, { start: e.start, dates: e.dates });
+                    const pair = comparePair(r.series, e, r.events);
                     return pair && <RadarCompare lat={lat} lon={lon} before={pair.before} after={pair.after} onClose={() => setCompare(null)} />;
                   })()}
                   <ConfirmEvent lat={lat} lon={lon} start={e.start} count={counts[e.start]} onSaved={saved} />

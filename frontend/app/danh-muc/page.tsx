@@ -33,6 +33,13 @@ export default function DashboardPage() {
   const [d, setD] = useState<PlotsDashboard | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [printedAt, setPrintedAt] = useState(() => new Date());
+  useEffect(() => {
+    // giờ in = lúc thật sự in (kể cả Ctrl+P), không phải lúc trang vẽ lần đầu (rà mã PR #81)
+    const h = () => setPrintedAt(new Date());
+    window.addEventListener("beforeprint", h);
+    return () => window.removeEventListener("beforeprint", h);
+  }, []);
 
   const load = useCallback(() => {
     setErr(null);
@@ -89,7 +96,7 @@ export default function DashboardPage() {
             {/* Chỉ hiện khi in (10/12/2026): báo cáo danh mục cho hội đồng tín dụng / thẩm định — bản đồ WebGL không in được nên ẩn */}
             <div className="pd-print-head" aria-hidden="true">
               <b>TerraTwin — {t("Báo cáo danh mục thửa", "Portfolio report")}</b>
-              <span>{t("In lúc", "Printed")} {new Date().toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} · {t(`${d.kpis.plots} thửa`, `${d.kpis.plots} plots`)} · terratwin-web.vercel.app/danh-muc</span>
+              <span>{t("In lúc", "Printed")} {printedAt.toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} · {t(`${d.kpis.plots} thửa`, `${d.kpis.plots} plots`)} · terratwin-web.vercel.app/danh-muc</span>
             </div>
             <p className="doc-lede pd-head">{d.headline}</p>
             <section className="sys-kpis" aria-label={t("Chỉ số danh mục", "Portfolio figures")}>
@@ -141,7 +148,7 @@ export default function DashboardPage() {
                 <h2>{t("Từng thửa", "Each plot")}</h2>
                 <span className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportCsv}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Xuất CSV", "Export CSV")}</button>
-                  <button className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" className="ui-ic" /> {t("In / lưu PDF", "Print / save PDF")}</button>
+                  <button className="bat-btn ghost" onClick={() => { setPrintedAt(new Date()); window.setTimeout(() => window.print(), 50); }}><Printer size={15} aria-hidden="true" className="ui-ic" /> {t("In / lưu PDF", "Print / save PDF")}</button>
                   <button className="bat-btn ghost" onClick={load}>{t("Tải lại", "Reload")}</button>
                 </span>
               </div>

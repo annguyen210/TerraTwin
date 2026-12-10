@@ -18,4 +18,9 @@ assert.deepEqual(comparePair(series, { start: "2024-09-12", dates: ["2024-09-12"
 assert.equal(comparePair([["2024-01-01", -9, -11], ["2024-09-12", -20, -22]], { start: "2024-09-12" }), null);
 // đợt không có danh sách ngày → dùng ngày bắt đầu
 assert.deepEqual(comparePair(series, { start: "2024-09-12" }), { before: "2024-08-20", after: "2024-09-12" });
+// cảnh khô theo p50/p25 nhưng nằm TRONG một đợt nước đã ghi (ướt ở phân vị 10) → không được làm cảnh "trước"
+assert.equal(dryBefore(series, "2024-09-12", [{ start: "2024-08-18", end: "2024-08-22" }]), "2024-07-01");
+// cảnh "sau" = ngày quyết định mức phủ cao nhất của đợt khi có
+assert.deepEqual(comparePair(series, { start: "2024-09-12", dates: ["2024-09-12", "2024-09-18"], flag_date: "2024-09-12" }),
+  { before: "2024-08-20", after: "2024-09-12" });
 console.log("OK — cặp radar trước–sau: cảnh khô gần nhất cách ≥ 5 ngày, cảnh ướt nhất của đợt; không có cảnh khô thì không so.");

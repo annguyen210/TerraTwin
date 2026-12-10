@@ -5,7 +5,7 @@
  * gần nhất, viền xanh khi radar từng thấy nước. Bấm một chấm → mở thửa đó. Cùng nền ảnh ESRI với bản đồ chính (đã có trong CSP).
  */
 import { useEffect, useRef } from "react";
-import maplibregl, { whenStyleReady } from "@/lib/maplibre";
+import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type MapPlot = { id: number; name: string; lat: number; lon: number; level: string; wet: boolean };
@@ -33,6 +33,7 @@ export default function PortfolioMap({ plots, onOpen, label }: { plots: MapPlot[
       },
       center: [plots[0].lon, plots[0].lat], zoom: 6, attributionControl: { compact: true },
     });
+    trackReady(map);                      // không có thì whenStyleReady sau lần nạp đầu không chạy (rà mã PR #81)
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const fc = {

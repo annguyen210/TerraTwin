@@ -23,7 +23,7 @@ export default function FloodMapPage() {
   const [err, setErr] = useState<string | null>(null);
   const [year, setYear] = useState<string>("all");
   const [prov, setProv] = useState<string>("all");
-  const [sel, setSel] = useState<string | number | null>(null);
+  const [sel, setSel] = useState<string[]>([]);
 
   useEffect(() => { getFloodRegistry().then((fc) => setAll(fc.features as FloodFeature[])).catch((e) => setErr((e as Error).message)); }, []);
 
@@ -38,8 +38,10 @@ export default function FloodMapPage() {
     return [...m.entries()].sort();
   }, [all]);
   const maxY = Math.max(1, ...byYear.map(([, k]) => k));
-  const cur = shown.find((f) => String(f.id) === String(sel)) ?? null;
-  const onSelect = useCallback((id: string | number) => setSel(id), []);
+  const cards = shown.filter((f) => sel.includes(String(f.id)));
+  const onSelect = useCallback((ids: string[]) => setSel(ids), []);
+  // Bài chỉ nêu tỉnh không có hình học (null) — đếm riêng, không gọi là "huyện" (rà mã PR #81)
+  const withShape = shown.filter((f) => f.geometry != null).length;
   const summary = (f: FloodFeature) => (lang === "en" ? f.properties.summary_en : f.properties.summary_vi) ?? f.properties.summary_vi ?? "";
   const vn = (iso?: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 
@@ -56,31 +58,33 @@ export default function FloodMapPage() {
           <>
             <div className="fm-filters">
               <label>{t("Năm", "Year")}
-                <select className="bat-input" value={year} onChange={(e) => { setYear(e.target.value); setSel(null); }}>
+                <select className="bat-input" value={year} onChange={(e) => { setYear(e.target.value); setSel([]); }}>
                   <option value="all">{t(`Tất cả (${all.length} bài)`, `All (${all.length} articles)`)}</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
               <label>{t("Tỉnh", "Province")}
-                <select className="bat-input" value={prov} onChange={(e) => { setProv(e.target.value); setSel(null); }}>
+                <select className="bat-input" value={prov} onChange={(e) => { setProv(e.target.value); setSel([]); }}>
                   <option value="all">{t("Tất cả tỉnh", "All provinces")}</option>
                   {provinces.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>
-              <span className="fm-count">{t(`${shown.length} bài đang hiện`, `${shown.length} articles shown`)}</span>
+              <span className="fm-count">{t(`${shown.length} bài đang hiện · ${withShape} bài có ranh huyện trên bản đồ`, `${shown.length} articles shown · ${withShape} with district shapes on the map`)}</span>
             </div>
             <div className="fm-grid">
               <section>
                 <FloodRegistryMap features={shown} selected={sel} onSelect={onSelect}
-                                  label={t(`Bản đồ ${shown.length} huyện có báo ghi ngập`, `Map of ${shown.length} districts with flood reports`)} />
+                                  label={t(`Bản đồ ${withShape} bài báo có ranh huyện ghi ngập`, `Map of ${withShape} articles with flooded district shapes`)} />
+                {prov !== "all" && <p className="ws-hint">{t("Bài nêu nhiều tỉnh thì bản đồ tô cả các huyện trong bài, kể cả ở tỉnh khác — ranh gộp theo bài, chưa tách theo tỉnh.",
+                                                             "Articles naming several provinces shade all their districts, including in other provinces — shapes are grouped per article, not split by province.")}</p>}
                 <p className="pd-legend">{years.map((y) => <span key={y}><i className="pd-dot" style={{ background: yearColor(Number(y)) }} aria-hidden="true" />{y}</span>)}</p>
               </section>
               <section>
-                {cur ? (
-                  <div className="fm-card" aria-live="polite">
+                {cards.length ? cards.map((cur) => (
+                  <div key={String(cur.id)} className="fm-card" aria-live="polite">
                     <p className="dos-eyebrow">{cur.properties.publisher} · {vn(cur.properties.published)}</p>
                     <h2>{(cur.properties.districts ?? []).join(", ")}{cur.properties.provinces?.length ? ` — ${cur.properties.provinces.join(", ")}` : ""}</h2>
                     <p>{summary(cur)}</p>
                     {cur.properties.flood_from && <p className="ws-hint">{t(`Đợt ngập theo bài: ${vn(cur.properties.flood_from)} → ${vn(cur.properties.flood_to)}`, `Flood per article: ${vn(cur.properties.flood_from)} → ${vn(cur.properties.flood_to)}`)}</p>}
                     <a className="bat-btn ghost" href={cur.properties.url} target="_blank" rel="noopener noreferrer">{t("Mở bài báo gốc ↗", "Open the original article ↗")}</a>
                   </div>
-                ) : <p className="doc-note">{t("Bấm một vùng trên bản đồ hoặc một dòng bên dưới để xem bài.", "Tap an area on the map or a row below to see the article.")}</p>}
+                )) : <p className="doc-note">{t("Bấm một vùng trên bản đồ hoặc một dòng bên dưới để xem bài.", "Tap an area on the map or a row below to see the article.")}</p>}
                 <h2>{t("Số bài theo năm", "Articles per year")}</h2>
                 <ul className="sys-bars">
                   {byYear.map(([y, k]) => (
@@ -91,8 +95,8 @@ export default function FloodMapPage() {
             <h2>{t("Danh sách bài", "Article list")}</h2>
             <ul className="sys-list fm-list">
               {shown.map((f) => (
-                <li key={String(f.id)} className={String(f.id) === String(sel) ? "on" : ""}>
-                  <button type="button" className="fm-row" onClick={() => setSel(f.id)}>
+                <li key={String(f.id)} className={sel.includes(String(f.id)) ? "on" : ""}>
+                  <button type="button" className="fm-row" onClick={() => setSel([String(f.id)])}>
                     <b>{vn(f.properties.published)} · {(f.properties.districts ?? []).join(", ")}{f.properties.provinces?.length ? `, ${f.properties.provinces.join(", ")}` : ""}</b>
                     <small>{f.properties.publisher} — {summary(f)}</small>
                   </button>

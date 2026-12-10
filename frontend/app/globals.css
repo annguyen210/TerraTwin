@@ -5544,7 +5544,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .rc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .rc-head span { flex: 1 1 260px; color: var(--dim); font-size: var(--fs-sm); }
 .rc-stage { position: relative; height: 380px; border-radius: var(--r-md); overflow: hidden; background: #0e1a22; }
-.rc-map { position: absolute; inset: 0; }
+.rc-stage .rc-map { position: absolute; inset: 0; }   /* đặc hiệu cao hơn .maplibregl-map { position: relative } (rà mã PR #81) */
 .rc-line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #ffd23f; pointer-events: none; z-index: 2; box-shadow: 0 0 6px rgba(0,0,0,.6); }
 .rc-tag { position: absolute; top: 8px; z-index: 3; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font-size: var(--fs-xs); font-weight: 700; pointer-events: none; }
 .rc-tag-l { left: 8px; } .rc-tag-r { right: 8px; }
@@ -5576,6 +5576,6 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
   .pd-wrap .sys-bar { border: 1px solid #999; }
   .pd-wrap .sys-bar > span { background: #444 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .pd-wrap .pd-badge { border: 1px solid #000; }
-  .pd-wrap .pd-tablewrap { overflow: visible; }
+  .pd-wrap .pd-tablewrap, .pd-wrap .sys-list { overflow: visible !important; max-height: none !important; }
   .pd-wrap .pd-table tr { break-inside: avoid; }
 }

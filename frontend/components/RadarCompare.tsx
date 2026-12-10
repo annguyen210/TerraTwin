@@ -6,7 +6,7 @@
  * VV < −18 dB (xanh), ô ảnh tải thẳng từ Planetary Computer như bản đồ chính. Kéo / phóng một bên thì bên kia theo.
  */
 import { useEffect, useRef, useState } from "react";
-import maplibregl, { whenStyleReady } from "@/lib/maplibre";
+import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { X } from "lucide-react";
 import { waterScene, type WaterScene } from "@/lib/api";
@@ -36,6 +36,7 @@ function makeMap(el: HTMLDivElement, s: WaterScene, lat: number, lon: number): m
     },
     center: [lon, lat], zoom: 14, attributionControl: { compact: true },
   });
+  trackReady(map);                        // không có thì bật/tắt lớp nước sau lần nạp đầu không chạy (rà mã PR #81)
   return map;
 }
 
@@ -46,6 +47,7 @@ export default function RadarCompare({ lat, lon, before, after, onClose }:
   const [err, setErr] = useState<string | null>(null);
   const [pos, setPos] = useState(50);
   const [water, setWater] = useState(true);
+  const [tileErr, setTileErr] = useState(false);
   const leftEl = useRef<HTMLDivElement>(null);
   const rightEl = useRef<HTMLDivElement>(null);
   const maps = useRef<maplibregl.Map[]>([]);
@@ -64,6 +66,11 @@ export default function RadarCompare({ lat, lon, before, after, onClose }:
     const L = makeMap(leftEl.current, scenes.b, lat, lon);
     const R = makeMap(rightEl.current, scenes.a, lat, lon);
     maps.current = [L, R];
+    setTileErr(false);
+    for (const m of [L, R]) m.on("error", (e) => {
+      const src = (e as unknown as { sourceId?: string }).sourceId;
+      if (src === "radar" || src === "water") setTileErr(true);
+    });
     let syncing = false;
     const follow = (from: maplibregl.Map, to: maplibregl.Map) => () => {
       if (syncing) return;
@@ -98,6 +105,8 @@ export default function RadarCompare({ lat, lon, before, after, onClose }:
             <span className="rc-tag rc-tag-l">{t("TRƯỚC", "BEFORE")} · {vnDate(scenes.b.date)}</span>
             <span className="rc-tag rc-tag-r">{t("SAU", "AFTER")} · {vnDate(scenes.a.date)}</span>
           </div>
+          {tileErr && <p className="bat-err" role="alert">{t("Một phần ô ảnh radar không tải được từ Planetary Computer — chỗ trống chỉ còn ảnh nền quang học, KHÔNG phải ảnh radar. Thử mở lại sau.",
+                                                               "Some radar tiles failed to load from Planetary Computer — gaps show only the optical basemap, NOT radar. Try again later.")}</p>}
           <label className="rc-slider">
             <span className="sr-only">{t("Kéo để so sánh trước và sau", "Drag to compare before and after")}</span>
             <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} />
