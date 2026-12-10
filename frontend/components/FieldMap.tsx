@@ -5,15 +5,17 @@
  * đánh số theo thứ tự đi, điểm tập kết ★. Số thứ tự là marker HTML (kiểu bản đồ không có nguồn glyph cho lớp chữ). Nền ảnh ESRI
  * như bản đồ danh mục.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-
-export type FieldRoute = { team: number; depot: { lat: number; lon: number }; stops: { id: number; name: string; lat: number; lon: number; done: boolean }[] };
-export const TEAM_COLORS = ["#e4572e", "#2e86de", "#17a673", "#a55eea", "#f0a202"];
+import { TEAM_COLORS, type FieldRoute } from "@/lib/fieldTeams";
 
 export default function FieldMap({ routes, label }: { routes: FieldRoute[]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
+  const stopEls = useRef(new Map<number, HTMLDivElement>());
+  // Bản đồ chỉ dựng lại khi HÌNH lộ trình đổi; đánh dấu "đã hỏi" chỉ đổi lớp của marker — không mất góc nhìn, không tải lại
+  // ảnh nền (rà mã PR #85).
+  const geo = useMemo(() => JSON.stringify(routes.map((r) => [r.team, r.depot.lat, r.depot.lon, r.stops.map((s) => [s.id, s.lat, s.lon])])), [routes]);
 
   useEffect(() => {
     if (!box.current || !routes.length) return;
@@ -54,6 +56,7 @@ export default function FieldMap({ routes, label }: { routes: FieldRoute[]; labe
         r.stops.forEach((s, i) => {
           const el = document.createElement("div");
           el.className = `fm-stop${s.done ? " done" : ""}`;
+          stopEls.current.set(s.id, el);
           el.style.borderColor = color;
           el.textContent = String(i + 1);
           el.title = `${r.team}.${i + 1} ${s.name}`;
@@ -62,7 +65,14 @@ export default function FieldMap({ routes, label }: { routes: FieldRoute[]; labe
       });
       map.fitBounds(b, { padding: 50, maxZoom: 14, duration: 0 });
     });
-    return () => { markers.forEach((m) => m.remove()); map.remove(); };
+    const els = stopEls.current;
+    return () => { markers.forEach((m) => m.remove()); els.clear(); map.remove(); };
+    // routes đọc trong lúc dựng; dựng lại theo `geo` (hình lộ trình), không theo trạng thái điểm dừng
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geo]);
+
+  useEffect(() => {
+    routes.forEach((r) => r.stops.forEach((s) => stopEls.current.get(s.id)?.classList.toggle("done", s.done)));
   }, [routes]);
 
   return <div ref={box} className="pd-map fm-map" role="img" aria-label={label} />;

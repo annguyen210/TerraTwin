@@ -26,6 +26,10 @@ Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏ
   luyện kim, di truyền, PSO, đàn kiến, định lý Bayes, bandit nhiều tay, Thompson Sampling, máy trạng thái) — 131 đang dùng,
   229 không dùng kèm lý do.
 
+### Sửa theo rà mã tự động (2 nhận xét trên PR #85)
+- Màu đội tách khỏi tệp bản đồ — trang không còn kéo MapLibre vào gói đầu dù bản đồ nạp động.
+- Bản đồ lộ trình chỉ dựng lại khi hình lộ trình đổi; đánh dấu "đã hỏi" chỉ đổi marker (không mất góc nhìn, không tải lại ảnh).
+
 ## [1.9.0] — 2026-12-13
 
 ### Thêm

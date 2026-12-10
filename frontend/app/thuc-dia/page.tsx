@@ -17,7 +17,7 @@ import AppShell from "@/components/AppShell";
 import { addObservation, getToken, planField, waterConfirm, type FieldPlan } from "@/lib/api";
 import { downloadCsv } from "@/lib/csv";
 import { useLang } from "@/lib/i18n";
-import { TEAM_COLORS, type FieldRoute } from "@/components/FieldMap";
+import { TEAM_COLORS, type FieldRoute } from "@/lib/fieldTeams";
 
 const FieldMap = dynamic(() => import("@/components/FieldMap"), { ssr: false });
 
