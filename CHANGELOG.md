@@ -16,6 +16,18 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **"Đang chạy lúc này" trên trang đầu**: lượt đọc cảnh radar, số đường API, số bài kiểm thử, số bài trong sổ lũ — đếm từ máy chủ
   đang chạy; chưa tải được thì không hiện (không bày số giả).
 
+### Sửa theo rà mã tự động (14 nhận xét trên PR #83)
+- Cả danh mục: kết quả xoá khi đổi ngưỡng hoặc đổi tài khoản, trả lời của lượt cũ bị bỏ; số tiền sai báo lỗi; chế độ mưa ở
+  trên chưa áp dụng cho cả danh mục thì nói thẳng; ghi ngưỡng đã chạy; mọi thửa không thử ngược được có lý do (chưa đọc radar,
+  radar không nhìn thấy, chưa có mùa lũ, chưa có lớp phủ đất, dưới 3 mùa, quá 100 thửa).
+- Thửa khô chưa có mùa lũ đã lưu không còn bị bỏ qua lặng lẽ (ghi "chưa có mùa lũ — chọn tháng bảo hiểm"); mùa gộp theo năm
+  bắt đầu khi mỗi thửa dùng mùa lũ riêng; chi trả kỳ vọng từ tỉ lệ chưa làm tròn; số thửa "chỉ chạm nhờ đợt đầu vụ" lấy từ
+  bộ đếm của chỉ số; câu truy vấn có trần 100 thửa.
+- Lớp phủ đất WorldCover: cả danh mục và bảng lịch vụ chỉ đọc mới tối đa 10 thửa mỗi lượt (`landuse.cached_raw`), quá thì
+  ghi rõ — một lượt không còn gọi ra ngoài hàng trăm lần.
+- Lịch nước theo tháng: lịch sử một năm cũng có lưới; tháng chỉ có ảnh đọc lỗi tách khỏi tháng không có ảnh.
+- Trang đầu: số lượt đọc radar ghi rõ gồm cả lượt không ra số đo.
+
 ## [1.7.0] — 2026-12-11
 
 ### Thêm

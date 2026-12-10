@@ -16,7 +16,7 @@ export default function LiveStats() {
   if (!inv) return null;
   const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN"));
   const items = [
-    { b: n(inv.radar.scenes_read), vi: "lượt đọc cảnh radar vệ tinh Sentinel-1 đã lưu", en: "Sentinel-1 radar scene reads stored" },
+    { b: n(inv.radar.scenes_read), vi: "lượt máy chủ đã đọc cảnh radar Sentinel-1 (gồm cả lượt không ra số đo)", en: "Sentinel-1 radar scene reads (including reads with no valid pixels)" },
     { b: n(inv.api.endpoints), vi: "đường API cho ngân hàng, bảo hiểm, nhà phát triển", en: "API endpoints for banks, insurers, developers" },
     { b: n(inv.tests_backend), vi: "bài kiểm thử tự động chạy mỗi lần cập nhật", en: "automated tests run on every update" },
     { b: n(inv.records.flood_reports), vi: "bài báo ghi ngập trong sổ lũ công khai", en: "articles in the public flood log" },

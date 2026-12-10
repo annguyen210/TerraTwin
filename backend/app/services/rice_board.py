@@ -13,13 +13,14 @@ from sqlalchemy.orm import Session
 from app.services.reqlang import tr
 
 MAX_PLOTS = 100        # mỗi thửa đã đọc phải đọc lại lớp phủ đất (bộ nhớ đệm) — trần để trang không chậm
+LANDCOVER_FETCHES = 10 # thửa chưa có WorldCover trong bộ nhớ đệm: đọc mới tối đa chừng này mỗi lượt (rà mã PR #83)
 
 
 def build(db: Session, user) -> dict:
     from app.db import Plot
     from app.services import cache_store, water_history
     plots = db.execute(select(Plot).where(Plot.user_id == user.id).order_by(Plot.created_at)).scalars().all()
-    rows, years = [], set()
+    rows, years, budget = [], set(), LANDCOVER_FETCHES
     for p in plots[:MAX_PLOTS]:
         base = {"id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon}
         hit = cache_store.get(water_history.cache_key(p.lat, p.lon))
@@ -31,7 +32,12 @@ def build(db: Session, user) -> dict:
             continue
         # Chỉ những lớp lịch vụ cần (đô thị, tán cây, mặt nước, ruộng) — không chạy cả _annotate (mùa lũ, sổ lũ…) cho từng thửa
         # (rà mã PR #82: chậm và có thể gọi ra ngoài khi một lớp chưa có trong bộ nhớ đệm).
-        from app.services import rice_calendar
+        from app.services import landuse, rice_calendar
+        if landuse.cached_raw(p.lat, p.lon, water_history.RADIUS_M) is None:
+            if budget <= 0:
+                rows.append({**base, "state": "no_landcover"})
+                continue
+            budget -= 1
         urb = water_history.urban(p.lat, p.lon)
         can = None if urb else water_history.canopy(p.lat, p.lon)
         ws = water_history.water_surface(hit.get("baseline_db"))

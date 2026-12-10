@@ -94,6 +94,8 @@ def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
     monkeypatch.setattr(wh, "urban", lambda la, lo: {"built_pct": 70} if la == 10.40 else None)
     monkeypatch.setattr(wh, "canopy", lambda la, lo: None)
     monkeypatch.setattr(wh, "cropland", lambda la, lo: {"crop_pct": 90.0})
+    from app.services import landuse
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: {"hist": {}})
     monkeypatch.setattr(rice_calendar, "build", lambda r, crop: None if r.get("urban") else cal)
     d = c.get("/api/plots/rice-calendar", headers=h).json()
     by = {r["name"]: r for r in d["rows"]}
@@ -111,8 +113,10 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
     monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
     for f in ("urban", "canopy", "cropland"):
         monkeypatch.setattr(wh, f, lambda la, lo: None)
+    from app.services import landuse
     monkeypatch.setattr(flood_season, "gate_passed", lambda: True)
     monkeypatch.setattr(flood_season, "season_cached", lambda la, lo: {"months": [9, 10, 11]})
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: {"hist": {}})
     c = TestClient(app)
     h = _login(c)
     pts = [(10.30, 105.23), (10.31, 105.24), (10.32, 105.25), (21.0, 105.8)]
@@ -135,6 +139,19 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
     assert d["expected_payout_per_year"] > 0 and d["total_insured"] == 30_000_000
     none = c.get("/api/plots/index-portfolio?cover=50&months=3", headers=h).json()       # tháng 3: không thửa nào chạm
     assert none["evaluated"] == 3 and none["worst"] is None and all(s["triggered"] == 0 for s in none["seasons"])
+    # chi trả kỳ vọng từ tỉ lệ chưa làm tròn: thửa 1 chạm 2 mùa, thửa 2–3 chạm 1 mùa (mỗi thửa 7 mùa 2017–2023)
+    assert d["expected_payout_per_year"] == round((2 / 7 + 1 / 7 + 1 / 7) * 10_000_000)
+    # mùa lũ chưa lưu + tháng để trống → "no_season" có lý do, không bị bỏ qua lặng lẽ; chọn tháng thì tính được
+    monkeypatch.setattr(flood_season, "season_cached", lambda la, lo: None)
+    ns = c.get("/api/plots/index-portfolio", headers=h).json()
+    assert ns["no_season"] == 3 and ns["evaluated"] == 0
+    assert c.get("/api/plots/index-portfolio?months=9,10,11", headers=h).json()["evaluated"] == 3
+    # lớp phủ đất chưa lưu: chỉ đọc mới tối đa LANDCOVER_FETCHES thửa mỗi lượt
+    from app.services import index_portfolio
+    monkeypatch.setattr(index_portfolio, "LANDCOVER_FETCHES", 1)
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=100: None)
+    lc = c.get("/api/plots/index-portfolio?months=9,10,11", headers=h).json()
+    assert lc["evaluated"] == 1 and lc["no_landcover"] == 2
     assert c.get("/api/plots/index-portfolio?cover=70", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio?months=9,13", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio").status_code == 401

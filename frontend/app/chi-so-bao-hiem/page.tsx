@@ -230,8 +230,8 @@ export default function IndexPage() {
         )}
 
         {/* 12/12/2026 — cùng ngưỡng cho cả danh mục: năm tệ nhất, chi trả kỳ vọng (months rỗng = mùa lũ của từng thửa) */}
-        <IndexPortfolio cover={cover} minScenes={minScenes} months={monthsAuto ? [] : months}
-                        sumInsured={parseMoney(sum) ?? null} excludeCrop={excludeCrop} />
+        <IndexPortfolio cover={cover} minScenes={minScenes} months={monthsAuto ? [] : months} mode={mode}
+                        sumInsured={parseMoney(sum)} excludeCrop={excludeCrop} />
         <section className="bat-card">
           <h2>{t("Cách đếm", "How it counts")}</h2>
           <ul>

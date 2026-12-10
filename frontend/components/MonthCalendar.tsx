@@ -12,8 +12,8 @@ import { useLang } from "@/lib/i18n";
 
 export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
   const { t } = useLang();
-  const g = useMemo(() => monthGrid(r.series, r.events), [r]);
-  if (g.years.length < 2) return null;
+  const g = useMemo(() => monthGrid(r.series, r.events, r.failed_dates ?? []), [r]);
+  if (!g.years.length) return null;                 // một năm cũng đủ dựng lưới (rà mã PR #83)
   const M = t("T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split(" ");
   const top = g.monthWetYears.map((k, m) => [m, k, g.monthSeenYears[m]] as const).filter(([, k]) => k > 0)
     .sort((a, b) => b[1] / Math.max(1, b[2]) - a[1] / Math.max(1, a[2])).slice(0, 3);
@@ -30,8 +30,10 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
           <div key={y} className="mcal-row" role="row">
             <span className="mcal-y" role="rowheader">{y}</span>
             {g.cells[y].map((c, m) => {
-              const cls = c.scenes === 0 ? "mcal-none" : c.wet > 0 ? (c.wet >= 2 ? "mcal-wet2" : "mcal-wet1") : "mcal-dry";
-              const said = c.scenes === 0 ? t("không có ảnh", "no image") : t(`${c.wet}/${c.scenes} cảnh có nước`, `${c.wet}/${c.scenes} scenes wet`);
+              const cls = c.scenes === 0 ? (c.failed ? "mcal-fail" : "mcal-none") : c.wet > 0 ? (c.wet >= 2 ? "mcal-wet2" : "mcal-wet1") : "mcal-dry";
+              const lost = c.failed ? t(` (+${c.failed} ảnh đọc lỗi)`, ` (+${c.failed} failed)`) : "";
+              const said = c.scenes === 0 ? (c.failed ? t(`chỉ có ${c.failed} ảnh đọc lỗi`, `only ${c.failed} failed image(s)`) : t("không có ảnh", "no image"))
+                                          : t(`${c.wet}/${c.scenes} cảnh có nước`, `${c.wet}/${c.scenes} scenes wet`) + lost;
               return <span key={m} role="cell" className={`mcal-c ${cls}`} title={`${M[m]}/${y}: ${said}`}><span className="sr-only">{M[m]} {y}: {said}</span></span>;
             })}
           </div>
@@ -46,6 +48,7 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
         <span><i className="mcal-c mcal-wet1" aria-hidden="true" />{t("1 cảnh có nước", "1 wet scene")}</span>
         <span><i className="mcal-c mcal-dry" aria-hidden="true" />{t("có ảnh, không thấy nước", "imaged, no water")}</span>
         <span><i className="mcal-c mcal-none" aria-hidden="true" />{t("không có ảnh", "no image")}</span>
+        {(r.failed_dates?.length ?? 0) > 0 && <span><i className="mcal-c mcal-fail" aria-hidden="true" />{t("chỉ có ảnh đọc lỗi", "failed images only")}</span>}
       </p>
       <p className="doc-note">{t("Cùng các đợt nước ở trên, xếp theo tháng — không thêm phép đo. Ở ruộng lúa, tháng có nước có thể là lúc cho nước vào ruộng đầu vụ.",
                                  "The same water events as above, laid out by month — no extra measurement. On rice fields a wet month may be season-start irrigation.")}</p>

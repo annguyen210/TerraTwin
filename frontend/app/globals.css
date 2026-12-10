@@ -5617,3 +5617,5 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .mcal-n { text-align: center; font-size: 10px; color: var(--text); font-variant-numeric: tabular-nums; }
 .mcal-sum .mcal-y { font-weight: 600; }
 .ip-bars b small { font-weight: 400; color: var(--dim); }
+.mcal-fail { background: repeating-linear-gradient(-45deg, transparent, transparent 3px, #c2412e66 3px, #c2412e66 5px); }
+.ip-skip { margin: 4px 0 0; font-size: var(--fs-xs); color: var(--dim); }

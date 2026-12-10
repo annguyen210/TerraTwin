@@ -17,6 +17,7 @@ const STATE: Record<string, [string, string]> = {
   canopy: ["dưới tán cây — không có lịch vụ", "under canopy — no crop calendar"],
   water: ["mặt nước thường xuyên — không có lịch vụ", "permanent water — no crop calendar"],
   not_rice: ["không phải ruộng (WorldCover < 50% trồng trọt)", "not cropland (WorldCover < 50%)"],
+  no_landcover: ["chưa có lớp phủ đất — bấm Làm mới để đọc tiếp", "land cover not loaded yet — press Refresh to continue"],
   no_calendar: ["ruộng nhưng chưa dựng được lịch vụ (quá ít ảnh hoặc nền radar tối sẵn)", "cropland but no calendar (too few images or dark radar baseline)"],
 };
 

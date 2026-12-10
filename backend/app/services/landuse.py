@@ -82,11 +82,19 @@ def _histogram(item_id: str, box: list[float]) -> dict[int, float] | None:
     return out or None
 
 
+def _raw_key(lat: float, lon: float, radius_m: float) -> str:
+    return cache_store.make_key("landuse", _CACHE_V, round(lat, 4), round(lon, 4), int(radius_m))
+
+
+def cached_raw(lat: float, lon: float, radius_m: float = RADIUS_M) -> dict | None:
+    """Như fetch_raw nhưng CHỈ đọc bộ nhớ đệm — không gọi Planetary Computer (danh mục: biết trước thửa nào sẽ phải đọc mới)."""
+    return cache_store.get(_raw_key(lat, lon, radius_m))
+
+
 def fetch_raw(lat: float, lon: float, radius_m: float = RADIUS_M) -> dict | None:
     """Biểu đồ lớp thô {item, hist} — KHÔNG phụ thuộc ngôn ngữ, gọi được từ
     luồng khác (advisor chạy song song với lượt quét). None nếu không gọi được."""
-    key = cache_store.make_key("landuse", _CACHE_V, round(lat, 4), round(lon, 4),
-                               int(radius_m))
+    key = _raw_key(lat, lon, radius_m)
     raw = cache_store.get(key)
     if raw is None:
         box = mpc.bbox_around(lat, lon, radius_m)

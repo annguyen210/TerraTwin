@@ -2171,8 +2171,10 @@ export function getRiceBoard() {
 }
 
 /** Thử ngược chỉ số cho cả danh mục (12/12/2026) — chỉ đọc lịch sử nước đã có. */
-export type IndexPortfolio = { n_plots: number; evaluated: number; truncated: boolean; unread: number; blind: number; skipped: number;
-  seasons: { label: string; year: number; observed: number; triggered: number; crop_start: number; share_pct: number; payout?: number }[];
+export type IndexPortfolio = { n_plots: number; evaluated: number; truncated: boolean; max_plots: number; unread: number; unavailable: number;
+  blind: number; skipped: number; no_season: number; no_landcover: number;
+  trigger: { cover: string; min_scenes: number; months: number[] | null; exclude_crop_starts: boolean };
+  seasons: { label: string; year: number; observed: number; triggered: number; share_pct: number; payout?: number }[];
   worst: { label: string; year: number; observed: number; triggered: number; share_pct: number; payout?: number } | null;
   plots: { id: number; name: string; state: string; freq?: number; years_observed?: number; years_triggered?: number }[];
   crop_warning_plots: number; note: string; sum_insured?: number; expected_payout_per_year?: number; total_insured?: number };
