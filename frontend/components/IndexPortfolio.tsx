@@ -63,7 +63,7 @@ export default function IndexPortfolio({ cover, minScenes, months, sumInsured, e
             <ul className="sys-bars ip-bars">
               {r.seasons.map((s) => (
                 <li key={s.label}><span className="sys-bar-name">{s.label}</span>
-                  <span className="sys-bar"><span style={{ width: `${(100 * s.triggered) / max}%`, background: s === r.worst ? "#c2412e" : undefined }} /></span>
+                  <span className="sys-bar"><span style={{ width: `${(100 * s.triggered) / max}%`, background: s.label === r.worst?.label ? "#c2412e" : undefined }} /></span>
                   <b>{s.triggered}/{s.observed}{s.payout != null && s.triggered ? <small> · {fmt(s.payout)} đ</small> : null}</b></li>))}
             </ul>
           ) : <p className="doc-note">{t("Chưa thửa nào đủ dữ liệu radar để thử ngược — mở từng thửa trên bản đồ để radar đọc.", "No plot has enough radar data yet — open each plot on the map so radar reads it.")}</p>}

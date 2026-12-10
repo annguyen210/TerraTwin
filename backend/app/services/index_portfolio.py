@@ -71,7 +71,7 @@ def build(db: Session, user, cover: str = "50", min_scenes: int = 1, months: lis
         s["share_pct"] = round(100 * s["triggered"] / s["observed"], 1) if s["observed"] else 0.0
         if si:
             s["payout"] = round(s["triggered"] * si)
-    big = [s for s in rows if ok and s["observed"] * 2 >= len(ok)]
+    big = [s for s in rows if ok and s["observed"] * 2 >= len(ok) and s["triggered"]]   # không mùa nào chạm → không có "năm tệ nhất"
     worst = max(big, key=lambda s: (s["triggered"], s["share_pct"])) if big else None
     out = {
         "n_plots": len(plots), "evaluated": len(ok), "truncated": len(plots) > MAX_PLOTS,

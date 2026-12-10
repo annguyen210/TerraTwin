@@ -133,6 +133,8 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
     s2018 = next(s for s in d["seasons"] if s["year"] == 2018)
     assert s2018["triggered"] == 1 and s2018["payout"] == 10_000_000
     assert d["expected_payout_per_year"] > 0 and d["total_insured"] == 30_000_000
+    none = c.get("/api/plots/index-portfolio?cover=50&months=3", headers=h).json()       # tháng 3: không thửa nào chạm
+    assert none["evaluated"] == 3 and none["worst"] is None and all(s["triggered"] == 0 for s in none["seasons"])
     assert c.get("/api/plots/index-portfolio?cover=70", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio?months=9,13", headers=h).status_code == 422
     assert c.get("/api/plots/index-portfolio").status_code == 401
