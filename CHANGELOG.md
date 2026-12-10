@@ -3,6 +3,19 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.8.0] — 2026-12-12
+
+### Thêm
+- **Lịch nước theo tháng** trong lịch sử nước của mỗi thửa: lưới năm × 12 tháng từ chuỗi radar đã đọc — ô đậm là tháng có cảnh
+  nằm trong một đợt nước, ô gạch là tháng không có ảnh (chưa quan sát, không phải khô); hàng cuối "mấy năm có nước / mấy năm
+  quan sát" và dòng tóm tắt 3 tháng hay có nước nhất. Cùng các đợt nước đã có, không thêm phép đo. `lib/monthGrid.ts` + bài kiểm.
+- **Thử ngược chỉ số bảo hiểm cho cả danh mục** (`/chi-so-bao-hiem`, mục "Cả danh mục của bạn"): cùng ngưỡng cho mọi thửa đã lưu
+  có lịch sử radar — mỗi mùa bao nhiêu thửa chạm ngưỡng, tiền phải chi, **năm tệ nhất** (chỉ xét mùa ≥ một nửa số thửa quan sát
+  được), chi trả kỳ vọng mỗi năm, số thửa chỉ chạm ngưỡng nhờ đợt trùng đầu vụ. `GET /api/plots/index-portfolio` — chỉ đọc lịch
+  sử nước đã có (trần 100 thửa).
+- **"Đang chạy lúc này" trên trang đầu**: lượt đọc cảnh radar, số đường API, số bài kiểm thử, số bài trong sổ lũ — đếm từ máy chủ
+  đang chạy; chưa tải được thì không hiện (không bày số giả).
+
 ## [1.7.0] — 2026-12-11
 
 ### Thêm
@@ -247,6 +260,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.8.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.8.0
 [1.7.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.7.0
 [1.6.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.6.0
 [1.5.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.5.0

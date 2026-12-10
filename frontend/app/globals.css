@@ -5602,3 +5602,18 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 @media print { .bat-map { display: none !important; } }
 .rb-mark { font-weight: 400; color: var(--dim); margin-left: 1px; }
 .wt-more { font-size: 10px; color: var(--text); line-height: 1; }
+/* Lịch nước theo tháng (12/12/2026) */
+.mc-box { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
+.mc-box summary { cursor: pointer; font-size: var(--fs-base); line-height: 1.45; }
+.mcal { display: grid; grid-template-columns: 44px repeat(12, minmax(14px, 1fr)); gap: 3px; margin: 10px 0 6px; }
+.mcal-row { display: contents; }
+.mcal-h { text-align: center; font-size: 10px; color: var(--dim); }
+.mcal-y { font-size: var(--fs-xs); color: var(--dim); font-variant-numeric: tabular-nums; }
+.mcal-c { display: inline-block; min-height: 16px; min-width: 14px; border-radius: 3px; }
+.pd-legend .mcal-c { width: 14px; height: 14px; min-height: 0; vertical-align: middle; }
+.mcal-wet2 { background: #1d5e87; } .mcal-wet1 { background: #6baed6; }
+.mcal-dry { background: color-mix(in srgb, var(--line) 70%, transparent); }
+.mcal-none { background: repeating-linear-gradient(45deg, transparent, transparent 3px, var(--line) 3px, var(--line) 5px); }
+.mcal-n { text-align: center; font-size: 10px; color: var(--text); font-variant-numeric: tabular-nums; }
+.mcal-sum .mcal-y { font-weight: 600; }
+.ip-bars b small { font-weight: 400; color: var(--dim); }

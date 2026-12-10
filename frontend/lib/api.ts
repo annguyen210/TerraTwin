@@ -2170,6 +2170,19 @@ export function getRiceBoard() {
   return authed<RiceBoard>(`/api/plots/rice-calendar?lang=${curLang()}`, { method: "GET" }, "Không tải được lịch vụ lúa");
 }
 
+/** Thử ngược chỉ số cho cả danh mục (12/12/2026) — chỉ đọc lịch sử nước đã có. */
+export type IndexPortfolio = { n_plots: number; evaluated: number; truncated: boolean; unread: number; blind: number; skipped: number;
+  seasons: { label: string; year: number; observed: number; triggered: number; crop_start: number; share_pct: number; payout?: number }[];
+  worst: { label: string; year: number; observed: number; triggered: number; share_pct: number; payout?: number } | null;
+  plots: { id: number; name: string; state: string; freq?: number; years_observed?: number; years_triggered?: number }[];
+  crop_warning_plots: number; note: string; sum_insured?: number; expected_payout_per_year?: number; total_insured?: number };
+export function getIndexPortfolio(o: { cover: string; minScenes: number; months: number[]; sumInsured?: number | null; excludeCrop: boolean }) {
+  const q = new URLSearchParams({ cover: o.cover, min_scenes: String(o.minScenes), months: o.months.join(","),
+    exclude_crop_starts: String(o.excludeCrop), lang: curLang() });
+  if (o.sumInsured) q.set("sum_insured", String(o.sumInsured));
+  return authed<IndexPortfolio>(`/api/plots/index-portfolio?${q}`, { method: "GET" }, "Không thử ngược được cả danh mục");
+}
+
 export function getPortfolioOverview() {
   return authed<PortfolioOverview>("/api/plots/overview", { method: "GET" },
     "Không quét được danh mục");

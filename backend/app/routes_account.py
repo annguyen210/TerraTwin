@@ -634,6 +634,24 @@ def plots_rice_calendar(lang: str = "vi", user: User = Depends(auth.current_user
     return rice_board.build(db, user)
 
 
+@router.get("/api/plots/index-portfolio")
+def plots_index_portfolio(cover: str = "50", min_scenes: int = 1, months: str = "", sum_insured: float | None = None,
+                          exclude_crop_starts: bool = False, lang: str = "vi", user: User = Depends(auth.current_user),
+                          db: Session = Depends(get_session)) -> dict:
+    """Thử ngược chỉ số ngập viễn thám cho CẢ danh mục (12/12/2026) — năm nào chi bao nhiêu thửa, năm tệ nhất. Chỉ đọc lịch sử
+    nước đã có. services/index_portfolio.py."""
+    from app.services import index_portfolio, reqlang
+    reqlang.set_lang(lang)
+    if cover not in ("10", "25", "50") or not 1 <= min_scenes <= 10 or (sum_insured is not None and not 0 <= sum_insured <= 1e12):
+        raise HTTPException(422, "Tham số ngoài khoảng cho phép.")
+    if months and (not re.fullmatch(r"\s*\d{1,2}(\s*,\s*\d{1,2})*\s*", months)
+                   or any(not 1 <= int(m) <= 12 for m in months.split(","))):
+        raise HTTPException(422, "Tháng dạng 9,10,11 (mỗi tháng 1–12).")
+    ms = [int(m) for m in months.split(",")] if months.strip() else None
+    return index_portfolio.build(db, user, cover=cover, min_scenes=min_scenes, months=ms, sum_insured=sum_insured,
+                                 exclude_crop_starts=exclude_crop_starts)
+
+
 @router.get("/api/plots/overview")
 def plots_overview(heavy: bool = False,
                    user: User = Depends(auth.current_user),

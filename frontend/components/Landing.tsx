@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import LiveStats from "@/components/LiveStats";
 import dynamic from "next/dynamic";
 import {
   BadgeCheck, Check, ClipboardList, Umbrella, LayoutGrid, Cpu, Newspaper, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen,
@@ -219,6 +220,8 @@ export default function Landing({
           <p className="lp3-note">{t("Chỗ còn yếu cũng công bố: bản đồ ngập UNOSAT làm từ vệ tinh khác chỉ khớp 6/16 điểm. Mọi lần chấm — kể cả lần trượt — ở ",
                                      "Weak spots are published too: UNOSAT flood maps made from other satellites match only 6/16 points. Every evaluation — failures included — is in the ")}<Link href="/mo-hinh">{t("thẻ mô hình", "model cards")}</Link>.</p>
         </section>
+
+        <LiveStats />
 
         <section className="lp3-sec">
           <p className="eu-eyebrow">{t("Câu người ta hay hỏi", "The question people often ask")}</p>

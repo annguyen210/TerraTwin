@@ -11,6 +11,7 @@ import { Umbrella } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { indexBacktest, waterPoll, waterStart, waterStatus, type IndexBacktest, type IndexMode } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import IndexPortfolio from "@/components/IndexPortfolio";
 
 // Ruộng lúa mẫu (= backend demo_plots.DEMO_PLOTS, hâm sẵn radar mỗi lượt cron): đo thật 8/12/2026 — mọi năm chạm ngưỡng trùng
 // lần cho nước đầu vụ, đúng thứ khách bảo hiểm cần thấy trước khi thiết kế sản phẩm.
@@ -228,6 +229,9 @@ export default function IndexPage() {
           </section>
         )}
 
+        {/* 12/12/2026 — cùng ngưỡng cho cả danh mục: năm tệ nhất, chi trả kỳ vọng (months rỗng = mùa lũ của từng thửa) */}
+        <IndexPortfolio cover={cover} minScenes={minScenes} months={monthsAuto ? [] : months}
+                        sumInsured={parseMoney(sum) ?? null} excludeCrop={excludeCrop} />
         <section className="bat-card">
           <h2>{t("Cách đếm", "How it counts")}</h2>
           <ul>

@@ -8,6 +8,7 @@
  */
 import dynamic from "next/dynamic";
 import { comparePair } from "@/lib/radarCompare";
+import MonthCalendar from "@/components/MonthCalendar";
 import { publishFact } from "@/lib/plotFacts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
@@ -485,6 +486,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
               ))}
             </ol>
           )}
+          <MonthCalendar r={r} />
           {r.rice_calendar && <RiceCalendarView rc={r.rice_calendar} lat={lat} lon={lon} />}
           {thanks && <p className="wh-thanks" role="status">{thanks}</p>}
           {tech && <p className="eu-src">{r.method}</p>}

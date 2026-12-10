@@ -101,3 +101,38 @@ def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
     assert by["Ruộng 1"]["state"] == "urban" and by["Ruộng 2"]["state"] == "unread"
     assert d["years"] == ["2024"] and d["counts"] == {"rice": 1, "unread": 1, "other": 1} and "CẬN DƯỚI" in d["note"]
     assert c.get("/api/plots/rice-calendar").status_code == 401
+
+
+def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
+    """12/12/2026: cùng một ngưỡng cho mọi thửa đã đọc radar; gộp theo mùa; năm tệ nhất; chi trả kỳ vọng; không chạy radar."""
+    from app.main import app
+    from app.services import cache_store, flood_season
+    from app.services import water_history as wh
+    monkeypatch.setattr(wh, "history", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc radar")))
+    for f in ("urban", "canopy", "cropland"):
+        monkeypatch.setattr(wh, f, lambda la, lo: None)
+    monkeypatch.setattr(flood_season, "gate_passed", lambda: True)
+    monkeypatch.setattr(flood_season, "season_cached", lambda la, lo: {"months": [9, 10, 11]})
+    c = TestClient(app)
+    h = _login(c)
+    pts = [(10.30, 105.23), (10.31, 105.24), (10.32, 105.25), (21.0, 105.8)]
+    for i, (la, lo) in enumerate(pts):
+        c.post("/api/plots", json={"name": f"Thửa {i}", "location": {"lat": la, "lon": lo}}, headers=h)
+    ev = lambda d: {"start": d, "end": d, "peak_cover": "≥50%", "n_scenes": 2}
+    hist = lambda events: {"available": True, "first": "2017-01-05", "last": "2023-12-20", "events": events,
+                           "baseline_db": {"p25": -11}}
+    store = {wh.cache_key(10.30, 105.23): hist([ev("2020-10-10"), ev("2018-10-01")]),
+             wh.cache_key(10.31, 105.24): hist([ev("2020-10-12")]),
+             wh.cache_key(10.32, 105.25): hist([ev("2020-10-15")])}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else (None if k.startswith("water") else real_get(k)))
+    d = c.get("/api/plots/index-portfolio?cover=50&sum_insured=10000000", headers=h).json()
+    assert d["evaluated"] == 3 and d["unread"] == 1
+    w = d["worst"]
+    assert w["year"] == 2020 and w["triggered"] == 3 and w["observed"] == 3 and w["payout"] == 30_000_000
+    s2018 = next(s for s in d["seasons"] if s["year"] == 2018)
+    assert s2018["triggered"] == 1 and s2018["payout"] == 10_000_000
+    assert d["expected_payout_per_year"] > 0 and d["total_insured"] == 30_000_000
+    assert c.get("/api/plots/index-portfolio?cover=70", headers=h).status_code == 422
+    assert c.get("/api/plots/index-portfolio?months=9,13", headers=h).status_code == 422
+    assert c.get("/api/plots/index-portfolio").status_code == 401
