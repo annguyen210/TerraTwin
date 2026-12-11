@@ -1,0 +1,66 @@
+# TerraTwin — giá trị mặc định cho gói triển khai tại chỗ (ngân hàng, công ty bảo hiểm, cơ quan quản lý đất đai).
+# Ảnh container dựng từ backend/Dockerfile và frontend/Dockerfile của kho mã rồi đẩy lên kho ảnh NỘI BỘ của bạn —
+# TerraTwin chưa phát hành ảnh công khai. Xem deploy/README.md.
+
+backend:
+  image:
+    repository: registry.example.internal/terratwin-backend   # đổi thành kho ảnh nội bộ
+    tag: "1.13.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 8000
+  resources:
+    requests: { cpu: 250m, memory: 384Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  # Nhiều bản sao CẦN PostgreSQL chung (SQLite chỉ một bản). Việc định kỳ dùng khoá tư vấn PostgreSQL
+  # (services/leader_lock.py) nên chỉ một bản sao quét mỗi lượt; hàng đợi việc dài dùng SKIP LOCKED.
+  database:
+    existingSecret: terratwin-db        # Secret có khoá `url`: postgresql+psycopg://user:pass@host:5432/terratwin
+    secretKey: url
+  # Secret có khoá `secret` (TERRATWIN_SECRET, ký token) — bắt buộc, mọi bản sao phải dùng cùng một giá trị.
+  appSecret:
+    existingSecret: terratwin-app
+    secretKey: secret
+  env:
+    TERRATWIN_RATE_LIMIT: "120"
+    TERRATWIN_CORS: "https://terratwin.example.internal"
+  extraEnv: []                          # [{name: TERRATWIN_CDSE_CLIENT_ID, valueFrom: {secretKeyRef: {...}}}]
+
+# Tự giãn theo tải CPU (Kubernetes HorizontalPodAutoscaler v2). Tắt thì chạy cố định `backend.replicas`.
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+frontend:
+  image:
+    repository: registry.example.internal/terratwin-frontend
+    tag: "1.13.0"                       # dựng với --build-arg NEXT_PUBLIC_API=https://<địa chỉ backend>
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 1825
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+ingress:
+  enabled: false
+  className: nginx
+  host: terratwin.example.internal
+  tls: []                               # [{secretName: terratwin-tls, hosts: [terratwin.example.internal]}]
+
+# LLM CHẠY NỘI BỘ — dữ liệu thửa không rời mạng của tổ chức. Ollama phục vụ giao diện OpenAI-compatible; backend gọi qua
+# TERRATWIN_LLM_PROVIDER=ollama. Cần nút có đủ RAM (mô hình 7–8 tỉ tham số lượng tử 4 bit ≈ 6 GB) hoặc GPU.
+llmLocal:
+  enabled: false
+  image: ollama/ollama:0.6.8
+  model: qwen2.5:7b-instruct            # kéo về lần đầu bằng Job (ollama pull)
+  storage: 20Gi
+  resources:
+    requests: { cpu: "2", memory: 8Gi }
+    limits: { cpu: "4", memory: 12Gi }

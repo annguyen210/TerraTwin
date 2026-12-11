@@ -5682,3 +5682,6 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 /* Bảng đấu mô hình (11/12/2026) */
 .ma-table caption { caption-side: top; text-align: left; font-size: var(--fs-xs); color: var(--dim); padding: 4px 0; }
 .ma-base th, .ma-base td { background: color-mix(in srgb, var(--line) 50%, transparent); }
+/* Triển khai tại chỗ /tai-cho (11/12/2026) */
+.tc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
+.tc-list { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 6px; }

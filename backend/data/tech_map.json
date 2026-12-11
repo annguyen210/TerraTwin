@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 165,
-  "no": 195,
+  "used": 170,
+  "no": 190,
   "plan": 8
  },
  "items": [
@@ -927,12 +927,8 @@
    "section": "3. Hệ điều hành, Mạng & Hệ thống phân tán",
    "category": "Hệ thống phân tán",
    "item": "Distributed Lock (Redlock)",
-   "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
-   }
+   "status": "used",
+   "note": "Khoá tư vấn PostgreSQL pg_try_advisory_lock (thay Redlock, không cần Redis) để chỉ một bản sao chạy rà soát radar / thử lại mỗi lượt — services/leader_lock.py, chạy trên production, bài kiểm trên PostgreSQL thật trong CI."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -3871,12 +3867,8 @@
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "AI Inference & Serving",
    "item": "Ollama",
-   "status": "no",
-   "note": "Không chạy LLM cục bộ trên máy chủ 512 MB.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi có máy chủ ≥ 16 GB RAM hoặc GPU, hoặc khách hàng yêu cầu chạy hoàn toàn nội bộ (on-premise)."
-   }
+   "status": "used",
+   "note": "LLM nội bộ qua giao diện OpenAI-compatible: profile docker compose llm-local + llmLocal.enabled trong Helm chart (kèm Job kéo mô hình) — dữ liệu không rời mạng của tổ chức; kiểm trong CI ở mức cấu hình, production dùng Groq."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3947,36 +3939,24 @@
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Container & Điều phối",
    "item": "Kubernetes (K8s)",
-   "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
-   }
+   "status": "used",
+   "note": "Manifest Deployment / Service / Ingress / PDB cho backend, frontend, Ollama — gói triển khai tại chỗ deploy/helm (trang /tai-cho), kiểm trong CI bằng helm lint + kubeconform theo lược đồ Kubernetes 1.30; production của TerraTwin vẫn ở Render, chưa chạy trên cụm thật của khách hàng."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Container & Điều phối",
    "item": "Helm",
-   "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
-   }
+   "status": "used",
+   "note": "Helm chart deploy/helm/terratwin (3 bộ giá trị: mặc định, LLM nội bộ + Ingress, tắt tự giãn) — gói triển khai tại chỗ deploy/helm (trang /tai-cho), kiểm trong CI bằng helm lint + kubeconform theo lược đồ Kubernetes 1.30; production của TerraTwin vẫn ở Render, chưa chạy trên cụm thật của khách hàng."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
    "section": "3. Hạ tầng, DevOps & MLOps (Production Scale)",
    "category": "Container & Điều phối",
    "item": "Auto-scaling (HPA, KEDA)",
-   "status": "no",
-   "note": "Một máy chủ Render; Kubernetes cần cụm máy và chi phí — chưa có tải cần tự giãn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi cần ≥ 3 máy chủ tự giãn theo tải (dự kiến > ~10.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — trước đó dịch vụ quản lý sẵn rẻ và ít hỏng hơn."
-   }
+   "status": "used",
+   "note": "HorizontalPodAutoscaler v2 giãn backend 2–6 bản sao theo CPU (không dùng KEDA) — an toàn nhờ khoá phân tán cho việc định kỳ — gói triển khai tại chỗ deploy/helm (trang /tai-cho), kiểm trong CI bằng helm lint + kubeconform theo lược đồ Kubernetes 1.30; production của TerraTwin vẫn ở Render, chưa chạy trên cụm thật của khách hàng."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -4099,10 +4079,10 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ).",
  "roadmap_counts": {
   "replaced": 37,
-  "scale": 92,
+  "scale": 87,
   "data": 50,
   "never": 16
  },

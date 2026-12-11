@@ -1,0 +1,90 @@
+{{- if .Values.llmLocal.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "terratwin.fullname" . }}-ollama
+  labels:
+    {{- include "terratwin.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.llmLocal.storage }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "terratwin.fullname" . }}-ollama
+  labels:
+    {{- include "terratwin.labels" . | nindent 4 }}
+    app.kubernetes.io/component: llm
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels:
+      {{- include "terratwin.selector" . | nindent 6 }}
+      app.kubernetes.io/component: llm
+  template:
+    metadata:
+      labels:
+        {{- include "terratwin.selector" . | nindent 8 }}
+        app.kubernetes.io/component: llm
+    spec:
+      containers:
+        - name: ollama
+          image: {{ .Values.llmLocal.image }}
+          ports:
+            - name: http
+              containerPort: 11434
+          volumeMounts:
+            - name: models
+              mountPath: /root/.ollama
+          readinessProbe:
+            httpGet: { path: /api/tags, port: http }
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.llmLocal.resources | nindent 12 }}
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ include "terratwin.fullname" . }}-ollama
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "terratwin.fullname" . }}-ollama
+  labels:
+    {{- include "terratwin.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "terratwin.selector" . | nindent 4 }}
+    app.kubernetes.io/component: llm
+  ports:
+    - name: http
+      port: 11434
+      targetPort: http
+---
+# Kéo mô hình một lần sau khi cài / nâng cấp (Ollama chưa có mô hình thì trả lỗi 404 cho trợ lý).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "terratwin.fullname" . }}-ollama-pull
+  labels:
+    {{- include "terratwin.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: pull
+          image: {{ .Values.llmLocal.image }}
+          env:
+            - name: OLLAMA_HOST
+              value: "http://{{ include "terratwin.fullname" . }}-ollama:11434"
+          command: ["ollama", "pull", {{ .Values.llmLocal.model | quote }}]
+{{- end }}

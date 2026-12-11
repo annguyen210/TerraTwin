@@ -125,6 +125,37 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  onprem:
+    name: Triển khai tại chỗ — Helm + Compose
+    # 11/12/2026 — gói cho ngân hàng / bảo hiểm tự chạy trên cụm Kubernetes của họ (deploy/helm/terratwin): chart phải
+    # dựng được với giá trị mặc định (HPA + PDB), với LLM nội bộ Ollama + Ingress, và khi tắt tự giãn; mọi manifest qua
+    # kubeconform (đối chiếu lược đồ Kubernetes 1.30, chặt). Production của TerraTwin vẫn ở Render — job này giữ gói đúng.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+      - name: Cài kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - run: helm lint --strict deploy/helm/terratwin
+      - name: Dựng manifest với 3 bộ giá trị và kiểm lược đồ
+        run: |
+          set -e
+          helm template tt deploy/helm/terratwin > default.yaml
+          helm template tt deploy/helm/terratwin --set llmLocal.enabled=true --set ingress.enabled=true > llm.yaml
+          helm template tt deploy/helm/terratwin --set autoscaling.enabled=false --set podDisruptionBudget.enabled=false > fixed.yaml
+          kubeconform -strict -summary -kubernetes-version 1.30.0 default.yaml llm.yaml fixed.yaml
+          grep -q "kind: HorizontalPodAutoscaler" default.yaml
+          ! grep -q "kind: HorizontalPodAutoscaler" fixed.yaml
+          grep -q "TERRATWIN_LLM_PROVIDER" llm.yaml
+      - name: docker compose hợp lệ (mặc định + LLM nội bộ)
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml --profile llm-local config -q
+
   security:
     name: Bảo mật — lỗ hổng thư viện đã công bố
     # Phần mềm giữ chữ ký số, tài khoản và sổ minh bạch: thư viện có lỗ hổng đã công bố

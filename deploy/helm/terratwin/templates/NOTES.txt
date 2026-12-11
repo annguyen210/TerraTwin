@@ -1,0 +1,14 @@
+TerraTwin {{ .Chart.AppVersion }} đã cài vào namespace {{ .Release.Namespace }}.
+
+Backend: service {{ include "terratwin.fullname" . }}-backend:{{ .Values.backend.port }} (/api/health, /docs)
+Frontend: service {{ include "terratwin.fullname" . }}-frontend:{{ .Values.frontend.port }}
+{{- if .Values.autoscaling.enabled }}
+Tự giãn: {{ .Values.autoscaling.minReplicas }}–{{ .Values.autoscaling.maxReplicas }} bản sao backend theo CPU {{ .Values.autoscaling.targetCPUUtilizationPercentage }} % (cần metrics-server).
+Việc định kỳ chỉ chạy ở bản sao giữ khoá tư vấn PostgreSQL — không quét trùng.
+{{- end }}
+{{- if .Values.llmLocal.enabled }}
+LLM nội bộ: Ollama ({{ .Values.llmLocal.model }}) — dữ liệu không rời mạng của bạn. Job kéo mô hình chạy sau khi cài.
+{{- end }}
+
+Trước khi dùng thật: tạo Secret {{ .Values.backend.database.existingSecret }} (PostgreSQL) và {{ .Values.backend.appSecret.existingSecret }}
+(TERRATWIN_SECRET); dựng ảnh từ kho mã và đẩy lên kho ảnh nội bộ. Hướng dẫn: deploy/README.md.

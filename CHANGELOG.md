@@ -3,6 +3,30 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.13.0] — 2026-12-11
+
+### Thêm — Triển khai tại chỗ (`/tai-cho`)
+Cho ngân hàng, bảo hiểm, cơ quan quản lý muốn chạy TerraTwin trong hạ tầng của mình.
+- **Helm chart** `deploy/helm/terratwin`: backend + frontend (chạy bằng người dùng thường, bỏ mọi đặc quyền Linux), Service,
+  **HorizontalPodAutoscaler** giãn backend 2–6 bản sao theo CPU, **PodDisruptionBudget**, Ingress tuỳ chọn, **LLM nội bộ Ollama**
+  tuỳ chọn (kèm Job kéo mô hình) — trợ lý hỏi đáp không gửi câu hỏi ra nhà cung cấp ngoài.
+- **Khoá phân tán cho việc định kỳ** (`services/leader_lock.py`): khoá tư vấn PostgreSQL — nhiều bản sao thì chỉ bản giữ khoá
+  chạy rà soát radar / thử lại mỗi lượt (không quét trùng, không gọi nguồn ngoài N lần); tiến trình chết → PostgreSQL tự nhả
+  khoá. Chạy cả trên production; bài kiểm trên PostgreSQL thật trong CI.
+- `docker compose --profile llm-local`: thêm Ollama một máy. Dockerfile backend cài driver PostgreSQL (tuỳ chọn) và chạy bằng
+  uid 10001; Dockerfile frontend nhận `NEXT_PUBLIC_API` lúc dựng, chạy bằng `node`. Render không dùng Dockerfile — production
+  không đổi.
+- CI thêm job **"Triển khai tại chỗ — Helm + Compose"**: `helm lint --strict`, `helm template` 3 bộ giá trị, `kubeconform -strict`
+  (Kubernetes 1.30), `docker compose config` hai profile. Nói đúng mức: chưa chạy thử trên cụm Kubernetes thật của khách hàng.
+- `deploy/README.md` + trang `/tai-cho`; lối vào từ cổng nhà phát triển và bảng lệnh.
+- Bản đồ công nghệ: 5 mục chuyển sang **đang dùng** (Kubernetes, Helm, tự giãn HPA, khoá phân tán, Ollama) — 170 đang dùng,
+  190 không dùng kèm lý do.
+
+### Đăng ký trước — bảng đấu dự báo mưa tháng
+- Giao thức `backend/data/eval/rain_forecast_v1_protocol.json` (commit 375f78f) đẩy lên TRƯỚC khi tải dữ liệu. Dữ liệu ERA5 17
+  điểm × 35 năm đang tải theo khúc để nằm dưới hạn mức miễn phí của Open-Meteo (≈ 15 500 lượt tính phí > 10 000 / ngày) —
+  kết quả sẽ phát hành ở bản sau.
+
 ## [1.12.0] — 2026-12-11
 
 ### Thêm — Bảng đấu 17 mô hình học máy (`/mo-hinh`)
@@ -380,6 +404,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.13.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.13.0
 [1.12.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.12.0
 [1.11.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.11.0
 [1.10.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.10.0

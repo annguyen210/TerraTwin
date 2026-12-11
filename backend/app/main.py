@@ -150,15 +150,20 @@ async def _radar_loop() -> None:
         try:
             # Quét chạm mạng và database nên đẩy sang luồng phụ, không chặn
             # vòng lặp sự kiện đang phục vụ người dùng.
-            def _sweep() -> dict:
-                db = SessionLocal()
-                try:
-                    return radar_svc.sweep_all(db)
-                finally:
-                    db.close()
+            def _sweep() -> dict | None:
+                # Nhiều bản sao (Kubernetes HPA, gói tại chỗ): chỉ bản giữ khoá tư vấn PostgreSQL quét lượt này (11/12/2026).
+                from app.services import leader_lock
+                with leader_lock.lead("radar-sweep") as ok:
+                    if not ok:
+                        return None
+                    db = SessionLocal()
+                    try:
+                        return radar_svc.sweep_all(db)
+                    finally:
+                        db.close()
 
             r = await asyncio.to_thread(_sweep)
-            if r["new_alerts"]:
+            if r and r["new_alerts"]:
                 log(f"[TerraTwin] Rà soát nền: {r['users_scanned']} tài khoản · "
                       f"{r['plots_scanned']} thửa · {r['new_alerts']} cảnh báo mới "
                       f"· gửi {r['notifications_sent']} (lỗi {r['notifications_failed']}).")
@@ -190,11 +195,15 @@ async def _radar_retry_loop() -> None:
             return
         try:
             def _retry() -> dict:
-                db = SessionLocal()
-                try:
-                    return verify_svc.retry_due_misses(db)
-                finally:
-                    db.close()
+                from app.services import leader_lock
+                with leader_lock.lead("radar-retry") as ok:
+                    if not ok:
+                        return {}
+                    db = SessionLocal()
+                    try:
+                        return verify_svc.retry_due_misses(db)
+                    finally:
+                        db.close()
 
             r = await asyncio.to_thread(_retry)
             if r.get("retried"):

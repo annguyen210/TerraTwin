@@ -39,5 +39,17 @@ services:
     # Trình duyệt gọi backend qua cổng host 8000 (mặc định trong lib/api.ts).
     restart: unless-stopped
 
+  # LLM CHẠY NỘI BỘ (11/12/2026): docker compose --profile llm-local up — trợ lý dùng Ollama ngay trên máy này, dữ liệu thửa
+  # không gửi ra nhà cung cấp ngoài. Bật thêm cho backend: TERRATWIN_LLM_PROVIDER=ollama,
+  # TERRATWIN_LLM_BASE_URL=http://ollama:11434/v1, TERRATWIN_LLM_MODEL=qwen2.5:7b-instruct; kéo mô hình một lần:
+  # docker compose exec ollama ollama pull qwen2.5:7b-instruct  (cần ~6 GB RAM cho mô hình 7 tỉ tham số lượng tử 4 bit).
+  ollama:
+    image: ollama/ollama:0.6.8
+    profiles: ["llm-local"]
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
 volumes:
   terratwin-db:
+  ollama-models:

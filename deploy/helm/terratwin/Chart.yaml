@@ -1,0 +1,10 @@
+apiVersion: v2
+name: terratwin
+description: TerraTwin — dữ liệu đo về thửa đất Việt Nam (radar Sentinel-1, ERA5, WorldCover) và hồ sơ ký số — gói triển khai tại chỗ.
+type: application
+version: 0.1.0
+appVersion: "1.13.0"
+home: https://github.com/annguyen210/TerraTwin
+sources:
+  - https://github.com/annguyen210/TerraTwin
+keywords: [geospatial, flood, eudr, sentinel-1]
