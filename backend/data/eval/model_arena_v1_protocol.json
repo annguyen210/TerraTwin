@@ -1,0 +1,45 @@
+{
+ "name": "Bảng đấu mô hình học máy cho khả năng ngập (v1) — đăng ký trước",
+ "registered": "2026-12-15",
+ "why": "Bản đồ công nghệ ghi các mô hình cây / ensemble / KNN / SVM / Naive Bayes là 'không dùng' vì v1 thử 5 đặc trưng còn kém logistic 1 biến. Bảng đấu này kiểm lại điều đó công bằng, trên CÙNG dữ liệu và cách chia của khả năng ngập v3, với luật chọn và cổng định trước — để mỗi mô hình được thử thật thay vì gạch tên.",
+ "data": "Đúng dữ liệu và cách chia của flood_susceptibility_v3_protocol.json: huấn luyện = điểm v3 ngoài tỉnh kiểm tra + điểm v1, v2 ngoài tỉnh kiểm tra (872 điểm); kiểm tra = 122 điểm v3 ở 13 tỉnh có chỉ số i % 5 == 2 trong danh sách tỉnh v3 sắp xếp. Không thêm, bớt điểm. Script dừng nếu không tái lập được 872 / 122 và AUC baseline 0,82.",
+ "features": {
+  "numeric": ["log1p(elev_m + 5)", "slope_deg", "log1p(relief_m)", "log1p(dist_coast_km)", "log1p(dist_river_km)"],
+  "categorical": "vùng kinh tế – xã hội của tỉnh (6 vùng: Trung du miền núi phía Bắc, Đồng bằng sông Hồng, Bắc Trung Bộ và duyên hải miền Trung, Tây Nguyên, Đông Nam Bộ, Đồng bằng sông Cửu Long). Tỉnh kiểm tra chưa từng thấy, nhưng vùng của nó có trong huấn luyện."
+ },
+ "baseline": "logreg_1var — logistic 1 biến log1p(elev+5) (numpy, chuẩn hoá z, L2 λ=1, 2000 bước) đang chạy trên sản phẩm; AUC kiểm tra v3 = 0,82.",
+ "models": {
+  "logreg": "LogisticRegression C=1, số chuẩn hoá z + vùng one-hot",
+  "logreg_poly2": "như logreg + PolynomialFeatures bậc 2 trên 5 biến số",
+  "lasso_logreg": "logistic phạt L1, C=0.5 (saga)",
+  "elasticnet_logreg": "logistic phạt ElasticNet, l1_ratio=0.5, C=0.5 (saga)",
+  "naive_bayes": "GaussianNB trên 5 biến số chuẩn hoá",
+  "knn": "KNeighbors k=25, trọng số theo khoảng cách, số chuẩn hoá z + vùng one-hot",
+  "svm_rbf": "SVC nhân RBF C=1, gamma='scale', xác suất Platt",
+  "decision_tree": "CART max_depth=4, min_samples_leaf=20",
+  "random_forest": "500 cây, min_samples_leaf=5",
+  "extra_trees": "500 cây, min_samples_leaf=5",
+  "adaboost": "200 bước, learning_rate=0.5",
+  "gradient_boosting": "sklearn GBM 300 cây, learning_rate=0.05, max_depth=3",
+  "xgboost": "400 cây, learning_rate=0.05, max_depth=3, subsample=0.8, colsample_bytree=0.8",
+  "lightgbm": "400 cây, learning_rate=0.05, num_leaves=15, min_child_samples=20",
+  "catboost": "500 vòng, learning_rate=0.05, depth=4, vùng là biến phân loại gốc",
+  "voting_soft": "bỏ phiếu mềm logreg + random_forest + gradient_boosting",
+  "stacking": "xếp chồng random_forest + gradient_boosting + knn + svm_rbf, meta = logistic, chia gập theo nhóm tỉnh"
+ },
+ "side_experiments": {
+  "encodings": "logistic với 4 cách mã hoá vùng: one-hot, target (ngoài gập, làm trơn m=10), frequency, feature hashing (8 chiều) — AUC kiểm định chéo + kiểm tra.",
+  "scaling": "KNN với chuẩn hoá z, Min-Max, Robust (trung vị / IQR) — AUC kiểm định chéo + kiểm tra.",
+  "data_quality": "Local Outlier Factor (k=20) và One-Class SVM (nu=0.05) trên 5 biến số của tập huấn luyện: đếm điểm cả hai cùng gắn cờ bất thường, liệt kê mã điểm. Chỉ để soát dữ liệu — không loại điểm, không ảnh hưởng cổng."
+ },
+ "selection": "Chọn MỘT ứng viên duy nhất bằng kiểm định chéo nhóm theo tỉnh (GroupKFold 5) TRÊN TẬP HUẤN LUYỆN, tiêu chí AUC trung bình. Tập kiểm tra không dùng để chọn.",
+ "gate": {
+  "rule": "Ứng viên thay mô hình đang chạy khi CẢ BA đúng trên tập kiểm tra: AUC ≥ AUC baseline + 0,02; cận dưới khoảng tin cậy 95 % của ΔAUC (bootstrap ghép cặp 2000 lần, seed 20261215) > 0; Brier ≤ Brier baseline.",
+  "if_pass": "Mở việc đưa ứng viên vào sản phẩm ở một bản phát hành riêng (xuất mô hình, kiểm trên máy chủ 512 MB).",
+  "if_fail": "Giữ logistic 1 biến; công bố bảng."
+ },
+ "report": "Công bố AUC + Brier tập kiểm tra của MỌI mô hình để minh bạch, nhưng quyết định chỉ dựa trên ứng viên đã chọn bằng kiểm định chéo — không chọn theo điểm kiểm tra (tránh so sánh nhiều lần).",
+ "runs": "Một lần. Không chỉnh mô hình, siêu tham số, đặc trưng, luật chọn hay cổng theo kết quả kiểm tra.",
+ "seed": 20261215,
+ "software": "Chạy NGOÀI máy chủ: ops/model_arena.py với scikit-learn, xgboost, lightgbm, catboost (phiên bản ghi vào kết quả)."
+}
