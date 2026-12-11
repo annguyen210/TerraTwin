@@ -151,10 +151,11 @@ jobs:
           grep -q "kind: HorizontalPodAutoscaler" default.yaml
           ! grep -q "kind: HorizontalPodAutoscaler" fixed.yaml
           grep -q "TERRATWIN_LLM_PROVIDER" llm.yaml
-      - name: docker compose hợp lệ (mặc định + LLM nội bộ)
+      - name: docker compose hợp lệ (mặc định + tệp phủ LLM nội bộ, backend nhận biến Ollama)
         run: |
           docker compose -f docker-compose.yml config -q
-          docker compose -f docker-compose.yml --profile llm-local config -q
+          docker compose -f docker-compose.yml -f docker-compose.llm-local.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.llm-local.yml config | grep -q "TERRATWIN_LLM_PROVIDER: ollama"
 
   security:
     name: Bảo mật — lỗ hổng thư viện đã công bố

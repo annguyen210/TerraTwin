@@ -1,0 +1,22 @@
+# LLM CHẠY NỘI BỘ (11/12/2026) — tệp phủ cho docker-compose.yml: trợ lý hỏi đáp dùng Ollama ngay trên máy này, câu hỏi về thửa
+# không gửi ra nhà cung cấp ngoài.
+#   docker compose -f docker-compose.yml -f docker-compose.llm-local.yml up --build
+#   docker compose -f docker-compose.yml -f docker-compose.llm-local.yml exec ollama ollama pull qwen2.5:7b-instruct
+# Mô hình 7 tỉ tham số lượng tử 4 bit cần khoảng 6 GB RAM. Đổi mô hình: đặt TERRATWIN_LLM_MODEL trước khi chạy.
+services:
+  backend:
+    environment:
+      - TERRATWIN_LLM_PROVIDER=ollama
+      - TERRATWIN_LLM_BASE_URL=http://ollama:11434/v1
+      - TERRATWIN_LLM_MODEL=${TERRATWIN_LLM_MODEL:-qwen2.5:7b-instruct}
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:0.6.8
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama-models:

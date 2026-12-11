@@ -44,15 +44,15 @@ export default function OnPremPage() {
             <h2><Cpu size={20} aria-hidden="true" className="ui-ic" /> {t("LLM chạy nội bộ — Ollama", "In-house LLM — Ollama")}</h2>
             <p>{t("Trợ lý hỏi đáp gọi mọi LLM qua giao diện OpenAI-compatible; bật Ollama là câu hỏi về thửa không gửi ra nhà cung cấp ngoài. Mô hình 7 tỉ tham số lượng tử 4 bit cần khoảng 6 GB RAM.",
                    "The assistant calls any LLM through an OpenAI-compatible interface; with Ollama, plot questions never leave your network. A 4-bit 7B model needs about 6 GB RAM.")}</p>
-            <pre className="dev-code" tabIndex={0}><code>{"docker compose --profile llm-local up --build\nhelm install tt deploy/helm/terratwin --set llmLocal.enabled=true"}</code></pre>
+            <pre className="dev-code" tabIndex={0}><code>{"docker compose -f docker-compose.yml -f docker-compose.llm-local.yml up --build\nhelm install tt deploy/helm/terratwin --set llmLocal.enabled=true"}</code></pre>
           </section>
         </div>
 
         <section className="bat-card">
           <h2><ShieldCheck size={20} aria-hidden="true" className="ui-ic" /> {t("Đã kiểm gì — và chưa kiểm gì", "What is checked — and what is not")}</h2>
           <ul className="tc-list">
-            <li>{t("Mỗi lần cập nhật, CI chạy helm lint --strict, dựng manifest với 3 bộ giá trị và đối chiếu lược đồ Kubernetes 1.30 (kubeconform), kiểm docker compose cho cả hai profile.",
-                   "On every update CI runs helm lint --strict, renders manifests with 3 value sets and validates them against the Kubernetes 1.30 schema (kubeconform), and checks docker compose for both profiles.")}</li>
+            <li>{t("Mỗi lần cập nhật, CI chạy helm lint --strict, dựng manifest với 3 bộ giá trị và đối chiếu lược đồ Kubernetes 1.30 (kubeconform), kiểm docker compose cho cấu hình mặc định và tệp phủ LLM nội bộ.",
+                   "On every update CI runs helm lint --strict, renders manifests with 3 value sets and validates them against the Kubernetes 1.30 schema (kubeconform), and checks docker compose for the default setup and the in-house LLM overlay.")}</li>
             <li>{t("Khoá phân tán có bài kiểm trên PostgreSQL thật trong CI (hai kết nối tranh một khoá; khoá tự nhả khi phiên đóng).", "The distributed lock is tested against real PostgreSQL in CI (two connections contend; the lock is released when the session closes).")}</li>
             <li>{t("CHƯA chạy thử trên cụm Kubernetes thật của khách hàng nào — lần cài đầu nên làm cùng đội vận hành của bạn. TerraTwin chưa phát hành ảnh container công khai: dựng từ kho mã rồi đẩy lên kho ảnh nội bộ.",
                    "NOT yet run on any customer's real Kubernetes cluster — do the first install with your operations team. TerraTwin publishes no container images yet: build from the repository and push to your internal registry.")}</li>

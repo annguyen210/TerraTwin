@@ -56,16 +56,20 @@ spec:
             {{- with .Values.backend.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          # Sẵn sàng: /api/health (kiểm CSDL, hạn mức nguồn, email) — chậm thì chỉ tạm rút khỏi Service, không khởi động lại.
           readinessProbe:
             httpGet: { path: /api/health, port: http }
             initialDelaySeconds: 10
             periodSeconds: 15
             timeoutSeconds: 10
+            failureThreshold: 3
+          # Còn sống: /api/version (không chạm CSDL, không gọi ra ngoài) — chỉ khởi động lại khi tiến trình thật sự treo
+          # (rà mã PR #88: trước dùng /api/health, kiểm phụ chậm có thể làm Kubernetes giết máy vẫn đang sống).
           livenessProbe:
-            httpGet: { path: /api/health, port: http }
-            initialDelaySeconds: 60
+            httpGet: { path: /api/version, port: http }
+            initialDelaySeconds: 30
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 4
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}

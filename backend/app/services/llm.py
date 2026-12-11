@@ -113,10 +113,18 @@ def _detect() -> tuple[str | None, str | None, str | None, str | None]:
             "openai": _env("OPENAI_API_KEY"),
         }.get(provider)
 
+    # Tên nhà cung cấp openai-compatible (ollama, groq, deepseek…) → giao thức openai + gốc URL mặc định của họ (rà mã PR #88:
+    # trước đây TERRATWIN_LLM_PROVIDER=ollama bị loại thẳng — trợ lý im lặng không dùng LLM nội bộ dù tài liệu nói có).
+    keyless = False
+    if provider in KNOWN_BASES and provider != "openai":
+        keyless = provider == "ollama"
+        base = base or KNOWN_BASES[provider]
+        provider = "openai"
     if provider not in ("openai", "gemini", "anthropic"):
         return None, None, None, None
-    # Ollama và các máy chủ cục bộ không cần khóa.
-    if not key and not (base and "localhost" in base):
+    # Ollama và máy chủ cục bộ không cần khoá — kể cả khi gốc URL là tên dịch vụ trong Kubernetes / docker compose
+    # (http://tt-terratwin-ollama:11434/v1), không chứa "localhost".
+    if not key and not (keyless or (base and any(h in base for h in ("localhost", "127.0.0.1", "[::1]")))):
         return None, None, None, None
 
     if provider == "openai" and not base:

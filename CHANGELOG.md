@@ -22,6 +22,15 @@ Cho ngân hàng, bảo hiểm, cơ quan quản lý muốn chạy TerraTwin trong
 - Bản đồ công nghệ: 5 mục chuyển sang **đang dùng** (Kubernetes, Helm, tự giãn HPA, khoá phân tán, Ollama) — 170 đang dùng,
   190 không dùng kèm lý do.
 
+### Sửa theo rà mã tự động (3 nhận xét CodeAnt trên PR #88)
+- **Lỗi có sẵn**: `TERRATWIN_LLM_PROVIDER=ollama` bị `llm.py` loại thẳng, và máy chủ LLM không khoá chỉ được nhận khi gốc URL chứa
+  "localhost" — trợ lý im lặng không dùng LLM nội bộ dù tài liệu nói có. Nay nhận các tên openai-compatible (ollama, groq…), Ollama
+  không cần khoá kể cả khi gốc URL là tên dịch vụ nội bộ; bài kiểm `test_llm_ollama.py`.
+- Helm: kiểm "còn sống" bằng `/api/version` (rẻ), `/api/health` chỉ cho "sẵn sàng" — kiểm phụ chậm không còn làm Kubernetes khởi
+  động lại máy đang sống.
+- Docker Compose: LLM nội bộ chuyển sang tệp phủ `docker-compose.llm-local.yml` đặt sẵn biến `TERRATWIN_LLM_*` cho backend (profile
+  cũ chỉ chạy Ollama, backend không dùng); CI kiểm backend nhận đúng biến.
+
 ### Đăng ký trước — bảng đấu dự báo mưa tháng
 - Giao thức `backend/data/eval/rain_forecast_v1_protocol.json` (commit 375f78f) đẩy lên TRƯỚC khi tải dữ liệu. Dữ liệu ERA5 17
   điểm × 35 năm đang tải theo khúc để nằm dưới hạn mức miễn phí của Open-Meteo (≈ 15 500 lượt tính phí > 10 000 / ngày) —

@@ -4,15 +4,16 @@ Cho ngân hàng, công ty bảo hiểm, cơ quan quản lý đất đai muốn c
 (terratwin-web.vercel.app) chạy trên Render + Neon; gói này là cùng mã nguồn, đóng gói để tự vận hành.
 
 **Đã kiểm trong CI** (job "Triển khai tại chỗ — Helm + Compose"): `helm lint --strict`, `helm template` với 3 bộ giá trị,
-`kubeconform -strict` theo lược đồ Kubernetes 1.30, `docker compose config` cho cả hai profile. **Chưa** chạy thử trên cụm
+`kubeconform -strict` theo lược đồ Kubernetes 1.30, `docker compose config` cho cấu hình mặc định và tệp phủ LLM nội bộ. **Chưa** chạy thử trên cụm
 Kubernetes thật của khách hàng nào — lần cài đầu nên làm cùng đội vận hành của bạn.
 
 ## 1. Một máy — Docker Compose
 
 ```bash
 docker compose up --build                      # SQLite trong volume, backend :8000, frontend :1825
-docker compose --profile llm-local up --build  # + LLM nội bộ Ollama (dữ liệu không rời máy)
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
+# + LLM nội bộ Ollama (dữ liệu không rời máy) — tệp phủ đặt sẵn biến TERRATWIN_LLM_* cho backend:
+docker compose -f docker-compose.yml -f docker-compose.llm-local.yml up --build
+docker compose -f docker-compose.yml -f docker-compose.llm-local.yml exec ollama ollama pull qwen2.5:7b-instruct
 ```
 
 ## 2. Nhiều bản sao — Kubernetes + Helm
