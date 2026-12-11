@@ -56,6 +56,24 @@ def test_trị_rieng_laplace_va_khoang_trong():
     assert ml.eigengap_k(vals, 6) == 3
 
 
+def test_dot_vat_qua_nam_moi_tinh_ca_hai_nam():
+    from app.services import risk_network as rn
+    assert rn._event_years([{"start": "2020-12-20", "end": "2021-01-08", "dates": ["2020-12-20", "2021-01-08"]}]) == {2020, 2021}
+    assert rn._event_years([{"start": "2019-10-01"}]) == {2019}
+
+
+def test_dinh_co_lap_cho_tri_rieng_0():
+    """Rà mã PR #86: hai khối + một thửa lẻ = 3 thành phần liên thông → đúng 3 trị riêng 0, khoảng trống chọn 3."""
+    W = np.zeros((7, 7))
+    for g in ([0, 1, 2], [3, 4, 5]):
+        for i in g:
+            for j in g:
+                if i != j:
+                    W[i, j] = 1.0
+    vals, _ = ml.laplacian_eig(W)
+    assert np.sum(vals < 1e-9) == 3 and ml.eigengap_k(vals, 6) == 3
+
+
 def test_silhouette_mot_cum_khong_dinh_nghia():
     X, _ = _blobs()
     assert ml.silhouette(X, np.zeros(len(X), int)) is None

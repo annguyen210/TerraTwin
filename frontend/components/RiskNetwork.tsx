@@ -98,6 +98,8 @@ export default function RiskNetwork() {
                                    `Needs at least 3 plots with a readable radar history — ${d.evaluated} so far. Open the water history of your saved plots, then refresh.`)}</p>
       ) : (
         <>
+          {d.truncated && <p className="bat-err">{t(`Danh mục có ${d.n_plots} thửa — chỉ phân tích 100 thửa đầu; rủi ro tương quan với các thửa còn lại chưa được tính.`,
+                                                     `The portfolio has ${d.n_plots} plots — only the first 100 are analysed; correlation with the rest is not counted.`)}</p>}
           <div className="bat-tiles rp-tiles">
             <div><b>{d.communities.filter((c) => c.size >= 2).length}</b><span>{t(`nhóm rủi ro (Louvain, modularity ${d.modularity ?? 0}) trên ${d.evaluated} thửa`, `risk groups (Louvain, modularity ${d.modularity ?? 0}) across ${d.evaluated} plots`)}</span></div>
             <div><b>{d.edges.length}</b><span>{t("cặp thửa từng có nước trong cùng năm", "plot pairs with water in the same year")}</span></div>

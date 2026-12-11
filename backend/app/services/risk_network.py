@@ -26,6 +26,16 @@ LANDCOVER_FETCHES = 10
 MIN_COMMON_YEARS = 3
 
 
+def _event_years(events: list[dict]) -> set[int]:
+    """Mọi năm một đợt nước chạm tới — ngày bắt đầu, ngày kết thúc và từng ngày cảnh trong đợt (rà mã PR #86: đợt 12/2020 →
+    1/2021 trước chỉ tính 2020, năm 2021 bị coi là khô trong mạng và chuỗi Markov)."""
+    out: set[int] = set()
+    for e in events:
+        for d in [e["start"], e.get("end") or e["start"], *(e.get("dates") or [])]:
+            out.add(int(str(d)[:4]))
+    return out
+
+
 def _collect(db: Session, user) -> tuple[list[dict], dict, int]:
     from app.db import Plot
     from app.services import cache_store, month_board, water_history
@@ -51,7 +61,7 @@ def _collect(db: Session, user) -> tuple[list[dict], dict, int]:
         series, events = h.get("series") or [], h.get("events") or []
         cells, years = month_board.grid(series, events)
         rows.append({"id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon,
-                     "obs": set(years), "flood": {int(e["start"][:4]) for e in events} & set(years),
+                     "obs": set(years), "flood": _event_years(events) & set(years),
                      "profile": [c["wet"] / c["seen"] if c["seen"] else 0.0 for c in cells], "n_events": len(events)})
     return rows, skipped, n_plots
 

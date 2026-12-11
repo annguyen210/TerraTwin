@@ -16,7 +16,9 @@ export type NetEdge = { a: number; b: number; weight: number; years: number[] };
 export default function NetworkMap({ nodes, edges, label, groupName, colorOf }:
   { nodes: NetNode[]; edges: NetEdge[]; label: string; groupName: (c: number) => string; colorOf: (n: NetNode) => string }) {
   const box = useRef<HTMLDivElement>(null);
-  const key = useMemo(() => JSON.stringify([nodes.map((n) => [n.id, n.community, n.pagerank, colorOf(n)]), edges.length]), [nodes, edges, colorOf]);
+  // mọi trường dùng để vẽ nằm trong khoá — làm mới ra cạnh / nhóm khác thì dựng lại, không để đường cũ (rà mã PR #86)
+  const key = useMemo(() => JSON.stringify([nodes.map((n) => [n.id, n.name, n.lat, n.lon, n.community, n.pagerank, colorOf(n), n.flood_years]),
+                                            edges.map((e) => [e.a, e.b, e.weight])]), [nodes, edges, colorOf]);
 
   useEffect(() => {
     if (!box.current || !nodes.length) return;

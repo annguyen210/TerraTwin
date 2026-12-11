@@ -195,11 +195,13 @@ def rbf_affinity(X: np.ndarray) -> np.ndarray:
 
 
 def laplacian_eig(W: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Trị riêng tăng dần + véc-tơ riêng của Laplace chuẩn hoá đối xứng L = I − D^-½ W D^-½."""
+    """Trị riêng tăng dần + véc-tơ riêng của Laplace chuẩn hoá đối xứng L = I − D^-½ W D^-½. Đỉnh cô lập (bậc 0) có hàng 0
+    theo định nghĩa của Chung (1997) — mỗi thành phần liên thông, kể cả một thửa đứng riêng, cho đúng một trị riêng 0
+    (rà mã PR #86: trước đây thửa lẻ cho trị riêng 1, khoảng trống trị riêng chọn thiếu nhóm)."""
     W = np.asarray(W, float)
     d = W.sum(1)
     inv = np.where(d > 0, 1 / np.sqrt(np.maximum(d, 1e-12)), 0)
-    L = np.eye(len(W)) - inv[:, None] * W * inv[None, :]
+    L = np.diag((d > 0).astype(float)) - inv[:, None] * W * inv[None, :]
     vals, vecs = np.linalg.eigh((L + L.T) / 2)
     return np.clip(vals, 0, None), vecs
 

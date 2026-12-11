@@ -23,6 +23,11 @@ Câu hỏi số một của công ty bảo hiểm: thửa nào ngập cùng nhau
 - Bản đồ công nghệ: 11 mục chuyển sang **đang dùng** (PageRank, Louvain, Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ,
   phân cấp gộp, GMM, phân cụm phổ) — 142 đang dùng, 218 không dùng kèm lý do.
 
+### Sửa theo rà mã tự động (4 nhận xét CodeAnt trên PR #86)
+- Laplace chuẩn hoá: thửa đứng riêng có trị riêng 0 (định nghĩa Chung) — khoảng trống trị riêng không còn chọn thiếu nhóm.
+- Đợt nước vắt qua năm mới tính cho cả hai năm trong mạng và chuỗi Markov.
+- Bản đồ mạng dựng lại khi bất kỳ toạ độ / cạnh / nhóm nào đổi; báo rõ khi danh mục quá 100 thửa chỉ phân tích 100 thửa đầu.
+
 ## [1.10.0] — 2026-12-14
 
 ### Thêm — Thực địa thông minh (`/thuc-dia`)
