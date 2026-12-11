@@ -199,6 +199,9 @@ def _fs_v2_metrics() -> list[dict]:
     ]
 
 
+NAMES_ARENA = {'logreg_1var': ('Logistic 1 biến (đang chạy)', '1-variable logistic (production)'), 'logreg': ('Logistic 5 biến + vùng', 'Logistic, 5 features + region'), 'logreg_poly2': ('Logistic + đặc trưng đa thức bậc 2', 'Logistic + degree-2 polynomial'), 'lasso_logreg': ('Logistic phạt L1 (Lasso)', 'L1 logistic (Lasso)'), 'elasticnet_logreg': ('Logistic ElasticNet', 'ElasticNet logistic'), 'naive_bayes': ('Naive Bayes Gauss', 'Gaussian Naive Bayes'), 'knn': ('K láng giềng gần (KNN)', 'K-nearest neighbours'), 'svm_rbf': ('SVM nhân RBF', 'RBF-kernel SVM'), 'decision_tree': ('Cây quyết định CART', 'CART decision tree'), 'random_forest': ('Random Forest', 'Random forest'), 'extra_trees': ('Extra Trees', 'Extra trees'), 'adaboost': ('AdaBoost', 'AdaBoost'), 'gradient_boosting': ('Gradient Boosting (GBM)', 'Gradient boosting (GBM)'), 'xgboost': ('XGBoost', 'XGBoost'), 'lightgbm': ('LightGBM', 'LightGBM'), 'catboost': ('CatBoost', 'CatBoost'), 'voting_soft': ('Bỏ phiếu mềm (Voting)', 'Soft voting'), 'stacking': ('Xếp chồng (Stacking)', 'Stacking')}
+
+
 def cards() -> list[dict]:
     out: list[dict] = []
 
@@ -554,6 +557,52 @@ def cards() -> list[dict]:
                          "well (AUC 0.89) — using it needs a separately pre-registered v2 with a larger sample, not a tweak after this result."),
             "not_for": tr("Không thay lịch sử radar của chính thửa.", "Does not replace the plot's own radar history."),
             "code": f"{REPO}/ops/flood_susceptibility.py",
+        })
+
+    # 3b-arena — Bảng đấu 17 mô hình học máy cho khả năng ngập (giao thức 178eb2b, đăng ký trước 15/12/2026) — chạy ngoài máy chủ.
+    ar = _load("eval", "model_arena_v1_result.json")
+    if ar:
+        sel, base = ar["selected"], ar["baseline"]
+        out.append({
+            "id": "model_arena_v1", "kind": tr("bảng đấu mô hình", "model arena"),
+            "name": tr("Bảng đấu 17 mô hình học máy — khả năng ngập theo địa hình", "Arena of 17 ML models — terrain flood susceptibility"),
+            "status": "accepted" if ar.get("passed") else "rejected",
+            "status_label": (tr(f"Ứng viên {sel['model']} ĐẠT cổng — mở việc đưa vào sản phẩm", f"Candidate {sel['model']} PASSED — productionising next")
+                             if ar.get("passed") else
+                             tr(f"TRƯỢT cổng — ứng viên chọn bằng kiểm định chéo ({sel['model']}) không hơn logistic 1 biến đủ chắc; giữ mô hình đang chạy",
+                                f"FAILED — the cross-validation pick ({sel['model']}) does not beat the 1-variable logistic convincingly; production unchanged")),
+            "task": tr("Thử công bằng các mô hình cây, ensemble, KNN, SVM, Naive Bayes, logistic có phạt… trên CÙNG dữ liệu và cách chia của "
+                       "khả năng ngập v3, với luật chọn và cổng định trước.",
+                       "A fair trial of tree, ensemble, KNN, SVM, Naive Bayes and penalised logistic models on the SAME data and split as "
+                       "flood susceptibility v3, with a pre-set selection rule and gate."),
+            "data": tr(f"{ar['n_train']} điểm huấn luyện ({ar['pos_train']} từng có nước) · {ar['n_test']} điểm kiểm tra ở {len(ar['test_provinces'])} "
+                       "tỉnh giữ riêng; 5 đặc trưng địa hình + vùng kinh tế – xã hội; nhãn radar Sentinel-1 2017–2025.",
+                       f"{ar['n_train']} training points ({ar['pos_train']} with water) · {ar['n_test']} test points in {len(ar['test_provinces'])} "
+                       "held-out provinces; 5 terrain features + socio-economic region; Sentinel-1 radar labels 2017–2025."),
+            "split": tr("Chọn MỘT ứng viên bằng kiểm định chéo nhóm theo tỉnh (chỉ tập huấn luyện); cổng: AUC ≥ cơ sở + 0,02, cận dưới KTC 95 % "
+                        "của ΔAUC (bootstrap ghép cặp 2000) > 0, Brier không tệ hơn.",
+                        "ONE candidate picked by province-grouped cross-validation (training only); gate: AUC ≥ baseline + 0.02, lower 95 % CI "
+                        "of ΔAUC (2000 paired bootstraps) > 0, Brier not worse."),
+            "metrics": [
+                {"label": tr(f"AUC kiểm tra — {sel['model']} / logistic 1 biến", f"Test AUC — {sel['model']} / 1-variable logistic"),
+                 "value": f"{sel['test_auc']} / {base['test_auc']}", "threshold": tr("hơn ≥ 0,02", "≥ 0.02 higher"),
+                 "passed": ar["checks"]["auc_plus_0_02"]},
+                {"label": tr("KTC 95 % của ΔAUC (bootstrap ghép cặp)", "95 % CI of ΔAUC (paired bootstrap)"),
+                 "value": f"[{sel['delta_auc_bootstrap']['ci95'][0]}; {sel['delta_auc_bootstrap']['ci95'][1]}]", "threshold": tr("cận dưới > 0", "lower bound > 0"),
+                 "passed": ar["checks"]["delta_ci_lower_gt_0"]},
+                {"label": tr("Brier kiểm tra — ứng viên / cơ sở", "Test Brier — candidate / baseline"),
+                 "value": f"{sel['test_brier']} / {base['test_brier']}", "threshold": tr("không tệ hơn", "not worse"),
+                 "passed": ar["checks"]["brier_not_worse"]}],
+            "leaderboard": [{**r, "name": tr(*NAMES_ARENA.get(r["model"], (r["model"], r["model"])))} for r in ar["leaderboard"]],
+            "side": ar.get("side_experiments"),
+            "limits": tr("122 điểm kiểm tra là ít: chênh 0,01–0,02 AUC nằm trong nhiễu. Điểm kiểm tra của MỌI mô hình được công bố để minh bạch, "
+                         "nhưng quyết định chỉ dựa trên ứng viên chọn trước bằng kiểm định chéo — không chọn theo điểm kiểm tra. "
+                         + ar.get("run_log", ""),
+                         "122 test points is small: 0.01–0.02 AUC differences are noise. Every model's test score is published for "
+                         "transparency, but the decision uses only the cross-validation pick — never the test score."),
+            "not_for": tr("Không phải bằng chứng mô hình nào 'tốt nhất' nói chung — chỉ cho bài toán và mẫu này.",
+                          "Not evidence that any model is 'best' in general — only for this task and sample."),
+            "code": f"{REPO}/ops/model_arena.py",
         })
 
     # 3c — Tổ hợp dự báo mưa best_match + ECMWF AIFS (GĐ5 mục 3) — 18/10/2026

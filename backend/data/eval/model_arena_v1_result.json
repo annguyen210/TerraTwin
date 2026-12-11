@@ -1,0 +1,271 @@
+{
+ "protocol": "model_arena_v1_protocol.json",
+ "protocol_sha256": "cd88ee694fda81373e4c8d4c74fef622a47e92c43b54340d1bcd4f50a8e25003",
+ "protocol_commit": "178eb2b76b67f9d9f7e6630a9a0157ec52ef742d",
+ "ran_at": "2026-12-11T05:05:03+00:00",
+ "software": {
+  "scikit-learn": "1.10.0",
+  "xgboost": "3.4.1",
+  "lightgbm": "4.7.0",
+  "catboost": "1.2.10",
+  "numpy": "2.5.2"
+ },
+ "n_train": 872,
+ "n_test": 122,
+ "pos_train": 186,
+ "pos_test": 38,
+ "test_provinces": [
+  "Bình Dương",
+  "Bắc Giang",
+  "Cà Mau",
+  "Hà Nội",
+  "Hải Phòng",
+  "Lai Châu",
+  "Nam Định",
+  "Phú Yên",
+  "Quảng Trị",
+  "Thái Bình",
+  "Tuyên Quang",
+  "Điện Biên",
+  "Đồng Tháp"
+ ],
+ "baseline": {
+  "model": "logreg_1var",
+  "test_auc": 0.8202,
+  "test_brier": 0.1622,
+  "reproduced_v3_auc": 0.82
+ },
+ "leaderboard": [
+  {
+   "model": "logreg_poly2",
+   "cv_auc": 0.8637,
+   "cv_sd": 0.0558,
+   "test_auc": 0.8362,
+   "test_brier": 0.1556,
+   "seconds": 0.8
+  },
+  {
+   "model": "voting_soft",
+   "cv_auc": 0.8813,
+   "cv_sd": 0.0484,
+   "test_auc": 0.8318,
+   "test_brier": 0.1494,
+   "seconds": 14.2
+  },
+  {
+   "model": "stacking",
+   "cv_auc": 0.879,
+   "cv_sd": 0.0478,
+   "test_auc": 0.8311,
+   "test_brier": 0.1553,
+   "seconds": 81.2
+  },
+  {
+   "model": "svm_rbf",
+   "cv_auc": 0.8165,
+   "cv_sd": 0.0834,
+   "test_auc": 0.8302,
+   "test_brier": 0.1866,
+   "seconds": 0.7
+  },
+  {
+   "model": "random_forest",
+   "cv_auc": 0.8868,
+   "cv_sd": 0.046,
+   "test_auc": 0.8249,
+   "test_brier": 0.1518,
+   "seconds": 12.4
+  },
+  {
+   "model": "extra_trees",
+   "cv_auc": 0.8718,
+   "cv_sd": 0.0581,
+   "test_auc": 0.8236,
+   "test_brier": 0.157,
+   "seconds": 9.9
+  },
+  {
+   "model": "adaboost",
+   "cv_auc": 0.8613,
+   "cv_sd": 0.0583,
+   "test_auc": 0.8227,
+   "test_brier": 0.1689,
+   "seconds": 6.6
+  },
+  {
+   "model": "logreg_1var",
+   "cv_auc": 0.8711,
+   "cv_sd": 0.0481,
+   "test_auc": 0.8202,
+   "test_brier": 0.1622,
+   "seconds": 0.7
+  },
+  {
+   "model": "decision_tree",
+   "cv_auc": 0.863,
+   "cv_sd": 0.0323,
+   "test_auc": 0.8192,
+   "test_brier": 0.1619,
+   "seconds": 0.1
+  },
+  {
+   "model": "elasticnet_logreg",
+   "cv_auc": 0.8572,
+   "cv_sd": 0.0654,
+   "test_auc": 0.817,
+   "test_brier": 0.1602,
+   "seconds": 0.2
+  },
+  {
+   "model": "lasso_logreg",
+   "cv_auc": 0.8567,
+   "cv_sd": 0.0662,
+   "test_auc": 0.8167,
+   "test_brier": 0.1601,
+   "seconds": 0.2
+  },
+  {
+   "model": "logreg",
+   "cv_auc": 0.8554,
+   "cv_sd": 0.0661,
+   "test_auc": 0.8161,
+   "test_brier": 0.1603,
+   "seconds": 0.3
+  },
+  {
+   "model": "gradient_boosting",
+   "cv_auc": 0.8509,
+   "cv_sd": 0.0433,
+   "test_auc": 0.8158,
+   "test_brier": 0.1683,
+   "seconds": 3.6
+  },
+  {
+   "model": "catboost",
+   "cv_auc": 0.8624,
+   "cv_sd": 0.047,
+   "test_auc": 0.812,
+   "test_brier": 0.167,
+   "seconds": 75.4
+  },
+  {
+   "model": "knn",
+   "cv_auc": 0.8487,
+   "cv_sd": 0.0511,
+   "test_auc": 0.8004,
+   "test_brier": 0.1667,
+   "seconds": 0.1
+  },
+  {
+   "model": "naive_bayes",
+   "cv_auc": 0.8286,
+   "cv_sd": 0.048,
+   "test_auc": 0.7964,
+   "test_brier": 0.2526,
+   "seconds": 0.1
+  },
+  {
+   "model": "xgboost",
+   "cv_auc": 0.8612,
+   "cv_sd": 0.0486,
+   "test_auc": 0.7957,
+   "test_brier": 0.1773,
+   "seconds": 3.0
+  },
+  {
+   "model": "lightgbm",
+   "cv_auc": 0.8602,
+   "cv_sd": 0.0488,
+   "test_auc": 0.7807,
+   "test_brier": 0.196,
+   "seconds": 1.3
+  }
+ ],
+ "selected": {
+  "model": "random_forest",
+  "by": "cv_auc (GroupKFold 5 theo tỉnh, chỉ tập huấn luyện)",
+  "cv_auc": 0.8868,
+  "test_auc": 0.8249,
+  "test_brier": 0.1518,
+  "delta_auc_bootstrap": {
+   "mean": 0.0046,
+   "ci95": [
+    -0.0302,
+    0.0417
+   ],
+   "n": 2000
+  }
+ },
+ "checks": {
+  "auc_plus_0_02": false,
+  "delta_ci_lower_gt_0": false,
+  "brier_not_worse": true
+ },
+ "passed": false,
+ "side_experiments": {
+  "encodings": [
+   {
+    "encoding": "one_hot",
+    "cv_auc": 0.855,
+    "cv_sd": 0.066,
+    "test_auc": 0.816
+   },
+   {
+    "encoding": "target",
+    "cv_auc": 0.856,
+    "cv_sd": 0.064,
+    "test_auc": 0.805
+   },
+   {
+    "encoding": "frequency",
+    "cv_auc": 0.851,
+    "cv_sd": 0.066,
+    "test_auc": 0.817
+   },
+   {
+    "encoding": "feature_hashing",
+    "cv_auc": 0.856,
+    "cv_sd": 0.067,
+    "test_auc": 0.814
+   }
+  ],
+  "scaling": [
+   {
+    "scaling": "standard_z",
+    "cv_auc": 0.849,
+    "cv_sd": 0.051,
+    "test_auc": 0.8
+   },
+   {
+    "scaling": "min_max",
+    "cv_auc": 0.841,
+    "cv_sd": 0.046,
+    "test_auc": 0.783
+   },
+   {
+    "scaling": "robust",
+    "cv_auc": 0.842,
+    "cv_sd": 0.05,
+    "test_auc": 0.781
+   }
+  ],
+  "data_quality": {
+   "lof_flagged": 12,
+   "ocsvm_flagged": 42,
+   "both": 8,
+   "both_ids": [
+    "q128",
+    "q145",
+    "q216",
+    "q286",
+    "q451",
+    "p062",
+    "p104",
+    "p267"
+   ],
+   "note": "Chỉ soát dữ liệu: không loại điểm, không ảnh hưởng cổng."
+  }
+ },
+ "decision": "Giữ logistic 1 biến; công bố bảng.",
+ "run_log": "Lần chạy đầu dừng sau 3 mô hình (logreg_1var, logreg, logreg_poly2) vì scikit-learn 1.10 bỏ tham số `penalty` của LogisticRegression; sửa cú pháp tương đương (l1_ratio = 1 cho L1, 0,5 cho ElasticNet; C giữ nguyên) và chạy lại TOÀN BỘ một lần. Không đổi mô hình, siêu tham số, đặc trưng, luật chọn hay cổng."
+}

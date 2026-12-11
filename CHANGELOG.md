@@ -3,6 +3,28 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.12.0] — 2026-12-15
+
+### Thêm — Bảng đấu 17 mô hình học máy (`/mo-hinh`)
+- **Giao thức đăng ký trước** (`backend/data/eval/model_arena_v1_protocol.json`, commit 178eb2b — đẩy lên TRƯỚC khi chạy): cùng dữ
+  liệu và cách chia của khả năng ngập v3 (872 điểm huấn luyện, 122 điểm kiểm tra ở 13 tỉnh giữ riêng), 5 đặc trưng địa hình +
+  vùng kinh tế – xã hội; chọn MỘT ứng viên bằng kiểm định chéo nhóm theo tỉnh trên tập huấn luyện; cổng: AUC ≥ cơ sở + 0,02,
+  cận dưới KTC 95 % của ΔAUC (bootstrap ghép cặp 2000) > 0, Brier không tệ hơn.
+- **17 mô hình thách đấu** logistic 1 biến đang chạy: logistic 5 biến, đa thức bậc 2, Lasso, ElasticNet, Naive Bayes, KNN, SVM RBF,
+  cây CART, Random Forest, Extra Trees, AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost, bỏ phiếu mềm, xếp chồng.
+  Thí nghiệm phụ: 4 cách mã hoá vùng (one-hot, target, tần suất, băm đặc trưng), 3 cách chuẩn hoá cho KNN (z, Min-Max, Robust),
+  soát dữ liệu bằng LOF + One-Class SVM.
+- **Kết quả: TRƯỢT cổng.** Ứng viên chọn bằng kiểm định chéo là Random Forest (AUC kiểm định chéo 0,887) — trên tỉnh giữ riêng
+  0,825 so với 0,820 của logistic 1 biến, KTC 95 % của ΔAUC [−0,030; +0,042]. Sản phẩm giữ logistic 1 biến. Bảng xếp hạng đầy
+  đủ công bố trên thẻ mô hình (logistic đa thức đứng đầu điểm kiểm tra 0,836 nhưng không phải ứng viên chọn trước — không đổi
+  luật sau khi xem kết quả). Lần chạy đầu dừng sau 3 mô hình vì scikit-learn 1.10 bỏ tham số `penalty`; sửa cú pháp tương đương,
+  chạy lại toàn bộ một lần — ghi trong kết quả.
+- `ops/model_arena.py` + `ops/requirements-arena.txt` (chạy ngoài máy chủ, không thêm thư viện vào máy chủ); bài kiểm
+  `test_bang_dau_mo_hinh.py` soát kết quả trong CI: giao thức không bị sửa sau khi chạy (SHA-256), cổng tính đúng từ số, ứng viên
+  đúng là mô hình kiểm định chéo cao nhất, thẻ mô hình khớp.
+- Bản đồ công nghệ: 23 mục chuyển sang **đang dùng** — ghi rõ "trong bảng đấu, cổng trượt, không chạy trên sản phẩm" — 165 đang
+  dùng, 195 không dùng kèm lý do.
+
 ## [1.11.0] — 2026-12-15
 
 ### Thêm — Rủi ro tương quan của danh mục (`/danh-muc`)
@@ -350,6 +372,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.12.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.12.0
 [1.11.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.11.0
 [1.10.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.10.0
 [1.9.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.9.0

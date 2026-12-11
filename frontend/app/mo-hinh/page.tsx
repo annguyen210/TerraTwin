@@ -92,6 +92,33 @@ export default function ModelCardsPage() {
                   </tbody>
                 </table>
               )}
+              {c.leaderboard && (
+                <div className="pd-tablewrap">
+                  {/* Bảng đấu mô hình (15/12/2026): mọi mô hình cùng dữ liệu; ★ = ứng viên chọn bằng kiểm định chéo (không theo điểm kiểm tra) */}
+                  <table className="mc-table ma-table">
+                    <caption>{t("Bảng xếp hạng theo AUC tập kiểm tra (13 tỉnh giữ riêng) — công bố để minh bạch; quyết định chỉ theo ứng viên ★ chọn bằng kiểm định chéo",
+                                "Ranked by test AUC (13 held-out provinces) — published for transparency; the decision uses only the ★ cross-validation pick")}</caption>
+                    <thead><tr><th scope="col">#</th><th scope="col">{t("Mô hình", "Model")}</th><th scope="col">{t("AUC kiểm định chéo", "CV AUC")}</th><th scope="col">{t("AUC kiểm tra", "Test AUC")}</th><th scope="col">Brier</th></tr></thead>
+                    <tbody>{c.leaderboard.map((r, i) => {
+                      const pick = c.leaderboard!.reduce((a, b) => (b.model !== "logreg_1var" && (a.model === "logreg_1var" || b.cv_auc > a.cv_auc) ? b : a));
+                      return (
+                        <tr key={r.model} className={r.model === "logreg_1var" ? "ma-base" : r.model === pick.model ? "fd-best" : ""}>
+                          <td>{i + 1}</td><th scope="row">{r.name}{r.model === pick.model ? " ★" : ""}</th>
+                          <td>{r.cv_auc.toFixed(3)} ± {r.cv_sd.toFixed(3)}</td><td>{r.test_auc.toFixed(3)}</td><td>{r.test_brier.toFixed(3)}</td>
+                        </tr>);
+                    })}</tbody>
+                  </table>
+                  {c.side && (
+                    <p className="doc-note">
+                      {t("Thí nghiệm phụ — mã hoá vùng cho logistic (AUC kiểm tra): ", "Side experiments — region encoding for logistic (test AUC): ")}
+                      {c.side.encodings.map((e) => `${e.encoding} ${e.test_auc}`).join(" · ")}.{" "}
+                      {t("Chuẩn hoá cho KNN: ", "Scaling for KNN: ")}{c.side.scaling.map((e) => `${e.scaling} ${e.test_auc}`).join(" · ")}.{" "}
+                      {t(`Soát dữ liệu: LOF gắn cờ ${c.side.data_quality.lof_flagged}, One-Class SVM ${c.side.data_quality.ocsvm_flagged}, cả hai ${c.side.data_quality.both} điểm (không loại).`,
+                         `Data audit: LOF flagged ${c.side.data_quality.lof_flagged}, One-Class SVM ${c.side.data_quality.ocsvm_flagged}, both ${c.side.data_quality.both} points (none removed).`)}
+                    </p>
+                  )}
+                </div>
+              )}
               <dl>
                 <dt>{t("Dữ liệu", "Data")}</dt><dd>{c.data ?? "—"}</dd>
                 <dt>{t("Chia tập / cổng", "Split / gate")}</dt><dd>{c.split}</dd>

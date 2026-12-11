@@ -5679,3 +5679,6 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .rn-kind { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-md); }
 .rn-kind figcaption { font-size: var(--fs-xs); color: var(--text); margin-bottom: 4px; }
 .rn-bars { width: 100%; height: auto; }
+/* Bảng đấu mô hình (15/12/2026) */
+.ma-table caption { caption-side: top; text-align: left; font-size: var(--fs-xs); color: var(--dim); padding: 4px 0; }
+.ma-base th, .ma-base td { background: color-mix(in srgb, var(--line) 50%, transparent); }

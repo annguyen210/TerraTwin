@@ -3402,7 +3402,10 @@ export function landcoverChange(lat: number, lon: number) {
 // ---- GĐ5: thẻ mô hình (đọc thẳng từ tệp kiểm định đã commit) ----
 export type AiModelCard = { id: string; kind: string; name: string; status: string; status_label: string; task: string;
   data: string | null; split: string; limits: string | null; not_for: string; code: string;
-  metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[] };
+  metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[];
+  leaderboard?: { model: string; name: string; cv_auc: number; cv_sd: number; test_auc: number; test_brier: number; seconds: number }[];
+  side?: { encodings: { encoding: string; cv_auc: number; test_auc: number }[]; scaling: { scaling: string; cv_auc: number; test_auc: number }[];
+           data_quality: { lof_flagged: number; ocsvm_flagged: number; both: number } } };
 export type AiModelCards = { cards: AiModelCard[]; rule: string };
 /** Hồ sơ của tôi (4/12/2026): hồ sơ tài khoản đã phát hành + số lượt người khác đã kiểm. */
 export type MyDossier = { id: string; seq: number; issued_at: string; kind: string; title: string; checks: number; url: string };

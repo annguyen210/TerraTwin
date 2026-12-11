@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 142,
-  "no": 218,
+  "used": 165,
+  "no": 195,
   "plan": 8
  },
  "items": [
@@ -1691,12 +1691,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Làm sạch & Chuẩn hóa",
    "item": "Min-Max Scaling",
-   "status": "no",
-   "note": "Dùng chuẩn hoá z (Standard Scaling).",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Chuẩn hoá z đang dùng; đổi khi đặc trưng có giới hạn cứng hoặc nhiều ngoại lai."
-   }
+   "status": "used",
+   "note": "Chuẩn hoá Min-Max cho KNN trong thí nghiệm phụ chuẩn hoá trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1711,12 +1707,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Làm sạch & Chuẩn hóa",
    "item": "Robust Scaling",
-   "status": "no",
-   "note": "Dùng chuẩn hoá z (Standard Scaling).",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Chuẩn hoá z đang dùng; đổi khi đặc trưng có giới hạn cứng hoặc nhiều ngoại lai."
-   }
+   "status": "used",
+   "note": "Chuẩn hoá Robust (trung vị / IQR) cho KNN trong thí nghiệm phụ chuẩn hoá trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1731,60 +1723,40 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "One-Hot Encoding",
-   "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
-   }
+   "status": "used",
+   "note": "Mã hoá one-hot vùng kinh tế – xã hội cho mô hình tuyến tính / KNN / SVM / cây trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Target Encoding",
-   "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
-   }
+   "status": "used",
+   "note": "Mã hoá target (ngoài gập, làm trơn m = 10) trong thí nghiệm phụ mã hoá vùng trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Frequency Encoding",
-   "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
-   }
+   "status": "used",
+   "note": "Mã hoá tần suất trong thí nghiệm phụ mã hoá vùng trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Feature Hashing",
-   "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
-   }
+   "status": "used",
+   "note": "Băm đặc trưng 8 chiều trong thí nghiệm phụ mã hoá vùng trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Polynomial Features",
-   "status": "no",
-   "note": "Đặc trưng hiện là số liên tục; chưa có biến phân loại nhiều mức.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi mô hình nhận biến phân loại nhiều mức (loại đất theo Luật Đất đai 2024, mục đích sử dụng trên sổ, tỉnh) — chọn cách mã hoá phù hợp và kiểm rò rỉ nhãn."
-   }
+   "status": "used",
+   "note": "Đặc trưng đa thức bậc 2 cho logistic — AUC kiểm tra cao nhất bảng (0,836) nhưng không phải ứng viên chọn trước — trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1867,168 +1839,112 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "Lasso",
-   "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
-   }
+   "status": "used",
+   "note": "Logistic phạt L1 trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "ElasticNet",
-   "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
-   }
+   "status": "used",
+   "note": "Logistic ElasticNet trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "Naive Bayes (Gaussian, Multinomial)",
-   "status": "no",
-   "note": "Chưa có mô hình Bayes; xác suất cảnh báo hiệu chuẩn bằng tần suất (isotonic).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi gộp nhiều nguồn bằng chứng có độ tin cậy khác nhau cho một thửa (radar + báo + người dân xác nhận) — cập nhật Bayes thay cho đếm."
-   }
+   "status": "used",
+   "note": "Naive Bayes Gauss trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "K-Nearest Neighbors (KNN)",
-   "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
-   }
+   "status": "used",
+   "note": "KNN k = 25 theo khoảng cách trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Hồi quy & Phân loại",
    "item": "Support Vector Machine (SVM - Linear, RBF Kernel)",
-   "status": "no",
-   "note": "Không cần: bài toán chính là phân loại có xác suất hiệu chuẩn → logistic + isotonic.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Logistic + isotonic đang cho xác suất đã hiệu chuẩn (Brier 0,081). Chỉ đổi khi mô hình khác hơn trên tập giữ riêng VÀ vẫn hiệu chuẩn được."
-   }
+   "status": "used",
+   "note": "SVM nhân RBF (xác suất Platt) trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "Decision Tree (CART, ID3)",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "Cây quyết định CART trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "Random Forest",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "Random Forest — ứng viên được chọn bằng kiểm định chéo, AUC kiểm tra 0,825 vs 0,820 — trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "Extra Trees",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "Extra Trees trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "AdaBoost",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "AdaBoost trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "Gradient Boosting Machines (GBM)",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "Gradient Boosting (scikit-learn) trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "XGBoost",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "XGBoost trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "LightGBM",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "LightGBM trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "CatBoost",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "CatBoost (vùng là biến phân loại gốc) trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Cây quyết định & Ensemble",
    "item": "Voting/Stacking Classifiers",
-   "status": "no",
-   "note": "Với 1 đặc trưng mạnh (độ cao), logistic đạt AUC 0,82; v1 thử 5 đặc trưng còn kém hơn — chưa có lợi để dùng ensemble cây.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 1.000 điểm ngập/khô có nhãn ở ≥ 20 tỉnh và đặc trưng mới (radar băng L NISAR, mưa) — thử trong kiểm định đăng ký trước, chỉ bật nếu hơn logistic trên tập giữ riêng."
-   }
+   "status": "used",
+   "note": "Bỏ phiếu mềm + xếp chồng (chia gập theo nhóm tỉnh) trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2147,24 +2063,16 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Local Outlier Factor (LOF)",
-   "status": "no",
-   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Isolation Forest đang chạy; LOF/One-Class SVM chỉ khi có tập nhãn chứng minh IF bỏ lọt bất thường cục bộ."
-   }
+   "status": "used",
+   "note": "LOF soát điểm bất thường trong tập huấn luyện (chỉ soát, không loại) trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "One-Class SVM",
-   "status": "no",
-   "note": "Isolation Forest đã đảm nhận phát hiện bất thường tin rao.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Isolation Forest đang chạy; LOF/One-Class SVM chỉ khi có tập nhãn chứng minh IF bỏ lọt bất thường cục bộ."
-   }
+   "status": "used",
+   "note": "One-Class SVM soát điểm bất thường trong tập huấn luyện, đối chiếu LOF trong bảng đấu 17 mô hình đăng ký trước cho khả năng ngập (ops/model_arena.py, chạy ngoài máy chủ, kết quả ở /mo-hinh) — cổng TRƯỢT nên không chạy trên sản phẩm."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -4191,11 +4099,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 14/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 15/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai).",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 14/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 15/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 15/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục.",
  "roadmap_counts": {
-  "replaced": 45,
+  "replaced": 37,
   "scale": 92,
-  "data": 65,
+  "data": 50,
   "never": 16
  },
  "legend_roadmap": {
