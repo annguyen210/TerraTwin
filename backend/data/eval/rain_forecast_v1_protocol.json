@@ -1,0 +1,45 @@
+{
+ "name": "Bảng đấu dự báo mưa tháng (v1) — đăng ký trước",
+ "registered": "2026-12-11",
+ "why": "Bản đồ công nghệ ghi ARIMA / SARIMA / SARIMAX / Holt-Winters / Prophet / RNN / LSTM / Bi-LSTM / GRU là 'không dùng' (chuỗi ngắn, không kiểm định được). Bảng đấu này thử chúng công bằng trên một bài toán có đủ dữ liệu — mưa tháng 35 năm — với luật chọn và cổng định trước, so với cách đơn giản nhất: trung bình khí hậu của chính tháng đó.",
+ "question": "Có mô hình chuỗi thời gian nào dự báo tổng mưa tháng tới (h = 1) ở 17 điểm mẫu tốt hơn trung bình khí hậu của chính tháng đó không? h = 3 báo cáo kèm.",
+ "data": {
+  "sites": "17 điểm DEMO_PLOTS (backend/app/services/demo_plots.py ở commit e526966).",
+  "rain": "Mưa ngày ERA5 — Open-Meteo Archive (archive-api.open-meteo.com, models=era5, daily=precipitation_sum, timezone=Asia/Bangkok), 1991-01-01 → 2025-12-31, cộng thành tổng tháng (mm). Tháng thiếu ngày → loại khỏi đánh giá (ghi số).",
+  "enso": "Niño 3.4 dị thường tháng (NOAA PSL nina34.anom.data); không tải được thì dùng cột NINO3.4 ANOM của CPC sstoi.indices.",
+  "freeze": "Tải MỘT lần, lưu backend/data/eval/rain_forecast_v1_series.json, ghi SHA-256 của tệp vào kết quả. Mô hình chỉ đọc tệp này."
+ },
+ "transform": "Mô hình học trên log1p(mm); dự báo đổi ngược expm1, cắt ≥ 0.",
+ "periods": {
+  "validation": "mục tiêu 2016-01 → 2020-12 (chọn ứng viên)",
+  "test": "mục tiêu 2021-01 → 2025-12 (chấm cổng)",
+  "refit": "Cửa sổ mở rộng. ARIMA / SARIMA / SARIMAX ước lượng lại mỗi tháng 1 bằng dữ liệu đến tháng 12 trước đó, giữa năm cập nhật trạng thái bằng quan sát mới (không ước lượng lại). Holt-Winters và Prophet ước lượng lại ở mỗi điểm gốc. Mạng nơ-ron học một lần cho mỗi giai đoạn trên mọi điểm (mục tiêu ≤ 2015-12 cho kiểm định, ≤ 2020-12 cho kiểm tra)."
+ },
+ "baselines": {
+  "climatology": "Trung bình (mm) của cùng tháng lịch qua mọi năm đến trước điểm gốc — ĐƯỜNG CƠ SỞ của cổng.",
+  "seasonal_naive": "Cùng tháng năm trước."
+ },
+ "models": {
+  "arima": "ARIMA(1,0,1) trên dị thường log1p so với trung bình tháng (bỏ mùa trước khi khớp)",
+  "sarima": "SARIMA(1,0,1)(1,1,1,12) trên log1p",
+  "sarimax_enso": "SARIMA(1,0,0)(1,1,1,12) + biến ngoài Niño 3.4 trễ 4 tháng (biết trước ở mọi điểm gốc với h ≤ 3)",
+  "holt_winters": "Holt-Winters cộng tính (xu hướng cộng tắt dần, mùa cộng 12) trên log1p",
+  "prophet": "Prophet mùa năm, không mùa tuần/ngày, mcmc_samples=0",
+  "rnn": "RNN 1 lớp ẩn 32, cửa sổ 24 tháng log1p chuẩn hoá theo điểm + sin/cos tháng mục tiêu, ra h=1 và h=3, Adam lr 1e-3, 80 vòng, lô 64",
+  "lstm": "LSTM cùng cấu hình",
+  "bilstm": "LSTM hai chiều (Bi-LSTM) trên cửa sổ đầu vào, cùng cấu hình",
+  "gru": "GRU cùng cấu hình"
+ },
+ "metric": "MAE (mm) gộp mọi điểm × tháng mục tiêu; kỹ năng = 1 − MAE_mô hình / MAE_trung bình khí hậu.",
+ "selection": "Chọn MỘT ứng viên: kỹ năng h = 1 cao nhất trên giai đoạn kiểm định (không gồm hai đường cơ sở).",
+ "gate": {
+  "rule": "Ứng viên ĐẠT khi trên giai đoạn kiểm tra, h = 1: kỹ năng ≥ 0,05 VÀ cận dưới khoảng tin cậy 95 % của (MAE_khí hậu − MAE_ứng viên) > 0 (bootstrap 2000 lần lấy lại 60 tháng mục tiêu, mỗi tháng gồm cả 17 điểm, seed 20261211).",
+  "if_pass": "Mở việc thêm 'dự báo mưa tháng tới' cạnh mưa trung bình theo tháng ở một bản phát hành riêng.",
+  "if_fail": "Không thay đổi sản phẩm; công bố bảng."
+ },
+ "report": "Công bố kỹ năng h = 1 và h = 3 của MỌI mô hình trên cả hai giai đoạn; quyết định chỉ theo ứng viên chọn trên giai đoạn kiểm định.",
+ "not_included": "Temporal Fusion Transformer — cần thư viện và tài nguyên lớn hơn; giữ 'không dùng'.",
+ "runs": "Một lần (script lưu kết quả từng mô hình để chạy tiếp nếu máy bị ngắt — không đổi kết quả). Không chỉnh mô hình, cấu hình, giai đoạn, luật chọn hay cổng theo kết quả.",
+ "seed": 20261211,
+ "software": "Chạy NGOÀI máy chủ: ops/rain_forecast_arena.py với statsmodels, prophet, torch (phiên bản ghi vào kết quả)."
+}
