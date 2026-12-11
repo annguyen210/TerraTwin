@@ -16,6 +16,7 @@ import { useLang } from "@/lib/i18n";
 import type { MapPlot } from "@/components/PortfolioMap";
 import RiceBoard from "@/components/RiceBoard";
 import MonthBoard from "@/components/MonthBoard";
+import RiskNetwork from "@/components/RiskNetwork";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
@@ -171,6 +172,7 @@ export default function DashboardPage() {
               <p className="doc-note">{d.notes.level}</p>
             </section>
             <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link></p>
+            <RiskNetwork />
             <MonthBoard />
             <RiceBoard />
           </>

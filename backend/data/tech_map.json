@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 131,
-  "no": 229,
+  "used": 142,
+  "no": 218,
   "plan": 8
  },
  "items": [
@@ -499,24 +499,16 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "PageRank",
-   "status": "no",
-   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có đồ thị quan hệ thật đủ lớn (tin rao – người đăng – số điện thoại trùng) để tìm nhóm đăng tin sai lặp lại — PageRank/Louvain có kiểm định."
-   }
+   "status": "used",
+   "note": "PageRank có trọng số trên mạng thửa ngập cùng nhau — chỉ thửa trung tâm của rủi ro tương quan — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "Louvain / Leiden (Community Detection)",
-   "status": "no",
-   "note": "Không có mạng người dùng/bài viết để xếp hạng hay tìm cộng đồng.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có đồ thị quan hệ thật đủ lớn (tin rao – người đăng – số điện thoại trùng) để tìm nhóm đăng tin sai lặp lại — PageRank/Louvain có kiểm định."
-   }
+   "status": "used",
+   "note": "Louvain (gộp đồ thị nhiều tầng, tối đa modularity) tìm nhóm thửa ngập cùng nhau; không dùng Leiden — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -1131,12 +1123,8 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Đại số tuyến tính",
    "item": "Eigenvalues & Eigenvectors",
-   "status": "no",
-   "note": "Không cần phân rã trị riêng; nghịch đảo hiệp phương sai có ridge là đủ.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi cần PCA/phân tích phổ (xem PCA)."
-   }
+   "status": "used",
+   "note": "Trị riêng / véc-tơ riêng Laplace chuẩn hoá cho phân cụm phổ, số nhóm theo khoảng trống trị riêng; PCA qua SVD — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1151,12 +1139,8 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Đại số tuyến tính",
    "item": "Matrix Factorization",
-   "status": "no",
-   "note": "Không có bài toán phân rã ma trận.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ma trận lớn cần phân rã (vd lấp chỗ trống chuỗi radar theo thửa × thời gian)."
-   }
+   "status": "used",
+   "note": "Phân rã ma trận không âm NMF (Lee–Seung) tách các 'mùa nước' từ ma trận thửa × 12 tháng — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1279,12 +1263,8 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Xác suất & Thống kê",
    "item": "Markov Chains",
-   "status": "no",
-   "note": "Có mô phỏng Monte Carlo (backend/app/services/high_ground.py) nhưng các mẫu độc lập, không cần chuỗi Markov; khoảng tin cậy dùng conformal.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có mô hình phân cấp nhiều tham số cần phân phối hậu nghiệm (vd hiệu chỉnh chỉ số bảo hiểm theo vùng) — chuỗi Markov/MCMC."
-   }
+   "status": "used",
+   "note": "Chuỗi Markov 2 trạng thái (năm có nước / năm khô) gộp danh mục, xác suất chuyển là hậu nghiệm Beta có khoảng tin cậy 90 % — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1811,12 +1791,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Principal Component Analysis (PCA)",
-   "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
-   }
+   "status": "used",
+   "note": "PCA chiếu chế độ nước 12 tháng của các thửa xuống mặt phẳng, kèm tỉ lệ phương sai giải thích — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1835,12 +1811,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "t-SNE",
-   "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
-   }
+   "status": "used",
+   "note": "t-SNE chính xác (khởi tạo PCA, tất định) chiếu chế độ nước của các thửa — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -2079,12 +2051,8 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "Mini-Batch K-Means",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "K-Means lô nhỏ (Sculley 2010, khởi tạo k-means++) là một trong 4 cách phân cụm chế độ nước, so bằng silhouette — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2123,36 +2091,24 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "Agglomerative Hierarchical Clustering",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Phân cụm phân cấp gộp liên kết trung bình (Lance–Williams), so bằng silhouette — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "Gaussian Mixture Models (GMM)",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Hỗn hợp Gauss hiệp phương sai chéo, thuật toán EM, so bằng silhouette — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "Spectral Clustering",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Phân cụm phổ Ng–Jordan–Weiss: cho chế độ nước (ái lực RBF) và đối chiếu nhóm Louvain trên mạng ngập cùng nhau — services/risk_network.py + services/ml_lite.py (numpy tự cài), /danh-muc → Rủi ro tương quan."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -4235,11 +4191,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 14/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 14/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 15/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai).",
  "roadmap_counts": {
-  "replaced": 49,
+  "replaced": 45,
   "scale": 92,
-  "data": 72,
+  "data": 65,
   "never": 16
  },
  "legend_roadmap": {

@@ -3,6 +3,26 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.11.0] — 2026-12-15
+
+### Thêm — Rủi ro tương quan của danh mục (`/danh-muc`)
+Câu hỏi số một của công ty bảo hiểm: thửa nào ngập cùng nhau (một trận lũ đánh nhiều hợp đồng một lúc).
+- **Mạng ngập cùng nhau trên bản đồ**: cạnh nối hai thửa có đợt nước trong cùng năm (trọng số Jaccard, chỉ trên năm cả hai
+  cùng có ảnh, ≥ 3 năm chung). **Louvain** tìm nhóm rủi ro (modularity), **PageRank** chỉ thửa trung tâm, **phân cụm phổ**
+  (trị riêng Laplace, số nhóm theo khoảng trống trị riêng) đối chiếu — trang nói rõ hai cách chia trùng hay lệch. Bảng nhóm:
+  năm ≥ 2 thửa cùng có nước, năm tệ nhất của nhóm.
+- **Năm sau có ngập tiếp không**: chuỗi Markov 2 trạng thái gộp danh mục, xác suất chuyển là hậu nghiệm Beta có khoảng tin cậy
+  90 %; xác suất năm sau của từng thửa theo năm gần nhất.
+- **Chế độ nước theo tháng**: PCA và t-SNE chiếu véc-tơ 12 tháng của các thửa; 4 thuật toán phân cụm (K-Means lô nhỏ, GMM,
+  phân cấp gộp, phổ) × k = 2…5 so bằng silhouette, lấy cách tốt nhất; hồ sơ 12 tháng của từng kiểu; NMF tách các "mùa nước".
+- Thuật toán **tự cài bằng numpy** (`services/ml_lite.py`) vì máy chủ 512 MB không gánh scikit-learn + scipy; 12 bài kiểm tính
+  chất (PCA, t-SNE tách cụm, 4 phân cụm khôi phục cụm, trị riêng λ₁ = 0 + khoảng trống, NMF khôi phục, Louvain + modularity,
+  PageRank, API đầu–cuối). `GET /api/plots/risk-network` (`services/risk_network.py`) — chỉ đọc lịch sử nước đã có.
+- Màu nhóm: bảng màu phân loại đã chạy bộ kiểm (mù màu kề nhau ≥ 9, cả nền sáng/tối), 4 nhóm đông nhất có màu, còn lại xám —
+  không lặp vòng; mọi màu kèm nhãn chữ và bảng số.
+- Bản đồ công nghệ: 11 mục chuyển sang **đang dùng** (PageRank, Louvain, Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ,
+  phân cấp gộp, GMM, phân cụm phổ) — 142 đang dùng, 218 không dùng kèm lý do.
+
 ## [1.10.0] — 2026-12-14
 
 ### Thêm — Thực địa thông minh (`/thuc-dia`)
@@ -325,6 +345,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.11.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.11.0
 [1.10.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.10.0
 [1.9.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.9.0
 [1.8.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.8.0

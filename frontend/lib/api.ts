@@ -2160,6 +2160,24 @@ export function getPlotsDashboard() {
 }
 
 /** Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc. */
+/** Rủi ro tương quan của danh mục (15/12/2026) — mạng ngập cùng nhau, Markov, chế độ nước. */
+export type RiskNetwork = { n_plots: number; evaluated: number; truncated: boolean; note: string; modularity?: number;
+  skipped: { unread: number; unavailable: number; no_landcover: number; blind: number };
+  nodes: { id: number; name: string; lat: number; lon: number; n_events: number; flood_years: number[]; observed_years: number[];
+           community?: number; pagerank?: number; next_year_wet?: number }[];
+  edges: { a: number; b: number; weight: number; years: number[] }[];
+  communities: { community: number; members: number[]; size: number; shared_years: number[]; worst: { year: number; flooded: number; observed: number } | null }[];
+  markov: { pairs: number; counts: Record<string, number>; lift: number | null; stationary_wet: number | null;
+            p_wet_after_wet: { mean: number; ci90: [number, number]; n: number }; p_wet_after_dry: { mean: number; ci90: [number, number]; n: number } } | null;
+  spectral: { eigenvalues: number[]; k: number; labels: number[] } | null;
+  regimes: { pca?: { xy: number[][]; explained: number[] }; tsne?: number[][];
+             clustering?: { method: string; k: number; silhouette: number | null }[];
+             best?: { method: string; k: number; silhouette: number; labels: number[]; profiles: number[][] };
+             nmf?: { components: number[][]; error: number; shares: number[][] } } };
+export function getRiskNetwork() {
+  return authed<RiskNetwork>(`/api/plots/risk-network?lang=${curLang()}`, { method: "GET" }, "Không phân tích được rủi ro tương quan");
+}
+
 /** Kế hoạch đi thực địa (14/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
 export type FieldQuestion = { kind: "event" | "control"; stratum: string; event_start?: string; event_end?: string; cover?: string; since?: string };
 export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number; n_candidates: number; total_km: number; note: string;

@@ -10,7 +10,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -647,6 +647,16 @@ def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.cu
     base = (body.base_lat, body.base_lon) if body.base_lat is not None else None
     return field_campaign.plan(db, user, mode=body.mode, stops=body.stops, teams=body.teams, seed=body.seed,
                                base=base, years=body.years)
+
+
+@router.get("/api/plots/risk-network")
+def plots_risk_network(seed: int = Query(default=0, ge=0, le=2_147_483_647), lang: str = "vi",
+                       user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    """Rủi ro tương quan của danh mục (15/12/2026): mạng ngập cùng nhau (Louvain, PageRank, phân cụm phổ), chuỗi Markov năm
+    sau, chế độ nước (PCA, t-SNE, 4 thuật toán phân cụm, NMF). Chỉ đọc lịch sử nước đã có. services/risk_network.py."""
+    from app.services import reqlang, risk_network
+    reqlang.set_lang(lang)
+    return risk_network.build(db, user, seed=seed)
 
 
 @router.get("/api/plots/month-board")
