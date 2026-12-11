@@ -9,7 +9,7 @@ import type { BatchRow, BatchSummary, PortfolioConcentration } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 
-// Bản đồ kết quả (11/12/2026) — cùng thành phần với bảng điều khiển danh mục; maplibre chỉ nạp ở trình duyệt
+// Bản đồ kết quả (10/12/2026) — cùng thành phần với bảng điều khiển danh mục; maplibre chỉ nạp ở trình duyệt
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
 export const RANK: Record<string, number> = { danger: 0, warning: 1, safe: 2, unknown: 3 };

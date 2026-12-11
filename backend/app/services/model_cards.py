@@ -559,7 +559,7 @@ def cards() -> list[dict]:
             "code": f"{REPO}/ops/flood_susceptibility.py",
         })
 
-    # 3b-arena — Bảng đấu 17 mô hình học máy cho khả năng ngập (giao thức 178eb2b, đăng ký trước 15/12/2026) — chạy ngoài máy chủ.
+    # 3b-arena — Bảng đấu 17 mô hình học máy cho khả năng ngập (giao thức 178eb2b, đăng ký trước 11/12/2026) — chạy ngoài máy chủ.
     ar = _load("eval", "model_arena_v1_result.json")
     if ar:
         sel, base = ar["selected"], ar["baseline"]
@@ -597,7 +597,11 @@ def cards() -> list[dict]:
             "side": ar.get("side_experiments"),
             "limits": tr("122 điểm kiểm tra là ít: chênh 0,01–0,02 AUC nằm trong nhiễu. Điểm kiểm tra của MỌI mô hình được công bố để minh bạch, "
                          "nhưng quyết định chỉ dựa trên ứng viên chọn trước bằng kiểm định chéo — không chọn theo điểm kiểm tra. "
-                         + ar.get("run_log", ""),
+                         + ar.get("run_log", "")
+                         + (f" Bổ sung (không dùng cho cổng): bootstrap theo cụm 13 tỉnh cho KTC 95 % của ΔAUC "
+                            f"[{ar['supplementary']['province_cluster_bootstrap']['ci95'][0]}; {ar['supplementary']['province_cluster_bootstrap']['ci95'][1]}]."
+                            if ar.get("supplementary") else "")
+                         + (" Đính chính: " + ar["errata"] if ar.get("errata") else ""),
                          "122 test points is small: 0.01–0.02 AUC differences are noise. Every model's test score is published for "
                          "transparency, but the decision uses only the cross-validation pick — never the test score."),
             "not_for": tr("Không phải bằng chứng mô hình nào 'tốt nhất' nói chung — chỉ cho bài toán và mẫu này.",

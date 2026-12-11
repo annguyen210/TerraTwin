@@ -1,4 +1,4 @@
-"""KẾ HOẠCH ĐI THỰC ĐỊA (14/12/2026, trang /thuc-dia) — chọn thửa cần hỏi + lộ trình đi, để có SỰ THẬT MẶT ĐẤT cho radar
+"""KẾ HOẠCH ĐI THỰC ĐỊA (10/12/2026, trang /thuc-dia) — chọn thửa cần hỏi + lộ trình đi, để có SỰ THẬT MẶT ĐẤT cho radar
 (điểm yếu lớn nhất hiện nay: thực địa 0/30). Chỉ đọc lịch sử nước đã có — không khởi chạy radar.
 
 ỨNG VIÊN (thửa đã lưu của người dùng, radar đọc được, không thuộc vùng radar không nhìn thấy: đô thị, tán cây, mặt nước):

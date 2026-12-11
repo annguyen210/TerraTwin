@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * BẢN ĐỒ LỘ TRÌNH THỰC ĐỊA (14/12/2026, trang /thuc-dia) — mỗi đội một màu: đường đi (điểm tập kết → các thửa → về), điểm dừng
+ * BẢN ĐỒ LỘ TRÌNH THỰC ĐỊA (10/12/2026, trang /thuc-dia) — mỗi đội một màu: đường đi (điểm tập kết → các thửa → về), điểm dừng
  * đánh số theo thứ tự đi, điểm tập kết ★. Số thứ tự là marker HTML (kiểu bản đồ không có nguồn glyph cho lớp chữ). Nền ảnh ESRI
  * như bản đồ danh mục.
  */

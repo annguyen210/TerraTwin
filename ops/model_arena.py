@@ -2,7 +2,8 @@
 backend/data/eval/model_arena_v1_protocol.json (commit 178eb2b, trước khi chạy). Chạy NGOÀI máy chủ:
 
     pip install scikit-learn xgboost lightgbm catboost      # không vào requirements của máy chủ
-    python ops/model_arena.py
+    python ops/model_arena.py              # lần chạy chính (một lần)
+    python ops/model_arena.py --bo-sung    # phân tích bổ sung sau khi chạy (không dùng cho cổng)
 
 Một lần: tái lập dữ liệu + cách chia v3 (dừng nếu lệch), kiểm định chéo nhóm theo tỉnh trên tập huấn luyện để chọn MỘT ứng
 viên, chấm mọi mô hình trên tập kiểm tra (công bố), áp cổng cho ứng viên đã chọn, thí nghiệm phụ (mã hoá vùng, chuẩn hoá KNN,
@@ -261,12 +262,57 @@ def side_quality(tr: list[dict], Xtr) -> dict:
             "note": "Chỉ soát dữ liệu: không loại điểm, không ảnh hưởng cổng."}
 
 
+def _committed_protocol() -> str:
+    """Commit gần nhất của giao thức — DỪNG nếu tệp có sửa chưa commit hoặc nội dung khác bản đã commit (rà mã PR #87: trước
+    đây git log vẫn trả commit cũ trong khi mã băm tính trên nội dung đã sửa → gắn nhầm luật mới vào bản đã đăng ký)."""
+    rel = PROTO.relative_to(ROOT).as_posix()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    committed = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=ROOT, capture_output=True).stdout if commit else b""
+    if dirty or not commit or hashlib.sha256(committed).digest() != hashlib.sha256(PROTO.read_bytes()).digest():
+        sys.exit("DỪNG — giao thức có sửa chưa commit hoặc khác bản đã commit; commit giao thức trước khi chạy.")
+    return commit
+
+
+def supplementary() -> None:
+    """Phân tích BỔ SUNG sau khi chạy (rà mã PR #87) — KHÔNG dùng cho cổng: khoảng tin cậy ΔAUC bằng bootstrap theo CỤM TỈNH
+    (lấy lại 13 tỉnh kiểm tra có hoàn lại), vì khẳng định là khái quát sang tỉnh chưa thấy; bootstrap theo điểm của giao thức
+    bỏ qua tương quan trong cùng tỉnh. Dựng lại baseline + ứng viên đã chọn (tất định theo seed) để có điểm số."""
+    out = json.loads(OUT.read_text(encoding="utf-8"))
+    tr, te, test_p = load()
+    Xtr, Xte = matrix(tr), matrix(te)
+    ytr, yte = np.array([r["label"] for r in tr]), np.array([r["label"] for r in te])
+    gtr, gte = np.array([r["province"] for r in tr]), np.array([r["province"] for r in te])
+    name = out["selected"]["model"]
+    s_new = models(None)[name](Xtr, ytr, gtr).fit(Xtr, ytr).predict_proba(Xte)[:, 1]
+    s_base = Baseline().fit(Xtr, ytr).predict_proba(Xte)[:, 1]
+    assert round(auc(yte, s_new), 4) == out["selected"]["test_auc"], "dựng lại không khớp điểm kiểm tra đã công bố"
+    rng = np.random.default_rng(SEED)
+    provs = sorted(set(gte))
+    idx = {p: np.where(gte == p)[0] for p in provs}
+    d = []
+    while len(d) < 2000:
+        k = np.concatenate([idx[p] for p in rng.choice(provs, len(provs), replace=True)])
+        if yte[k].min() == yte[k].max():
+            continue
+        d.append(auc(yte[k], s_new[k]) - auc(yte[k], s_base[k]))
+    out["supplementary"] = {
+        "province_cluster_bootstrap": {"model": name, "mean": round(float(np.mean(d)), 4),
+                                       "ci95": [round(float(np.percentile(d, 2.5)), 4), round(float(np.percentile(d, 97.5)), 4)],
+                                       "n": 2000, "clusters": len(provs)},
+        "note": "Bổ sung sau khi chạy theo rà mã PR #87 — không dùng cho cổng (cổng giữ đúng giao thức: bootstrap theo điểm).",
+    }
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(out["supplementary"], ensure_ascii=False, indent=1))
+
+
 def main() -> None:
     import catboost
     import lightgbm
     import sklearn
     import xgboost
     proto = json.loads(PROTO.read_text(encoding="utf-8"))
+    _committed_protocol()                         # dừng trước khi chạy nếu giao thức chưa commit đúng
     tr, te, test_p = load()
     if (len(tr), len(te)) != (872, 122):
         sys.exit(f"DỪNG — không tái lập được cách chia v3: {len(tr)} / {len(te)} (phải 872 / 122)")
@@ -294,7 +340,7 @@ def main() -> None:
     d_mean, d_lo, d_hi = paired_bootstrap(yte, scores[chosen["model"]], s_base)
     checks = {"auc_plus_0_02": chosen["test_auc"] >= b["test_auc"] + 0.02, "delta_ci_lower_gt_0": d_lo > 0,
               "brier_not_worse": chosen["test_brier"] <= b["test_brier"]}
-    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", str(PROTO)], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    commit = _committed_protocol()
     out = {
         "protocol": PROTO.name, "protocol_sha256": hashlib.sha256(PROTO.read_bytes()).hexdigest(), "protocol_commit": commit,
         "ran_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -319,4 +365,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    supplementary() if "--bo-sung" in sys.argv else main()

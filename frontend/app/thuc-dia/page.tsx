@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * THỰC ĐỊA THÔNG MINH — /thuc-dia (14/12/2026). Lập kế hoạch đi hỏi tận ruộng để có SỰ THẬT MẶT ĐẤT cho radar:
+ * THỰC ĐỊA THÔNG MINH — /thuc-dia (10/12/2026). Lập kế hoạch đi hỏi tận ruộng để có SỰ THẬT MẶT ĐẤT cho radar:
  *  1. chọn thửa cần hỏi — "ước lượng" (lấy mẫu phân tầng Neyman, số đo không thiên lệch) hoặc "săn lỗi" (Thompson Sampling
  *     trên hậu nghiệm Beta — dồn vào nhóm dễ sai), có cả ca đối chứng (thửa radar không thấy gì);
  *  2. lộ trình: chia đội (Kruskal), điểm tập kết (Weiszfeld + PSO), nhiều bộ giải TSP chạy thật, bảng so sánh + cận dưới;

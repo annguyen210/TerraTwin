@@ -1,4 +1,4 @@
-"""LỊCH NƯỚC THEO THÁNG CỦA CẢ DANH MỤC (13/12/2026, trong /danh-muc) — mỗi thửa một hàng, 12 cột tháng: bao nhiêu năm tháng
+"""LỊCH NƯỚC THEO THÁNG CỦA CẢ DANH MỤC (10/12/2026, trong /danh-muc) — mỗi thửa một hàng, 12 cột tháng: bao nhiêu năm tháng
 đó radar thấy nước / bao nhiêu năm tháng đó có ảnh đọc được. Hàng tổng: tỉ lệ thửa-năm có nước theo tháng → "tháng nào cả danh
 mục hay có nước" (lịch kiểm tra hiện trường, lịch giải ngân, mùa cần theo dõi).
 

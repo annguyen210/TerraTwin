@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * RỦI RO TƯƠNG QUAN CỦA DANH MỤC (15/12/2026, trong /danh-muc) — cho công ty bảo hiểm: thửa nào NGẬP CÙNG NHAU.
+ * RỦI RO TƯƠNG QUAN CỦA DANH MỤC (11/12/2026, trong /danh-muc) — cho công ty bảo hiểm: thửa nào NGẬP CÙNG NHAU.
  *  · mạng ngập cùng nhau trên bản đồ: nhóm rủi ro (Louvain), thửa trung tâm (PageRank), đối chiếu phân cụm phổ (trị riêng);
  *  · năm sau có ngập tiếp không: chuỗi Markov 2 trạng thái + khoảng tin cậy Bayes;
  *  · chế độ nước: PCA / t-SNE, 4 thuật toán phân cụm so bằng silhouette, các kiểu mùa nước (hồ sơ 12 tháng) + NMF.

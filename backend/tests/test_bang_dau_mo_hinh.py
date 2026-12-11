@@ -7,11 +7,16 @@ from pathlib import Path
 
 EV = Path(__file__).resolve().parents[1] / "data" / "eval"
 R = json.loads((EV / "model_arena_v1_result.json").read_text(encoding="utf-8"))
+# Ghim bản giao thức đã đăng ký (rà mã PR #87): mã băm nằm cạnh kết quả thì sửa cả hai vẫn qua — ghim ở đây, đổi phải sửa bài kiểm
+# (hiện trong diff). Mốc thời gian thật nằm trong git: commit giao thức 178eb2b có trước ran_at.
+PROTOCOL_SHA256 = "cd88ee694fda81373e4c8d4c74fef622a47e92c43b54340d1bcd4f50a8e25003"
+PROTOCOL_COMMIT = "178eb2b76b67f9d9f7e6630a9a0157ec52ef742d"
 
 
 def test_giao_thuc_khong_bi_sua_sau_khi_chay():
-    assert R["protocol_sha256"] == hashlib.sha256((EV / "model_arena_v1_protocol.json").read_bytes()).hexdigest()
-    assert len(R["protocol_commit"]) == 40
+    assert hashlib.sha256((EV / "model_arena_v1_protocol.json").read_bytes()).hexdigest() == PROTOCOL_SHA256
+    assert R["protocol_sha256"] == PROTOCOL_SHA256 and R["protocol_commit"] == PROTOCOL_COMMIT
+    assert "errata" in R and PROTOCOL_COMMIT[:7] in R["errata"]           # ngày ghi sai trong giao thức được đính chính công khai
 
 
 def test_tai_lap_cach_chia_v3_va_baseline():
@@ -41,3 +46,10 @@ def test_the_mo_hinh_khop_ket_qua():
     assert card["status"] == ("accepted" if R["passed"] else "rejected")
     assert len(card["leaderboard"]) == 18 and all(r["name"] for r in card["leaderboard"])
     assert [m["passed"] for m in card["metrics"]] == [R["checks"][k] for k in ("auc_plus_0_02", "delta_ci_lower_gt_0", "brier_not_worse")]
+
+
+def test_phan_tich_bo_sung_khong_dung_cho_cong():
+    """Bootstrap theo cụm tỉnh (bổ sung sau khi chạy) chỉ để báo cáo — cổng giữ đúng giao thức."""
+    sup = R["supplementary"]["province_cluster_bootstrap"]
+    assert sup["clusters"] == 13 and sup["model"] == R["selected"]["model"] and sup["ci95"][0] <= sup["mean"] <= sup["ci95"][1]
+    assert "không dùng cho cổng" in R["supplementary"]["note"]

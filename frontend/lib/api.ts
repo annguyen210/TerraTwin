@@ -2159,8 +2159,8 @@ export function getPlotsDashboard() {
   return authed<PlotsDashboard>(`/api/plots/dashboard?lang=${curLang()}`, { method: "GET" }, "Không tải được bảng điều khiển danh mục");
 }
 
-/** Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc. */
-/** Rủi ro tương quan của danh mục (15/12/2026) — mạng ngập cùng nhau, Markov, chế độ nước. */
+/** Lịch vụ lúa của cả danh mục (10/12/2026) — chỉ từ lịch sử nước đã đọc. */
+/** Rủi ro tương quan của danh mục (11/12/2026) — mạng ngập cùng nhau, Markov, chế độ nước. */
 export type RiskNetwork = { n_plots: number; evaluated: number; truncated: boolean; note: string; modularity?: number;
   skipped: { unread: number; unavailable: number; no_landcover: number; blind: number };
   nodes: { id: number; name: string; lat: number; lon: number; n_events: number; flood_years: number[]; observed_years: number[];
@@ -2178,7 +2178,7 @@ export function getRiskNetwork() {
   return authed<RiskNetwork>(`/api/plots/risk-network?lang=${curLang()}`, { method: "GET" }, "Không phân tích được rủi ro tương quan");
 }
 
-/** Kế hoạch đi thực địa (14/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
+/** Kế hoạch đi thực địa (10/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
 export type FieldQuestion = { kind: "event" | "control"; stratum: string; event_start?: string; event_end?: string; cover?: string; since?: string };
 export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number; n_candidates: number; total_km: number; note: string;
   skipped: { unread: number; unavailable: number; blind: number; no_landcover: number; answered: number };
@@ -2194,7 +2194,7 @@ export function planField(o: { mode: "estimate" | "hunt"; stops: number; teams: 
     ...(o.base ? { base_lat: o.base[0], base_lon: o.base[1] } : {}) }) }, "Không lập được kế hoạch thực địa");
 }
 
-/** Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. */
+/** Lịch nước theo tháng của cả danh mục (10/12/2026) — chỉ đọc lịch sử nước đã có. */
 export type MonthBoardRow = { id: number; name: string; lat: number; lon: number; state: string;
   months?: { wet: number; seen: number }[]; first?: string; last?: string; n_years?: number; n_events?: number };
 export type MonthBoard = { n_plots: number; truncated: boolean; max_plots: number; evaluated: number; rows: MonthBoardRow[];
@@ -2214,7 +2214,7 @@ export function getRiceBoard() {
   return authed<RiceBoard>(`/api/plots/rice-calendar?lang=${curLang()}`, { method: "GET" }, "Không tải được lịch vụ lúa");
 }
 
-/** Thử ngược chỉ số cho cả danh mục (12/12/2026) — chỉ đọc lịch sử nước đã có. */
+/** Thử ngược chỉ số cho cả danh mục (10/12/2026) — chỉ đọc lịch sử nước đã có. */
 export type IndexPortfolio = { n_plots: number; evaluated: number; truncated: boolean; max_plots: number; unread: number; unavailable: number;
   blind: number; skipped: number; no_season: number; no_landcover: number;
   trigger: { cover: string; min_scenes: number; months: number[] | null; exclude_crop_starts: boolean };

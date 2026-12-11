@@ -74,7 +74,7 @@ def test_muc_canh_bao_het_han_48_gio_va_ra_soat_khong_canh_bao_la_an_toan():
 
 
 def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
-    """11/12/2026: thửa chưa đọc radar → 'unread' (không chạy radar); ruộng → số đầu vụ theo năm; không phải ruộng → nói lý do."""
+    """10/12/2026: thửa chưa đọc radar → 'unread' (không chạy radar); ruộng → số đầu vụ theo năm; không phải ruộng → nói lý do."""
     from app.main import app
     from app.services import cache_store
     from app.services import water_history as wh
@@ -106,7 +106,7 @@ def test_bang_lich_vu_lua_ca_danh_muc_chi_doc_bo_nho_dem(monkeypatch):
 
 
 def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
-    """12/12/2026: cùng một ngưỡng cho mọi thửa đã đọc radar; gộp theo mùa; năm tệ nhất; chi trả kỳ vọng; không chạy radar."""
+    """10/12/2026: cùng một ngưỡng cho mọi thửa đã đọc radar; gộp theo mùa; năm tệ nhất; chi trả kỳ vọng; không chạy radar."""
     from app.main import app
     from app.services import cache_store, flood_season
     from app.services import water_history as wh
@@ -164,7 +164,7 @@ def test_thu_nguoc_chi_so_ca_danh_muc_nam_te_nhat(monkeypatch):
 
 
 def test_lich_nuoc_theo_thang_ca_danh_muc(monkeypatch):
-    """13/12/2026: thửa × 12 tháng (năm có nước / năm có ảnh); thửa đô thị ghi rõ, không vẽ thành khô; không đọc radar."""
+    """10/12/2026: thửa × 12 tháng (năm có nước / năm có ảnh); thửa đô thị ghi rõ, không vẽ thành khô; không đọc radar."""
     from app.main import app
     from app.services import cache_store, landuse, month_board
     from app.services import water_history as wh
@@ -202,7 +202,7 @@ def test_lich_nuoc_theo_thang_ca_danh_muc(monkeypatch):
 
 
 def test_mua_theo_thang_di_kem_mua_lu(monkeypatch):
-    """13/12/2026: lớp mùa lũ đưa kèm mưa trung bình 12 tháng đã tính sẵn (không gọi thêm ERA5)."""
+    """10/12/2026: lớp mùa lũ đưa kèm mưa trung bình 12 tháng đã tính sẵn (không gọi thêm ERA5)."""
     from app.services import flood_season
     from app.services import water_history as wh
     mm = [10, 5, 20, 60, 150, 200, 210, 250, 300, 400, 250, 80]

@@ -1,4 +1,4 @@
-"""HỌC MÁY NHẸ TỰ CÀI BẰNG NUMPY (15/12/2026) — cho phân tích rủi ro tương quan của danh mục (services/risk_network.py).
+"""HỌC MÁY NHẸ TỰ CÀI BẰNG NUMPY (11/12/2026) — cho phân tích rủi ro tương quan của danh mục (services/risk_network.py).
 
 Máy chủ miễn phí 512 MB không gánh thêm scikit-learn + scipy (> 100 MB khi nạp), mà danh mục chỉ ≤ 100 thửa — nên các thuật
 toán được cài trực tiếp theo bài báo gốc, mỗi hàm có bài kiểm tính chất (tests/test_rui_ro_tuong_quan.py):

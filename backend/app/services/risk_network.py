@@ -1,4 +1,4 @@
-"""RỦI RO TƯƠNG QUAN CỦA DANH MỤC (15/12/2026, trong /danh-muc) — câu hỏi số một của công ty bảo hiểm: thửa nào NGẬP CÙNG
+"""RỦI RO TƯƠNG QUAN CỦA DANH MỤC (11/12/2026, trong /danh-muc) — câu hỏi số một của công ty bảo hiểm: thửa nào NGẬP CÙNG
 NHAU (một trận lũ đánh nhiều hợp đồng một lúc). Chỉ đọc lịch sử nước radar đã có; thuật toán ở services/ml_lite.py (numpy).
 
   1. MẠNG NGẬP CÙNG NHAU: nút = thửa; cạnh i–j có trọng số Jaccard của các năm có đợt nước, CHỈ trên những năm cả hai thửa

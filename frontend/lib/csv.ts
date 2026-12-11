@@ -1,5 +1,5 @@
 /**
- * CSV dùng chung cho các nút "Xuất CSV" (13/12/2026). Ô bắt đầu bằng = + - @ tab CR thêm dấu ' (chặn công thức khi mở bằng
+ * CSV dùng chung cho các nút "Xuất CSV" (10/12/2026). Ô bắt đầu bằng = + - @ tab CR thêm dấu ' (chặn công thức khi mở bằng
  * Excel — CSV injection); BOM UTF-8 để Excel đọc đúng tiếng Việt.
  */
 export function csvCell(v: unknown): string {

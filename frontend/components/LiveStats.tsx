@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * SỐ LIỆU SỐNG TRÊN TRANG ĐẦU (12/12/2026) — phần phía sau đếm từ máy chủ đang chạy (/api/system/inventory, qua lớp lưu sẵn /c
+ * SỐ LIỆU SỐNG TRÊN TRANG ĐẦU (10/12/2026) — phần phía sau đếm từ máy chủ đang chạy (/api/system/inventory, qua lớp lưu sẵn /c
  * nên hiện ngay cả lúc máy chủ ngủ). Không con số nào ghi tay; chưa tải được thì không hiện khối (không bày số giả).
  */
 import { useEffect, useState } from "react";

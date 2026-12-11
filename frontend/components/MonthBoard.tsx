@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LỊCH NƯỚC THEO THÁNG CỦA CẢ DANH MỤC (13/12/2026, trong /danh-muc) — mỗi thửa một hàng, 12 cột tháng: số năm tháng đó radar
+ * LỊCH NƯỚC THEO THÁNG CỦA CẢ DANH MỤC (10/12/2026, trong /danh-muc) — mỗi thửa một hàng, 12 cột tháng: số năm tháng đó radar
  * thấy nước / số năm có ảnh. Hàng tổng: tỉ lệ thửa-năm có nước → "tháng nào cả danh mục hay có nước" (lịch kiểm tra hiện trường,
  * lịch giải ngân). Backend services/month_board.py — chỉ đọc lịch sử nước đã có. Ô gạch: tháng không có ảnh (không phải khô).
  */

@@ -1,4 +1,4 @@
-"""Học máy nhẹ tự cài bằng numpy (services/ml_lite.py, 15/12/2026) — kiểm tính chất toán học của từng thuật toán."""
+"""Học máy nhẹ tự cài bằng numpy (services/ml_lite.py, 11/12/2026) — kiểm tính chất toán học của từng thuật toán."""
 import numpy as np
 import pytest
 

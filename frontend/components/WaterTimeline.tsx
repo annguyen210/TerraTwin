@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * DÒNG THỜI GIAN NƯỚC RADAR CỦA 2–4 THỬA (11/12/2026, trang /so-sanh). Mỗi thửa một hàng, mỗi năm một cột; mỗi chấm là một
+ * DÒNG THỜI GIAN NƯỚC RADAR CỦA 2–4 THỬA (10/12/2026, trang /so-sanh). Mỗi thửa một hàng, mỗi năm một cột; mỗi chấm là một
  * đợt nước radar Sentinel-1 (màu theo mức phủ thửa). Chỉ đọc bộ nhớ đệm (/api/water/summary) — thửa chưa đọc radar ghi rõ
  * "chưa đọc", không vẽ thành "không có nước".
  */

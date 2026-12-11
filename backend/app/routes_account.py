@@ -638,7 +638,7 @@ class FieldPlanIn(BaseModel):
 @router.post("/api/field/plan")
 def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.current_user),
                db: Session = Depends(get_session)) -> dict:
-    """Kế hoạch đi thực địa (14/12/2026): chọn thửa cần hỏi (Neyman / Thompson Sampling) + lộ trình (nhiều bộ giải TSP).
+    """Kế hoạch đi thực địa (10/12/2026): chọn thửa cần hỏi (Neyman / Thompson Sampling) + lộ trình (nhiều bộ giải TSP).
     Chỉ đọc lịch sử nước đã có; không lưu gì. services/field_campaign.py + services/route_opt.py."""
     from app.services import field_campaign, reqlang
     reqlang.set_lang(lang)
@@ -652,7 +652,7 @@ def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.cu
 @router.get("/api/plots/risk-network")
 def plots_risk_network(seed: int = Query(default=0, ge=0, le=2_147_483_647), lang: str = "vi",
                        user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
-    """Rủi ro tương quan của danh mục (15/12/2026): mạng ngập cùng nhau (Louvain, PageRank, phân cụm phổ), chuỗi Markov năm
+    """Rủi ro tương quan của danh mục (11/12/2026): mạng ngập cùng nhau (Louvain, PageRank, phân cụm phổ), chuỗi Markov năm
     sau, chế độ nước (PCA, t-SNE, 4 thuật toán phân cụm, NMF). Chỉ đọc lịch sử nước đã có. services/risk_network.py."""
     from app.services import reqlang, risk_network
     reqlang.set_lang(lang)
@@ -661,7 +661,7 @@ def plots_risk_network(seed: int = Query(default=0, ge=0, le=2_147_483_647), lan
 
 @router.get("/api/plots/month-board")
 def plots_month_board(lang: str = "vi", user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
-    """Lịch nước theo tháng của cả danh mục (13/12/2026) — chỉ đọc lịch sử nước đã có. services/month_board.py."""
+    """Lịch nước theo tháng của cả danh mục (10/12/2026) — chỉ đọc lịch sử nước đã có. services/month_board.py."""
     from app.services import month_board, reqlang
     reqlang.set_lang(lang)
     return month_board.build(db, user)
@@ -670,7 +670,7 @@ def plots_month_board(lang: str = "vi", user: User = Depends(auth.current_user),
 @router.get("/api/plots/rice-calendar")
 def plots_rice_calendar(lang: str = "vi", user: User = Depends(auth.current_user),
                         db: Session = Depends(get_session)) -> dict:
-    """Lịch vụ lúa của cả danh mục (11/12/2026) — chỉ từ lịch sử nước đã đọc, không khởi chạy radar. services/rice_board.py."""
+    """Lịch vụ lúa của cả danh mục (10/12/2026) — chỉ từ lịch sử nước đã đọc, không khởi chạy radar. services/rice_board.py."""
     from app.services import reqlang, rice_board
     reqlang.set_lang(lang)
     return rice_board.build(db, user)
@@ -680,7 +680,7 @@ def plots_rice_calendar(lang: str = "vi", user: User = Depends(auth.current_user
 def plots_index_portfolio(cover: str = "50", min_scenes: int = 1, months: str = "", sum_insured: float | None = None,
                           exclude_crop_starts: bool = False, lang: str = "vi", user: User = Depends(auth.current_user),
                           db: Session = Depends(get_session)) -> dict:
-    """Thử ngược chỉ số ngập viễn thám cho CẢ danh mục (12/12/2026) — năm nào chi bao nhiêu thửa, năm tệ nhất. Chỉ đọc lịch sử
+    """Thử ngược chỉ số ngập viễn thám cho CẢ danh mục (10/12/2026) — năm nào chi bao nhiêu thửa, năm tệ nhất. Chỉ đọc lịch sử
     nước đã có. services/index_portfolio.py."""
     from app.services import index_portfolio, reqlang
     reqlang.set_lang(lang)

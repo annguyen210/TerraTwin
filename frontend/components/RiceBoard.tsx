@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * BẢNG LỊCH VỤ LÚA CỦA CẢ DANH MỤC (11/12/2026, trong /danh-muc) — cho hợp tác xã / hồ sơ MRV đề án 1 triệu ha lúa. Mỗi thửa
+ * BẢNG LỊCH VỤ LÚA CỦA CẢ DANH MỤC (10/12/2026, trong /danh-muc) — cho hợp tác xã / hồ sơ MRV đề án 1 triệu ha lúa. Mỗi thửa
  * một hàng, mỗi năm một cột: số lần nước mặt ruộng đầu vụ radar thấy. Chỉ từ lịch sử nước đã đọc (backend services/rice_board.py).
  * Nạp khi bấm (mỗi thửa phải chú giải lại), xuất CSV.
  */

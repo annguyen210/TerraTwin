@@ -1,4 +1,4 @@
-// Test CSV dùng chung (lib/csv.ts) — 13/12/2026: chặn công thức khi mở bằng Excel, thoát dấu nháy/xuống dòng.
+// Test CSV dùng chung (lib/csv.ts) — 10/12/2026: chặn công thức khi mở bằng Excel, thoát dấu nháy/xuống dòng.
 import assert from "node:assert/strict";
 import { csvCell } from "../lib/csv.ts";
 

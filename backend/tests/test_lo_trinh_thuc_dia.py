@@ -1,4 +1,4 @@
-"""Tối ưu lộ trình đi thực địa (services/route_opt.py, 14/12/2026): mọi bộ giải thăm đủ điểm, branch & bound khớp vét cạn,
+"""Tối ưu lộ trình đi thực địa (services/route_opt.py, 10/12/2026): mọi bộ giải thăm đủ điểm, branch & bound khớp vét cạn,
 cận dưới đúng, Kruskal chia đội, Weiszfeld khớp PSO, chạy lại cùng seed ra cùng kết quả."""
 import itertools
 import random

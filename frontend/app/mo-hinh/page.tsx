@@ -94,7 +94,7 @@ export default function ModelCardsPage() {
               )}
               {c.leaderboard && (
                 <div className="pd-tablewrap">
-                  {/* Bảng đấu mô hình (15/12/2026): mọi mô hình cùng dữ liệu; ★ = ứng viên chọn bằng kiểm định chéo (không theo điểm kiểm tra) */}
+                  {/* Bảng đấu mô hình (11/12/2026): mọi mô hình cùng dữ liệu; ★ = ứng viên chọn bằng kiểm định chéo (không theo điểm kiểm tra) */}
                   <table className="mc-table ma-table">
                     <caption>{t("Bảng xếp hạng theo AUC tập kiểm tra (13 tỉnh giữ riêng) — công bố để minh bạch; quyết định chỉ theo ứng viên ★ chọn bằng kiểm định chéo",
                                 "Ranked by test AUC (13 held-out provinces) — published for transparency; the decision uses only the ★ cross-validation pick")}</caption>

@@ -5580,7 +5580,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
   .pd-wrap .pd-table tr { break-inside: avoid; }
 }
 .bat-map { margin: 12px 0 16px; } .bat-map .pd-map { height: 380px; }
-/* Dòng thời gian nước radar ở /so-sanh (11/12/2026) */
+/* Dòng thời gian nước radar ở /so-sanh (10/12/2026) */
 .wt-box { margin: 20px 0; }
 .wt-grid { display: grid; gap: 4px 2px; align-items: center; overflow-x: auto; }
 .wt-row { display: contents; }
@@ -5590,7 +5590,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .wt-cell { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; min-height: 30px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
 .wt-cell i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .wt-unread { background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 4px, var(--line) 4px, var(--line) 6px); }
-/* Bảng lịch vụ lúa cả danh mục (11/12/2026) */
+/* Bảng lịch vụ lúa cả danh mục (10/12/2026) */
 .rb-box { margin: 24px 0; }
 .rb-table th small { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
 .rb-cell { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -5602,7 +5602,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 @media print { .bat-map { display: none !important; } }
 .rb-mark { font-weight: 400; color: var(--dim); margin-left: 1px; }
 .wt-more { font-size: 10px; color: var(--text); line-height: 1; }
-/* Lịch nước theo tháng (12/12/2026) */
+/* Lịch nước theo tháng (10/12/2026) */
 .mc-box { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
 .mc-box summary { cursor: pointer; font-size: var(--fs-base); line-height: 1.45; }
 .mcal { display: grid; grid-template-columns: 44px repeat(12, minmax(14px, 1fr)); gap: 3px; margin: 10px 0 6px; }
@@ -5620,7 +5620,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .mcal-fail { background: repeating-linear-gradient(-45deg, transparent, transparent 3px, #c2412e66 3px, #c2412e66 5px); }
 .ip-skip { margin: 4px 0 0; font-size: var(--fs-xs); color: var(--dim); }
 
-/* Lịch nước theo tháng của cả danh mục + hàng mưa ERA5 (13/12/2026) */
+/* Lịch nước theo tháng của cả danh mục + hàng mưa ERA5 (10/12/2026) */
 .mb-table td.mb-cell { text-align: center; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; min-width: 34px; padding: 4px 2px; }
 .mb-table th small { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; }
 .mb-3 { background: #1d5e87; color: #fff; } .mb-2 { background: #2f6f9a; color: #fff; } .mb-1 { background: #a9cde6; color: #0d2a3d; }
@@ -5635,7 +5635,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .mb-3 { background: #173f5c; } .mb-1 { background: #bcd8ec; }
 .ip-list { margin: 6px 0 0; font-size: var(--fs-sm); } .ip-list ul { margin: 6px 0 0; padding-left: 18px; columns: 2 260px; }
 
-/* Thực địa thông minh /thuc-dia (14/12/2026) */
+/* Thực địa thông minh /thuc-dia (10/12/2026) */
 .fd-form { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
 .fd-mode { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; }
 .fd-mode input { grid-row: span 2; margin-top: 3px; } .fd-mode span { color: var(--dim); font-size: var(--fs-sm); }
@@ -5660,7 +5660,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .fd-ans input[type=date] { padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
 @media print { .fd-form, .fd-solvers, .fd-ans button, .fd-mini { display: none !important; } }
 
-/* Rủi ro tương quan (15/12/2026) — màu nhóm: bảng phân loại đã chạy bộ kiểm; mặc định giao diện tối → bước tối, sáng → bước sáng */
+/* Rủi ro tương quan (11/12/2026) — màu nhóm: bảng phân loại đã chạy bộ kiểm; mặc định giao diện tối → bước tối, sáng → bước sáng */
 :root { --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; }
 :root[data-theme="light"] { --cat-1: #2a78d6; --cat-2: #eb6834; --cat-3: #1baf7a; --cat-4: #eda100; --cat-5: #e87ba4; }
 .rn-map { min-height: 380px; margin: 12px 0 6px; }
@@ -5679,6 +5679,6 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .rn-kind { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-md); }
 .rn-kind figcaption { font-size: var(--fs-xs); color: var(--text); margin-bottom: 4px; }
 .rn-bars { width: 100%; height: auto; }
-/* Bảng đấu mô hình (15/12/2026) */
+/* Bảng đấu mô hình (11/12/2026) */
 .ma-table caption { caption-side: top; text-align: left; font-size: var(--fs-xs); color: var(--dim); padding: 4px 0; }
 .ma-base th, .ma-base td { background: color-mix(in srgb, var(--line) 50%, transparent); }

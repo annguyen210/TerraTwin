@@ -1,4 +1,4 @@
-"""BẢNG LỊCH VỤ LÚA CỦA CẢ DANH MỤC — cho hợp tác xã / hồ sơ MRV đề án 1 triệu ha (11/12/2026, mục ở /danh-muc).
+"""BẢNG LỊCH VỤ LÚA CỦA CẢ DANH MỤC — cho hợp tác xã / hồ sơ MRV đề án 1 triệu ha (10/12/2026, mục ở /danh-muc).
 
 Mỗi thửa đã lưu một hàng, mỗi năm một cột: số lần nước mặt ruộng đầu vụ radar thấy (services/rice_calendar.py). CHỈ đọc lịch
 sử nước ĐÃ có trong bộ nhớ đệm — thửa chưa đọc radar ghi "chưa đọc", không tự khởi chạy đọc ảnh (tốn hạn mức). Thửa không

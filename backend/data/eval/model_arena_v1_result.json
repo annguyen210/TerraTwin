@@ -267,5 +267,19 @@
   }
  },
  "decision": "Giữ logistic 1 biến; công bố bảng.",
- "run_log": "Lần chạy đầu dừng sau 3 mô hình (logreg_1var, logreg, logreg_poly2) vì scikit-learn 1.10 bỏ tham số `penalty` của LogisticRegression; sửa cú pháp tương đương (l1_ratio = 1 cho L1, 0,5 cho ElasticNet; C giữ nguyên) và chạy lại TOÀN BỘ một lần. Không đổi mô hình, siêu tham số, đặc trưng, luật chọn hay cổng."
+ "run_log": "Lần chạy đầu dừng sau 3 mô hình (logreg_1var, logreg, logreg_poly2) vì scikit-learn 1.10 bỏ tham số `penalty` của LogisticRegression; sửa cú pháp tương đương (l1_ratio = 1 cho L1, 0,5 cho ElasticNet; C giữ nguyên) và chạy lại TOÀN BỘ một lần. Không đổi mô hình, siêu tham số, đặc trưng, luật chọn hay cổng.",
+ "supplementary": {
+  "province_cluster_bootstrap": {
+   "model": "random_forest",
+   "mean": 0.0028,
+   "ci95": [
+    -0.0396,
+    0.0403
+   ],
+   "n": 2000,
+   "clusters": 13
+  },
+  "note": "Bổ sung sau khi chạy theo rà mã PR #87 — không dùng cho cổng (cổng giữ đúng giao thức: bootstrap theo điểm)."
+ },
+ "errata": "Trường \"registered\": \"2026-12-15\" trong giao thức là GHI SAI (ngày tự tăng nhầm qua các đợt làm việc). Mốc thật theo git: giao thức commit 178eb2b lúc 2026-12-10T21:52:01-07:00 (= 2026-12-11T04:52:01Z), lần chạy lúc 2026-12-11T05:05:03+00:00 — giao thức có trước lần chạy 13 phút. Không sửa tệp giao thức để giữ nguyên mã băm đã chạy (rà mã PR #87)."
 }

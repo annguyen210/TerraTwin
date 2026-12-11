@@ -1,4 +1,4 @@
-"""TỐI ƯU LỘ TRÌNH ĐI THỰC ĐỊA (14/12/2026, trang /thuc-dia) — bài toán người giao hàng (TSP) trên các thửa cần kiểm tra.
+"""TỐI ƯU LỘ TRÌNH ĐI THỰC ĐỊA (10/12/2026, trang /thuc-dia) — bài toán người giao hàng (TSP) trên các thửa cần kiểm tra.
 
 Nhiều bộ giải chạy THẬT trên cùng một ma trận khoảng cách; trả lộ trình ngắn nhất + bảng so sánh (độ dài, thời gian):
   · branch_and_bound — CHÍNH XÁC khi ít điểm (≤ BNB_MAX): quay lui theo chiều sâu (DFS), cắt nhánh bằng cận dưới

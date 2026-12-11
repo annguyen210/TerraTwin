@@ -1,5 +1,5 @@
 /**
- * LỊCH NGẬP THEO THÁNG (12/12/2026, components/WaterHistory.tsx) — lưới năm × 12 tháng từ chuỗi radar ĐÃ ĐỌC của thửa:
+ * LỊCH NGẬP THEO THÁNG (10/12/2026, components/WaterHistory.tsx) — lưới năm × 12 tháng từ chuỗi radar ĐÃ ĐỌC của thửa:
  * mỗi ô = số cảnh radar chụp trong tháng đó và số cảnh nằm trong một đợt nước bộ dò đã ghi (event.dates). Tháng không có
  * cảnh nào là "chưa quan sát" (không phải khô). Cột tổng cuối: tỉ lệ năm có nước của từng tháng — "tháng nào hay có nước".
  * Không gọi thêm gì, không đổi quy tắc bộ dò.

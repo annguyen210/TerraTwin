@@ -1,5 +1,5 @@
 /**
- * Màu nhóm / cụm cho phân tích rủi ro tương quan (15/12/2026) — bảng màu phân loại đã chạy bộ kiểm (lệch sắc người mù màu
+ * Màu nhóm / cụm cho phân tích rủi ro tương quan (11/12/2026) — bảng màu phân loại đã chạy bộ kiểm (lệch sắc người mù màu
  * kề nhau ≥ 9, sàn nhìn thường ≥ 19, cả nền sáng lẫn tối). Thứ tự CỐ ĐỊNH theo số nhóm, không theo hạng. Nền sáng có 3 màu
  * dưới 3:1 → mọi chỗ dùng màu đều kèm nhãn chữ / bảng số. Bản đồ (nền ảnh vệ tinh tối) dùng bước tối.
  */

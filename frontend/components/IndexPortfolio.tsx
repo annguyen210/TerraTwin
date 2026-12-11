@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * THỬ NGƯỢC CHỈ SỐ CHO CẢ DANH MỤC (12/12/2026, trong /chi-so-bao-hiem) — cùng ngưỡng RADAR ở biểu mẫu phía trên cho mọi thửa đã
+ * THỬ NGƯỢC CHỈ SỐ CHO CẢ DANH MỤC (10/12/2026, trong /chi-so-bao-hiem) — cùng ngưỡng RADAR ở biểu mẫu phía trên cho mọi thửa đã
  * lưu có lịch sử nước radar: mỗi mùa bao nhiêu thửa chạm ngưỡng, tiền phải chi, NĂM TỆ NHẤT, chi trả kỳ vọng mỗi năm. Backend
  * services/index_portfolio.py — chỉ đọc lịch sử nước đã có.
  * Rà mã PR #83: kết quả xoá khi đổi ngưỡng hoặc đổi tài khoản, trả lời của lượt cũ bị bỏ; số tiền sai báo lỗi như biểu mẫu
@@ -16,7 +16,7 @@ import { useLang } from "@/lib/i18n";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
-// Màu chấm theo tần suất chạm ngưỡng (13/12/2026): đỏ ≥ 1/3 số mùa, cam có chạm, xanh chưa chạm, xám chưa thử ngược được
+// Màu chấm theo tần suất chạm ngưỡng (10/12/2026): đỏ ≥ 1/3 số mùa, cam có chạm, xanh chưa chạm, xám chưa thử ngược được
 function level(p: Res["plots"][number]): string {
   if (p.state !== "ok" || !p.years_observed) return "unknown";
   const r = (p.years_triggered ?? 0) / p.years_observed;

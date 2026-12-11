@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LỊCH NƯỚC THEO THÁNG CỦA MỘT THỬA (12/12/2026) — lưới năm × 12 tháng từ chuỗi radar đã đọc (lib/monthGrid.ts). Ô đậm = tháng
+ * LỊCH NƯỚC THEO THÁNG CỦA MỘT THỬA (10/12/2026) — lưới năm × 12 tháng từ chuỗi radar đã đọc (lib/monthGrid.ts). Ô đậm = tháng
  * có cảnh nằm trong một đợt nước; ô nhạt = có ảnh, không thấy nước; ô gạch = tháng không có ảnh nào (chưa quan sát). Hàng cuối:
  * mấy năm tháng đó có nước / mấy năm quan sát được — trả lời "tháng nào hay có nước".
  */
@@ -14,7 +14,7 @@ export default function MonthCalendar({ r }: { r: WaterHistoryResult }) {
   const { t } = useLang();
   const g = useMemo(() => monthGrid(r.series, r.events, r.failed_dates ?? []), [r]);
   if (!g.years.length) return null;                 // một năm cũng đủ dựng lưới (rà mã PR #83)
-  // Mưa trung bình từng tháng (ERA5) mà mùa lũ của điểm được tính ra — đặt ngay dưới lưới nước (13/12/2026). Chỉ có khi lớp mùa
+  // Mưa trung bình từng tháng (ERA5) mà mùa lũ của điểm được tính ra — đặt ngay dưới lưới nước (10/12/2026). Chỉ có khi lớp mùa
   // lũ đã tính cho điểm (có đợt nước + cổng mùa lũ đạt); không có thì không vẽ, không gọi thêm.
   const rain = r.flood_season?.monthly_mm?.length === 12 ? r.flood_season.monthly_mm
              : r.rain_monthly?.monthly_mm?.length === 12 ? r.rain_monthly.monthly_mm : null;      // thửa khô: mưa đã lưu (rà mã PR #84)

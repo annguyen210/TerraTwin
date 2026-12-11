@@ -1,4 +1,4 @@
-"""THỬ NGƯỢC CHỈ SỐ NGẬP VIỄN THÁM CHO CẢ DANH MỤC (12/12/2026, trang /chi-so-bao-hiem, mục "Cả danh mục").
+"""THỬ NGƯỢC CHỈ SỐ NGẬP VIỄN THÁM CHO CẢ DANH MỤC (10/12/2026, trang /chi-so-bao-hiem, mục "Cả danh mục").
 
 Công ty bảo hiểm không hỏi "thửa này mấy năm chi một lần" mà hỏi "cả danh mục, năm nào phải chi bao nhiêu, năm TỆ NHẤT là
 bao nhiêu" — vì lũ đánh nhiều thửa cùng một năm (rủi ro tương quan). Ở đây: chạy CÙNG một ngưỡng radar (services/flood_index.py)

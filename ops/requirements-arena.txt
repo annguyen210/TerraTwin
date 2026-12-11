@@ -1,4 +1,4 @@
-# Chỉ cho ops/model_arena.py (chạy NGOÀI máy chủ) — phiên bản đã dùng ở lần chạy 15/12/2026; không vào requirements của máy chủ.
+# Chỉ cho ops/model_arena.py (chạy NGOÀI máy chủ) — phiên bản đã dùng ở lần chạy 11/12/2026; không vào requirements của máy chủ.
 scikit-learn==1.10.0
 xgboost==3.4.1
 lightgbm==4.7.0

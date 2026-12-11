@@ -525,7 +525,7 @@ def seasons(lat: float, lon: float, r: dict) -> dict:
     out = {"events": ev, "n_in": n_in, "n_out": n_out,
            "flood_season": {"months": s["months"], "core": s["core"], "text": fs.months_text(s["months"]),
                             "window": s.get("window"), "source": s.get("source"), "rule_v": s.get("rule_v"),
-                            # mưa trung bình từng tháng (mm) mà mùa lũ được tính ra — lịch tháng vẽ cạnh lịch nước (13/12/2026)
+                            # mưa trung bình từng tháng (mm) mà mùa lũ được tính ra — lịch tháng vẽ cạnh lịch nước (10/12/2026)
                             "monthly_mm": s.get("monthly_mm")},
            "out_note": (fs.seasonal_note() if use else tr("ngoài các tháng mưa lớn nhất của điểm — đối chiếu sự kiện thời tiết",
                                                            "outside the point's wettest months — check against weather events"))

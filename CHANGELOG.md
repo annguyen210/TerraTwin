@@ -3,7 +3,7 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
-## [1.12.0] — 2026-12-15
+## [1.12.0] — 2026-12-11
 
 ### Thêm — Bảng đấu 17 mô hình học máy (`/mo-hinh`)
 - **Giao thức đăng ký trước** (`backend/data/eval/model_arena_v1_protocol.json`, commit 178eb2b — đẩy lên TRƯỚC khi chạy): cùng dữ
@@ -25,7 +25,15 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Bản đồ công nghệ: 23 mục chuyển sang **đang dùng** — ghi rõ "trong bảng đấu, cổng trượt, không chạy trên sản phẩm" — 165 đang
   dùng, 195 không dùng kèm lý do.
 
-## [1.11.0] — 2026-12-15
+### Sửa theo rà mã tự động (4 nhận xét CodeAnt trên PR #87)
+- **Đính chính ngày**: các ngày 12–15/12/2026 ghi trong CHANGELOG (1.7.0 → 1.12.0), bản đồ công nghệ và chú thích mã là ghi sai
+  (tự tăng nhầm qua các đợt) — sửa về ngày thật theo git: 1.7.0–1.10.0 ngày 10/12/2026, 1.11.0–1.12.0 ngày 11/12/2026 (UTC).
+  Trường "registered" của giao thức bảng đấu cũng sai nhưng KHÔNG sửa tệp (giữ mã băm đã chạy) — đính chính ghi trong kết quả và
+  thẻ mô hình: giao thức commit 178eb2b lúc 04:52 UTC, lần chạy 05:05 UTC.
+- Bài kiểm ghim mã băm + commit của giao thức; script dừng nếu giao thức có sửa chưa commit hoặc khác bản đã commit.
+- Phân tích bổ sung (không dùng cho cổng): bootstrap theo cụm 13 tỉnh — KTC 95 % của ΔAUC [−0,040; +0,040], cùng kết luận.
+
+## [1.11.0] — 2026-12-11
 
 ### Thêm — Rủi ro tương quan của danh mục (`/danh-muc`)
 Câu hỏi số một của công ty bảo hiểm: thửa nào ngập cùng nhau (một trận lũ đánh nhiều hợp đồng một lúc).
@@ -50,7 +58,7 @@ Câu hỏi số một của công ty bảo hiểm: thửa nào ngập cùng nhau
 - Đợt nước vắt qua năm mới tính cho cả hai năm trong mạng và chuỗi Markov.
 - Bản đồ mạng dựng lại khi bất kỳ toạ độ / cạnh / nhóm nào đổi; báo rõ khi danh mục quá 100 thửa chỉ phân tích 100 thửa đầu.
 
-## [1.10.0] — 2026-12-14
+## [1.10.0] — 2026-12-10
 
 ### Thêm — Thực địa thông minh (`/thuc-dia`)
 Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏi tận ruộng để có sự thật mặt đất cho radar.
@@ -77,7 +85,7 @@ Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏ
 - Màu đội tách khỏi tệp bản đồ — trang không còn kéo MapLibre vào gói đầu dù bản đồ nạp động.
 - Bản đồ lộ trình chỉ dựng lại khi hình lộ trình đổi; đánh dấu "đã hỏi" chỉ đổi marker (không mất góc nhìn, không tải lại ảnh).
 
-## [1.9.0] — 2026-12-13
+## [1.9.0] — 2026-12-10
 
 ### Thêm
 - **Bản đồ tần suất chi trả** trong mục "Cả danh mục của bạn" (`/chi-so-bao-hiem`): mỗi thửa một chấm trên ảnh vệ tinh — đỏ
@@ -103,7 +111,7 @@ Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏ
   đọc màn hình.
 - Lịch tháng cả danh mục: chưa quan sát được thửa nào thì không nói "chưa thấy nước"; màu ô đạt độ tương phản 4,5:1.
 
-## [1.8.0] — 2026-12-12
+## [1.8.0] — 2026-12-10
 
 ### Thêm
 - **Lịch nước theo tháng** trong lịch sử nước của mỗi thửa: lưới năm × 12 tháng từ chuỗi radar đã đọc — ô đậm là tháng có cảnh
@@ -128,7 +136,7 @@ Vá điểm yếu lớn nhất (thực địa 0/30): lập kế hoạch đi hỏ
 - Lịch nước theo tháng: lịch sử một năm cũng có lưới; tháng chỉ có ảnh đọc lỗi tách khỏi tháng không có ảnh.
 - Trang đầu: số lượt đọc radar ghi rõ gồm cả lượt không ra số đo.
 
-## [1.7.0] — 2026-12-11
+## [1.7.0] — 2026-12-10
 
 ### Thêm
 - **Bản đồ kết quả thẩm định hàng loạt** (`/batch`, kể cả kết quả mẫu cho khách): mọi thửa của lượt thẩm định trên ảnh vệ

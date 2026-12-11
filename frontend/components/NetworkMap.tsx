@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * BẢN ĐỒ MẠNG NGẬP CÙNG NHAU (15/12/2026, /danh-muc → Rủi ro tương quan) — đường nối hai thửa có đợt nước trong cùng năm (dày
+ * BẢN ĐỒ MẠNG NGẬP CÙNG NHAU (11/12/2026, /danh-muc → Rủi ro tương quan) — đường nối hai thửa có đợt nước trong cùng năm (dày
  * theo trọng số Jaccard), chấm tô theo nhóm rủi ro (Louvain), to theo PageRank. Rê chuột lên chấm: tên, nhóm, năm có nước.
  * Màu do trang truyền vào (colorOf): bước tối của bảng màu phân loại đã kiểm, 4 nhóm đông nhất có màu, còn lại xám — trùng
  * với bảng nhóm bên dưới.
