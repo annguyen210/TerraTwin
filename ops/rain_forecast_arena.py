@@ -14,6 +14,7 @@ trên dữ liệu đến tháng 12 năm trước năm của O.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import math
 import subprocess
@@ -28,9 +29,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "backend" / "data" / "eval"
 PROTO = EV / "rain_forecast_v1_protocol.json"
-SERIES = EV / "rain_forecast_v1_series.json"
-OUT = EV / "rain_forecast_v1_result.json"
-CACHE = Path("D:/tt-scratch/rfc")
+# RFC_DRYRUN=1: chạy thử mã trên chuỗi GIẢ LẬP (RFC_SERIES/RFC_CACHE/RFC_OUT trỏ sang thư mục tạm) để bắt lỗi trước lần chạy
+# thật duy nhất — không đọc dữ liệu thật, không ghi kết quả thật.
+DRY = os.environ.get("RFC_DRYRUN") == "1"
+SERIES = Path(os.environ["RFC_SERIES"]) if DRY else EV / "rain_forecast_v1_series.json"
+OUT = Path(os.environ["RFC_OUT"]) if DRY else EV / "rain_forecast_v1_result.json"
+CACHE = Path(os.environ["RFC_CACHE"]) if DRY else Path("D:/tt-scratch/rfc")
 SEED = 20261211
 START, END = (1991, 1), (2025, 12)
 PERIODS = {"validation": ((2016, 1), (2020, 12)), "test": ((2021, 1), (2025, 12))}
@@ -51,6 +55,8 @@ N = mi(*END) + 1
 
 
 def _committed(path: Path) -> str:
+    if DRY:
+        return "dry-run"
     rel = path.relative_to(ROOT).as_posix()
     dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -246,7 +252,9 @@ def _arima_family(Y, E, kind: str):
                     out[(s, o)] = {h: float(np.expm1(fc[h - 1])) for h in HORIZONS}
                 else:
                     r = res.append(ly[cut + 1: o + 1], exog=x[cut + 1: o + 1, None], refit=False) if o > cut else res
-                    fx = x[o + 1: o + 1 + max(HORIZONS), None]                # trễ 4 → đã biết ở điểm gốc với h ≤ 3
+                    # ENSO trễ 4 tháng cho bước j: E[o + 1 + j − 4] — luôn ≤ điểm gốc với h ≤ 3 (đã biết); lấy từ chuỗi gốc, không
+                    # cắt mảng x (cuối chuỗi, bước dự báo vượt quá tháng cuối có dữ liệu mưa — lỗi bắt được khi chạy thử).
+                    fx = np.nan_to_num(np.array([E[o + 1 + j - 4] for j in range(max(HORIZONS))], float), nan=0.0)[:, None]
                     fc = r.forecast(max(HORIZONS), exog=fx)
                     out[(s, o)] = {h: float(np.expm1(fc[h - 1])) for h in HORIZONS}
         print(kind, "điểm", s + 1, "/", len(Y), flush=True)
@@ -289,13 +297,13 @@ def run_prophet(Y, E):
     return out
 
 
-def _nn(Y, E, cell: str):
+def _nn(Y, E, cell: str, periods=("validation", "test")):
     import torch
     torch.manual_seed(SEED)
     torch.set_num_threads(2)
     L = 24
     out = {}
-    for period, cutoff in (("validation", mi(2015, 12)), ("test", mi(2020, 12))):
+    for period, cutoff in [(p, c) for p, c in (("validation", mi(2015, 12)), ("test", mi(2020, 12))) if p in periods]:
         ly = np.log1p(np.vstack([_fill(Y[s], N - 1) for s in range(len(Y))]))
         mu = ly[:, : cutoff + 1].mean(1, keepdims=True)
         sd = ly[:, : cutoff + 1].std(1, keepdims=True) + 1e-6
@@ -352,11 +360,17 @@ def _nn(Y, E, cell: str):
 RUNNERS = {"climatology": run_climatology, "seasonal_naive": run_seasonal_naive,
            "arima": lambda Y, E: _arima_family(Y, E, "arima"), "sarima": lambda Y, E: _arima_family(Y, E, "sarima"),
            "sarimax_enso": lambda Y, E: _arima_family(Y, E, "sarimax"), "holt_winters": run_holt_winters, "prophet": run_prophet,
-           "rnn": lambda Y, E: _nn(Y, E, "rnn"), "lstm": lambda Y, E: _nn(Y, E, "lstm"), "bilstm": lambda Y, E: _nn(Y, E, "bilstm"),
-           "gru": lambda Y, E: _nn(Y, E, "gru")}
+           "rnn": lambda Y, E, **k: _nn(Y, E, "rnn", **k), "lstm": lambda Y, E, **k: _nn(Y, E, "lstm", **k),
+           "bilstm": lambda Y, E, **k: _nn(Y, E, "bilstm", **k), "gru": lambda Y, E, **k: _nn(Y, E, "gru", **k)}
+
+
+PER_SITE = {"climatology", "seasonal_naive", "arima", "sarima", "sarimax_enso", "holt_winters", "prophet"}
 
 
 def run(model: str) -> None:
+    """Mô hình theo từng điểm chạy từng điểm một, lưu phần đã xong (<mô_hình>.part.json) và tạm dừng sau RFC_BUDGET_S giây
+    (mặc định 480) — gọi lại để chạy tiếp; dự báo mỗi điểm không phụ thuộc điểm khác nên kết quả không đổi. Mạng nơ-ron học
+    chung mọi điểm → chạy một lần."""
     _committed(PROTO)
     _committed(SERIES)
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -366,10 +380,44 @@ def run(model: str) -> None:
         return
     Y, E, _ = load()
     t0 = time.perf_counter()
-    res = RUNNERS[model](Y, E)
-    f.write_text(json.dumps({"seconds": round(time.perf_counter() - t0, 1),
-                             "fc": {f"{s}|{o}": v for (s, o), v in res.items()}}), encoding="utf-8")
-    print(model, "xong", round(time.perf_counter() - t0, 1), "giây")
+    part = CACHE / f"{model}.part.json"
+    if model not in PER_SITE:
+        # Mạng nơ-ron: mỗi giai đoạn (kiểm định / kiểm tra) học một mạng riêng, độc lập → lưu theo giai đoạn, chạy nối nhiều lượt.
+        st = json.loads(part.read_text(encoding="utf-8")) if part.exists() else {"fc": {}, "seconds": 0.0, "periods": []}
+        for period in ("validation", "test"):
+            if period in st["periods"]:
+                continue
+            ts = time.perf_counter()
+            res = RUNNERS[model](Y, E, periods=(period,))
+            for (s_, o), v in res.items():
+                st["fc"].setdefault(f"{s_}|{o}", {}).update({str(h): x for h, x in v.items()})
+            st["periods"].append(period)
+            st["seconds"] += time.perf_counter() - ts
+            part.write_text(json.dumps(st), encoding="utf-8")
+            if len(st["periods"]) < 2 and time.perf_counter() - t0 > float(os.environ.get("RFC_BUDGET_S", "480")) / 2:
+                print(model, f"tạm dừng — xong giai đoạn {st['periods']}; gọi lại để chạy tiếp")
+                return
+        f.write_text(json.dumps({"seconds": round(st["seconds"], 1), "fc": st["fc"]}), encoding="utf-8")
+        part.unlink()
+        print(model, "xong", round(st["seconds"], 1), "giây (cộng mọi lượt)")
+        return
+    st = json.loads(part.read_text(encoding="utf-8")) if part.exists() else {"fc": {}, "seconds": 0.0, "sites": []}
+    budget = float(os.environ.get("RFC_BUDGET_S", "480"))
+    for s in range(len(Y)):
+        if s in st["sites"]:
+            continue
+        if time.perf_counter() - t0 > budget:
+            print(model, f"tạm dừng — xong {len(st['sites'])}/{len(Y)} điểm; gọi lại để chạy tiếp")
+            return
+        ts = time.perf_counter()
+        res = RUNNERS[model](Y[s:s + 1], E)
+        st["fc"].update({f"{s}|{o}": v for (_, o), v in res.items()})
+        st["sites"].append(s)
+        st["seconds"] += time.perf_counter() - ts
+        part.write_text(json.dumps(st), encoding="utf-8")
+    f.write_text(json.dumps({"seconds": round(st["seconds"], 1), "fc": st["fc"]}), encoding="utf-8")
+    part.unlink()
+    print(model, "xong", round(st["seconds"], 1), "giây (cộng mọi lượt)")
 
 
 # ---------------------------------------------------------------- tổng hợp + cổng
