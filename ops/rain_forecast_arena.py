@@ -473,6 +473,11 @@ def report() -> None:
         "per_site_test_h1": per_site,
         "checks": checks, "passed": all(checks.values()),
         "decision": proto["gate"]["if_pass"] if all(checks.values()) else proto["gate"]["if_fail"],
+        "run_log": ("Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi "
+                    "chạy mô hình. Trước lần chạy thật, chạy thử mã trên chuỗi GIẢ LẬP bắt được lỗi cắt mảng ENSO cho bước dự báo của "
+                    "SARIMAX ở cuối chuỗi — sửa cú pháp lấy dữ liệu, không đổi mô hình. Các mô hình chạy theo từng điểm / từng giai "
+                    "đoạn qua nhiều lượt (lưu phần đã xong); một lượt bị cắt giữa chừng thì điểm đó chạy lại từ đầu — kết quả không "
+                    "phụ thuộc cách chia lượt. Tổng hợp và chấm cổng chạy một lần."),
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     for r in out["leaderboard"]:

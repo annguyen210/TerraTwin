@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 172,
-  "no": 188,
+  "used": 181,
+  "no": 179,
   "plan": 8
  },
  "items": [
@@ -2067,60 +2067,40 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "ARIMA",
-   "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
-   }
+   "status": "used",
+   "note": "ARIMA(1,0,1) trên dị thường so với trung bình tháng — ứng viên chọn trên kiểm định, kỹ năng kiểm tra −0,07 — trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "SARIMA",
-   "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
-   }
+   "status": "used",
+   "note": "SARIMA(1,0,1)(1,1,1,12) trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "SARIMAX",
-   "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
-   }
+   "status": "used",
+   "note": "SARIMAX mùa 12 tháng + biến ngoài ENSO Niño 3.4 trễ 4 tháng (NOAA PSL) trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Holt-Winters",
-   "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
-   }
+   "status": "used",
+   "note": "Holt-Winters mùa cộng tính, xu hướng tắt dần trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phát hiện bất thường & Chuỗi thời gian",
    "item": "Facebook Prophet",
-   "status": "no",
-   "note": "Thử cho dự báo mặn: chỉ có 26 năm số cực đại + 3 năm số theo tháng → không kiểm định được, nên KHÔNG dựng (dùng Mann-Kendall cho xu thế).",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 10 năm số đo mặn theo ngày/tháng tại trạm (nguồn chính thức) — dựng mô hình chuỗi thời gian và kiểm định quay lui trước khi hiện cho người dùng."
-   }
+   "status": "used",
+   "note": "Prophet mùa năm, ước lượng lại ở mỗi điểm gốc trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2415,48 +2395,32 @@
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "RNN",
-   "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
-   }
+   "status": "used",
+   "note": "RNN 1 lớp ẩn 32 học chung 17 điểm, cửa sổ 24 tháng trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "LSTM",
-   "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
-   }
+   "status": "used",
+   "note": "LSTM 1 lớp ẩn 32, cửa sổ 24 tháng trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "Bi-LSTM",
-   "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
-   }
+   "status": "used",
+   "note": "LSTM hai chiều trên cửa sổ đầu vào trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "2. Học sâu (Deep Learning)",
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "GRU",
-   "status": "no",
-   "note": "Chuỗi thời gian ngắn và cần giải thích được; dùng chỉ số khí hậu + hiệu chuẩn thống kê.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có chuỗi đo dài và dày (mực nước trạm theo giờ ≥ 10 năm) — thử LSTM/TFT trong kiểm định đăng ký trước, so với cách thống kê hiện tại, giữ được phần giải thích."
-   }
+   "status": "used",
+   "note": "GRU 1 lớp ẩn 32, cửa sổ 24 tháng trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -4071,11 +4035,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng.",
  "roadmap_counts": {
   "replaced": 37,
   "scale": 85,
-  "data": 50,
+  "data": 41,
   "never": 16
  },
  "legend_roadmap": {

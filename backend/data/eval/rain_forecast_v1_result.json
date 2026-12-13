@@ -1,0 +1,271 @@
+{
+ "protocol": "rain_forecast_v1_protocol.json",
+ "protocol_commit": "375f78fadf2bedeb978b0ff9f6c0a0eb5c298d95",
+ "protocol_sha256": "f495d6dc549bec838b8dc66f76aafa9506fcdc29f7f9e9f798991a9a0d6fdaa0",
+ "series_commit": "18f3f99bbf727182f550d9e39a22c34e06d8dcd7",
+ "series_sha256": "20586b8d34b16610e81d13cff1c4a3782c4d47aa51c982a1537465c7f8b38089",
+ "ran_at": "2026-12-13T16:28:01+00:00",
+ "software": {
+  "statsmodels": "0.15.0",
+  "prophet": "1.6.0",
+  "torch": "2.13.0+cpu",
+  "numpy": "2.5.2"
+ },
+ "n_sites": 17,
+ "missing_months": 0,
+ "leaderboard": [
+  {
+   "model": "climatology",
+   "baseline": true,
+   "seconds": 0.2,
+   "validation_h1_mae": 68.97,
+   "validation_h3_mae": 68.97,
+   "test_h1_mae": 65.99,
+   "test_h3_mae": 65.99,
+   "validation_h1_skill": 0.0,
+   "validation_h3_skill": 0.0,
+   "test_h1_skill": 0.0,
+   "test_h3_skill": 0.0
+  },
+  {
+   "model": "prophet",
+   "baseline": false,
+   "seconds": 1916.4,
+   "validation_h1_mae": 71.0,
+   "validation_h3_mae": 71.5,
+   "test_h1_mae": 67.99,
+   "test_h3_mae": 68.26,
+   "validation_h1_skill": -0.0294,
+   "validation_h3_skill": -0.0366,
+   "test_h1_skill": -0.0303,
+   "test_h3_skill": -0.0344
+  },
+  {
+   "model": "sarima",
+   "baseline": false,
+   "seconds": 407.2,
+   "validation_h1_mae": 70.06,
+   "validation_h3_mae": 72.1,
+   "test_h1_mae": 70.34,
+   "test_h3_mae": 71.21,
+   "validation_h1_skill": -0.0157,
+   "validation_h3_skill": -0.0454,
+   "test_h1_skill": -0.0659,
+   "test_h3_skill": -0.0792
+  },
+  {
+   "model": "arima",
+   "baseline": false,
+   "seconds": 154.5,
+   "validation_h1_mae": 69.3,
+   "validation_h3_mae": 71.55,
+   "test_h1_mae": 70.65,
+   "test_h3_mae": 71.33,
+   "validation_h1_skill": -0.0048,
+   "validation_h3_skill": -0.0374,
+   "test_h1_skill": -0.0706,
+   "test_h3_skill": -0.081
+  },
+  {
+   "model": "sarimax_enso",
+   "baseline": false,
+   "seconds": 377.0,
+   "validation_h1_mae": 69.86,
+   "validation_h3_mae": 71.39,
+   "test_h1_mae": 71.16,
+   "test_h3_mae": 72.72,
+   "validation_h1_skill": -0.0128,
+   "validation_h3_skill": -0.035,
+   "test_h1_skill": -0.0783,
+   "test_h3_skill": -0.102
+  },
+  {
+   "model": "holt_winters",
+   "baseline": false,
+   "seconds": 1322.7,
+   "validation_h1_mae": 78.6,
+   "validation_h3_mae": 93.04,
+   "test_h1_mae": 75.44,
+   "test_h3_mae": 84.32,
+   "validation_h1_skill": -0.1395,
+   "validation_h3_skill": -0.349,
+   "test_h1_skill": -0.1432,
+   "test_h3_skill": -0.2778
+  },
+  {
+   "model": "rnn",
+   "baseline": false,
+   "seconds": 221.5,
+   "validation_h1_mae": 76.42,
+   "validation_h3_mae": 77.39,
+   "test_h1_mae": 76.91,
+   "test_h3_mae": 79.84,
+   "validation_h1_skill": -0.108,
+   "validation_h3_skill": -0.122,
+   "test_h1_skill": -0.1655,
+   "test_h3_skill": -0.2098
+  },
+  {
+   "model": "bilstm",
+   "baseline": false,
+   "seconds": 323.6,
+   "validation_h1_mae": 75.69,
+   "validation_h3_mae": 76.59,
+   "test_h1_mae": 78.96,
+   "test_h3_mae": 81.43,
+   "validation_h1_skill": -0.0974,
+   "validation_h3_skill": -0.1104,
+   "test_h1_skill": -0.1965,
+   "test_h3_skill": -0.2339
+  },
+  {
+   "model": "gru",
+   "baseline": false,
+   "seconds": 373.3,
+   "validation_h1_mae": 74.8,
+   "validation_h3_mae": 73.03,
+   "test_h1_mae": 79.38,
+   "test_h3_mae": 78.36,
+   "validation_h1_skill": -0.0844,
+   "validation_h3_skill": -0.0588,
+   "test_h1_skill": -0.2029,
+   "test_h3_skill": -0.1874
+  },
+  {
+   "model": "lstm",
+   "baseline": false,
+   "seconds": 118.1,
+   "validation_h1_mae": 74.82,
+   "validation_h3_mae": 73.15,
+   "test_h1_mae": 79.7,
+   "test_h3_mae": 80.31,
+   "validation_h1_skill": -0.0848,
+   "validation_h3_skill": -0.0605,
+   "test_h1_skill": -0.2077,
+   "test_h3_skill": -0.2169
+  },
+  {
+   "model": "seasonal_naive",
+   "baseline": true,
+   "seconds": 0.0,
+   "validation_h1_mae": 90.48,
+   "validation_h3_mae": 90.48,
+   "test_h1_mae": 88.45,
+   "test_h3_mae": 88.45,
+   "validation_h1_skill": -0.3118,
+   "validation_h3_skill": -0.3118,
+   "test_h1_skill": -0.3403,
+   "test_h3_skill": -0.3403
+  }
+ ],
+ "selected": {
+  "model": "arima",
+  "by": "kỹ năng h = 1 trên giai đoạn kiểm định 2016–2020",
+  "validation_h1_skill": -0.0048,
+  "test_h1_skill": -0.0706,
+  "test_h1_mae": 70.65,
+  "climatology_test_h1_mae": 65.99,
+  "delta_mae_bootstrap": {
+   "mean": -4.635,
+   "ci95": [
+    -8.067,
+    -1.234
+   ],
+   "n": 2000
+  }
+ },
+ "per_site_test_h1": [
+  {
+   "site": "Ruộng xã Tuệ Tĩnh, Hải Phòng — bão Yagi",
+   "clim_mae": 57.1,
+   "cand_mae": 59.6
+  },
+  {
+   "site": "Bến Tre",
+   "clim_mae": 43.2,
+   "cand_mae": 47.0
+  },
+  {
+   "site": "Cà Mau",
+   "clim_mae": 65.6,
+   "cand_mae": 71.2
+  },
+  {
+   "site": "Trà Leng, Quảng Nam",
+   "clim_mae": 115.5,
+   "cand_mae": 117.2
+  },
+  {
+   "site": "Huế",
+   "clim_mae": 103.1,
+   "cand_mae": 111.2
+  },
+  {
+   "site": "Phan Rang",
+   "clim_mae": 56.4,
+   "cand_mae": 57.3
+  },
+  {
+   "site": "Buôn Ma Thuột",
+   "clim_mae": 38.6,
+   "cand_mae": 40.8
+  },
+  {
+   "site": "Hà Nội",
+   "clim_mae": 60.1,
+   "cand_mae": 61.8
+  },
+  {
+   "site": "Lai Châu",
+   "clim_mae": 60.2,
+   "cand_mae": 59.3
+  },
+  {
+   "site": "Phong Điền, Cần Thơ",
+   "clim_mae": 45.6,
+   "cand_mae": 52.6
+  },
+  {
+   "site": "Đông Anh, Hà Nội",
+   "clim_mae": 67.5,
+   "cand_mae": 69.1
+  },
+  {
+   "site": "Lâm Hà, Lâm Đồng (cà phê)",
+   "clim_mae": 53.1,
+   "cand_mae": 56.6
+  },
+  {
+   "site": "Trần Văn Thời, Cà Mau",
+   "clim_mae": 60.2,
+   "cand_mae": 67.7
+  },
+  {
+   "site": "Điện Bàn, Quảng Nam",
+   "clim_mae": 78.1,
+   "cand_mae": 85.8
+  },
+  {
+   "site": "Đồng lúa Quảng Điền, Huế",
+   "clim_mae": 103.1,
+   "cand_mae": 111.2
+  },
+  {
+   "site": "Hoàn Lão, Quảng Trị",
+   "clim_mae": 70.0,
+   "cand_mae": 82.7
+  },
+  {
+   "site": "Ruộng lúa Thoại Sơn, An Giang — mẫu bảo hiểm chỉ số",
+   "clim_mae": 44.3,
+   "cand_mae": 49.9
+  }
+ ],
+ "checks": {
+  "skill_ge_0_05": false,
+  "delta_mae_ci_lower_gt_0": false
+ },
+ "passed": false,
+ "decision": "Không thay đổi sản phẩm; công bố bảng.",
+ "run_log": "Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi chạy mô hình. Trước lần chạy thật, chạy thử mã trên chuỗi GIẢ LẬP bắt được lỗi cắt mảng ENSO cho bước dự báo của SARIMAX ở cuối chuỗi — sửa cú pháp lấy dữ liệu, không đổi mô hình. Các mô hình chạy theo từng điểm / từng giai đoạn qua nhiều lượt (lưu phần đã xong); một lượt bị cắt giữa chừng thì điểm đó chạy lại từ đầu — kết quả không phụ thuộc cách chia lượt. Tổng hợp và chấm cổng chạy một lần."
+}

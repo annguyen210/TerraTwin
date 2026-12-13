@@ -3410,6 +3410,8 @@ export type AiModelCard = { id: string; kind: string; name: string; status: stri
   data: string | null; split: string; limits: string | null; not_for: string; code: string;
   metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[];
   leaderboard?: { model: string; name: string; cv_auc: number; cv_sd: number; test_auc: number; test_brier: number; seconds: number }[];
+  rain_board?: { model: string; name: string; baseline: boolean; validation_h1_skill: number; test_h1_skill: number; test_h3_skill: number;
+                 test_h1_mae: number }[];
   side?: { encodings: { encoding: string; cv_auc: number; test_auc: number }[]; scaling: { scaling: string; cv_auc: number; test_auc: number }[];
            data_quality: { lof_flagged: number; ocsvm_flagged: number; both: number } } };
 export type AiModelCards = { cards: AiModelCard[]; rule: string };

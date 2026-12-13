@@ -202,6 +202,9 @@ def _fs_v2_metrics() -> list[dict]:
 NAMES_ARENA = {'logreg_1var': ('Logistic 1 biến (đang chạy)', '1-variable logistic (production)'), 'logreg': ('Logistic 5 biến + vùng', 'Logistic, 5 features + region'), 'logreg_poly2': ('Logistic + đặc trưng đa thức bậc 2', 'Logistic + degree-2 polynomial'), 'lasso_logreg': ('Logistic phạt L1 (Lasso)', 'L1 logistic (Lasso)'), 'elasticnet_logreg': ('Logistic ElasticNet', 'ElasticNet logistic'), 'naive_bayes': ('Naive Bayes Gauss', 'Gaussian Naive Bayes'), 'knn': ('K láng giềng gần (KNN)', 'K-nearest neighbours'), 'svm_rbf': ('SVM nhân RBF', 'RBF-kernel SVM'), 'decision_tree': ('Cây quyết định CART', 'CART decision tree'), 'random_forest': ('Random Forest', 'Random forest'), 'extra_trees': ('Extra Trees', 'Extra trees'), 'adaboost': ('AdaBoost', 'AdaBoost'), 'gradient_boosting': ('Gradient Boosting (GBM)', 'Gradient boosting (GBM)'), 'xgboost': ('XGBoost', 'XGBoost'), 'lightgbm': ('LightGBM', 'LightGBM'), 'catboost': ('CatBoost', 'CatBoost'), 'voting_soft': ('Bỏ phiếu mềm (Voting)', 'Soft voting'), 'stacking': ('Xếp chồng (Stacking)', 'Stacking')}
 
 
+RAIN_NAMES = {'climatology': ('Trung bình khí hậu (đường cơ sở)', 'Climatology (baseline)'), 'seasonal_naive': ('Cùng tháng năm trước', 'Same month last year'), 'arima': ('ARIMA trên dị thường', 'ARIMA on anomalies'), 'sarima': ('SARIMA mùa 12 tháng', 'Seasonal ARIMA'), 'sarimax_enso': ('SARIMAX + ENSO Niño 3.4', 'SARIMAX + ENSO Niño 3.4'), 'holt_winters': ('Holt-Winters mùa cộng tính', 'Additive Holt-Winters'), 'prophet': ('Prophet', 'Prophet'), 'rnn': ('RNN', 'RNN'), 'lstm': ('LSTM', 'LSTM'), 'bilstm': ('Bi-LSTM', 'Bi-LSTM'), 'gru': ('GRU', 'GRU')}
+
+
 def cards() -> list[dict]:
     out: list[dict] = []
 
@@ -607,6 +610,44 @@ def cards() -> list[dict]:
             "not_for": tr("Không phải bằng chứng mô hình nào 'tốt nhất' nói chung — chỉ cho bài toán và mẫu này.",
                           "Not evidence that any model is 'best' in general — only for this task and sample."),
             "code": f"{REPO}/ops/model_arena.py",
+        })
+
+    # 3b-rain — Bảng đấu dự báo mưa tháng (giao thức 375f78f, đăng ký trước khi tải dữ liệu 11/12/2026) — chạy ngoài máy chủ.
+    rf = _load("eval", "rain_forecast_v1_result.json")
+    if rf:
+        sel = rf["selected"]
+        out.append({
+            "id": "rain_forecast_v1", "kind": tr("bảng đấu mô hình chuỗi thời gian", "time-series model arena"),
+            "name": tr("Bảng đấu dự báo mưa tháng — 9 mô hình so với trung bình khí hậu", "Monthly rainfall forecast arena — 9 models vs climatology"),
+            "status": "accepted" if rf.get("passed") else "rejected",
+            "status_label": (tr(f"Ứng viên {sel['model']} ĐẠT — mở việc thêm dự báo mưa tháng tới", f"Candidate {sel['model']} PASSED — monthly forecast next")
+                             if rf.get("passed") else
+                             tr(f"TRƯỢT cổng — ứng viên chọn trên giai đoạn kiểm định ({sel['model']}) không hơn trung bình khí hậu đủ chắc; sản phẩm không đổi",
+                                f"FAILED — the validation pick ({sel['model']}) does not beat climatology convincingly; product unchanged")),
+            "task": tr("Dự báo tổng mưa tháng tới (và 3 tháng tới) ở 17 điểm mẫu: ARIMA, SARIMA, SARIMAX + ENSO, Holt-Winters, Prophet, "
+                       "RNN, LSTM, Bi-LSTM, GRU so với cách đơn giản nhất — trung bình của chính tháng đó các năm trước.",
+                       "Forecast next month's (and 3-months-ahead) rainfall at 17 sample sites: ARIMA, SARIMA, SARIMAX + ENSO, Holt-Winters, "
+                       "Prophet, RNN, LSTM, Bi-LSTM, GRU against the simplest rule — that month's past average."),
+            "data": tr(f"Mưa ngày ERA5 (Open-Meteo Archive) 1991–2025 cộng theo tháng, {rf['n_sites']} điểm, {rf['missing_months']} tháng thiếu; "
+                       "Niño 3.4 (NOAA PSL). Dữ liệu đóng băng và commit trước khi chạy mô hình.",
+                       f"ERA5 daily rain (Open-Meteo Archive) 1991–2025 summed by month, {rf['n_sites']} sites, {rf['missing_months']} missing months; "
+                       "Niño 3.4 (NOAA PSL). Data frozen and committed before any model ran."),
+            "split": tr("Chọn ứng viên trên giai đoạn kiểm định 2016–2020; cổng trên 2021–2025, tầm 1 tháng: kỹ năng ≥ 0,05 so với trung bình khí "
+                        "hậu và cận dưới KTC 95 % của chênh MAE (bootstrap 60 tháng) > 0.",
+                        "Candidate picked on 2016–2020; gate on 2021–2025 at 1-month lead: skill ≥ 0.05 vs climatology and the lower 95 % CI of the MAE "
+                        "difference (60-month bootstrap) > 0."),
+            "metrics": [
+                {"label": tr(f"Kỹ năng tầm 1 tháng 2021–2025 — {sel['model']}", f"1-month skill 2021–2025 — {sel['model']}"),
+                 "value": str(sel["test_h1_skill"]), "threshold": "≥ 0,05", "passed": rf["checks"]["skill_ge_0_05"]},
+                {"label": tr("KTC 95 % của MAE khí hậu − MAE ứng viên (mm)", "95 % CI of climatology MAE − candidate MAE (mm)"),
+                 "value": f"[{sel['delta_mae_bootstrap']['ci95'][0]}; {sel['delta_mae_bootstrap']['ci95'][1]}]",
+                 "threshold": tr("cận dưới > 0", "lower bound > 0"), "passed": rf["checks"]["delta_mae_ci_lower_gt_0"]}],
+            "rain_board": [{**r, "name": tr(*RAIN_NAMES.get(r["model"], (r["model"], r["model"])))} for r in rf["leaderboard"]],
+            "limits": tr("Kỹ năng âm nghĩa là tệ hơn trung bình khí hậu. 17 điểm, 60 tháng kiểm tra; điểm gần nhau thì sai số tương quan. "
+                         + rf.get("run_log", ""),
+                         "Negative skill means worse than climatology. 17 sites, 60 test months; nearby sites have correlated errors."),
+            "not_for": tr("Không phải dự báo thời tiết; không thay bản tin dự báo mưa chính thức.", "Not a weather forecast; does not replace official forecasts."),
+            "code": f"{REPO}/ops/rain_forecast_arena.py",
         })
 
     # 3c — Tổ hợp dự báo mưa best_match + ECMWF AIFS (GĐ5 mục 3) — 18/10/2026

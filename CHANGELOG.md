@@ -3,6 +3,24 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.15.0] — 2026-12-13
+
+### Thêm — Bảng đấu dự báo mưa tháng (`/mo-hinh`)
+- **Đăng ký trước khi tải dữ liệu** (giao thức `rain_forecast_v1_protocol.json`, commit 375f78f, 11/12/2026): 9 mô hình chuỗi thời
+  gian — ARIMA, SARIMA, SARIMAX + ENSO Niño 3.4, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU — dự báo tổng mưa tháng tới (và 3
+  tháng tới) ở 17 điểm mẫu, so với **trung bình khí hậu** của chính tháng đó. Chọn ứng viên trên 2016–2020, chấm cổng trên 2021–2025.
+- **Dữ liệu**: mưa ngày ERA5 (Open-Meteo Archive) 1991–2025 × 17 điểm, cộng theo tháng — 0 tháng thiếu; Niño 3.4 từ NOAA PSL. Tải
+  theo khúc 7 năm qua nhiều phiên vì hạn mức miễn phí; **đóng băng và commit (18f3f99) trước khi chạy mô hình nào**.
+- **Kết quả: TRƯỢT cổng — không mô hình nào thắng trung bình khí hậu.** Ứng viên chọn trên kiểm định là ARIMA (kỹ năng −0,005);
+  trên 2021–2025 sai số 70,7 mm so với 66,0 mm của khí hậu, KTC 95 % của chênh MAE [−8,1; −1,2] mm — tệ hơn có ý nghĩa. Mạng nơ-ron
+  tệ hơn 17–21 %, Holt-Winters 14 %, "cùng tháng năm trước" 34 %. Sản phẩm không thay đổi; bảng đầy đủ trên thẻ mô hình. Bài học:
+  dự báo mưa tháng ở Việt Nam cần mô hình khí hậu vật lý (ECMWF SEAS5…), mô hình thống kê thuần không hơn trung bình nhiều năm.
+- Trước lần chạy thật, chạy thử mã trên **chuỗi giả lập** (`RFC_DRYRUN`) bắt được lỗi cắt mảng ENSO cho bước dự báo SARIMAX ở cuối
+  chuỗi — sửa trước khi chạy, không đổi mô hình; chạy theo từng điểm / giai đoạn, lưu phần đã xong (kết quả không đổi).
+- Bài kiểm `test_bang_dau_du_bao_mua.py` ghim mã băm giao thức + dữ liệu đóng băng, kiểm cổng và ứng viên từ số, thẻ mô hình khớp.
+- Bản đồ công nghệ: 9 mục chuyển sang **đang dùng** — ghi rõ "trong bảng đấu, trượt, sản phẩm không dùng" — 181 đang dùng,
+  179 không dùng kèm lý do.
+
 ## [1.14.0] — 2026-12-13
 
 ### Thêm — Phiếu thực địa ngoại tuyến (`/thuc-dia`)
@@ -440,6 +458,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.15.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.15.0
 [1.14.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.14.0
 [1.13.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.13.0
 [1.12.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.12.0

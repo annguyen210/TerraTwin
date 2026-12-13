@@ -92,6 +92,25 @@ export default function ModelCardsPage() {
                   </tbody>
                 </table>
               )}
+              {c.rain_board && (
+                <div className="pd-tablewrap">
+                  {/* Bảng đấu dự báo mưa tháng: kỹ năng = 1 − MAE mô hình / MAE trung bình khí hậu; ★ = ứng viên chọn trên 2016–2020 */}
+                  <table className="mc-table ma-table">
+                    <caption>{t("Kỹ năng so với trung bình khí hậu (dương = tốt hơn, âm = tệ hơn) — xếp theo kiểm tra 2021–2025, tầm 1 tháng; ★ = ứng viên chọn trên kiểm định 2016–2020",
+                                "Skill vs climatology (positive = better, negative = worse) — ranked by 2021–2025 test, 1-month lead; ★ = candidate picked on 2016–2020")}</caption>
+                    <thead><tr><th scope="col">#</th><th scope="col">{t("Mô hình", "Model")}</th><th scope="col">{t("Kiểm định 1 tháng", "Validation 1-month")}</th>
+                      <th scope="col">{t("Kiểm tra 1 tháng", "Test 1-month")}</th><th scope="col">{t("Kiểm tra 3 tháng", "Test 3-month")}</th><th scope="col">MAE (mm)</th></tr></thead>
+                    <tbody>{c.rain_board.map((r, i) => {
+                      const pick = c.rain_board!.filter((x) => !x.baseline).reduce((a, b) => (b.validation_h1_skill > a.validation_h1_skill ? b : a));
+                      return (
+                        <tr key={r.model} className={r.baseline ? "ma-base" : r.model === pick.model ? "fd-best" : ""}>
+                          <td>{i + 1}</td><th scope="row">{r.name}{r.model === pick.model ? " ★" : ""}</th>
+                          <td>{r.validation_h1_skill.toFixed(3)}</td><td>{r.test_h1_skill.toFixed(3)}</td><td>{r.test_h3_skill.toFixed(3)}</td><td>{r.test_h1_mae.toFixed(1)}</td>
+                        </tr>);
+                    })}</tbody>
+                  </table>
+                </div>
+              )}
               {c.leaderboard && (
                 <div className="pd-tablewrap">
                   {/* Bảng đấu mô hình (11/12/2026): mọi mô hình cùng dữ liệu; ★ = ứng viên chọn bằng kiểm định chéo (không theo điểm kiểm tra) */}
