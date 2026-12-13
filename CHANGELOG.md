@@ -19,6 +19,17 @@ Ngoài ruộng hay mất sóng: trước đây bấm trả lời khi không có 
   (`test_dong_bo_thuc_dia.py`); hàng đợi giữ mục ghi trong lúc lô đang gửi (`scripts/test-field-outbox.mjs`).
 - Bản đồ công nghệ: Lamport Timestamps + Vector Clocks chuyển sang **đang dùng** — 172 đang dùng, 188 không dùng kèm lý do.
 
+### Sửa theo rà mã tự động (CodeAnt trên PR #89)
+- **Hàng đợi tách theo tài khoản** (trường `sub` của token): người A đăng xuất, người B đăng nhập trên cùng máy thì câu trả lời còn
+  chờ của A không bị gửi dưới tài khoản B; đổi tài khoản giữa lúc đồng bộ thì bỏ kết quả lượt đó.
+- Hai tab cùng máy: mã máy = máy + tab, hàng đợi đọc/ghi thẳng bộ nhớ trình duyệt mỗi lần; máy chủ gặp đồng hồ vector trùng mà giá
+  trị khác thì ghi xung đột (trước bị coi là bản cũ, câu trả lời sau mất im lặng).
+- Ca đối chứng giữ **đúng một** quan sát cho mỗi mục phiếu: sửa ngày hay đổi sang "không ngập" thì gỡ quan sát cũ (và ca kiểm mùa lũ
+  gắn với nó) — không để sự thật mặt đất cũ còn hiệu lực.
+- Đồng bộ kéo về câu trả lời từ máy / tab khác → phiếu đang mở hiện đúng câu trả lời và đánh dấu "đã hỏi".
+- Không sửa: cờ `--experimental-strip-types` của các script kiểm frontend cần Node ≥ 22.6 trong khi `engines` ghi `22.x` — có sẵn
+  từ trước ở mọi script kiểm, chỉ ảnh hưởng máy lập trình; đổi `engines` có thể làm Vercel chọn sai bản Node khi dựng.
+
 ## [1.13.0] — 2026-12-11
 
 ### Thêm — Triển khai tại chỗ (`/tai-cho`)

@@ -10,13 +10,13 @@
  *     sang xác nhận đợt nước / quan sát thực địa, báo xung đột khi hai máy trả lời khác nhau (13/12/2026).
  * Backend: services/field_campaign.py, services/route_opt.py — POST /api/field/plan (chỉ đọc lịch sử nước đã có).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Download, Footprints, MapPinned, Route } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { fieldSync, getToken, planField, type FieldPlan } from "@/lib/api";
-import { applyServer, conflicts, controlKey, emptyOutbox, eventKey, record, type Outbox } from "@/lib/fieldOutbox";
+import { accountOf, applyServer, conflicts, controlKey, emptyOutbox, eventKey, loadBox, record, saveBox, type Outbox } from "@/lib/fieldOutbox";
 import { downloadCsv } from "@/lib/csv";
 import { useLang } from "@/lib/i18n";
 import { TEAM_COLORS, type FieldRoute } from "@/lib/fieldTeams";
@@ -48,45 +48,60 @@ export default function FieldPage() {
   const [state, setState] = useState<Record<number, StopState>>({});
   const [said, setSaid] = useState<Record<string, string>>({});
   const [floodDate, setFloodDate] = useState<Record<number, string>>({});
-  // hàng đợi ngoại tuyến — sống qua tải lại trang (localStorage), dùng chung mọi kế hoạch của máy này
+  // Hàng đợi ngoại tuyến — TÁCH THEO TÀI KHOẢN (sub của token) và đọc/ghi thẳng localStorage mỗi lần, nên hai tab cùng máy thấy
+  // chung một hàng đợi; mã máy = máy + tab (sessionStorage) để hai tab là hai "máy" trong đồng hồ vector (rà mã PR #89).
+  const [acct, setAcct] = useState<string | null>(null);
   const [outbox, setOutbox] = useState<Outbox>(emptyOutbox);
   const [device, setDevice] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
-  const boxRef = useRef<Outbox>(emptyOutbox());
-  boxRef.current = outbox;
   const key = plan ? `tt-field:${plan.mode}:${plan.seed}:${plan.stops.map((s) => s.plot_id).join(",")}` : "";
 
   useEffect(() => {
-    const sync = () => { setAuthed(!!getToken()); if (!getToken()) setPlan(null); };
+    const sync = () => {
+      const tok = getToken();
+      setAuthed(!!tok);
+      setAcct(accountOf(tok));
+      if (!tok) setPlan(null);
+    };
     sync();
     window.addEventListener("tt-auth", sync);
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener("tt-auth", sync); window.removeEventListener("storage", sync); };
   }, []);
   useEffect(() => {
+    let base = "may-local", tab = Math.random().toString(36).slice(2, 8);
     try {
-      let d = localStorage.getItem("tt-field-device");
-      if (!d) { d = `may-${crypto.randomUUID().slice(0, 13)}`; localStorage.setItem("tt-field-device", d); }
-      setDevice(d);
-      const v = JSON.parse(localStorage.getItem("tt-field-outbox") || "null");
-      if (v && Array.isArray(v.queue)) setOutbox(v);
-    } catch { setDevice(`may-${Math.random().toString(36).slice(2, 12)}`); }
+      base = localStorage.getItem("tt-field-device") || `may-${crypto.randomUUID().slice(0, 13)}`;
+      localStorage.setItem("tt-field-device", base);
+      tab = sessionStorage.getItem("tt-field-tab") || tab;
+      sessionStorage.setItem("tt-field-tab", tab);
+    } catch { /* trình duyệt chặn bộ nhớ: mã máy chỉ sống trong phiên */ }
+    setDevice(`${base}-${tab}`);
   }, []);
+  // nạp hàng đợi của đúng tài khoản; tab khác ghi vào hàng đợi → cập nhật theo
   useEffect(() => {
-    try { localStorage.setItem("tt-field-outbox", JSON.stringify(outbox)); } catch { /* bỏ qua */ }
-  }, [outbox]);
+    if (!acct) { setOutbox(emptyOutbox()); return; }
+    setOutbox(loadBox(acct));
+    const onStore = (e: StorageEvent) => { if (e.key === `tt-field-outbox:${acct}`) setOutbox(loadBox(acct)); };
+    window.addEventListener("storage", onStore);
+    return () => window.removeEventListener("storage", onStore);
+  }, [acct]);
   const syncNow = useCallback(async () => {
-    const sent = boxRef.current.queue;
-    if (!device || !getToken()) return;
+    const who = accountOf(getToken());
+    if (!device || !who) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setSyncMsg(t("Đang ngoại tuyến — câu trả lời nằm trong hàng đợi, có sóng sẽ tự gửi.", "Offline — answers are queued and will be sent when back online."));
       return;
     }
+    const sent = loadBox(who).queue;
     setSyncing(true);
     try {
       const r = await fieldSync(device, sent);
-      setOutbox((b) => applyServer(b, sent, r));
+      if (accountOf(getToken()) !== who) return;              // đổi tài khoản giữa chừng: bỏ kết quả, không trộn hai người
+      const next = applyServer(loadBox(who), sent, r);        // đọc lại bộ nhớ: giữ mục ghi thêm trong lúc lô đang gửi
+      saveBox(who, next);
+      setOutbox(next);
       const errs = r.results.filter((x) => x.error);
       setSyncMsg(errs.length ? t(`Đã đồng bộ; ${errs.length} câu không ghi được: ${errs[0].error}`, `Synced; ${errs.length} answer(s) could not be recorded: ${errs[0].error}`)
                              : t(`Đã đồng bộ ${sent.length} câu trả lời.`, `Synced ${sent.length} answer(s).`));
@@ -95,11 +110,11 @@ export default function FieldPage() {
     } finally { setSyncing(false); }
   }, [device, t]);
   useEffect(() => {
-    if (!device || !authed) return;
-    syncNow();                                       // kéo trạng thái + gửi phần còn đợi khi mở trang
+    if (!device || !acct) return;
+    syncNow();                                       // kéo trạng thái + gửi phần còn đợi khi mở trang / đổi tài khoản
     window.addEventListener("online", syncNow);
     return () => window.removeEventListener("online", syncNow);
-  }, [device, authed, syncNow]);
+  }, [device, acct, syncNow]);
   // phiếu thực địa lưu trên máy theo kế hoạch (tiện ích; trình duyệt chặn lưu thì vẫn chạy bình thường)
   useEffect(() => {
     if (!key) return;
@@ -131,16 +146,36 @@ export default function FieldPage() {
     team: tm.team, depot: tm.depot,
     stops: tm.order.map((id) => { const s = byId.get(id)!; return { id, name: s.name, lat: s.lat, lon: s.lon, done: state[id] === "answered" }; }),
   })), [plan, byId, state]);
+  // Đồng bộ kéo về câu trả lời từ máy / tab khác → phiếu đang mở hiện đúng câu trả lời và đánh dấu "đã hỏi" (rà mã PR #89)
+  useEffect(() => {
+    if (!plan) return;
+    const said2: Record<string, string> = {}, done2: number[] = [];
+    for (const s of plan.stops) {
+      for (const q of s.questions) {
+        const e = outbox.known[q.kind === "event" ? eventKey(s.lat, s.lon, q.event_start!) : controlKey(s.lat, s.lon)];
+        if (!e) continue;
+        said2[`${s.plot_id}:${q.event_start ?? "control"}`] = typeof e.value === "string" ? e.value : (e.value as { flooded?: boolean })?.flooded ? "flooded" : "dry";
+        done2.push(s.plot_id);
+      }
+    }
+    if (!done2.length) return;
+    setSaid((m) => ({ ...m, ...said2 }));
+    setState((m) => ({ ...m, ...Object.fromEntries(done2.map((id) => [id, "answered" as StopState])) }));
+  }, [outbox.known, plan]);
   const move = useCallback((id: number, to: StopState) => setState((m) => {
     const cur = m[id] ?? "planned";
     return MOVES[cur].includes(to) ? { ...m, [id]: to } : m;
   }), []);
 
   // Trả lời = ghi vào hàng đợi ngoại tuyến (luôn được, kể cả mất sóng) rồi thử đồng bộ ngay.
-  function answerEvent(stop: FieldPlan["stops"][number], ev: string, a: "yes" | "no" | "unsure") {
-    const next = record(boxRef.current, device, eventKey(stop.lat, stop.lon, ev), a);
-    boxRef.current = next;
+  function enqueue(k: string, v: unknown) {
+    if (!acct || !device) return;
+    const next = record(loadBox(acct), device, k, v);
+    saveBox(acct, next);
     setOutbox(next);
+  }
+  function answerEvent(stop: FieldPlan["stops"][number], ev: string, a: "yes" | "no" | "unsure") {
+    enqueue(eventKey(stop.lat, stop.lon, ev), a);
     setSaid((m) => ({ ...m, [`${stop.plot_id}:${ev}`]: a }));
     move(stop.plot_id, "answered");
     void syncNow();
@@ -149,9 +184,7 @@ export default function FieldPage() {
     const d = floodDate[stop.plot_id];
     if (flooded && !d) return setErr(t("Chọn ngày (gần đúng) đợt ngập mà radar không thấy.", "Pick the (approximate) date of the flood radar missed."));
     // "Không ngập" cũng lên máy chủ (phiếu đồng bộ) nhưng KHÔNG ghi vào bảng quan sát: bảng đó hiểu "none" là báo động giả
-    const next = record(boxRef.current, device, controlKey(stop.lat, stop.lon), flooded ? { flooded: true, date: d } : { flooded: false });
-    boxRef.current = next;
-    setOutbox(next);
+    enqueue(controlKey(stop.lat, stop.lon), flooded ? { flooded: true, date: d } : { flooded: false });
     setSaid((m) => ({ ...m, [`${stop.plot_id}:control`]: flooded ? "flooded" : "dry" }));
     move(stop.plot_id, "answered");
     void syncNow();

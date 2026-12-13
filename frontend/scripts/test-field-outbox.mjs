@@ -1,6 +1,6 @@
 // Test hàng đợi phiếu thực địa ngoại tuyến (lib/fieldOutbox.ts) — 11/12/2026.
 import assert from "node:assert/strict";
-import { applyServer, conflicts, emptyOutbox, eventKey, record } from "../lib/fieldOutbox.ts";
+import { accountOf, applyServer, conflicts, emptyOutbox, eventKey, record } from "../lib/fieldOutbox.ts";
 
 const k = eventKey(10.3, 105.23, "2025-10-05");
 assert.equal(k, "ev:10.30000,105.23000:2025-10-05");
@@ -21,4 +21,9 @@ assert.equal(conflicts(b).length, 1);
 b = record(applyServer(b, b.queue, { lamport: 5, state: resp.state }), "mayA1", k, "yes");
 assert.deepEqual(b.queue[0].vclock, { mayA1: 3, mayB2: 1 });         // dựa trên bản máy chủ đã biết → nhân quả "sau"
 assert.equal(b.queue[0].lamport, 6);
+// tài khoản từ token (tách hàng đợi theo người dùng, rà mã PR #89)
+const tok = ["x", Buffer.from(JSON.stringify({ sub: "42", exp: 1 })).toString("base64url"), "y"].join(".");
+assert.equal(accountOf(tok), "42");
+assert.equal(accountOf(null), null);
+assert.equal(accountOf("khong-phai-jwt"), null);
 console.log("OK — hàng đợi ngoại tuyến: Lamport, đồng hồ vector, giữ mục ghi trong lúc gửi, báo xung đột.");

@@ -65,3 +65,26 @@ def test_tu_choi_muc_sai(monkeypatch):
         assert c.post("/api/field/sync", json={"device": "mayA1", "entries": [e]}, headers=h).status_code == 422
     assert c.post("/api/field/sync", json={"device": "mayA1", "entries": []}).status_code == 401
     assert c.post("/api/field/sync", json={"device": "mayA1", "entries": []}, headers=h).json()["state"] == []
+
+
+def test_doi_chung_giu_dung_mot_quan_sat_va_cung_dong_ho_khac_gia_tri(monkeypatch):
+    """Rà mã PR #89: sửa ngày ca đối chứng không đẻ thêm quan sát; đổi sang "không ngập" gỡ quan sát cũ; cùng đồng hồ mà khác giá
+    trị (hai tab chung bộ nhớ) → ghi xung đột, không bỏ im lặng."""
+    c, h, k, y = _setup(monkeypatch)
+    from app.db import Observation, SessionLocal
+    ck = "ctl:10.40000,105.40000"
+
+    def n_obs():
+        with SessionLocal() as s:
+            return s.query(Observation).filter(Observation.lat == 10.4, Observation.lon == 105.4).count()
+    base = n_obs()
+    c.post("/api/field/sync", json={"device": "mayA1", "entries": [{"key": ck, "value": {"flooded": True, "date": f"{y}-09-01"}, "lamport": 1, "vclock": {"mayA1": 1}}]}, headers=h)
+    assert n_obs() == base + 1
+    c.post("/api/field/sync", json={"device": "mayA1", "entries": [{"key": ck, "value": {"flooded": True, "date": f"{y}-09-20"}, "lamport": 2, "vclock": {"mayA1": 2}}]}, headers=h)
+    assert n_obs() == base + 1                                         # sửa ngày: vẫn một quan sát
+    with SessionLocal() as s:
+        assert s.query(Observation).filter(Observation.lat == 10.4).one().observed_on == f"{y}-09-20"
+    c.post("/api/field/sync", json={"device": "mayA1", "entries": [{"key": ck, "value": {"flooded": False}, "lamport": 3, "vclock": {"mayA1": 3}}]}, headers=h)
+    assert n_obs() == base                                             # đổi sang "không ngập": gỡ quan sát cũ
+    r = c.post("/api/field/sync", json={"device": "mayA1", "entries": [{"key": ck, "value": {"flooded": True, "date": f"{y}-10-01"}, "lamport": 3, "vclock": {"mayA1": 3}}]}, headers=h).json()
+    assert r["results"][0]["status"] == "conflict_kept_stored" and r["state"][0]["conflict"]["incoming"]["value"]["flooded"] is True

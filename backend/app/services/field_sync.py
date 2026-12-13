@@ -47,19 +47,31 @@ def valid_value(key: str, value) -> bool:
                                         (value.get("flooded") is True and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value.get("date", "")))))
 
 
-def _side_effect(db: Session, user, key: str, value) -> str | None:
-    """Ghi bản thắng sang dữ liệu dùng chung qua đúng hàm của endpoint sẵn có. Trả lỗi (chuỗi) nếu không ghi được."""
+def _side_effect(db: Session, user, entry, value) -> str | None:
+    """Ghi bản thắng sang dữ liệu dùng chung qua đúng hàm của endpoint sẵn có. Trả lỗi (chuỗi) nếu không ghi được.
+    Ca đối chứng giữ ĐÚNG MỘT quan sát cho mỗi mục phiếu (rà mã PR #89): sửa ngày hay đổi sang "không ngập" thì gỡ quan sát cũ
+    (và ca kiểm mùa lũ gắn với nó) trước — không để sự thật mặt đất cũ còn hiệu lực."""
     from fastapi import HTTPException
+    key = entry.key
     lat, lon = (float(x) for x in key.split(":")[1].split(","))
     try:
         if key.startswith("ev:"):
             from app.routes_water import ConfirmIn, water_confirm
             water_confirm(ConfirmIn(lat=lat, lon=lon, event_start=key.split(":")[2], answer=value), user, db)
-        elif value.get("flooded"):
+            return None
+        from app.db import Observation, SeasonCase
+        if entry.obs_id is not None:
+            db.query(SeasonCase).filter(SeasonCase.observation_id == entry.obs_id).delete()
+            db.query(Observation).filter(Observation.id == entry.obs_id, Observation.user_id == user.id).delete()
+            entry.obs_id = None
+            db.flush()
+        if value.get("flooded"):
             from app.routes_learn import ObservationIn, add_observation
-            add_observation(ObservationIn(location={"lat": lat, "lon": lon}, module_id="flood", observed_on=value["date"],
-                                          outcome="occurred", note="Thực địa (đồng bộ ngoại tuyến): ca đối chứng — radar không thấy đợt này"),
-                            user, db)
+            o = add_observation(ObservationIn(location={"lat": lat, "lon": lon}, module_id="flood", observed_on=value["date"],
+                                              outcome="occurred", note="Thực địa (đồng bộ ngoại tuyến): ca đối chứng — radar không thấy đợt này"),
+                                user, db)
+            entry.obs_id = o.id
+        db.commit()
     except HTTPException as e:
         return str(e.detail)
     return None
@@ -76,8 +88,15 @@ def sync(db: Session, user, device: str, entries: list[dict]) -> dict:
         status, conflict = "applied", None
         if cur is not None:
             rel = vc_compare(vc, json.loads(cur.vclock))
-            if rel in ("before", "equal"):
+            if rel == "before" or (rel == "equal" and json.loads(cur.value) == v):
                 results.append({"key": k, "status": "stale"})
+                continue
+            if rel == "equal":
+                # Cùng đồng hồ mà khác giá trị: hai bản sửa không biết nhau (vd hai tab dùng chung bộ nhớ) — không bỏ im lặng,
+                # giữ bản đang lưu và ghi xung đột để người dùng chốt (rà mã PR #89).
+                cur.conflict = json.dumps({"stored": {"value": json.loads(cur.value), "device": cur.device, "lamport": cur.lamport},
+                                           "incoming": {"value": v, "device": device, "lamport": lam}}, ensure_ascii=False)
+                results.append({"key": k, "status": "conflict_kept_stored"})
                 continue
             if rel == "concurrent":
                 conflict = {"stored": {"value": json.loads(cur.value), "device": cur.device, "lamport": cur.lamport},
@@ -98,7 +117,7 @@ def sync(db: Session, user, device: str, entries: list[dict]) -> dict:
         cur.vclock = json.dumps(merged, sort_keys=True)
         cur.conflict = json.dumps(conflict, ensure_ascii=False) if conflict else None
         db.flush()
-        err = _side_effect(db, user, k, v)
+        err = _side_effect(db, user, cur, v)
         results.append({"key": k, "status": status, **({"error": err} if err else {})})
     db.commit()
     state = [{"key": r.key, "value": json.loads(r.value), "lamport": r.lamport, "device": r.device,

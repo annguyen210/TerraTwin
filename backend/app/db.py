@@ -954,6 +954,8 @@ class FieldEntry(Base):
     device: Mapped[str] = mapped_column(String(40))
     vclock: Mapped[str] = mapped_column(Text, default="{}")
     conflict: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # quan sát "có ngập" mà mục đối chứng này đã tạo — sửa ngày / đổi sang "không ngập" thì gỡ đúng quan sát đó (rà mã PR #89)
+    obs_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class SeasonCase(Base):

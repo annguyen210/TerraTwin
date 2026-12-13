@@ -40,3 +40,24 @@ export function applyServer(box: Outbox, sent: OutboxEntry[], resp: { state: Ser
 export function conflicts(box: Outbox): ServerEntry[] {
   return Object.values(box.known).filter((e) => e.conflict);
 }
+
+/** Tài khoản của token (trường `sub` của JWT) — hàng đợi tách THEO TÀI KHOẢN: người A đăng xuất, người B đăng nhập trên cùng
+ *  máy thì câu trả lời còn chờ của A không bị gửi dưới tài khoản B (rà mã PR #89). Chỉ để chia ngăn, không dùng để xác thực. */
+export function accountOf(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const p = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return p?.sub != null ? String(p.sub) : null;
+  } catch { return null; }
+}
+
+/** Đọc / ghi THẲNG bộ nhớ trình duyệt mỗi lần (không giữ bản chụp trong React) — hai tab cùng máy thấy chung một hàng đợi. */
+export function loadBox(acct: string): Outbox {
+  try {
+    const v = JSON.parse(localStorage.getItem(`tt-field-outbox:${acct}`) || "null");
+    return v && Array.isArray(v.queue) ? v : emptyOutbox();
+  } catch { return emptyOutbox(); }
+}
+export function saveBox(acct: string, box: Outbox): void {
+  try { localStorage.setItem(`tt-field-outbox:${acct}`, JSON.stringify(box)); } catch { /* chế độ riêng tư: vẫn chạy trong phiên */ }
+}
