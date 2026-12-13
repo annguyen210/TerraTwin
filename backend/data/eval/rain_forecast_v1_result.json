@@ -4,7 +4,7 @@
  "protocol_sha256": "f495d6dc549bec838b8dc66f76aafa9506fcdc29f7f9e9f798991a9a0d6fdaa0",
  "series_commit": "18f3f99bbf727182f550d9e39a22c34e06d8dcd7",
  "series_sha256": "20586b8d34b16610e81d13cff1c4a3782c4d47aa51c982a1537465c7f8b38089",
- "ran_at": "2026-12-13T16:28:01+00:00",
+ "ran_at": "2026-12-13T16:53:32+00:00",
  "software": {
   "statsmodels": "0.15.0",
   "prophet": "1.6.0",
@@ -95,12 +95,12 @@
   {
    "model": "rnn",
    "baseline": false,
-   "seconds": 221.5,
-   "validation_h1_mae": 76.42,
+   "seconds": 125.9,
+   "validation_h1_mae": 76.27,
    "validation_h3_mae": 77.39,
    "test_h1_mae": 76.91,
    "test_h3_mae": 79.84,
-   "validation_h1_skill": -0.108,
+   "validation_h1_skill": -0.1058,
    "validation_h3_skill": -0.122,
    "test_h1_skill": -0.1655,
    "test_h3_skill": -0.2098
@@ -108,12 +108,12 @@
   {
    "model": "bilstm",
    "baseline": false,
-   "seconds": 323.6,
-   "validation_h1_mae": 75.69,
+   "seconds": 175.4,
+   "validation_h1_mae": 75.75,
    "validation_h3_mae": 76.59,
    "test_h1_mae": 78.96,
    "test_h3_mae": 81.43,
-   "validation_h1_skill": -0.0974,
+   "validation_h1_skill": -0.0983,
    "validation_h3_skill": -0.1104,
    "test_h1_skill": -0.1965,
    "test_h3_skill": -0.2339
@@ -121,12 +121,12 @@
   {
    "model": "gru",
    "baseline": false,
-   "seconds": 373.3,
-   "validation_h1_mae": 74.8,
+   "seconds": 247.4,
+   "validation_h1_mae": 74.77,
    "validation_h3_mae": 73.03,
    "test_h1_mae": 79.38,
    "test_h3_mae": 78.36,
-   "validation_h1_skill": -0.0844,
+   "validation_h1_skill": -0.0841,
    "validation_h3_skill": -0.0588,
    "test_h1_skill": -0.2029,
    "test_h3_skill": -0.1874
@@ -134,12 +134,12 @@
   {
    "model": "lstm",
    "baseline": false,
-   "seconds": 118.1,
-   "validation_h1_mae": 74.82,
+   "seconds": 135.4,
+   "validation_h1_mae": 75.46,
    "validation_h3_mae": 73.15,
    "test_h1_mae": 79.7,
    "test_h3_mae": 80.31,
-   "validation_h1_skill": -0.0848,
+   "validation_h1_skill": -0.0941,
    "validation_h3_skill": -0.0605,
    "test_h1_skill": -0.2077,
    "test_h3_skill": -0.2169
@@ -267,5 +267,5 @@
  },
  "passed": false,
  "decision": "Không thay đổi sản phẩm; công bố bảng.",
- "run_log": "Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi chạy mô hình. Trước lần chạy thật, chạy thử mã trên chuỗi GIẢ LẬP bắt được lỗi cắt mảng ENSO cho bước dự báo của SARIMAX ở cuối chuỗi — sửa cú pháp lấy dữ liệu, không đổi mô hình. Các mô hình chạy theo từng điểm / từng giai đoạn qua nhiều lượt (lưu phần đã xong); một lượt bị cắt giữa chừng thì điểm đó chạy lại từ đầu — kết quả không phụ thuộc cách chia lượt. Tổng hợp và chấm cổng chạy một lần."
+ "run_log": "Đính chính (rà mã PR #90): lần tổng hợp đầu, dự báo mạng nơ-ron ở 2 điểm gốc chung của hai giai đoạn (10–11/2020) bị mô hình học cho giai đoạn kiểm tra ghi đè lên giai đoạn kiểm định (rò rỉ 2/60 tháng kiểm định, chỉ RNN / LSTM / Bi-LSTM / GRU, theo hướng có lợi cho chúng). Sửa (lưu dự báo theo giai đoạn), chạy lại 4 mạng nơ-ron và tổng hợp. Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi chạy mô hình. Trước lần chạy thật, chạy thử mã trên chuỗi GIẢ LẬP bắt được lỗi cắt mảng ENSO cho bước dự báo của SARIMAX ở cuối chuỗi — sửa cú pháp lấy dữ liệu, không đổi mô hình. Các mô hình chạy theo từng điểm / từng giai đoạn qua nhiều lượt (lưu phần đã xong); một lượt bị cắt giữa chừng thì điểm đó chạy lại từ đầu — kết quả không phụ thuộc cách chia lượt. Tổng hợp và chấm cổng chạy một lần."
 }

@@ -93,7 +93,7 @@ export default function ModelCardsPage() {
                 </table>
               )}
               {c.rain_board && (
-                <div className="pd-tablewrap">
+                <div className="pd-tablewrap" tabIndex={0} role="region" aria-label={t("Bảng đấu dự báo mưa tháng (cuộn ngang được)", "Monthly rainfall forecast arena (scrolls horizontally)")}>
                   {/* Bảng đấu dự báo mưa tháng: kỹ năng = 1 − MAE mô hình / MAE trung bình khí hậu; ★ = ứng viên chọn trên 2016–2020 */}
                   <table className="mc-table ma-table">
                     <caption>{t("Kỹ năng so với trung bình khí hậu (dương = tốt hơn, âm = tệ hơn) — xếp theo kiểm tra 2021–2025, tầm 1 tháng; ★ = ứng viên chọn trên kiểm định 2016–2020",
@@ -112,7 +112,7 @@ export default function ModelCardsPage() {
                 </div>
               )}
               {c.leaderboard && (
-                <div className="pd-tablewrap">
+                <div className="pd-tablewrap" tabIndex={0} role="region" aria-label={t("Bảng xếp hạng mô hình (cuộn ngang được)", "Model leaderboard (scrolls horizontally)")}>
                   {/* Bảng đấu mô hình (11/12/2026): mọi mô hình cùng dữ liệu; ★ = ứng viên chọn bằng kiểm định chéo (không theo điểm kiểm tra) */}
                   <table className="mc-table ma-table">
                     <caption>{t("Bảng xếp hạng theo AUC tập kiểm tra (13 tỉnh giữ riêng) — công bố để minh bạch; quyết định chỉ theo ứng viên ★ chọn bằng kiểm định chéo",

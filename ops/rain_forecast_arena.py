@@ -35,6 +35,10 @@ DRY = os.environ.get("RFC_DRYRUN") == "1"
 SERIES = Path(os.environ["RFC_SERIES"]) if DRY else EV / "rain_forecast_v1_series.json"
 OUT = Path(os.environ["RFC_OUT"]) if DRY else EV / "rain_forecast_v1_result.json"
 CACHE = Path(os.environ["RFC_CACHE"]) if DRY else Path("D:/tt-scratch/rfc")
+if DRY:
+    _real = {(EV / "rain_forecast_v1_series.json").resolve(), (EV / "rain_forecast_v1_result.json").resolve(), Path("D:/tt-scratch/rfc").resolve()}
+    if {SERIES.resolve(), OUT.resolve(), CACHE.resolve()} & _real or EV.resolve() in OUT.resolve().parents:
+        sys.exit("DỪNG — chạy thử phải trỏ RFC_SERIES / RFC_OUT / RFC_CACHE ra NGOÀI dữ liệu, kết quả và bộ nhớ đệm thật (rà mã PR #90).")
 SEED = 20261211
 START, END = (1991, 1), (2025, 12)
 PERIODS = {"validation": ((2016, 1), (2020, 12)), "test": ((2021, 1), (2025, 12))}
@@ -367,6 +371,13 @@ RUNNERS = {"climatology": run_climatology, "seasonal_naive": run_seasonal_naive,
 PER_SITE = {"climatology", "seasonal_naive", "arima", "sarima", "sarimax_enso", "holt_winters", "prophet"}
 
 
+def _atomic_write(path: Path, text: str) -> None:
+    """Ghi tệp tạm cạnh đích rồi os.replace — bị cắt giữa chừng thì tệp cũ còn nguyên, lần sau vẫn chạy tiếp được (rà mã PR #90)."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def run(model: str) -> None:
     """Mô hình theo từng điểm chạy từng điểm một, lưu phần đã xong (<mô_hình>.part.json) và tạm dừng sau RFC_BUDGET_S giây
     (mặc định 480) — gọi lại để chạy tiếp; dự báo mỗi điểm không phụ thuộc điểm khác nên kết quả không đổi. Mạng nơ-ron học
@@ -389,11 +400,13 @@ def run(model: str) -> None:
                 continue
             ts = time.perf_counter()
             res = RUNNERS[model](Y, E, periods=(period,))
+            # khoá có tiền tố giai đoạn: kiểm định và kiểm tra dùng chung điểm gốc 10–11/2020 — không để mô hình học cho kiểm tra
+            # (đã thấy dữ liệu đến 12/2020) ghi đè dự báo của giai đoạn kiểm định (rà mã PR #90)
             for (s_, o), v in res.items():
-                st["fc"].setdefault(f"{s_}|{o}", {}).update({str(h): x for h, x in v.items()})
+                st["fc"][f"{period}|{s_}|{o}"] = {str(h): x for h, x in v.items()}
             st["periods"].append(period)
             st["seconds"] += time.perf_counter() - ts
-            part.write_text(json.dumps(st), encoding="utf-8")
+            _atomic_write(part, json.dumps(st))
             if len(st["periods"]) < 2 and time.perf_counter() - t0 > float(os.environ.get("RFC_BUDGET_S", "480")) / 2:
                 print(model, f"tạm dừng — xong giai đoạn {st['periods']}; gọi lại để chạy tiếp")
                 return
@@ -414,7 +427,7 @@ def run(model: str) -> None:
         st["fc"].update({f"{s}|{o}": v for (_, o), v in res.items()})
         st["sites"].append(s)
         st["seconds"] += time.perf_counter() - ts
-        part.write_text(json.dumps(st), encoding="utf-8")
+        _atomic_write(part, json.dumps(st))
     f.write_text(json.dumps({"seconds": round(st["seconds"], 1), "fc": st["fc"]}), encoding="utf-8")
     part.unlink()
     print(model, "xong", round(st["seconds"], 1), "giây (cộng mọi lượt)")
@@ -427,7 +440,7 @@ def _errors(Y, fc: dict, period: str, h: int) -> np.ndarray:
     A = np.full((len(T), len(Y)), np.nan)
     for i, t in enumerate(T):
         for s in range(len(Y)):
-            v = fc.get(f"{s}|{t - h}", {}).get(str(h))
+            v = fc.get(f"{period}|{s}|{t - h}", fc.get(f"{s}|{t - h}", {})).get(str(h))
             if v is not None and np.isfinite(Y[s, t]):
                 A[i, s] = abs(max(0.0, v) - Y[s, t])
     return A
@@ -473,7 +486,11 @@ def report() -> None:
         "per_site_test_h1": per_site,
         "checks": checks, "passed": all(checks.values()),
         "decision": proto["gate"]["if_pass"] if all(checks.values()) else proto["gate"]["if_fail"],
-        "run_log": ("Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi "
+        "run_log": ("Đính chính (rà mã PR #90): lần tổng hợp đầu, dự báo mạng nơ-ron ở 2 điểm gốc chung của hai giai đoạn "
+                    "(10–11/2020) bị mô hình học cho giai đoạn kiểm tra ghi đè lên giai đoạn kiểm định (rò rỉ 2/60 tháng kiểm định, chỉ "
+                    "RNN / LSTM / Bi-LSTM / GRU, theo hướng có lợi cho chúng). Sửa (lưu dự báo theo giai đoạn), chạy lại 4 mạng nơ-ron và "
+                    "tổng hợp. "
+                    "Dữ liệu tải theo khúc 7 năm qua nhiều phiên (hạn mức miễn phí Open-Meteo), đóng băng và commit (18f3f99) trước khi "
                     "chạy mô hình. Trước lần chạy thật, chạy thử mã trên chuỗi GIẢ LẬP bắt được lỗi cắt mảng ENSO cho bước dự báo của "
                     "SARIMAX ở cuối chuỗi — sửa cú pháp lấy dữ liệu, không đổi mô hình. Các mô hình chạy theo từng điểm / từng giai "
                     "đoạn qua nhiều lượt (lưu phần đã xong); một lượt bị cắt giữa chừng thì điểm đó chạy lại từ đầu — kết quả không "

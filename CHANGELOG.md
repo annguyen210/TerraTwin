@@ -21,6 +21,14 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Bản đồ công nghệ: 9 mục chuyển sang **đang dùng** — ghi rõ "trong bảng đấu, trượt, sản phẩm không dùng" — 181 đang dùng,
   179 không dùng kèm lý do.
 
+### Sửa theo rà mã tự động (4 nhận xét CodeAnt trên PR #90)
+- **Đính chính đánh giá**: giai đoạn kiểm định và kiểm tra dùng chung 2 điểm gốc (10–11/2020); ở mạng nơ-ron, dự báo kiểm định tại 2
+  điểm đó bị mô hình học cho giai đoạn kiểm tra (đã thấy dữ liệu đến 12/2020) ghi đè — rò rỉ 2/60 tháng kiểm định, theo hướng có lợi
+  cho mạng nơ-ron. Sửa (dự báo lưu theo giai đoạn), chạy lại 4 mạng nơ-ron và tổng hợp: kỹ năng kiểm định đổi nhẹ (LSTM −0,085 →
+  −0,094; RNN, Bi-LSTM, GRU lệch ≤ 0,002), kiểm tra không đổi, **ứng viên (ARIMA) và kết luận TRƯỢT không đổi**. Ghi trong kết quả.
+- Chạy thử (`RFC_DRYRUN`) bị chặn nếu trỏ vào dữ liệu / kết quả / bộ nhớ đệm thật; tệp lưu dở ghi nguyên tử (tệp tạm rồi đổi tên).
+- Bảng xếp hạng trên `/mo-hinh` cuộn ngang được bằng bàn phím (vùng có nhãn, nhận tiêu điểm).
+
 ## [1.14.0] — 2026-12-13
 
 ### Thêm — Phiếu thực địa ngoại tuyến (`/thuc-dia`)
