@@ -22,7 +22,7 @@ from app.db import (
     ActionLog, Alert, ApiKey, AuditLog, BatchRun, Dataset, Device, Dossier, EudrSet, FieldPhoto, Lot,
     KnowledgeNote, LabelerGrant, LabelV3, NotifyChannel, Observation, Passkey, PilotFeedback, Plot, PushSub, SeasonCase,
     SensorReading, Twin,
-    UpgradeRequest, User, WaterConfirm, get_session,
+    UpgradeRequest, User, WaterConfirm, FieldEntry, get_session,
 )
 from app.schemas import Location
 
@@ -635,6 +635,33 @@ class FieldPlanIn(BaseModel):
     base_lon: float | None = Field(default=None, ge=102.0, le=110.0)
 
 
+class FieldSyncEntry(BaseModel):
+    key: str = Field(max_length=80)
+    value: object
+    lamport: int = Field(ge=0, le=10**12)
+    vclock: dict[str, int]
+
+
+class FieldSyncIn(BaseModel):
+    device: str = Field(pattern=r"^[A-Za-z0-9_-]{4,40}$")
+    entries: list[FieldSyncEntry] = Field(default_factory=list, max_length=200)
+
+
+@router.post("/api/field/sync")
+def field_sync(body: FieldSyncIn, lang: str = "vi", user: User = Depends(auth.current_user),
+               db: Session = Depends(get_session)) -> dict:
+    """Đồng bộ phiếu thực địa ngoại tuyến (11/12/2026): Lamport + đồng hồ vector, xung đột đồng thời được ghi lại chứ không
+    ghi đè im lặng. Lô rỗng = chỉ kéo trạng thái. services/field_sync.py."""
+    from app.services import field_sync as fs, reqlang
+    reqlang.set_lang(lang)
+    for e in body.entries:
+        if not fs.KEY_RE.match(e.key) or not fs.valid_value(e.key, e.value):
+            raise HTTPException(422, f"Mục phiếu không hợp lệ: {e.key[:40]}")
+        if len(e.vclock) > 50 or any(not re.fullmatch(r"[A-Za-z0-9_-]{4,40}", k) or not 0 <= v <= 10**9 for k, v in e.vclock.items()):
+            raise HTTPException(422, "Đồng hồ vector không hợp lệ.")
+    return fs.sync(db, user, body.device, [e.model_dump() for e in body.entries])
+
+
 @router.post("/api/field/plan")
 def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.current_user),
                db: Session = Depends(get_session)) -> dict:
@@ -883,7 +910,7 @@ _OWNED = [
     ("datasets", Dataset), ("alerts", Alert), ("audit_logs", AuditLog),
     ("push_subs", PushSub), ("batch_runs", BatchRun), ("eudr_sets", EudrSet),
     ("devices", Device), ("upgrade_requests", UpgradeRequest), ("water_confirms", WaterConfirm),
-    ("passkeys", Passkey),
+    ("passkeys", Passkey), ("field_entries", FieldEntry),
 ]
 # Xuất nhưng KHÔNG xoá theo tài khoản: hồ sơ đất số nằm trong sổ đăng ký công
 # khai móc xích — xoá một hồ sơ là gãy mọi mắt xích sau nó; ảnh đã gắn vào hồ sơ

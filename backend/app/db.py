@@ -939,6 +939,23 @@ class WaterConfirm(Base):
     v1_label: Mapped[str | None] = mapped_column(String(12), nullable=True)   # in | out | None (không có khí hậu)
 
 
+class FieldEntry(Base):
+    """Một mục phiếu thực địa (một câu hỏi ở một thửa) đồng bộ từ máy ngoại tuyến (11/12/2026, services/field_sync.py): giá trị
+    mới nhất + dấu thời gian Lamport + đồng hồ vector + xung đột (khi hai máy sửa đồng thời)."""
+    __tablename__ = "field_entries"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_field_entry"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, onupdate=_utcnow)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(80))
+    value: Mapped[str] = mapped_column(Text)
+    lamport: Mapped[int] = mapped_column(Integer, default=0)
+    device: Mapped[str] = mapped_column(String(40))
+    vclock: Mapped[str] = mapped_column(Text, default="{}")
+    conflict: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class SeasonCase(Base):
     """Ca kiểm THẬT cho lớp mùa lũ v4 (17/10/2026): người dùng xác nhận "ruộng có ngập thật" đúng lúc radar có một đợt
     nước mà lớp mùa lũ v1 xếp "ngoài mùa". Xem services/season_cases.py."""

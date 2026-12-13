@@ -2188,6 +2188,12 @@ export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number
            depot: { lat: number; lon: number; method: string; agree_m?: number; sum_km?: number };
            solvers: { solver: string; length_km: number; ms: number; optimal: boolean }[] }[];
   selection_log: unknown[] };
+/** Đồng bộ phiếu thực địa ngoại tuyến (13/12/2026) — lô rỗng = chỉ kéo trạng thái. */
+export function fieldSync(device: string, entries: import("@/lib/fieldOutbox").OutboxEntry[]) {
+  return authed<{ results: { key: string; status: string; error?: string }[]; state: import("@/lib/fieldOutbox").ServerEntry[]; lamport: number }>(
+    `/api/field/sync?lang=${curLang()}`, { method: "POST", body: JSON.stringify({ device, entries }) }, "Không đồng bộ được phiếu thực địa");
+}
+
 export function planField(o: { mode: "estimate" | "hunt"; stops: number; teams: number; years: number; seed: number; base: [number, number] | null }) {
   return authed<FieldPlan>(`/api/field/plan?lang=${curLang()}`, { method: "POST", body: JSON.stringify({
     mode: o.mode, stops: o.stops, teams: o.teams, years: o.years, seed: o.seed,

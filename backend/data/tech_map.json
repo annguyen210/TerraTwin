@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-11",
+ "updated": "2026-12-13",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 170,
-  "no": 190,
+  "used": 172,
+  "no": 188,
   "plan": 8
  },
  "items": [
@@ -879,24 +879,16 @@
    "section": "3. Hệ điều hành, Mạng & Hệ thống phân tán",
    "category": "Hệ thống phân tán",
    "item": "Vector Clocks",
-   "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
-   }
+   "status": "used",
+   "note": "Đồng hồ vector {máy: số lần sửa} cho từng mục phiếu thực địa — phát hiện hai người trả lời ĐỒNG THỜI (không ai thấy bản kia) → ghi xung đột, không ghi đè im lặng — services/field_sync.py + lib/fieldOutbox.ts (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "3. Hệ điều hành, Mạng & Hệ thống phân tán",
    "category": "Hệ thống phân tán",
    "item": "Lamport Timestamps",
-   "status": "no",
-   "note": "Hệ một máy chủ (Render free); chưa có nhiều nút cần đồng thuận/phân mảnh. Hàng đợi bền dùng SELECT … FOR UPDATE SKIP LOCKED.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi chạy từ 2 máy chủ API trở lên (dự kiến > ~5.000 người dùng hoạt động/ngày hoặc cam kết sẵn sàng với ngân hàng) — lúc đó mới cần đồng thuận, khoá phân tán, giao dịch nhiều bước."
-   }
+   "status": "used",
+   "note": "Dấu thời gian Lamport cho từng câu trả lời của phiếu thực địa ngoại tuyến — thứ tự nhân quả giữa các máy không cần đồng hồ đồng bộ; máy chủ áp lô theo thứ tự Lamport — services/field_sync.py + lib/fieldOutbox.ts (/thuc-dia)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -4079,10 +4071,10 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ).",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại.",
  "roadmap_counts": {
   "replaced": 37,
-  "scale": 87,
+  "scale": 85,
   "data": 50,
   "never": 16
  },

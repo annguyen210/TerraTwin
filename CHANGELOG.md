@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.14.0] — 2026-12-13
+
+### Thêm — Phiếu thực địa ngoại tuyến (`/thuc-dia`)
+Ngoài ruộng hay mất sóng: trước đây bấm trả lời khi không có mạng là báo lỗi, câu trả lời mất.
+- **Hàng đợi trên máy** (`lib/fieldOutbox.ts`): mỗi câu trả lời mang **dấu thời gian Lamport** và **đồng hồ vector** {máy: số lần
+  sửa}; lưu trong trình duyệt, sống qua tải lại trang; có sóng thì tự gửi (khi trả lời, khi mạng trở lại, nút "Đồng bộ ngay").
+- **Đồng bộ ở máy chủ** (`POST /api/field/sync`, `services/field_sync.py`, bảng `field_entries`): bản tới sau theo nhân quả thì
+  thay, bản cũ gửi lại bị bỏ; hai người cùng đội trả lời **đồng thời** khác nhau → giữ bản (Lamport, máy) lớn hơn để mọi máy hội
+  tụ, **và ghi xung đột kèm cả hai câu trả lời** — trang báo để người xem quyết, không ghi đè im lặng. Bản thắng ghi sang xác nhận
+  đợt nước / quan sát thực địa sẵn có (đi qua đúng kiểm tra của các endpoint đó).
+- Câu "không ngập" ở ca đối chứng nay lưu trên máy chủ (phiếu đồng bộ) thay vì chỉ trên máy.
+- `field_entries` nằm trong danh sách dữ liệu của người dùng (xuất dữ liệu + xoá tài khoản).
+- Bài kiểm: so sánh / gộp đồng hồ vector, đồng bộ – gửi lại – xung đột – gỡ xung đột theo nhân quả, mục sai bị từ chối
+  (`test_dong_bo_thuc_dia.py`); hàng đợi giữ mục ghi trong lúc lô đang gửi (`scripts/test-field-outbox.mjs`).
+- Bản đồ công nghệ: Lamport Timestamps + Vector Clocks chuyển sang **đang dùng** — 172 đang dùng, 188 không dùng kèm lý do.
+
 ## [1.13.0] — 2026-12-11
 
 ### Thêm — Triển khai tại chỗ (`/tai-cho`)
@@ -413,6 +429,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.14.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.14.0
 [1.13.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.13.0
 [1.12.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.12.0
 [1.11.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.11.0

@@ -5,16 +5,18 @@
  *  1. chọn thửa cần hỏi — "ước lượng" (lấy mẫu phân tầng Neyman, số đo không thiên lệch) hoặc "săn lỗi" (Thompson Sampling
  *     trên hậu nghiệm Beta — dồn vào nhóm dễ sai), có cả ca đối chứng (thửa radar không thấy gì);
  *  2. lộ trình: chia đội (Kruskal), điểm tập kết (Weiszfeld + PSO), nhiều bộ giải TSP chạy thật, bảng so sánh + cận dưới;
- *  3. phiếu tại ruộng: mỗi điểm dừng một máy trạng thái (chưa tới → đã tới → đã hỏi / không tới được); câu trả lời ghi vào
- *     xác nhận đợt nước / quan sát thực địa sẵn có. Phiếu lưu trên máy (tiện ích, không thay dữ liệu máy chủ).
+ *  3. phiếu tại ruộng: mỗi điểm dừng một máy trạng thái (chưa tới → đã tới → đã hỏi / không tới được). Câu trả lời vào HÀNG
+ *     ĐỢI NGOẠI TUYẾN (lib/fieldOutbox.ts: Lamport + đồng hồ vector), có sóng thì đồng bộ POST /api/field/sync — máy chủ ghi
+ *     sang xác nhận đợt nước / quan sát thực địa, báo xung đột khi hai máy trả lời khác nhau (13/12/2026).
  * Backend: services/field_campaign.py, services/route_opt.py — POST /api/field/plan (chỉ đọc lịch sử nước đã có).
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Download, Footprints, MapPinned, Route } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { addObservation, getToken, planField, waterConfirm, type FieldPlan } from "@/lib/api";
+import { fieldSync, getToken, planField, type FieldPlan } from "@/lib/api";
+import { applyServer, conflicts, controlKey, emptyOutbox, eventKey, record, type Outbox } from "@/lib/fieldOutbox";
 import { downloadCsv } from "@/lib/csv";
 import { useLang } from "@/lib/i18n";
 import { TEAM_COLORS, type FieldRoute } from "@/lib/fieldTeams";
@@ -46,6 +48,13 @@ export default function FieldPage() {
   const [state, setState] = useState<Record<number, StopState>>({});
   const [said, setSaid] = useState<Record<string, string>>({});
   const [floodDate, setFloodDate] = useState<Record<number, string>>({});
+  // hàng đợi ngoại tuyến — sống qua tải lại trang (localStorage), dùng chung mọi kế hoạch của máy này
+  const [outbox, setOutbox] = useState<Outbox>(emptyOutbox);
+  const [device, setDevice] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const boxRef = useRef<Outbox>(emptyOutbox());
+  boxRef.current = outbox;
   const key = plan ? `tt-field:${plan.mode}:${plan.seed}:${plan.stops.map((s) => s.plot_id).join(",")}` : "";
 
   useEffect(() => {
@@ -55,6 +64,42 @@ export default function FieldPage() {
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener("tt-auth", sync); window.removeEventListener("storage", sync); };
   }, []);
+  useEffect(() => {
+    try {
+      let d = localStorage.getItem("tt-field-device");
+      if (!d) { d = `may-${crypto.randomUUID().slice(0, 13)}`; localStorage.setItem("tt-field-device", d); }
+      setDevice(d);
+      const v = JSON.parse(localStorage.getItem("tt-field-outbox") || "null");
+      if (v && Array.isArray(v.queue)) setOutbox(v);
+    } catch { setDevice(`may-${Math.random().toString(36).slice(2, 12)}`); }
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem("tt-field-outbox", JSON.stringify(outbox)); } catch { /* bỏ qua */ }
+  }, [outbox]);
+  const syncNow = useCallback(async () => {
+    const sent = boxRef.current.queue;
+    if (!device || !getToken()) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setSyncMsg(t("Đang ngoại tuyến — câu trả lời nằm trong hàng đợi, có sóng sẽ tự gửi.", "Offline — answers are queued and will be sent when back online."));
+      return;
+    }
+    setSyncing(true);
+    try {
+      const r = await fieldSync(device, sent);
+      setOutbox((b) => applyServer(b, sent, r));
+      const errs = r.results.filter((x) => x.error);
+      setSyncMsg(errs.length ? t(`Đã đồng bộ; ${errs.length} câu không ghi được: ${errs[0].error}`, `Synced; ${errs.length} answer(s) could not be recorded: ${errs[0].error}`)
+                             : t(`Đã đồng bộ ${sent.length} câu trả lời.`, `Synced ${sent.length} answer(s).`));
+    } catch (e) {
+      setSyncMsg(t(`Chưa gửi được (${(e as Error).message}) — câu trả lời vẫn trong hàng đợi.`, `Not sent yet (${(e as Error).message}) — answers stay queued.`));
+    } finally { setSyncing(false); }
+  }, [device, t]);
+  useEffect(() => {
+    if (!device || !authed) return;
+    syncNow();                                       // kéo trạng thái + gửi phần còn đợi khi mở trang
+    window.addEventListener("online", syncNow);
+    return () => window.removeEventListener("online", syncNow);
+  }, [device, authed, syncNow]);
   // phiếu thực địa lưu trên máy theo kế hoạch (tiện ích; trình duyệt chặn lưu thì vẫn chạy bình thường)
   useEffect(() => {
     if (!key) return;
@@ -91,24 +136,25 @@ export default function FieldPage() {
     return MOVES[cur].includes(to) ? { ...m, [id]: to } : m;
   }), []);
 
-  async function answerEvent(stop: FieldPlan["stops"][number], ev: string, a: "yes" | "no" | "unsure") {
-    try {
-      await waterConfirm(stop.lat, stop.lon, ev, a);
-      setSaid((m) => ({ ...m, [`${stop.plot_id}:${ev}`]: a }));
-      move(stop.plot_id, "answered");
-    } catch (e) { setErr((e as Error).message); }
+  // Trả lời = ghi vào hàng đợi ngoại tuyến (luôn được, kể cả mất sóng) rồi thử đồng bộ ngay.
+  function answerEvent(stop: FieldPlan["stops"][number], ev: string, a: "yes" | "no" | "unsure") {
+    const next = record(boxRef.current, device, eventKey(stop.lat, stop.lon, ev), a);
+    boxRef.current = next;
+    setOutbox(next);
+    setSaid((m) => ({ ...m, [`${stop.plot_id}:${ev}`]: a }));
+    move(stop.plot_id, "answered");
+    void syncNow();
   }
-  async function answerControl(stop: FieldPlan["stops"][number], flooded: boolean) {
-    try {
-      if (flooded) {
-        const d = floodDate[stop.plot_id];
-        if (!d) return setErr(t("Chọn ngày (gần đúng) đợt ngập mà radar không thấy.", "Pick the (approximate) date of the flood radar missed."));
-        await addObservation(stop.lat, stop.lon, "flood", d, "occurred", null, "Thực địa: ca đối chứng — radar không thấy đợt này");
-      }
-      // "Không ngập" chỉ ghi trong phiếu: bảng quan sát hiểu "none" là báo động giả của cảnh báo, không phải ca đối chứng
-      setSaid((m) => ({ ...m, [`${stop.plot_id}:control`]: flooded ? "flooded" : "dry" }));
-      move(stop.plot_id, "answered");
-    } catch (e) { setErr((e as Error).message); }
+  function answerControl(stop: FieldPlan["stops"][number], flooded: boolean) {
+    const d = floodDate[stop.plot_id];
+    if (flooded && !d) return setErr(t("Chọn ngày (gần đúng) đợt ngập mà radar không thấy.", "Pick the (approximate) date of the flood radar missed."));
+    // "Không ngập" cũng lên máy chủ (phiếu đồng bộ) nhưng KHÔNG ghi vào bảng quan sát: bảng đó hiểu "none" là báo động giả
+    const next = record(boxRef.current, device, controlKey(stop.lat, stop.lon), flooded ? { flooded: true, date: d } : { flooded: false });
+    boxRef.current = next;
+    setOutbox(next);
+    setSaid((m) => ({ ...m, [`${stop.plot_id}:control`]: flooded ? "flooded" : "dry" }));
+    move(stop.plot_id, "answered");
+    void syncNow();
   }
 
   function exportGpx() {
@@ -132,6 +178,9 @@ export default function FieldPage() {
   }
 
   const done = Object.values(state).filter((s) => s === "answered").length;
+  const clashes = conflicts(outbox);
+  const showVal = (v: unknown) => (typeof v === "string" ? ({ yes: t("có ngập", "flooded"), no: t("không", "no"), unsure: t("không chắc", "unsure") } as Record<string, string>)[v] ?? v
+    : (v as { flooded?: boolean })?.flooded ? t("có ngập (radar không thấy)", "flooded (radar missed)") : t("không ngập", "no flood"));
   return (
     <AppShell>
       <main className="pd-page fd-page">
@@ -185,6 +234,18 @@ export default function FieldPage() {
                   <p className="doc-note">{t("Hậu nghiệm Beta(1 + số lần sai, 1 + số lần đúng) — chưa có xác nhận nào thì là 50 % (chưa biết gì). Mỗi câu trả lời ở dưới cập nhật con số này cho lần lập sau.", "Beta(1 + wrong, 1 + right) posterior — with no confirmations it is 50 % (nothing known). Each answer below updates it for the next plan.")}</p>
                 </section>
 
+                <div className={`fd-sync${outbox.queue.length ? " pending" : ""}`} role="status" aria-live="polite">
+                  <b>{outbox.queue.length ? t(`${outbox.queue.length} câu trả lời chờ đồng bộ`, `${outbox.queue.length} answer(s) waiting to sync`) : t("Phiếu đã đồng bộ với máy chủ", "Sheet synced with the server")}</b>
+                  <span>{syncMsg ?? t("Mất sóng ngoài ruộng vẫn trả lời được: câu trả lời nằm trên máy, có sóng tự gửi (đồng hồ Lamport + đồng hồ vector — hai người trả lời khác nhau thì báo xung đột, không ghi đè).",
+                                      "No signal in the field? Keep answering: answers stay on this device and are sent when back online (Lamport + vector clocks — two people answering differently raise a conflict, never a silent overwrite).")}</span>
+                  <button className="bat-btn ghost fd-mini" onClick={() => void syncNow()} disabled={syncing}>{syncing ? t("Đang đồng bộ…", "Syncing…") : t("Đồng bộ ngay", "Sync now")}</button>
+                </div>
+                {clashes.length > 0 && (
+                  <div className="fd-clash" role="alert">
+                    <b>{t(`${clashes.length} câu có hai câu trả lời khác nhau từ hai máy`, `${clashes.length} question(s) got different answers from two devices`)}</b>
+                    <ul>{clashes.map((c) => <li key={c.key}>{c.key.replace(/^ev:|^ctl:/, "")}: {showVal(c.conflict!.stored.value)} ({c.conflict!.stored.device}) ↔ {showVal(c.conflict!.incoming.value)} ({c.conflict!.incoming.device}) — {t("đang giữ", "keeping")} <b>{showVal(c.value)}</b>. {t("Trả lời lại để chốt.", "Answer again to settle it.")}</li>)}</ul>
+                  </div>
+                )}
                 <FieldMap routes={routes} label={t(`Bản đồ lộ trình ${plan.teams.length} đội, ${plan.stops.length} thửa`, `Route map: ${plan.teams.length} team(s), ${plan.stops.length} plots`)} />
                 <p className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportGpx}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Tải GPX (mở bằng ứng dụng bản đồ trên điện thoại)", "Download GPX (open in a phone map app)")}</button>
@@ -235,7 +296,7 @@ export default function FieldPage() {
                     </ol>
                   </section>
                 ))}
-                <p className="doc-note">{plan.note} {t("Câu trả lời \"không ngập\" ở ca đối chứng chỉ ghi trong phiếu trên máy.", "\"No flood\" control answers are kept on this device's sheet only.")}</p>
+                <p className="doc-note">{plan.note} {t("Câu trả lời \"không ngập\" ở ca đối chứng lưu trong phiếu đồng bộ trên máy chủ, không ghi vào bảng quan sát (bảng đó hiểu \"không\" là báo động giả của cảnh báo).", "\"No flood\" control answers are kept in the synced sheet on the server, not in the observations table (which reads \"none\" as an alert false alarm).")}</p>
               </>
             )}
           </>

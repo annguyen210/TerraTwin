@@ -5685,3 +5685,9 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 /* Triển khai tại chỗ /tai-cho (11/12/2026) */
 .tc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
 .tc-list { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 6px; }
+/* Phiếu thực địa ngoại tuyến (13/12/2026) */
+.fd-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.fd-sync span { flex: 1 1 260px; color: var(--dim); font-size: var(--fs-sm); }
+.fd-sync.pending { border-color: var(--warn, #d68a1c); }
+.fd-clash { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--bad, #c2412e); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.fd-clash ul { margin: 6px 0 0; padding-left: 18px; }
