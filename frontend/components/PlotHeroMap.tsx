@@ -4,17 +4,20 @@
  * BẢN ĐỒ ĐẦU SỔ TAY THỬA (v1.17, 14/12/2026) — kiểm Chrome: trang thửa mở ra chỉ có toạ độ và chữ, không thấy mảnh đất. Nay
  * màn đầu là ảnh vệ tinh của chính thửa: chấm thửa + KHUNG ĐO radar (200 × 200 m — đúng ô mà lịch sử nước đọc ảnh Sentinel-1)
  * + lớp "giống thửa" AlphaEarth khi khối Nơi giống thửa này đã tải xong (bật/tắt). Cuộn trang không bị bản đồ giữ lại.
+ * v1.18: TUA LẠI — `scene` = cảnh radar Sentinel-1 thật của ngày ướt nhất một đợt (GET /api/water/scene): ảnh radar xám +
+ * mặt nạ nước xanh (VV < −18 dB) phủ lên ảnh vệ tinh, đổi theo từng đợt.
  */
 import { useEffect, useMemo, useRef } from "react";
 import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useLang } from "@/lib/i18n";
+import type { WaterScene } from "@/lib/api";
 
 const FRAME_M = 100;                     // services/water_history.py RADIUS_M — nửa cạnh khung đo radar
 
-export default function PlotHeroMap({ lat, lon, overlay, showOverlay, label }: {
+export default function PlotHeroMap({ lat, lon, overlay, showOverlay, scene, label }: {
   lat: number; lon: number; overlay: { png: string; bounds: [number, number, number, number] } | null;
-  showOverlay: boolean; label: string;
+  showOverlay: boolean; scene?: WaterScene | null; label: string;
 }) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
@@ -50,6 +53,9 @@ export default function PlotHeroMap({ lat, lon, overlay, showOverlay, label }: {
     mapRef.current = map;
     trackReady(map);
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // khung bản đồ cao theo cột ô số bên cạnh (CSS) — báo MapLibre vẽ lại khi khung đổi cỡ
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => map.resize()) : null;
+    if (ro && box.current) ro.observe(box.current);
     whenStyleReady(map, () => {
       map.addSource("frame", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: frame } } });
       map.addLayer({ id: "frame", type: "line", source: "frame", paint: { "line-color": "#ffffff", "line-width": 2, "line-dasharray": [2, 1.5] } });
@@ -57,9 +63,30 @@ export default function PlotHeroMap({ lat, lon, overlay, showOverlay, label }: {
       map.addLayer({ id: "plot", type: "circle", source: "plot",
                      paint: { "circle-radius": 7, "circle-color": "#ffffff", "circle-stroke-width": 3, "circle-stroke-color": "#111111" } });
     });
-    return () => { map.remove(); mapRef.current = null; };
+    return () => { ro?.disconnect(); map.remove(); mapRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lon]);
+
+  // Tua lại: thay cảnh radar theo đợt đang chiếu; tắt tua lại (scene = null) thì gỡ lớp và về khung thửa.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    whenStyleReady(map, () => {
+      for (const id of ["tl-water", "tl-radar"]) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+      if (!scene) return;
+      const before = map.getLayer("frame") ? "frame" : undefined;
+      map.addSource("tl-radar", { type: "raster", tileSize: 256, maxzoom: 14, tiles: [scene.radar_tiles], attribution: scene.attribution });
+      map.addSource("tl-water", { type: "raster", tileSize: 256, maxzoom: 14, tiles: [scene.water_tiles] });
+      map.addLayer({ id: "tl-radar", type: "raster", source: "tl-radar", paint: { "raster-opacity": 0.8 } }, before);
+      map.addLayer({ id: "tl-water", type: "raster", source: "tl-water" }, before);
+      const z = map.getZoom();
+      if (z > 14.8 || z < 12.5) map.easeTo({ center: [lon, lat], zoom: 14.3, duration: 500 });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene]);
 
   // Lớp giống thửa: nguồn canvas (ảnh data: qua <img>) — nguồn "image" bị CSP connect-src chặn (xem AnalogMap, v1.16.2).
   useEffect(() => {

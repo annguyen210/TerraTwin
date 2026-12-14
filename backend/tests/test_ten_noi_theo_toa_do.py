@@ -32,9 +32,39 @@ def test_photon_hong_thi_lui_ve_ranh_huyen_2020(monkeypatch):
     monkeypatch.setattr(flood_reports, "locate", lambda lat, lon: {"district_key": "cam giang", "province": "Hải Dương",
                                                                     "province_key": "hai duong"})
     r = place.reverse(20.97, 106.28)
-    assert r["available"] and r["label"] == "Hải Dương (ranh 2020)" and r["source"].startswith("geoBoundaries")
+    assert r["available"] and r["label"] == "Hải Dương cũ (ranh 2020)" and r["source"].startswith("geoBoundaries")   # đã nhập Hải Phòng
     monkeypatch.setattr(flood_reports, "locate", lambda lat, lon: None)
     assert place.reverse(20.97, 106.28) == {"available": False}
+
+
+def test_nominatim_la_nguon_chinh_ten_tinh_bo_tien_to(monkeypatch):
+    """v1.18 — kiểm production: Photon không trả lời từ Render; Nominatim tra theo ranh chứa điểm, tiếng Việt."""
+    _no_cache(monkeypatch)
+    seen = []
+
+    def fake(url, timeout=0):
+        seen.append(url)
+        if "nominatim" in url:
+            assert "accept-language=vi" in url
+            return {"address": {"town": "Xã Tuệ Tĩnh", "city": "Thành phố Hải Phòng", "country_code": "vn"}}
+        raise AssertionError("không được gọi Photon khi Nominatim đã trả lời")
+    monkeypatch.setattr(place, "_get", fake)
+    r = place.reverse(20.9716, 106.2834)
+    assert r["label"] == "Xã Tuệ Tĩnh, Hải Phòng" and r["source"] == "OpenStreetMap (Nominatim)" and len(seen) == 1
+
+
+def test_photon_du_phong_goi_ten_goc_co_dau(monkeypatch):
+    _no_cache(monkeypatch)
+    urls = []
+
+    def fake(url, timeout=0):
+        urls.append(url)
+        if "nominatim" in url:
+            return None
+        return {"features": [{"properties": {"countrycode": "VN", "county": "Xã Ninh Phước", "state": "Khánh Hòa"}}]}
+    monkeypatch.setattr(place, "_get", fake)
+    assert place.reverse(11.56, 108.93)["label"] == "Xã Ninh Phước, Khánh Hòa"
+    assert "lang=default" in urls[-1]                      # không để Accept-Language vi,en đẩy sang tên tiếng Anh
 
 
 def test_tuyen_tu_choi_ngoai_viet_nam():

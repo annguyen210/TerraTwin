@@ -7,11 +7,16 @@
  *   • ảnh vệ tinh của chính thửa + khung đo radar + lớp "giống thửa" AlphaEarth (bật/tắt);
  *   • 4 ô: nước phủ (radar, đo thật) · nơi giống (AlphaEarth) · địa hình · khí hậu 2050 — bấm ô nào mở thẻ chi tiết đó.
  * Số liệu NGHE từ các khối bên dưới (lib/plotFacts) và hồ sơ thửa — không gọi mạng thêm, trừ tên nơi (đệm 30 ngày).
+ * v1.18 — TUA LẠI 2017 → NAY: chạy qua từng đợt nước radar đã ghi, mỗi đợt hiện ẢNH RADAR THẬT của ngày ướt nhất (cùng cách
+ * chọn cảnh "sau" của So sánh radar trước – sau: flag_date, thiếu thì trung vị VV thấp nhất) lên bản đồ lớn; dải thời gian có
+ * chấm từng đợt (đậm = trong mùa lũ, nhạt = ngoài mùa), bấm chấm để nhảy. Mỗi cảnh gọi /api/water/scene một lần (nhớ lại).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Layers, MapPin, Mountain, ScanSearch, ThermometerSun, Waves } from "lucide-react";
-import { getToken, listPlots, placeAt, type Analogs, type Climate2050, type Passport, type WaterHistoryResult } from "@/lib/api";
+import { History, Layers, MapPin, Mountain, Pause, Play, ScanSearch, SkipBack, SkipForward, ThermometerSun, Waves, X } from "lucide-react";
+import { getToken, listPlots, placeAt, waterScene, type Analogs, type Climate2050, type Passport, type WaterHistoryResult,
+         type WaterScene } from "@/lib/api";
+import { wettest } from "@/lib/radarCompare";
 import { usePlotFact } from "@/lib/plotFacts";
 import { AnnualIndex, YearStrip, dmy } from "@/components/PlotSummary";
 import { useLang } from "@/lib/i18n";
@@ -62,6 +67,43 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
   const terr = pp?.available !== false ? pp?.terrain : undefined;
   const title = saved ?? place ?? t("Thửa đất", "Plot");
 
+  // ── TUA LẠI 2017 → NAY ──
+  const evs = w?.available ? [...w.events].sort((x, y) => x.start.localeCompare(y.start)) : [];
+  const [tl, setTl] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [scene, setScene] = useState<WaterScene | null>(null);
+  const [sceneMiss, setSceneMiss] = useState(false);
+  const scenes = useRef(new Map<string, WaterScene | null>());
+  const ev = tl ? evs[idx] : undefined;
+  const sceneDate = ev && w ? (ev.flag_date ?? wettest(w.series, ev.dates) ?? ev.start) : null;
+
+  useEffect(() => { setTl(false); setPlaying(false); setIdx(0); scenes.current.clear(); }, [lat, lon]);
+  useEffect(() => {
+    if (!tl || !sceneDate) { setScene(null); return; }
+    setSceneMiss(false);
+    const hit = scenes.current.get(sceneDate);
+    if (hit !== undefined) { setScene(hit); setSceneMiss(hit === null); return; }
+    let live = true;
+    waterScene(lat, lon, sceneDate)
+      .then((s) => { scenes.current.set(sceneDate, s); if (live) setScene(s); })
+      .catch(() => { scenes.current.set(sceneDate, null); if (live) { setScene(null); setSceneMiss(true); } });
+    return () => { live = false; };
+  }, [tl, sceneDate, lat, lon]);
+  useEffect(() => {                                    // phát: mỗi đợt ~3,5 giây SAU khi cảnh đã có (hoặc đã biết thiếu)
+    if (!tl || !playing || evs.length < 2) return;
+    if (scene === null && !sceneMiss) return;
+    const id = window.setTimeout(() => setIdx((i) => (i + 1) % evs.length), 3500);
+    return () => window.clearTimeout(id);
+  }, [tl, playing, scene, sceneMiss, idx, evs.length]);
+  const startTl = () => { setSim(false); setIdx(0); setTl(true); setPlaying(true); };
+  const stopTl = () => { setTl(false); setPlaying(false); };
+  const y0 = Number((w?.first || "2017").slice(0, 4));
+  const y1 = Number((w?.last || "").slice(0, 4)) || new Date().getFullYear();
+  const t0 = Date.parse(`${y0}-01-01`), t1 = Date.parse(`${y1 + 1}-01-01`);
+  const pos = (iso: string) => `${Math.min(100, Math.max(0, ((Date.parse(iso.slice(0, 10)) - t0) / (t1 - t0)) * 100))}%`;
+  const coverTxt = (c: string) => t(`phủ ${c} thửa`, `${c} of the plot covered`);
+
   return (
     <section className="ph" aria-label={t("Bảng điều khiển thửa", "Plot dashboard")}>
       <div className="ph-head">
@@ -81,11 +123,48 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
 
       <div className="ph-body">
         <div className="ph-mapcol">
-          <PlotHeroMap lat={lat} lon={lon} overlay={a?.local ?? null} showOverlay={sim && !!a?.local}
-                       label={t("Ảnh vệ tinh của thửa, khung đo radar 200 m", "Satellite view of the plot, 200 m radar frame")} />
+          <PlotHeroMap lat={lat} lon={lon} overlay={a?.local ?? null} showOverlay={sim && !!a?.local && !tl} scene={tl ? scene : null}
+                       label={tl && ev ? t(`Ảnh radar Sentinel-1 ngày ${dmy(sceneDate ?? ev.start, false)}: xanh là nước`, `Sentinel-1 radar on ${dmy(sceneDate ?? ev.start, true)}: blue is water`)
+                                       : t("Ảnh vệ tinh của thửa, khung đo radar 200 m", "Satellite view of the plot, 200 m radar frame")} />
+          {tl && ev && (
+            <div className="ph-tl" role="group" aria-label={t("Tua lại các đợt nước radar", "Replay radar water events")}>
+              <div className="ph-tl-bar">
+                <button type="button" className="ph-tl-btn" onClick={() => setIdx((i) => (i - 1 + evs.length) % evs.length)} aria-label={t("Đợt trước", "Previous event")}><SkipBack size={15} aria-hidden="true" /></button>
+                <button type="button" className="ph-tl-btn ph-tl-play" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t("Dừng", "Pause") : t("Phát", "Play")}>
+                  {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}</button>
+                <button type="button" className="ph-tl-btn" onClick={() => setIdx((i) => (i + 1) % evs.length)} aria-label={t("Đợt sau", "Next event")}><SkipForward size={15} aria-hidden="true" /></button>
+                <p className="ph-tl-cap" aria-live="polite">
+                  <b>{t(`Đợt ${idx + 1}/${evs.length}`, `Event ${idx + 1}/${evs.length}`)} · {dmy(sceneDate ?? ev.start, en)}</b>
+                  {" · "}{coverTxt(ev.peak_cover)}
+                  {ev.season ? (ev.season === "in" ? t(" · trong mùa lũ", " · flood season") : t(" · ngoài mùa (tưới, nuôi trồng…)", " · off-season (irrigation…)")) : ""}
+                  {sceneMiss && <small>{t(" · không tải được ảnh radar ngày này", " · radar image unavailable for this day")}</small>}
+                </p>
+                <button type="button" className="ph-tl-btn" onClick={stopTl} aria-label={t("Tắt tua lại", "Close replay")}><X size={15} aria-hidden="true" /></button>
+              </div>
+              <div className="ph-tl-track">
+                {Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).map((y) => (
+                  <span key={y} className="ph-tl-year" style={{ left: pos(`${y}-01-01`) }}>{String(y).slice(2)}</span>
+                ))}
+                {evs.map((e, i) => (
+                  <button key={e.start} type="button" className={`ph-tl-dot${i === idx ? " on" : ""}${e.season === "out" ? " out" : ""}`}
+                          style={{ left: pos(e.start) }} onClick={() => setIdx(i)}
+                          aria-label={t(`Đợt ${i + 1}: ${dmy(e.start, false)}`, `Event ${i + 1}: ${dmy(e.start, true)}`)} />
+                ))}
+              </div>
+              {ev.press?.reports?.[0] && (
+                <p className="ph-tl-press">{t("Báo: ", "News: ")}<a href={ev.press.reports[0].url} target="_blank" rel="noopener noreferrer">
+                  {ev.press.reports[0].publisher} {ev.press.reports[0].published}</a> — {ev.press.reports[0].summary}</p>
+              )}
+            </div>
+          )}
           <div className="ph-maprow">
             <span className="ph-legend"><i className="ph-frame" aria-hidden="true" />{t("khung đo radar 200 × 200 m", "200 × 200 m radar frame")}</span>
-            {a?.local ? (
+            {evs.length > 0 && !tl && (
+              <button type="button" className="ph-toggle ph-toggle-main" onClick={startTl}>
+                <History size={14} aria-hidden="true" />{t(`Tua lại ${y0} → nay · ${evs.length} đợt nước`, `Replay ${y0} → now · ${evs.length} water events`)}
+              </button>
+            )}
+            {tl ? null : a?.local ? (
               <button type="button" className={`ph-toggle${sim ? " on" : ""}`} aria-pressed={sim} onClick={() => setSim((v) => !v)}>
                 <Layers size={14} aria-hidden="true" />{t("Vùng giống thửa (AlphaEarth)", "Areas like this plot (AlphaEarth)")}
               </button>

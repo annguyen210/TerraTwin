@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.18.0] — 2026-12-14
+
+### Thêm — Tua lại 2017 → nay trên bản đồ thửa
+- Nút **"Tua lại 2017 → nay · N đợt nước"** dưới ảnh vệ tinh của bảng điều khiển thửa: chạy qua từng đợt nước radar đã ghi,
+  mỗi đợt phủ **ảnh radar Sentinel-1 thật của ngày ướt nhất** (xám) + **mặt nạ nước** (xanh, VV < −18 dB) lên bản đồ lớn —
+  cùng cách chọn cảnh "sau" của So sánh radar trước – sau. Phát / dừng / đợt trước–sau; dải thời gian có chấm từng đợt (đậm
+  = trong mùa lũ, nhạt = ngoài mùa), bấm chấm để nhảy; chú thích ngày, mức phủ, trong/ngoài mùa và tin báo trùng đợt (nếu có).
+  Mỗi cảnh gọi `/api/water/scene` một lần, nhớ lại khi chiếu vòng sau.
+
+### Sửa (kiểm v1.17.0 trên production)
+- **Tên nơi**: trên Render, Photon không trả lời → đầu trang hiện "Ninh Thuận (ranh 2020)" (tỉnh đã sáp nhập); Photon còn
+  theo `Accept-Language: vi,en` trả tên tiếng Anh ("Khanh Hoa province"). Nay **Nominatim** (tra theo ranh hành chính chứa
+  điểm, tiếng Việt) là nguồn chính — "Xã Tuệ Tĩnh, Hải Phòng", "Châu Đốc, An Giang" — Photon `lang=default` dự phòng, ranh 2020
+  cuối cùng có ghi "… cũ". Đệm khoá mới (bản cũ ghi sai không còn dùng).
+- **Bố cục**: bản đồ cao bằng cột ô số (hết khoảng trống dưới bản đồ), ô thứ tư trải hết hàng; bản đồ tự vẽ lại khi khung đổi cỡ.
+
 ## [1.17.0] — 2026-12-14
 
 ### Thay đổi — Sổ tay thửa thành bảng điều khiển (`/plot/…`)
@@ -524,6 +540,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.18.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.18.0
 [1.17.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.17.0
 [1.16.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.2
 [1.16.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.1

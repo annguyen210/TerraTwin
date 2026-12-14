@@ -5696,8 +5696,28 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .doc-body a.ph-act { color: var(--text); text-decoration: none; }
 .doc-body .ph-act-main, .ph-act-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pd-tabs { margin: 0 0 4px; }
+/* v1.18 — bản đồ cao theo cột ô số (không còn khoảng trống dưới bản đồ); ô thứ 4 trải hết hàng; dải tua lại */
+.ph-body { align-items: stretch; }
+.ph-mapcol { grid-template-rows: minmax(380px, 1fr) auto auto; }
+.ph-mapcol .ph-map { height: auto; }
+.ph-tiles > .qp-tile:nth-child(4) { grid-column: 1 / -1; }
+.ph-toggle-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.ph-tl { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
+.ph-tl-bar { display: flex; align-items: center; gap: 6px; }
+.ph-tl-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--line);
+  background: transparent; color: var(--text); cursor: pointer; }
+.ph-tl-play { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.doc-body p.ph-tl-cap { margin: 0 !important; flex: 1; min-width: 0; font-size: var(--fs-sm) !important; line-height: 1.4 !important; }
+.ph-tl-track { position: relative; height: 34px; margin: 0 8px; border-top: 2px solid var(--line); }
+.ph-tl-year { position: absolute; top: 12px; transform: translateX(-50%); font-size: var(--fs-xs); color: var(--dim); font-variant-numeric: tabular-nums; }
+.ph-tl-dot { position: absolute; top: -8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--panel);
+  background: var(--bad); cursor: pointer; padding: 0; }
+.ph-tl-dot.out { background: color-mix(in srgb, var(--bad) 35%, var(--panel)); }
+.ph-tl-dot.on { width: 20px; height: 20px; margin-left: -10px; top: -11px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 35%, transparent); }
+.doc-body p.ph-tl-press { margin: 0 !important; font-size: var(--fs-xs) !important; color: var(--dim) !important; line-height: 1.45 !important; }
 .doc-body h2.ph-h2 { margin: 0 0 8px; }
-@media (max-width: 900px) { .ph-body { grid-template-columns: minmax(0, 1fr); } .ph-map { height: 300px; min-height: 300px; } }
+@media (max-width: 900px) { .ph-body { grid-template-columns: minmax(0, 1fr); } .ph-map { height: 300px; min-height: 300px; }
+  .ph-mapcol { grid-template-rows: 300px auto auto; } }
 /* Đợt E — Nơi giống thửa này (14/12/2026) */
 .an-badge { background: color-mix(in srgb, #006D77 15%, transparent) !important; color: #006D77 !important; }
 .an-map { min-height: 340px; margin: 6px 0 4px; }

@@ -351,25 +351,63 @@ def search(q: str) -> dict:
 # Kiểm Chrome 14/12: sổ tay thửa mở ra chỉ có "20.9716, 106.2834" — người xem không biết đang ở đâu. Photon (OpenStreetMap)
 # tra ngược trả đơn vị hành chính SAU sáp nhập, có dấu ("Xã Ninh Phước", "Khánh Hòa"); hỏng thì lùi về ranh huyện 2020 có sẵn
 # (không dấu, ghi rõ "huyện cũ"). Đây là tên NƠI GẦN điểm (đối tượng OSM gần nhất), không phải địa chỉ pháp lý của thửa.
+# v1.18 (kiểm production 14/12): trên Render Photon không trả lời → trang hiện "Ninh Thuận (ranh 2020)" (tỉnh đã sáp nhập); và
+# Photon theo Accept-Language "vi,en" trả TÊN TIẾNG ANH ("Khanh Hoa province"). Nay: Nominatim tra theo RANH HÀNH CHÍNH CHỨA
+# điểm (đúng hơn "đối tượng gần nhất") làm nguồn chính, Photon `lang=default` (tên gốc có dấu) dự phòng, ranh 2020 cuối cùng
+# — tỉnh đã sáp nhập ghi "… cũ". Nominatim: ≤ 1 lượt/giây, có User-Agent, kết quả đệm 30 ngày (đúng chính sách dùng).
 PHOTON_REVERSE = "https://photon.komoot.io/reverse"
+NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse"
+_PREFIX = ("tỉnh ", "thành phố ")
+
+
+def _short_province(name: str | None) -> str | None:
+    if not name:
+        return name
+    low = name.lower()
+    for p in _PREFIX:
+        if low.startswith(p):
+            return name[len(p):]
+    return name
+
+
+def _pair(commune: str | None, province: str | None, source: str) -> dict | None:
+    province = _short_province(province)
+    if commune and province and _fold(commune) == _fold(province):
+        commune = None
+    if not (commune or province):
+        return None
+    return {"available": True, "commune": commune, "province": province,
+            "label": ", ".join(x for x in (commune, province) if x), "source": source}
+
+
+def _from_nominatim_reverse(lat: float, lon: float) -> dict | None:
+    d = _get(NOMINATIM_REVERSE + "?" + urllib.parse.urlencode(
+        {"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "format": "jsonv2", "zoom": 12, "accept-language": "vi"}))
+    a = (d or {}).get("address") or {}
+    if not a or a.get("country_code", "vn") != "vn":
+        return None
+    commune = (a.get("town") or a.get("village") or a.get("suburb") or a.get("county") or a.get("city_district")
+               or a.get("municipality") or (a.get("city") if a.get("state") else None))   # "Châu Đốc" nằm ở city khi có state
+    return _pair(commune, a.get("state") or a.get("city"), "OpenStreetMap (Nominatim)")
+
+
+def _from_photon_reverse(lat: float, lon: float) -> dict | None:
+    d = _get(PHOTON_REVERSE + "?" + urllib.parse.urlencode({"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "limit": 1, "lang": "default"}))
+    feats = (d or {}).get("features") or []
+    p = feats[0].get("properties", {}) if feats else {}
+    if not p or p.get("countrycode", "VN") != "VN":
+        return None
+    return _pair(p.get("county") or p.get("district") or p.get("locality"), p.get("state") or p.get("city"), "OpenStreetMap (Photon)")
 
 
 def reverse(lat: float, lon: float) -> dict:
-    key = cache_store.make_key("place-at", round(lat, 4), round(lon, 4))
+    key = cache_store.make_key("place-at", 2, round(lat, 4), round(lon, 4))
     hit = cache_store.get(key)
     if hit is not None:
         return hit
-    d = _get(PHOTON_REVERSE + "?" + urllib.parse.urlencode({"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "limit": 1}))
-    feats = (d or {}).get("features") or []
-    p = feats[0].get("properties", {}) if feats else {}
-    if p and p.get("countrycode", "VN") == "VN":
-        commune = p.get("county") or p.get("district") or p.get("locality")
-        province = p.get("state") or p.get("city")
-        if commune and province and _fold(commune) == _fold(province):
-            commune = None
-        if commune or province:
-            out = {"available": True, "commune": commune, "province": province,
-                   "label": ", ".join(x for x in (commune, province) if x), "source": "OpenStreetMap (Photon)"}
+    for src in (_from_nominatim_reverse, _from_photon_reverse):
+        out = src(lat, lon)
+        if out:
             cache_store.put(key, out, ttl_seconds=_TTL)
             return out
     try:
@@ -378,7 +416,8 @@ def reverse(lat: float, lon: float) -> dict:
     except Exception:  # noqa: BLE001
         loc = None
     if loc:
-        # không cache — lần sau Photon có thể trả tên đầy đủ hơn
-        return {"available": True, "commune": None, "province": loc["province"],
-                "label": f"{loc['province']} (ranh 2020)", "source": "geoBoundaries ADM2 2020"}
+        # không cache — lần sau dịch vụ OSM có thể trả tên xã/tỉnh hiện hành
+        prov = loc["province"] + (" cũ" if _fold(loc["province"]) in _OLD_PROVINCE else "")
+        return {"available": True, "commune": None, "province": prov,
+                "label": f"{prov} (ranh 2020)", "source": "geoBoundaries ADM2 2020"}
     return {"available": False}
