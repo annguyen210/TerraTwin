@@ -32,7 +32,7 @@ CORPUS = ROOT / "backend" / "data" / "analog_corpus.npz"
 # Tập kiểm tra (13 tỉnh) và mô hình độ cao đối chiếu lấy từ kết quả v3 đã công bố — ghim mã băm (rà mã PR #91: sửa tệp v3 là
 # âm thầm đổi tập kiểm tra so với giao thức đã đăng ký).
 V3_RESULT = EV / "flood_susceptibility_v3_result.json"
-V3_RESULT_SHA256 = "e3657261ffd60ba8985199bd18e3b7f4b0d36c8d77f1efb344104650454a0f29"
+V3_RESULT_SHA256 = "9fa9aa9b1ea0f7697e62f30405b83cdb96cbbed42c0b332ccfa1c8f3d9268d21"   # băm sau khi đổi CRLF → LF (bản trong git; máy Windows autocrlf)
 WORK = Path(os.environ.get("ANALOG_WORK", "D:/tt-scratch/analog"))
 SEED = 20261214
 YEAR = 2025
@@ -193,7 +193,7 @@ def _terrain_x(T: np.ndarray) -> np.ndarray:
 def evaluate(c: dict, proto: dict) -> dict:
     from app.services import vindex
     from app.services.analogs import _xyz
-    if hashlib.sha256(V3_RESULT.read_bytes()).hexdigest() != V3_RESULT_SHA256:
+    if hashlib.sha256(V3_RESULT.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != V3_RESULT_SHA256:
         sys.exit("DỪNG — data/eval/flood_susceptibility_v3_result.json khác bản đã ghim (tập kiểm tra 13 tỉnh / mô hình độ cao đổi).")
     v3 = json.loads(V3_RESULT.read_text(encoding="utf-8"))
     test_p = set(v3["test_provinces"])

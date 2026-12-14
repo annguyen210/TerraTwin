@@ -159,7 +159,8 @@ def test_kho_dong_bang_va_ket_qua_cham_khop():
     assert (r["corpus_sha256"], r["corpus_commit"]) == (CORPUS_SHA256, CORPUS_COMMIT)
     # tập kiểm tra = đúng 13 tỉnh của kết quả v3 đã ghim (rà mã PR #91)
     v3 = EV / "flood_susceptibility_v3_result.json"
-    assert hashlib.sha256(v3.read_bytes()).hexdigest() == "e3657261ffd60ba8985199bd18e3b7f4b0d36c8d77f1efb344104650454a0f29"
+    # băm sau khi đổi CRLF → LF: máy Windows (autocrlf) lấy tệp ra dạng CRLF, CI Linux dạng LF — cùng một bản trong git
+    assert hashlib.sha256(v3.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == "9fa9aa9b1ea0f7697e62f30405b83cdb96cbbed42c0b332ccfa1c8f3d9268d21"
     assert r["test_provinces"] == sorted(json.loads(v3.read_text(encoding="utf-8"))["test_provinces"]) and len(r["test_provinces"]) == 13
     g = json.loads((EV / "analog_v1_protocol.json").read_text(encoding="utf-8"))["evaluation"]["gate"]
     assert r["checks"] == {"min_test_points": r["n_test"] >= g["min_test_points"], "min_test_positives": r["pos_test"] >= g["min_test_positives"],
