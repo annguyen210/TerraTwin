@@ -115,7 +115,8 @@ export default function Backtest() {
               <div
                 className="bt-bar-wrap"
                 key={p.date}
-                title={`${dmy(p.date, lang === "en")}: chỉ số ${p.value} · mưa ${p.precip} mm`}
+                title={t(`${dmy(p.date)}: chỉ số ${Number(p.value).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} · mưa ${Number(p.precip).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} mm`,
+                         `${dmy(p.date, true)}: index ${p.value} · rain ${p.precip} mm`)}
               >
                 <div
                   className="bt-bar"

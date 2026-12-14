@@ -105,7 +105,7 @@ export default function Story({ onClose, onExplore }: {
 
           {step === 0 && img?.available && (
             <div className="story-imgwrap">
-              <img className="story-img" src={img.now.true_color} alt={`Ảnh vệ tinh Huế ${dmy(img.now.date, lang === "en")}`} />
+              <img className="story-img" src={img.now.true_color} alt={t(`Ảnh vệ tinh Huế ${dmy(img.now.date)}`, `Satellite image of Huế, ${dmy(img.now.date, true)}`)} />
               <span className="story-tag"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh thật", "Real image")} {dmy(img.now.date, lang === "en")} · {t("mây", "cloud")} {img.now.cloud_scene_pct}%</span>
             </div>
           )}

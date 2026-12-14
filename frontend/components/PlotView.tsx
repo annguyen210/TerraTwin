@@ -140,7 +140,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
         {!loaded && <div className="pv-skel" />}
         <img
           src={nay}
-          alt={`Ảnh vệ tinh thửa đất ngày ${dmy(d.now.date, lang === "en")}`}
+          alt={t(`Ảnh vệ tinh thửa đất ngày ${dmy(d.now.date)}`, `Satellite image of the plot, ${dmy(d.now.date, true)}`)}
           onLoad={() => setLoaded(true)}
           className="pv-img"
         />
@@ -149,7 +149,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
             <div className="pv-old" style={{ width: `${keo}%` }}>
               <img
                 src={xua}
-                alt={`Ảnh cùng thửa ngày ${d.then!.date}`}
+                alt={t(`Ảnh cùng thửa ngày ${dmy(d.then!.date)}`, `Same plot, ${dmy(d.then!.date, true)}`)}
                 style={{ width: khung.current?.clientWidth ?? 512 }}
               />
             </div>
@@ -163,7 +163,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
               onChange={(e) => setKeo(Number(e.target.value))}
               aria-label={t("Kéo để so hai thời điểm", "Drag to compare the two dates")}
             />
-            <span className="pv-tag left">{d.then!.date}</span>
+            <span className="pv-tag left">{dmy(d.then!.date, lang === "en")}</span>
           </>
         )}
         <span className="pv-tag right">{dmy(d.now.date, lang === "en")}</span>
