@@ -54,6 +54,8 @@ backend/data/ml/foc_parts/
 frontend/public/maplibre/
 # onnxruntime-web chép từ node_modules lúc cài (scripts/copy-ort.mjs)
 frontend/public/ort/
+# DuckDB-WASM chép từ node_modules lúc cài (scripts/copy-duckdb.mjs)
+frontend/public/duckdb/
 
 # Khoá bí mật của trình giả lập IoT — KHÔNG commit
 iot_sim_key*.txt

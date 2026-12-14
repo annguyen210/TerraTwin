@@ -25,6 +25,7 @@ const ITEMS: Item[] = [
   { href: "/so-sanh", vi: "So sánh 2–4 thửa đất", en: "Compare 2–4 plots" },
   { href: "/danh-muc", vi: "Bảng điều khiển danh mục — bản đồ, cảnh báo, ngập radar theo năm, cụm rủi ro", en: "Portfolio dashboard — map, alerts, radar floods by year, clusters" },
   { href: "/thuc-dia", vi: "Thực địa thông minh — chọn thửa cần hỏi, lộ trình ngắn nhất cho từng đội, phiếu tại ruộng", en: "Smart field campaign — plots to visit, shortest route per team, field sheet" },
+  { href: "/du-lieu", vi: "Phòng dữ liệu — tự truy vấn SQL (DuckDB) trên dữ liệu radar, sổ lũ, mô hình; tải CSV / Parquet", en: "Data room — run SQL (DuckDB) on radar data, flood log, models; download CSV / Parquet" },
   { href: "/tai-cho", vi: "Triển khai tại chỗ — Docker, Kubernetes + Helm, LLM nội bộ cho ngân hàng / bảo hiểm", en: "On-premises — Docker, Kubernetes + Helm, in-house LLM for banks / insurers" },
   { href: "/ban-do-lu", vi: "Bản đồ sổ lũ công khai — báo chí ghi ngập theo huyện, theo năm", en: "Public flood log map — press flood reports by district and year" },
   { href: "/he-thong", vi: "Trung tâm hệ thống — API, mô hình AI, radar, số liệu sống", en: "System centre — API, AI models, radar, live figures" },

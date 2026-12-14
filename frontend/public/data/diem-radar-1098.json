@@ -1,0 +1,82 @@
+{
+ "name": "diem_radar",
+ "title": "1 098 điểm đã đo nước phủ bằng radar Sentinel-1 (2017→2025)",
+ "source": "backend/data/analog_corpus.npz — kho đóng băng của giao thức analog_v1 (bộ khả năng ngập v1–v3); không đọc lại radar, không thêm số mới.",
+ "source_sha256": "ea6cd413bae57524f39c133d40f747241c32c83a8bdd7186757879724b22327f",
+ "parquet_sha256": "65df3cb6d3eb078d11f8499e7ef8b5cfc3b5c80cfe58a24bebc9613d83942b4a",
+ "rows": 1098,
+ "columns": [
+  {
+   "name": "ma_diem",
+   "type": "VARCHAR",
+   "desc": "Mã điểm trong kho (bộ v1/v2/v3 : số thứ tự)"
+  },
+  {
+   "name": "bo",
+   "type": "VARCHAR",
+   "desc": "Bộ điểm gốc: v1, v2 hoặc v3 (ba lượt chấm khả năng ngập)"
+  },
+  {
+   "name": "tinh_cu",
+   "type": "VARCHAR",
+   "desc": "Tỉnh theo ranh 2020 (63 tỉnh, trước sáp nhập 2025)"
+  },
+  {
+   "name": "huyen_cu",
+   "type": "VARCHAR",
+   "desc": "Huyện theo ranh ADM2 2020, viết không dấu như nguồn"
+  },
+  {
+   "name": "vi_do",
+   "type": "DOUBLE",
+   "desc": "Vĩ độ (WGS84)"
+  },
+  {
+   "name": "kinh_do",
+   "type": "DOUBLE",
+   "desc": "Kinh độ (WGS84)"
+  },
+  {
+   "name": "cao_do_m",
+   "type": "DOUBLE",
+   "desc": "Độ cao Copernicus DEM 30 m (m)"
+  },
+  {
+   "name": "do_doc_do",
+   "type": "DOUBLE",
+   "desc": "Độ dốc (độ)"
+  },
+  {
+   "name": "chenh_cao_m",
+   "type": "DOUBLE",
+   "desc": "Chênh cao quanh điểm (m)"
+  },
+  {
+   "name": "cach_bien_km",
+   "type": "DOUBLE",
+   "desc": "Khoảng cách tới bờ biển (km)"
+  },
+  {
+   "name": "cach_song_km",
+   "type": "DOUBLE",
+   "desc": "Khoảng cách tới sông lớn (km)"
+  },
+  {
+   "name": "so_dot_nuoc",
+   "type": "INTEGER",
+   "desc": "Số đợt nước phủ radar Sentinel-1 thấy, 2017→2025"
+  },
+  {
+   "name": "so_canh_radar",
+   "type": "INTEGER",
+   "desc": "Số cảnh radar đã đọc ở điểm này"
+  },
+  {
+   "name": "tung_co_nuoc",
+   "type": "BOOLEAN",
+   "desc": "Radar từng thấy nước phủ (= so_dot_nuoc > 0)"
+  }
+ ],
+ "built": "2026-12-14",
+ "builder": "ops/build_radar_parquet.py"
+}

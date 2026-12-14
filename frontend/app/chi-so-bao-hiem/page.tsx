@@ -136,6 +136,10 @@ export default function IndexPage() {
         <h1><Umbrella size={22} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Chỉ số ngập cho từng thửa", "A flood index for each plot")}</h1>
         <p className="doc-lede">{t("Nghị định 346/2026/NĐ-CP (hiệu lực 20/10/2026) cho phép bảo hiểm nông nghiệp theo chỉ số viễn thám: chi trả khi chỉ số vượt ngưỡng, không chờ giám định. Chọn một ngưỡng — TerraTwin đếm trên ảnh radar Sentinel-1 từ 2017 của đúng thửa đó xem bao nhiêu năm sẽ phải chi trả.",
           "Decree 346/2026 (in force 20 Oct 2026) allows agricultural insurance on remote-sensing indices: pay when the index crosses a threshold, no loss adjustment. Pick a threshold — TerraTwin counts on the plot's own Sentinel-1 radar images since 2017 how many years would have paid out.")}</p>
+        {/* kiểm 14/12/2026: trước đây nhắc nghị định mà không kèm nguồn — nay dẫn hai bài báo đã đọc (ký 5/9/2026, sửa NĐ 58/2018) */}
+        <p className="doc-note">{t("Nguồn về Nghị định 346/2026/NĐ-CP (sửa Nghị định 58/2018 về bảo hiểm nông nghiệp): ", "Sources on Decree 346/2026/ND-CP (amending Decree 58/2018 on agricultural insurance): ")}
+          <a href="https://vneconomy.vn/tang-muc-ho-tro-phi-bao-hiem-nong-nghiep-toi-95.htm" target="_blank" rel="noopener noreferrer">VnEconomy</a>{t(" — hiệu lực 20/10/2026, hỗ trợ phí tới 95%; ", " — in force 20 Oct 2026, premium support up to 95%; ")}
+          <a href="https://www.vietnamplus.vn/thao-go-diem-nghen-de-bao-hiem-nong-nghiep-tro-thanh-cong-cu-quan-tri-rui-ro-post1137999.vnp" target="_blank" rel="noopener noreferrer">VietnamPlus</a>{t(" — chỉ số thời tiết và chỉ số viễn thám.", " — weather and remote-sensing indices.")}</p>
         {enabled === false && <p className="bat-err">{t("Lịch sử nước radar chưa bật trên máy chủ này.", "Radar water history is not enabled on this server.")}</p>}
 
         <section className="bat-card">

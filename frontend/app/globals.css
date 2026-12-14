@@ -5784,3 +5784,44 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .fd-sync.pending { border-color: var(--warn, #d68a1c); }
 .fd-clash { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--bad, #c2412e); border-radius: var(--r-md); font-size: var(--fs-sm); }
 .fd-clash ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Phòng dữ liệu /du-lieu (v1.22.0, 14/12/2026): DuckDB-WASM trong trình duyệt */
+.dr-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
+.dr-table { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); padding: 10px 12px; }
+.dr-table summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; cursor: pointer; list-style: none; }
+.dr-table summary::-webkit-details-marker { display: none; }
+.dr-table summary small { flex-basis: 100%; color: var(--dim); font-size: var(--fs-sm); }
+.dr-table code { font-weight: 700; }
+.dr-tstat { margin-left: auto; font-size: var(--fs-xs); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--dim) 14%, transparent); }
+.dr-ok .dr-tstat { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.dr-error .dr-tstat { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.dr-cols { margin: 10px 0 8px; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-sm); }
+.dr-cols i { color: var(--dim); font-style: normal; font-size: var(--fs-xs); }
+.dr-cols span { color: var(--dim); }
+.dr-mini { font-size: var(--fs-sm); padding: 4px 10px; border-radius: var(--r-md); border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.dr-samples { display: flex; flex-wrap: wrap; gap: 6px; }
+.dr-chip { font-size: var(--fs-sm); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+.dr-chip:hover:not(:disabled) { border-color: var(--accent); }
+.dr-chip:disabled { opacity: .5; cursor: not-allowed; }
+.dr-editor { display: grid; gap: 8px; }
+.dr-editor label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--fs-sm); }
+.dr-editor textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); color: var(--text); resize: vertical; tab-size: 2; }
+.dr-editor textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dr-actions .bat-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dr-result { display: grid; gap: 10px; }
+.dr-meta { margin: 0; color: var(--dim); font-size: var(--fs-sm); }
+.dr-chart { margin: 0; display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
+.dr-chart figcaption { font-size: var(--fs-sm); color: var(--dim); margin-bottom: 4px; }
+.dr-bar { display: grid; grid-template-columns: minmax(90px, 220px) minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+.dr-bar-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-bar-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--dim) 12%, transparent); overflow: hidden; }
+.dr-bar-fill { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.dr-bar-v { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+.dr-grid-wrap { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.dr-grid { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.dr-grid th, .dr-grid td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; max-width: 420px; }
+.dr-grid th { position: sticky; top: 0; background: var(--panel); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--fs-xs); z-index: 1; }
+.dr-grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .dr-tables { grid-template-columns: 1fr; } .dr-bar { grid-template-columns: minmax(70px, 40%) minmax(0, 1fr) auto; } }

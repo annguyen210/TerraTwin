@@ -3,6 +3,26 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.22.0] — 2026-12-14
+
+### Mới — Phòng dữ liệu `/du-lieu` (đợt D, đợt cuối của file full upgrade)
+- **Tự hỏi dữ liệu của TerraTwin bằng SQL, ngay trong trình duyệt** — DuckDB-WASM 1.32 (bản "eh", tự host ở `/duckdb/`, chép từ
+  node_modules lúc cài như onnxruntime; CSP không mở CDN). Câu truy vấn không gửi về máy chủ.
+- **5 bảng dữ liệu thật**: `diem_radar` — 1 098 điểm đã đo nước phủ bằng radar Sentinel-1 2017→2025 (tệp Parquet tĩnh 38 KB dựng
+  bằng `ops/build_radar_parquet.py` từ kho đóng băng analog_v1, SHA-256 nguồn + tệp ghi trong `diem-radar-1098.json`); `so_lu` —
+  sổ lũ công khai; `mo_hinh` — thẻ mô hình, kể cả mô hình trượt; `cong_nghe` — bản đồ 413 công nghệ; `thua_cua_toi` — thửa đã lưu
+  (khi đăng nhập, chỉ nằm trong trình duyệt).
+- **8 câu hỏi mẫu một chạm**: tỉnh radar thấy nước phủ nhiều nhất, đất càng thấp càng hay ngập (dưới 2 m: 88,1 % điểm từng có
+  nước; 2–5 m: 54,1 %), gần sông, sổ lũ theo năm / theo tỉnh, mô hình đạt–trượt, công nghệ theo phần, điểm radar gần nhất với từng
+  thửa của tôi (nối hai bảng, khoảng cách Haversine).
+- Bảng kết quả + biểu đồ cột tự vẽ khi kết quả có một cột chữ và một cột số; **tải CSV** (BOM UTF-8 cho Excel) và **tải Parquet**
+  (`COPY … TO` ngay trong trình duyệt, nén zstd). Mỗi bảng mở ra xem cột, kiểu, mô tả tiếng Việt.
+- Bản đồ công nghệ: **DuckDB → đang dùng** (188 dùng / 172 không dùng). Máy chủ vẫn một PostgreSQL.
+
+### Sửa
+- `/he-thong`: lúc máy chủ đang thức dậy, ô mô hình ghi "0 đạt · 0 đang thử · 0 trượt" ~30 giây → nay ghi "đang tải…".
+- `/chi-so-bao-hiem`: Nghị định 346/2026/NĐ-CP nay kèm nguồn (VnEconomy — hiệu lực 20/10/2026; VietnamPlus — chỉ số viễn thám).
+
 ## [1.21.2] — 2026-12-14
 
 ### Sửa (kiểm Chrome sau khi 1.21.1 lên)
@@ -595,6 +615,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.22.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.22.0
 [1.21.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.2
 [1.21.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.1
 [1.21.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.0
