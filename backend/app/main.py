@@ -1489,8 +1489,12 @@ def system_inventory() -> dict:
         # Phiên CSDL RIÊNG: swr có thể chạy lại ở luồng nền SAU khi request đóng phiên của nó (rà mã PR #80).
         with SessionLocal() as s:
             return si.build(s)
-    data, state = cache_store.swr("system-inventory:v2", _compute, fresh_s=600, stale_s=3600)
-    return {**(data or {}), "cache_state": state}
+    # Kiểm Chrome 14/12/2026: /he-thong ghi "Phiên bản 1.19.0" gần một giờ sau khi 1.20.0 lên — bản lưu trong CSDL sống qua
+    # các lần triển khai. Khoá kèm phiên bản + commit (bản mới → tính lại), và phiên bản / commit luôn lấy lúc chạy.
+    from app.version import APP_VERSION
+    commit = (os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_COMMIT") or "")[:7] or None
+    data, state = cache_store.swr(f"system-inventory:v3:{APP_VERSION}:{commit}", _compute, fresh_s=600, stale_s=3600)
+    return {**(data or {}), "version": APP_VERSION, "commit": commit, "cache_state": state}
 
 
 @app.get("/api/tech-map")

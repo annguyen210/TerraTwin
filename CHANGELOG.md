@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.21.0] — 2026-12-14
+
+### Sửa (rà bằng Chrome, tài khoản người dùng)
+- **`/so-sanh`**: số kiểu máy ("0.5 km", "54.4 km", "0.1°") → kiểu Việt; ngày "2024-09-12" → d/m/yyyy (`lib/vnTime.viStr`);
+  cột chỉ có toạ độ (thửa dán vào) hiện **tên xã/phường + tỉnh** (OpenStreetMap, `/api/place/at`).
+- **`/chi-so-bao-hiem`**: bảng kết quả — ngày đợt nước, ngày mưa d/m/yyyy, lượng mưa 3 ngày dấu phẩy.
+- **`/he-thong` ghi phiên bản cũ** ("1.19.0" gần một giờ sau khi 1.20.0 lên): số liệu hệ thống lưu trong CSDL dưới khoá cố
+  định nên sống qua các lần triển khai → khoá kèm phiên bản + commit, phiên bản / commit luôn lấy lúc chạy.
+- Đã rà `/eudr`, `/danh-muc`: không còn số dấu chấm hay ngày ISO.
+
 ## [1.20.0] — 2026-12-14
 
 ### Sửa — số, ngày, giờ kiểu Việt
@@ -567,6 +577,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.21.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.0
 [1.20.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.20.0
 [1.19.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.19.0
 [1.18.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.18.0

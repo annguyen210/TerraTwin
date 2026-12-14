@@ -11,6 +11,7 @@ import { Umbrella } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { indexBacktest, waterPoll, waterStart, waterStatus, type IndexBacktest, type IndexMode } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 import IndexPortfolio from "@/components/IndexPortfolio";
 
 // Ruộng lúa mẫu (= backend demo_plots.DEMO_PLOTS, hâm sẵn radar mỗi lượt cron): đo thật 8/12/2026 — mọi năm chạm ngưỡng trùng
@@ -209,9 +210,9 @@ export default function IndexPage() {
                 <tr key={r.year}>
                   <th scope="row">{r.label ?? r.year}</th>
                   <td>{r.triggered ? t("Có", "Yes") : t("Không", "No")}</td>
-                  {res.radar_available !== false && <td>{r.event ? <>{r.event.start}{r.event.end !== r.event.start ? ` → ${r.event.end}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
+                  {res.radar_available !== false && <td>{r.event ? <>{dmy(r.event.start, lang === "en")}{r.event.end !== r.event.start ? ` → ${dmy(r.event.end, lang === "en")}` : ""} · {t(`phủ ${r.event.cover}`, `${r.event.cover} cover`)} · {t(`${r.event.n_scenes} lần chụp`, `${r.event.n_scenes} pass(es)`)}
                     {r.event.crop_start && <small> · {t("trùng lần cho nước đầu vụ", "on season-start flooding")}</small>}</> : "—"}</td>}
-                  {res.rain && <td>{r.rain ? <>{r.rain.max3_mm} mm · {r.rain.date}{r.rain.triggered && <b> · {t("vượt", "over")}</b>}</> : "—"}</td>}
+                  {res.rain && <td>{r.rain ? <>{fmt(r.rain.max3_mm)} mm · {dmy(r.rain.date, lang === "en")}{r.rain.triggered && <b> · {t("vượt", "over")}</b>}</> : "—"}</td>}
                 </tr>))}</tbody>
             </table>
             {res.rain && (

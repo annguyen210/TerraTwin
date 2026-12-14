@@ -55,6 +55,20 @@ def test_kiem_ke_he_thong_dem_tu_ung_dung_that():
     assert j["api"]["endpoints"] >= 250 and j["api"]["groups"] >= 50              # đếm từ OpenAPI, không sót router con
     assert j["mcp_tools"] == 6 and j["tests_backend"] and j["tests_backend"] > 1000
     assert set(j["records"]) == {"dossiers", "flood_reports"}            # chỉ số trang hiển thị — không số đếm nội bộ
+    from app.version import APP_VERSION
+    assert j["version"] == APP_VERSION                                    # phiên bản lúc chạy, không phải bản lưu cũ (v1.21)
+
+
+def test_kiem_ke_khoa_dem_doi_theo_phien_ban(monkeypatch):
+    """Kiểm Chrome 14/12/2026: /he-thong ghi 1.19.0 khi máy chủ đã 1.20.0 — bản lưu CSDL sống qua lần triển khai."""
+    from app import main
+    from app.services import cache_store
+    keys = []
+    monkeypatch.setattr(cache_store, "swr", lambda key, fn, fresh_s, stale_s: (keys.append(key) or ({"version": "0.0.1"}, "fresh")))
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "abcdef1234")
+    j = main.system_inventory()
+    from app.version import APP_VERSION
+    assert keys == [f"system-inventory:v3:{APP_VERSION}:abcdef1"] and j["version"] == APP_VERSION and j["commit"] == "abcdef1"
 
 
 def test_muc_canh_bao_het_han_48_gio_va_ra_soat_khong_canh_bao_la_an_toan():

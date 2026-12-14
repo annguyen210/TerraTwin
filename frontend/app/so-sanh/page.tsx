@@ -11,9 +11,10 @@ import { DEMO_COMPARE } from "@/lib/demo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
-import { comparePlots, waterPoll, waterStart, waterStatus, type CompareResult } from "@/lib/api";
+import { comparePlots, waterPoll, waterStart, waterStatus, type CompareResult, placeAt } from "@/lib/api";
 import WaterTimeline from "@/components/WaterTimeline";
 import { useLang } from "@/lib/i18n";
+import { viStr } from "@/lib/vnTime";
 
 type Pt = { lat: number; lon: number; name?: string };
 const KEY = "tt-compare";
@@ -121,7 +122,24 @@ export default function ComparePage() {
   }
 
   const fmt = (v: number | string | null, unit: string) =>
-    v == null ? "—" : typeof v === "number" ? `${Number.isInteger(v) ? v : v.toFixed(1)}${unit}` : v;
+    v == null ? "—" : typeof v === "number"
+      ? `${v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 1 })}${unit}`
+      : lang === "en" ? v : viStr(v);
+  // cột chỉ có toạ độ (thửa dán vào) → tên xã/phường + tỉnh gần nhất (OpenStreetMap, GET /api/place/at, đệm 30 ngày)
+  const [places, setPlaces] = useState<Record<string, string>>({});
+  const colKey = (c: { lat: number; lon: number }) => `${c.lat.toFixed(5)},${c.lon.toFixed(5)}`;
+  const coordOnly = (name: string) => /^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(name.trim());
+  useEffect(() => {
+    if (!r) return;
+    let live = true;
+    r.columns.filter((c) => coordOnly(c.name) && !(colKey(c) in places)).forEach((c) => {
+      placeAt(c.lat, c.lon).then((x) => { if (live && x.available && x.label) setPlaces((m) => ({ ...m, [colKey(c)]: x.label as string })); })
+        .catch(() => {});
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r]);
+  const colName = (c: { name: string; lat: number; lon: number }) => (coordOnly(c.name) ? places[colKey(c)] ?? c.name : c.name);
 
   return (
     <AppShell>
@@ -169,7 +187,7 @@ export default function ComparePage() {
               <div className="cmp-label" role="columnheader">{t("Tiêu chí", "Criterion")}</div>
               {r.columns.map((c, i) => (
                 <div key={i} className="cmp-col" role="columnheader">
-                  <b>{c.name}</b>
+                  <b>{colName(c)}</b>
                   <Link prefetch={false} href={`/plot/${c.lat},${c.lon}`}>{c.lat.toFixed(4)}, {c.lon.toFixed(4)}</Link>
                   {c.on_water && <small className="cmp-water">{t("Điểm nằm trên mặt nước thường xuyên — dời ô ngắm vào đúng thửa", "Point is on permanent water — move it onto the plot")}</small>}
                   {!c.water_read && <small>{reading ? t("Đang đọc lịch sử nước…", "Reading water history…") : t("Chưa đọc được lịch sử nước", "Water history not available yet")}</small>}
@@ -185,7 +203,7 @@ export default function ComparePage() {
                   const best = row.best?.includes(i);
                   return (
                     <div key={i} role="cell" className={`cmp-cell${best ? " cmp-best" : ""}`}>
-                      <small className="cmp-colname">{r.columns[i].name}</small>
+                      <small className="cmp-colname">{colName(r.columns[i])}</small>
                       <span>{fmt(v, row.unit)}{best && <span className="cmp-tick" aria-label={t("thuận lợi nhất theo tiêu chí này", "most favourable on this criterion")}> ✓</span>}</span>
                     </div>
                   );

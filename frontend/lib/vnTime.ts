@@ -11,6 +11,14 @@ export function dmy(iso: string, en = false): string {
   return en ? `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}` : `${d}/${m}/${y}`;
 }
 
+/** Câu/ô chữ từ máy chủ hiển thị tiếng Việt: ngày ISO đứng riêng → d/m/yyyy, số thập phân kèm đơn vị → dấu phẩy (cùng quy tắc
+ *  backend textfix.vi_text). Không đụng toạ độ (không đơn vị), số phiên bản, ngày giờ ISO đầy đủ. */
+export function viStr(s: string): string {
+  return s
+    .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ)(?![\p{L}\d]))/gu, "$1,$2")
+    .replace(/(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])/g, (_m, y, mo, d) => `${Number(d)}/${Number(mo)}/${y}`);
+}
+
 /** Thời điểm ISO (UTC "…Z") → "dd/mm HH:MM" theo giờ Việt Nam. */
 export function vnDayTime(iso: string): string {
   const d = new Date(iso);
