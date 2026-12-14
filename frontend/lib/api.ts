@@ -2144,8 +2144,8 @@ export type PortfolioOverview = {
 export type DashboardPlot = { id: number; name: string; lat: number; lon: number; area_ha: number | null; score: number | null;
   grade: string | null; scored_at: string | null; stale: boolean; level: "danger" | "warning" | "safe" | "unknown" | string;
   headline: string | null; location_code: string;
-  water: { cached: boolean; available?: boolean; n_events?: number | null; n_in?: number | null; last_event?: string | null;
-           years: string[]; p_year?: number | null } };
+  water: { cached: boolean; available?: boolean; n_events?: number | null; n_in?: number | null; n_out?: number | null;
+           last_event?: string | null; years: string[]; p_year?: number | null } };
 export type PlotsDashboard = { available: boolean; message?: string; headline: string;
   kpis: { plots: number; area_ha: number | null; at_risk: number; at_risk_pct: number; avg_score: number | null; radar_read: number;
           radar_wet: number; codes: number; stale: number };

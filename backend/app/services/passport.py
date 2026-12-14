@@ -307,11 +307,25 @@ def build(lat: float, lon: float) -> dict:
         ws = {}
     if ws.get("available"):
         y0 = (ws.get("first") or "")[:4]
-        if ws.get("n_events"):
+        n_in, n_out = ws.get("n_in"), ws.get("n_out") or 0
+        if ws.get("n_events") and n_in is not None and n_out:
+            # Đếm theo mùa như khối Lịch sử nước ngay bên dưới (kiểm 14/12/2026: Phan Rang dòng đầu "5 lần" ngay trên
+            # "2 lần trong mùa mưa lũ, không tính 3 lần ngoài mùa"); ngày viết kiểu Việt Nam như khối đó.
+            last = ws.get("last_in_event")
+            when_vi = f", gần nhất {water_history._vn_date(last)}" if n_in and last else ""
+            when_en = f", latest {water_history._vn_date(last)}" if n_in and last else ""
+            diem.append(tr((f"radar Sentinel-1 thấy nước phủ thửa {n_in} lần trong mùa mưa lũ từ {y0}{when_vi}" if n_in else
+                            f"radar Sentinel-1 chưa thấy nước phủ thửa trong mùa mưa lũ từ {y0}")
+                           + f" (không tính {n_out} lần ngoài mùa mưa)",
+                           (f"Sentinel-1 radar saw water over the plot {n_in} time(s) in the flood season since {y0}{when_en}" if n_in else
+                            f"Sentinel-1 radar has not seen water over the plot in the flood season since {y0}")
+                           + f" (not counting {n_out} out-of-season event(s))"))
+        elif ws.get("n_events"):
+            last = ws.get("last_event")
             diem.append(tr(f"radar Sentinel-1 thấy nước phủ thửa {ws['n_events']} lần từ {y0}"
-                           + (f", gần nhất {ws['last_event']}" if ws.get("last_event") else ""),
+                           + (f", gần nhất {water_history._vn_date(last)}" if last else ""),
                            f"Sentinel-1 radar saw water over the plot {ws['n_events']} time(s) since {y0}"
-                           + (f", latest {ws['last_event']}" if ws.get("last_event") else "")))
+                           + (f", latest {water_history._vn_date(last)}" if last else "")))
         else:
             diem.append(tr(f"radar Sentinel-1 chưa thấy nước phủ thửa từ {y0} (chưa đủ để khẳng định không ngập)",
                            f"Sentinel-1 radar has not seen water over the plot since {y0} (not enough to rule out flooding)"))

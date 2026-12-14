@@ -26,6 +26,25 @@ const ALLOW: Record<string, { revalidate: number; params: string[] }> = {
   "api/ogc/collections/flood-reports/items": { revalidate: 3600, params: ["limit"] },
 };
 
+// Kiểm 14/12/2026: phát hành v1.15.0 xong ~10 giờ mà /mo-hinh vẫn 24 thẻ (thiếu bảng đấu mưa) và /cong-nghe vẫn 172/188 —
+// bộ đệm "trả bản cũ rồi làm mới ngầm" nên người xem ĐẦU TIÊN sau mỗi lần phát hành (có thể là giám khảo) thấy số cũ. Nay khoá
+// đệm kèm commit của máy chủ API: máy chủ lên bản mới → khoá mới → lấy số mới. Commit tự lưu 60 giây (máy ngủ vẫn trả ngay
+// bản đã lưu, không bắt chờ máy thức).
+async function backendCommit(): Promise<string> {
+  try {
+    const r = await fetch(`${API}/api/version`, {
+      next: { revalidate: 60, tags: ["public-stats"] },
+      headers: { "User-Agent": "TerraTwin-web-cache" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (r.status === 200) {
+      const c = String((await r.json()).commit ?? "");
+      if (/^[0-9a-f]{7,40}$/.test(c)) return c.slice(0, 12);
+    }
+  } catch { /* máy ngủ / mạng chập — dùng khoá không kèm commit như trước */ }
+  return "";
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const key = (await params).path.join("/");
   const rule = ALLOW[key];
@@ -36,6 +55,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
     const v = inq.get(p);
     if (v !== null && /^[\w.-]{1,40}$/.test(v)) q.set(p, v);    // thứ tự cố định → khoá bộ đệm ổn định
   }
+  const commit = await backendCommit();
+  if (commit) q.set("_v", commit);           // máy chủ bỏ qua tham số lạ; chỉ để khoá bộ đệm đổi theo bản phát hành
   const qs = q.toString();
   try {
     const r = await fetch(`${API}/${key}${qs ? `?${qs}` : ""}`, {
@@ -48,7 +69,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
     }
     return new NextResponse(await r.text(), {
       headers: { "Content-Type": "application/json; charset=utf-8",
-                 "Cache-Control": `public, s-maxage=60, stale-while-revalidate=${rule.revalidate}` },
+                 // CDN: tối đa 60 s + 10 phút trả bản cũ (trước: bằng revalidate, tới 1 ngày) — bản cũ ở CDN không sống lâu
+                 // sau một lần phát hành; lúc máy chủ ngủ, bộ đệm fetch ở trên vẫn trả ngay.
+                 "Cache-Control": `public, s-maxage=60, stale-while-revalidate=${Math.min(rule.revalidate, 600)}` },
     });
   } catch {
     return NextResponse.json({ detail: "Máy chủ chưa trả lời." }, { status: 504, headers: { "Cache-Control": "no-store" } });

@@ -33,6 +33,13 @@ function csvCell(v: unknown): string {
 
 export default function DashboardPage() {
   const { t, lang } = useLang();
+  // Đếm theo mùa như khối Lịch sử nước của sổ tay thửa (kiểm 14/12/2026: Phan Rang ở đây "5 đợt", trong sổ tay "2 lần trong mùa
+  // mưa lũ, không tính 3 lần ngoài mùa") — có lớp mùa lũ thì tách trong / ngoài mùa, chưa có thì giữ tổng số đợt.
+  const waterCell = (w: PlotsDashboard["plots"][number]["water"]) => {
+    const yrs = w.years.join(", ");
+    if (w.n_in == null || !w.n_out) return t(`${w.n_events} đợt · ${yrs}`, `${w.n_events} events · ${yrs}`);
+    return t(`${w.n_in} đợt trong mùa lũ (+${w.n_out} ngoài mùa) · ${yrs}`, `${w.n_in} in flood season (+${w.n_out} out of season) · ${yrs}`);
+  };
   const [d, setD] = useState<PlotsDashboard | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -164,7 +171,7 @@ export default function DashboardPage() {
                       <th scope="row"><Link href={`/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}>{p.name}</Link><small>{p.lat.toFixed(4)}, {p.lon.toFixed(4)}{p.area_ha ? ` · ${p.area_ha} ha` : ""}</small></th>
                       <td><span className={`pd-badge ${LV[p.level]?.cls ?? "pd-unknown"}`}>{t(LV[p.level]?.vi ?? p.level, LV[p.level]?.en ?? p.level)}</span>{p.headline && <small>{p.headline}</small>}</td>
                       <td>{p.score ?? "—"} · {p.grade ?? "—"}{p.stale && <small>{t("điểm cũ — chờ rà soát nền", "old score — awaiting review")}</small>}</td>
-                      <td>{!p.water.cached ? <small>{t("chưa đọc radar", "radar not read")}</small> : p.water.n_events ? t(`${p.water.n_events} đợt · ${p.water.years.join(", ")}`, `${p.water.n_events} events · ${p.water.years.join(", ")}`) : t("chưa thấy đợt nào", "none seen")}</td>
+                      <td>{!p.water.cached ? <small>{t("chưa đọc radar", "radar not read")}</small> : p.water.n_events ? waterCell(p.water) : t("chưa thấy đợt nào", "none seen")}</td>
                       <td>{p.location_code ? p.location_code.replace(/(\d{4})(?=\d)/g, "$1 ") : "—"}</td>
                     </tr>))}</tbody>
                 </table>

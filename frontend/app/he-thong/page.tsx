@@ -58,7 +58,9 @@ export default function SystemPage() {
   const cardCount = useMemo(() => {
     const c = { live: 0, failed: 0, ref: 0 };
     for (const x of cards?.cards ?? []) {
-      if (x.status === "accepted" || x.status.startsWith("active")) c.live++;
+      // cùng cách nhóm với /mo-hinh: chỉ "accepted" là đạt; active_v1 (sàng lọc EUDR v1 — trượt 1/3 ngưỡng) vào nhóm đang thử
+      // (kiểm 14/12/2026: trang này ghi 14 đạt trong khi /mo-hinh ghi 13)
+      if (x.status === "accepted") c.live++;
       else if (x.status === "rejected") c.failed++;
       else c.ref++;
     }
@@ -82,7 +84,7 @@ export default function SystemPage() {
         <section className="sys-kpis" aria-label={t("Chỉ số chính", "Key figures")}>
           <div><Network size={20} aria-hidden="true" /><b>{n(inv?.api.endpoints)}</b><span>{t(`đường API · ${n(inv?.api.groups)} nhóm`, `API endpoints · ${n(inv?.api.groups)} groups`)}</span></div>
           <div><Boxes size={20} aria-hidden="true" /><b>{n(mods?.length)}</b><span>{t("mô-đun hiểm hoạ & cơ hội", "hazard & opportunity modules")}</span></div>
-          <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{t(`mô hình & quy tắc · ${cardCount.live} đạt · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} passed · ${cardCount.failed} failed, published`)}</span></div>
+          <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{t(`mô hình & quy tắc · ${cardCount.live} đạt · ${cardCount.ref} đang thử / tham chiếu · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} passed · ${cardCount.ref} trial / reference · ${cardCount.failed} failed, published`)}</span></div>
           <div><Satellite size={20} aria-hidden="true" /><b>{n(inv?.radar.scenes_read)}</b><span>{t("lượt đọc cảnh radar Sentinel-1 đã lưu", "Sentinel-1 scene reads stored")}</span></div>
           <div><Activity size={20} aria-hidden="true" /><b>{n(inv?.radar.histories)}</b><span>{t("lịch sử nước theo vị trí đã dựng, còn hạn", "water histories built per location, still valid")}</span></div>
           <div><FileCheck2 size={20} aria-hidden="true" /><b>{n(inv?.records.dossiers)}</b><span>{t("hồ sơ đất ký số Ed25519 trong sổ Merkle", "Ed25519-signed dossiers in the Merkle log")}</span></div>
@@ -99,7 +101,7 @@ export default function SystemPage() {
           <div role="listitem"><h3>{t("2. Xử lý", "2. Processing")}</h3>
             <p>{t(`${n(mods?.length)} mô-đun chạy song song, hàng đợi việc bền, bộ nhớ đệm ${n(inv?.cache_entries)} mục`, `${n(mods?.length)} modules in parallel, durable job queue, ${n(inv?.cache_entries)} cache entries`)}</p></div>
           <div role="listitem"><h3>{t("3. Kiểm định", "3. Validation")}</h3>
-            <p>{t(`Ngưỡng ghi trước khi chấm · ${cardCount.live} đạt · ${cardCount.failed} trượt và công bố`, `Thresholds fixed before scoring · ${cardCount.live} passed · ${cardCount.failed} failed and published`)}</p></div>
+            <p>{t(`Ngưỡng ghi trước khi chấm · ${cardCount.live} đạt · ${cardCount.ref} đang thử · ${cardCount.failed} trượt và công bố`, `Thresholds fixed before scoring · ${cardCount.live} passed · ${cardCount.ref} on trial · ${cardCount.failed} failed and published`)}</p></div>
           <div role="listitem"><h3>{t("4. Ký số", "4. Signing")}</h3>
             <p>{t(`Ed25519 + sổ Merkle neo GitHub & Bitcoin · ${n(inv?.records.dossiers)} hồ sơ`, `Ed25519 + Merkle log anchored to GitHub & Bitcoin · ${n(inv?.records.dossiers)} dossiers`)}</p></div>
           <div role="listitem"><h3>{t("5. Phân phối", "5. Delivery")}</h3>

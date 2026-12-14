@@ -63,7 +63,7 @@ def build(db: Session, user) -> dict:
             "stale": bool(sa and (now - sa).days >= STALE_DAYS),
             "level": lvl, "headline": head, "location_code": getattr(p, "location_code", "") or "",
             "water": {"cached": w.get("cached", False), "available": w.get("available"), "n_events": w.get("n_events"),
-                      "n_in": w.get("n_in"), "last_event": w.get("last_event"),
+                      "n_in": w.get("n_in"), "n_out": w.get("n_out"), "last_event": w.get("last_event"),
                       # năm của CẢ đầu và cuối đợt — đợt vắt qua năm mới không mất năm sau (rà mã PR #80)
                       "years": sorted({y for e in (w.get("events") or []) for y in (e["start"][:4], (e.get("end") or e["start"])[:4])}),
                       "p_year": (w.get("annual") or {}).get("p_year")},

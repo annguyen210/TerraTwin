@@ -121,8 +121,8 @@ def annotate(r: dict, lat: float, lon: float) -> dict:
         text = tr(f"Báo chí ghi ngập ở đúng huyện cũ của thửa trong {n_d}/{n} đợt radar.",
                   f"News reports flooding in the plot's former district for {n_d}/{n} radar events.")
         if n_p:
-            text += tr(f" Thêm {n_p} đợt chỉ có tin {prov} ngập, chưa nêu huyện.",
-                       f" {n_p} more event(s) only have reports of flooding in {prov}, without the district.")
+            text += tr(f" Thêm {n_p} đợt có tin {prov} ngập nhưng chưa nêu đúng huyện của thửa.",
+                       f" {n_p} more event(s) have reports of flooding in {prov}, but not in the plot's district.")
     elif n_p:
         text = tr(f"{n_p}/{n} đợt có tin báo ghi {prov} ngập, nhưng chưa nêu đúng huyện của thửa.",
                   f"{n_p}/{n} events have news of flooding in {prov}, but not naming the plot's district.")

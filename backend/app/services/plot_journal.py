@@ -187,6 +187,11 @@ def _db_events(db: Session, user_id: int, plot, since: datetime) -> list[dict]:
     for a in db.execute(select(Alert).where(Alert.plot_id == plot.id, Alert.retro == 0,
                                             Alert.created_at >= since)).scalars():
         text = alert_text(a.headline)
+        # Câu cảnh báo bắt đầu bằng tên thửa LÚC TẠO. Kiểm 14/12/2026: /hom-nay còn "Bảo Lộc… (Claude chọn): Thảm thực vật…" dù
+        # thửa đã bỏ nhãn đó (9/12/2026) — tên cũ chỉ khác tên hiện tại ở nhãn đó thì hiện tên hiện tại; không sửa CSDL.
+        head, sep, rest = text.partition(": ")
+        if sep and head != plot.name and head.replace(" (Claude chọn)", "").strip() == plot.name:
+            text = plot.name + sep + rest
         k = (text, a.created_at.strftime("%Y-%m-%d %H:%M"))
         if k in alert_seen:
             continue

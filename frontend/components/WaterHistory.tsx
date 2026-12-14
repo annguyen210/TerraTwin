@@ -32,7 +32,7 @@ function PressLine({ m }: { m?: PressMatch | null }) {
     <span className={`wh-press ${m.level}`}>
       <Newspaper size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {m.level === "district"
         ? t(`Báo ghi ngập cùng huyện cũ${where ? ` (${where})` : ""}:`, `News reports flooding in the same former district${where ? ` (${where})` : ""}:`)
-        : t("Báo chỉ ghi tỉnh ngập, chưa nêu huyện:", "News only reports the province flooding, not the district:")}{" "}
+        : t("Báo ghi ngập trong tỉnh, chưa nêu đúng huyện của thửa:", "News reports flooding in the province, not in the plot's district:")}{" "}
       <a href={rp.url} target="_blank" rel="noopener noreferrer">{rp.publisher} {rp.published}</a>{" — "}{rp.summary}
       {m.n_reports > 1 && t(` · thêm ${m.n_reports - 1} bài`, ` · ${m.n_reports - 1} more`)}
     </span>

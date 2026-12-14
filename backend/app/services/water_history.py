@@ -557,7 +557,10 @@ def summary(lat: float, lon: float) -> dict:
     s = fs.season_cached(lat, lon) if ev and fs.gate_passed() else None
     if s:
         n_in = sum(1 for e in ev if fs.label(e["start"], s) == "in")
-        out.update(n_in=n_in, n_out=len(ev) - n_in)
+        # đợt TRONG mùa gần nhất — dòng đầu sổ tay thửa đếm theo mùa như khối Lịch sử nước (kiểm 14/12/2026: Phan Rang dòng
+        # đầu "5 lần" ngay trên "2 lần trong mùa mưa lũ, không tính 3 lần ngoài mùa")
+        out.update(n_in=n_in, n_out=len(ev) - n_in,
+                   last_in_event=max((e["start"] for e in ev if fs.label(e["start"], s) == "in"), default=None))
         # Chỉ số ngập đo thật — bản tóm tắt chỉ tính khi CÓ đợt nước và tách được mùa (không đọc lớp đô thị/tán cây ở đây,
         # nên không đưa con số "0 năm" có thể sai ở nơi radar không nhìn thấy nước).
         out["annual"] = annual_index({"available": True, "first": hit.get("first"), "last": hit.get("last"),
