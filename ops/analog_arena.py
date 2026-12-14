@@ -29,6 +29,10 @@ EV = ROOT / "backend" / "data" / "eval"
 PROTO = EV / "analog_v1_protocol.json"
 OUT = EV / "analog_v1_result.json"
 CORPUS = ROOT / "backend" / "data" / "analog_corpus.npz"
+# Tập kiểm tra (13 tỉnh) và mô hình độ cao đối chiếu lấy từ kết quả v3 đã công bố — ghim mã băm (rà mã PR #91: sửa tệp v3 là
+# âm thầm đổi tập kiểm tra so với giao thức đã đăng ký).
+V3_RESULT = EV / "flood_susceptibility_v3_result.json"
+V3_RESULT_SHA256 = "e3657261ffd60ba8985199bd18e3b7f4b0d36c8d77f1efb344104650454a0f29"
 WORK = Path(os.environ.get("ANALOG_WORK", "D:/tt-scratch/analog"))
 SEED = 20261214
 YEAR = 2025
@@ -189,7 +193,9 @@ def _terrain_x(T: np.ndarray) -> np.ndarray:
 def evaluate(c: dict, proto: dict) -> dict:
     from app.services import vindex
     from app.services.analogs import _xyz
-    v3 = json.loads((EV / "flood_susceptibility_v3_result.json").read_text(encoding="utf-8"))
+    if hashlib.sha256(V3_RESULT.read_bytes()).hexdigest() != V3_RESULT_SHA256:
+        sys.exit("DỪNG — data/eval/flood_susceptibility_v3_result.json khác bản đã ghim (tập kiểm tra 13 tỉnh / mô hình độ cao đổi).")
+    v3 = json.loads(V3_RESULT.read_text(encoding="utf-8"))
     test_p = set(v3["test_provinces"])
     prov, src, y = c["province"], c["src"], c["label"].astype(int)
     tr = np.array([p not in test_p for p in prov])
@@ -279,7 +285,11 @@ def bench() -> dict:
 
 
 def run() -> None:
+    # Giao thức cho chạy MỘT lần — đã có kết quả thì dừng, không ghi đè cổng / số đo đã công bố (rà mã PR #91).
+    if OUT.exists():
+        sys.exit(f"DỪNG — {OUT.name} đã có (giao thức chỉ cho chạy một lần); muốn chạy lại phải đăng ký giao thức mới.")
     pc, cc = _committed(PROTO), _committed(CORPUS)
+    _committed(V3_RESULT)
     proto = json.loads(PROTO.read_text(encoding="utf-8"))
     z = np.load(CORPUS, allow_pickle=False)
     c = {k: z[k] for k in z.files}

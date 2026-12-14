@@ -157,6 +157,10 @@ def test_kho_dong_bang_va_ket_qua_cham_khop():
     r = json.loads((EV / "analog_v1_result.json").read_text(encoding="utf-8"))
     assert (r["protocol_sha256"], r["protocol_commit"][:7]) == (PROTOCOL_SHA256, PROTOCOL_COMMIT)
     assert (r["corpus_sha256"], r["corpus_commit"]) == (CORPUS_SHA256, CORPUS_COMMIT)
+    # tập kiểm tra = đúng 13 tỉnh của kết quả v3 đã ghim (rà mã PR #91)
+    v3 = EV / "flood_susceptibility_v3_result.json"
+    assert hashlib.sha256(v3.read_bytes()).hexdigest() == "e3657261ffd60ba8985199bd18e3b7f4b0d36c8d77f1efb344104650454a0f29"
+    assert r["test_provinces"] == sorted(json.loads(v3.read_text(encoding="utf-8"))["test_provinces"]) and len(r["test_provinces"]) == 13
     g = json.loads((EV / "analog_v1_protocol.json").read_text(encoding="utf-8"))["evaluation"]["gate"]
     assert r["checks"] == {"min_test_points": r["n_test"] >= g["min_test_points"], "min_test_positives": r["pos_test"] >= g["min_test_positives"],
                            "auc": r["auc"] >= g["auc_min"], "brier_skill": r["brier_skill"] > g["brier_skill_vs_base_rate_min"]}

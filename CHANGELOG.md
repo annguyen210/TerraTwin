@@ -23,6 +23,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ; IVF-PQ recall@10 0,644, 3,27 ms / truy vấn, 20 byte / vectơ. Phát hiện: ở 64 chiều mọi cây chính xác (KD, Ball, VP) CHẬM hơn vét cạn (lời
   nguyền số chiều) → sản phẩm tìm 64 chiều bằng vét cạn (0,65 ms trên 1 098 vectơ, cùng kết quả với cây Ball đã ghi trong giao
   thức — ghi là chỗ lệch giao thức), giữ cây KD cho toạ độ 3 chiều.
+- Rà mã PR #91 (CodeAnt): bước chấm ghim mã băm kết quả v3 (13 tỉnh kiểm tra + mô hình độ cao) và dừng nếu kết quả đã có
+  (giao thức chỉ cho chạy một lần) — không đổi kết quả đã chạy.
 - Bản đồ công nghệ: 6 mục chuyển sang **đang dùng** (cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ
   trong bảng đo)
   — 187 đang dùng, 173 không dùng kèm lý do.
