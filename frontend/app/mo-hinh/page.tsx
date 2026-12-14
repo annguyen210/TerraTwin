@@ -92,6 +92,22 @@ export default function ModelCardsPage() {
                   </tbody>
                 </table>
               )}
+              {c.index_bench && (
+                <div className="pd-tablewrap" tabIndex={0} role="region" aria-label={t("Bảng đo chỉ mục vectơ (cuộn ngang được)", "Vector index bench (scrolls horizontally)")}>
+                  {/* Bảng đo chỉ mục: recall@10 so với vét cạn trên vectơ AlphaEarth thật; sản phẩm dùng cây Ball chính xác vì kho ~1 100 vectơ */}
+                  <table className="mc-table ma-table">
+                    <caption>{t(`Bảng đo chỉ mục trên ${c.index_bench.n_corpus.toLocaleString("vi-VN")} vectơ AlphaEarth thật (${c.index_bench.dim} chiều), ${c.index_bench.n_query} truy vấn, 10 láng giềng — sản phẩm dùng cây Ball chính xác`,
+                                `Index bench on ${c.index_bench.n_corpus.toLocaleString("en-US")} real AlphaEarth vectors (${c.index_bench.dim}-d), ${c.index_bench.n_query} queries, 10 neighbours — the product uses an exact ball tree`)}</caption>
+                    <thead><tr><th scope="col">{t("Chỉ mục", "Index")}</th><th scope="col">{t("Chính xác?", "Exact?")}</th><th scope="col">recall@10</th>
+                      <th scope="col">{t("ms / truy vấn", "ms / query")}</th><th scope="col">{t("Dựng (giây)", "Build (s)")}</th><th scope="col">{t("Byte / vectơ", "Bytes / vector")}</th></tr></thead>
+                    <tbody>{c.index_bench.rows.map((r) => (
+                      <tr key={r.method} className={r.method === "brute" ? "ma-base" : ""}>
+                        <th scope="row">{r.name}</th><td>{r.exact ? t("có", "yes") : t("xấp xỉ", "approx.")}</td><td>{r.recall_at_10.toFixed(3)}</td>
+                        <td>{r.query_ms.toFixed(2)}</td><td>{r.build_s.toFixed(1)}</td><td>{r.bytes_per_vector.toFixed(0)}</td>
+                      </tr>))}</tbody>
+                  </table>
+                </div>
+              )}
               {c.rain_board && (
                 <div className="pd-tablewrap" tabIndex={0} role="region" aria-label={t("Bảng đấu dự báo mưa tháng (cuộn ngang được)", "Monthly rainfall forecast arena (scrolls horizontally)")}>
                   {/* Bảng đấu dự báo mưa tháng: kỹ năng = 1 − MAE mô hình / MAE trung bình khí hậu; ★ = ứng viên chọn trên 2016–2020 */}

@@ -3405,11 +3405,28 @@ export function landcoverChange(lat: number, lon: number) {
   return getJson<LandChange>(`/api/landcover/change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không đọc được loại đất AlphaEarth");
 }
 
+// ---- Đợt E: Nơi giống thửa này (AlphaEarth 2025 × 1 098 điểm đã đo radar, giao thức analog_v1) ----
+export type AnalogPlace = { key: string; province: string; district: string; lat: number; lon: number; similarity: number; km: number;
+  n_events: number; n_scenes: number; water_seen: boolean };
+export type Analogs = { available: boolean; message?: string; year: number; n_corpus: number; n_px: number;
+  national: AnalogPlace[]; nearest: AnalogPlace[];
+  local: { png: string; bounds: [number, number, number, number]; size: [number, number]; scale: [number, number];
+           share_ge_0_9: number; share_ge_0_8: number; valid_share: number } | null;
+  indicator: { k: number; water_seen: number; auc: number; sentence: string } | null;
+  evaluation: { passed: boolean; k: number | null; auc: number | null; brier_skill: number | null; auc_elevation: number | null } | null;
+  note: string; attribution: string };
+export function analogsNear(lat: number, lon: number) {
+  return getJson<Analogs>(`/api/analogs?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tìm được nơi giống thửa");
+}
+
 // ---- GĐ5: thẻ mô hình (đọc thẳng từ tệp kiểm định đã commit) ----
 export type AiModelCard = { id: string; kind: string; name: string; status: string; status_label: string; task: string;
   data: string | null; split: string; limits: string | null; not_for: string; code: string;
   metrics: { label: string; value: string | null; threshold: string; passed: boolean | null }[];
   leaderboard?: { model: string; name: string; cv_auc: number; cv_sd: number; test_auc: number; test_brier: number; seconds: number }[];
+  index_bench?: { n_corpus: number; n_query: number; dim: number; k: number;
+                  rows: { method: string; name: string; exact: boolean; recall_at_10: number; query_ms: number; build_s: number;
+                          bytes_per_vector: number }[] };
   rain_board?: { model: string; name: string; baseline: boolean; validation_h1_skill: number; test_h1_skill: number; test_h3_skill: number;
                  test_h1_mae: number }[];
   side?: { encodings: { encoding: string; cv_auc: number; test_auc: number }[]; scaling: { scaling: string; cv_auc: number; test_auc: number }[];

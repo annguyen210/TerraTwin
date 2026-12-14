@@ -135,6 +135,22 @@ def landcover_change(lat: float, lon: float, request: Request, lang: str = "vi",
     return aef_landuse.change(lat, lon)
 
 
+@router.get("/api/analogs")
+def analogs_near(lat: float, lon: float, request: Request, lang: str = "vi",
+                 user: User | None = Depends(auth.optional_user)) -> dict:
+    """Đợt E — Nơi giống thửa này: 8 nơi giống nhất trong 1 098 điểm đã đo radar (AlphaEarth 2025, cây Ball), 8 điểm đo
+    gần nhất (cây KD) và ảnh độ giống quanh thửa. Lần đầu tải vài MB vectơ → tính hạn mức như một lượt quét."""
+    from app.services import analogs, cache_store
+    reqlang.set_lang(lang)
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5):
+        raise HTTPException(422, reqlang.tr("Ngoài phạm vi Việt Nam.", "Outside Vietnam."))
+    key = analogs.cache_key(lat, lon)
+    if key is not None and cache_store.get(key) is None:
+        from app.routes_eudr import enforce_quota
+        enforce_quota("screen", request, user)
+    return analogs.similar(lat, lon)
+
+
 @router.get("/api/basemap/meta")
 def basemap_meta(lat: float, lon: float, lang: str = "vi") -> dict:
     """Ngày chụp, độ phân giải, nguồn của ẢNH NỀN độ phân giải cao (Esri World Imagery) dưới thửa — ảnh nền không phải

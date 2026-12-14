@@ -35,6 +35,7 @@ const Answer = dynamic(() => import("@/components/Answer"));
 const ListingCheck = dynamic(() => import("@/components/ListingCheck"));
 const WaterHistory = dynamic(() => import("@/components/WaterHistory"));
 const LandChangeAI = dynamic(() => import("@/components/LandChangeAI"));
+const SimilarPlaces = dynamic(() => import("@/components/SimilarPlaces"));
 const Climate2050 = dynamic(() => import("@/components/Climate2050"));
 const PhotoCheckLocal = dynamic(() => import("@/components/PhotoCheckLocal"), { ssr: false });
 const PlotPlan = dynamic(() => import("@/components/PlotPlan"));
@@ -414,6 +415,7 @@ export default function Home() {
               {/* Bằng chứng trước, điểm số sau: dải lịch sử nước radar luôn ở trên cùng tab Hồ sơ. */}
               {serviceable && <WaterHistory lat={coord.lat} lon={coord.lon} onScene={setRadar} />}
               {serviceable && <LandChangeAI lat={coord.lat} lon={coord.lon} />}
+              {serviceable && <SimilarPlaces lat={coord.lat} lon={coord.lon} />}
               {serviceable && <Climate2050 lat={coord.lat} lon={coord.lon} />}
               <PhotoCheckLocal />
               {serviceable && <PlotPlan lat={coord.lat} lon={coord.lon} area={area} onSelectModule={selectModule} />}

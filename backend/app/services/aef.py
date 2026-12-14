@@ -179,6 +179,27 @@ def around(lat: float, lon: float, year: int, half_px: int = 1) -> tuple[np.ndar
     return mean_embedding(lat - d, lon - d, lat + d, lon + d, year)
 
 
+def grid(lat0: float, lon0: float, lat1: float, lon1: float, year: int) -> tuple[np.ndarray, tuple[float, float, float, float]]:
+    """Lưới vectơ GIỮ VỊ TRÍ trong hộp — int8 [64, H, W] (NODATA ở ô trống / khối không có), kèm mép hộp
+    (tây, nam, đông, bắc) theo mép điểm ảnh. Ghép từ ≤ 4 khối con cho hộp ~2,5 km (Nơi giống thửa này, 14/12/2026)."""
+    if year not in YEARS:
+        raise ValueError(f"AlphaEarth có các năm {YEARS[0]}–{YEARS[-1]}")
+    t = YEARS.index(year)
+    r0, c0 = pixel(max(lat0, lat1), min(lon0, lon1))
+    r1, c1 = pixel(min(lat0, lat1), max(lon0, lon1))
+    out = np.full((64, r1 - r0 + 1, c1 - c0 + 1), NODATA, dtype="<i1")
+    for br in range(r0 // INNER, r1 // INNER + 1):
+        for bc in range(c0 // INNER, c1 // INNER + 1):
+            ch = _chunk(t, (br * INNER) // SHARD, (bc * INNER) // SHARD, br % PER, bc % PER)
+            if ch is None:
+                continue
+            ra, rb = max(r0, br * INNER), min(r1, br * INNER + INNER - 1)
+            ca, cb = max(c0, bc * INNER), min(c1, bc * INNER + INNER - 1)
+            out[:, ra - r0:rb - r0 + 1, ca - c0:cb - c0 + 1] = ch[:, ra - br * INNER:rb - br * INNER + 1, ca - bc * INNER:cb - bc * INNER + 1]
+    bounds = (X0 + c0 * GSD, Y0 - (r1 + 1) * GSD, X0 + (c1 + 1) * GSD, Y0 - r0 * GSD)
+    return out, bounds
+
+
 def clear_cache() -> None:
     with _LOCK:
         _INDEX.clear()

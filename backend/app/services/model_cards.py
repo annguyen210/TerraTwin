@@ -202,6 +202,7 @@ def _fs_v2_metrics() -> list[dict]:
 NAMES_ARENA = {'logreg_1var': ('Logistic 1 biến (đang chạy)', '1-variable logistic (production)'), 'logreg': ('Logistic 5 biến + vùng', 'Logistic, 5 features + region'), 'logreg_poly2': ('Logistic + đặc trưng đa thức bậc 2', 'Logistic + degree-2 polynomial'), 'lasso_logreg': ('Logistic phạt L1 (Lasso)', 'L1 logistic (Lasso)'), 'elasticnet_logreg': ('Logistic ElasticNet', 'ElasticNet logistic'), 'naive_bayes': ('Naive Bayes Gauss', 'Gaussian Naive Bayes'), 'knn': ('K láng giềng gần (KNN)', 'K-nearest neighbours'), 'svm_rbf': ('SVM nhân RBF', 'RBF-kernel SVM'), 'decision_tree': ('Cây quyết định CART', 'CART decision tree'), 'random_forest': ('Random Forest', 'Random forest'), 'extra_trees': ('Extra Trees', 'Extra trees'), 'adaboost': ('AdaBoost', 'AdaBoost'), 'gradient_boosting': ('Gradient Boosting (GBM)', 'Gradient boosting (GBM)'), 'xgboost': ('XGBoost', 'XGBoost'), 'lightgbm': ('LightGBM', 'LightGBM'), 'catboost': ('CatBoost', 'CatBoost'), 'voting_soft': ('Bỏ phiếu mềm (Voting)', 'Soft voting'), 'stacking': ('Xếp chồng (Stacking)', 'Stacking')}
 
 
+INDEX_NAMES = {'brute': ('Vét cạn (chuẩn đúng)', 'Brute force (ground truth)'), 'kd_tree': ('Cây KD', 'k-d tree'), 'ball_tree': ('Cây Ball', 'Ball tree'), 'vp_tree': ('Cây VP (vantage point)', 'VP tree'), 'hnsw': ('HNSW (đồ thị phân tầng)', 'HNSW (layered graph)'), 'ivf_flat': ('IVF-Flat (chia cụm)', 'IVF-Flat (clustered lists)'), 'ivf_pq': ('IVF-PQ (lượng tử hoá tích, 8 byte)', 'IVF-PQ (product quantization, 8 bytes)')}
 RAIN_NAMES = {'climatology': ('Trung bình khí hậu (đường cơ sở)', 'Climatology (baseline)'), 'seasonal_naive': ('Cùng tháng năm trước', 'Same month last year'), 'arima': ('ARIMA trên dị thường', 'ARIMA on anomalies'), 'sarima': ('SARIMA mùa 12 tháng', 'Seasonal ARIMA'), 'sarimax_enso': ('SARIMAX + ENSO Niño 3.4', 'SARIMAX + ENSO Niño 3.4'), 'holt_winters': ('Holt-Winters mùa cộng tính', 'Additive Holt-Winters'), 'prophet': ('Prophet', 'Prophet'), 'rnn': ('RNN', 'RNN'), 'lstm': ('LSTM', 'LSTM'), 'bilstm': ('Bi-LSTM', 'Bi-LSTM'), 'gru': ('GRU', 'GRU')}
 
 
@@ -610,6 +611,56 @@ def cards() -> list[dict]:
             "not_for": tr("Không phải bằng chứng mô hình nào 'tốt nhất' nói chung — chỉ cho bài toán và mẫu này.",
                           "Not evidence that any model is 'best' in general — only for this task and sample."),
             "code": f"{REPO}/ops/model_arena.py",
+        })
+
+    # 3b-analog — Nơi giống thửa này (giao thức analog_v1 499ce2c, đăng ký trước khi tải dữ liệu 14/12/2026) — chấm ngoài máy chủ.
+    an = _load("eval", "analog_v1_result.json")
+    if an:
+        sup = an["supplementary"]
+        out.append({
+            "id": "analog_v1", "kind": tr("so sánh láng giềng — vectơ vệ tinh", "nearest-neighbour comparison — satellite vectors"),
+            "name": tr("Nơi giống thửa này — AlphaEarth so với 1 098 điểm đã đo radar", "Places like this plot — AlphaEarth vs 1,098 radar-measured points"),
+            "status": "accepted" if an.get("passed") else "rejected",
+            "status_label": (tr(f"ĐẠT — hiện câu 'bao nhiêu trong {an['k']} nơi giống nhất từng có nước phủ' như chỉ báo phụ",
+                                f"PASSED — shows 'how many of the {an['k']} most similar places had water' as a secondary indicator")
+                             if an.get("passed") else
+                             tr("TRƯỢT cổng — chỉ hiện danh sách nơi giống để tự so sánh, không có con số tổng hợp",
+                                "FAILED — only the list of similar places is shown, no summary figure")),
+            "task": tr("Thửa đang xem giống những nơi nào trong 1 098 điểm ngẫu nhiên toàn quốc đã đo nước phủ bằng radar Sentinel-1 "
+                       "2017–2025 — và 'bao nhiêu nơi giống từng có nước phủ' có xếp hạng đúng nơi dễ ngập ở tỉnh chưa thấy không.",
+                       "Which of 1,098 random nationwide points with Sentinel-1 water history 2017–2025 look like this plot — and does "
+                       "'how many similar places had water' rank water-prone places correctly in unseen provinces."),
+            "data": tr(f"Vectơ AlphaEarth 2025 (~110 m quanh điểm) của {an['n_corpus']} điểm (loại {an['n_excluded']}); nhãn radar đã công bố "
+                       "của bộ khả năng ngập v1–v3. Kho đóng băng và commit trước khi chấm.",
+                       f"AlphaEarth 2025 vectors (~110 m around each point) for {an['n_corpus']} points ({an['n_excluded']} excluded); the "
+                       "published radar labels of flood-susceptibility v1–v3. Set frozen and committed before scoring."),
+            "split": tr(f"Như v3: huấn luyện {an['n_train']} điểm ngoài 13 tỉnh, kiểm tra {an['n_test']} điểm v3 trong 13 tỉnh ({an['pos_test']} dương). "
+                        f"k = {an['k']} chọn bằng kiểm định chéo theo tỉnh trên tập huấn luyện.",
+                        f"As v3: train {an['n_train']} points outside 13 provinces, test {an['n_test']} v3 points inside them ({an['pos_test']} positive). "
+                        f"k = {an['k']} picked by province-grouped CV on the training set."),
+            "metrics": [
+                {"label": tr("AUC trên tỉnh giữ riêng", "AUC on held-out provinces"), "value": str(an["auc"]), "threshold": "≥ 0,75",
+                 "passed": an["checks"]["auc"]},
+                {"label": tr("Kỹ năng Brier so với tỉ lệ nền", "Brier skill vs base rate"), "value": str(an["brier_skill"]), "threshold": "> 0",
+                 "passed": an["checks"]["brier_skill"]},
+                {"label": tr("Đối chiếu (không thuộc cổng): AUC mô hình độ cao đang chạy, cùng điểm kiểm tra",
+                             "Reference (not gated): AUC of the live elevation model, same test points"),
+                 "value": str(sup["auc_elevation_model"]), "threshold": "—", "passed": None},
+                {"label": tr("Đối chiếu: chênh AUC so sánh − độ cao, KTC 95 % (bootstrap)", "Reference: AUC difference comparison − elevation, 95 % CI (bootstrap)"),
+                 "value": f"{sup['delta_auc_vs_elevation']['mean']} [{sup['delta_auc_vs_elevation']['ci95'][0]}; {sup['delta_auc_vs_elevation']['ci95'][1]}]",
+                 "threshold": "—", "passed": None},
+                {"label": tr("Đối chiếu: láng giềng theo 5 đặc trưng địa hình / theo vị trí", "Reference: neighbours by 5 terrain features / by location"),
+                 "value": f"{sup['auc_terrain_knn']} / {sup['auc_location_knn']}", "threshold": "—", "passed": None}],
+            "index_bench": {**{k: an["index_bench"][k] for k in ("n_corpus", "n_query", "dim", "k")},
+                            "rows": [{**r, "name": tr(*INDEX_NAMES.get(r["method"], (r["method"], r["method"])))} for r in an["index_bench"]["rows"]]},
+            "limits": tr("Nhãn = radar thấy nước phủ ≥ 1 đợt (100 m) — không phân biệt lũ với nước ruộng đầu vụ; vectơ AlphaEarth không biết "
+                         "đê, kênh, san lấp. Bảng đo chỉ mục chạy một luồng Python trên máy cá nhân — so sánh tương đối, không phải tốc độ "
+                         "thư viện C++.",
+                         "Label = radar saw water ≥ 1 event (100 m) — floods and early-season paddy water are not separated; AlphaEarth "
+                         "vectors know nothing of dykes, canals or fill. The index bench is single-threaded Python on a laptop — relative, "
+                         "not C++ library speed."),
+            "not_for": tr("Không phải dự báo lũ; không thay lịch sử radar của chính thửa.", "Not a flood forecast; does not replace the plot's own radar history."),
+            "code": f"{REPO}/ops/analog_arena.py",
         })
 
     # 3b-rain — Bảng đấu dự báo mưa tháng (giao thức 375f78f, đăng ký trước khi tải dữ liệu 11/12/2026) — chạy ngoài máy chủ.
