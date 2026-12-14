@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.17.0] — 2026-12-14
+
+### Thay đổi — Sổ tay thửa thành bảng điều khiển (`/plot/…`)
+- **Vì sao**: kiểm bằng Chrome 14/12 (tài khoản người dùng) — trang thửa là một cột chữ dài ~5 500 px, mở ra chỉ thấy toạ độ, đọc
+  như một cuốn nhật ký; chủ dự án: "chưa đỉnh cao".
+- **Màn đầu mới** (`components/PlotDashboard.tsx`): tên thửa đã lưu hoặc tên xã/phường + tỉnh sau sáp nhập (OpenStreetMap, mới:
+  `GET /api/place/at`, đệm 30 ngày, hỏng thì lùi về ranh huyện 2020); câu kết luận = câu lời thường máy chủ viết cho lịch sử
+  nước (không tự bịa), tô màu theo mức; **ảnh vệ tinh lớn của chính thửa** với khung đo radar 200 × 200 m và lớp "vùng giống
+  thửa" AlphaEarth bật/tắt (`components/PlotHeroMap.tsx`); **4 ô**: nước phủ (radar, đo thật — dải năm, chỉ số ngập đo thật),
+  nơi giống (AlphaEarth), địa hình, khí hậu 2050 — bấm ô nào mở thẻ đó.
+- **Hàng hành động**: Kiểm tin rao bán · Thêm vào so sánh · Chia sẻ · Rủi ro 7 ngày tới.
+- **Chi tiết chia thẻ** thay cho cuộn dài: Nước · Đất & địa hình · Nơi giống · Khí hậu & hiểm hoạ · Kiểm tin rao · Vì sao tin
+  được. Thẻ ghi vào `#hash` để chia sẻ đúng thẻ; `?xac-nhan=1` vẫn mở thẻ Nước. Mọi khối vẫn tự tải như trước và phát số lên
+  bảng điều khiển (lib/plotFacts); Nơi giống chỉ tải khi mở thẻ (tốn một lượt hạn mức).
+- Ngày trong bảng 10 năm hiểm hoạ viết kiểu Việt (d/m/yyyy); số địa hình dấu phẩy thập phân.
+
 ## [1.16.2] — 2026-12-14
 
 ### Sửa (kiểm bằng Chrome trên production, tài khoản người dùng)
@@ -508,6 +524,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.17.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.17.0
 [1.16.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.2
 [1.16.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.1
 [1.16.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.0

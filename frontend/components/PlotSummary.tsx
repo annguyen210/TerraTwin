@@ -22,14 +22,14 @@ function go(...sels: string[]) {
 }
 
 /** "2026-09-16" → "16/9/2026" (vi) — ngày đọc như người, không như máy. */
-const dmy = (iso: string, en: boolean) => {
+export const dmy = (iso: string, en: boolean) => {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return en ? `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}` : `${d}/${m}/${y}`;
 };
 
 /** Dải năm từ ảnh radar đầu tiên tới nay. Kiểm trên Chrome 29/11/2026: tô MỌI đợt thì năm chỉ có nước tưới/nuôi trồng
  *  ngoài mùa lũ cũng đỏ, lệch với số "3 đợt trong mùa lũ" ngay trên — nay đợt trong mùa lũ tô màu đậm, ngoài mùa tô nhạt. */
-function YearStrip({ r }: { r: WaterHistoryResult }) {
+export function YearStrip({ r }: { r: WaterHistoryResult }) {
   const { t } = useLang();
   const y0 = Number((r.first || "2017").slice(0, 4));
   const y1 = Number((r.last || "").slice(0, 4)) || new Date().getFullYear();
@@ -58,7 +58,7 @@ function YearStrip({ r }: { r: WaterHistoryResult }) {
 
 /** CHỈ SỐ NGẬP ĐO THẬT (3/12/2026) — "mấy năm ngập một lần" từ ảnh radar, kèm khoảng tin cậy và cận dưới. Con số kiểu
  *  First Street Flood Factor nhưng từ ẢNH ĐO, không từ mô hình; lời thường trước, số kỹ thuật trong title. */
-function AnnualIndex({ a }: { a: FloodAnnualIndex }) {
+export function AnnualIndex({ a }: { a: FloodAnnualIndex }) {
   const { t } = useLang();
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   const seasonTxt = a.basis === "season" ? t("mùa lũ", "flood seasons") : t("năm", "years");

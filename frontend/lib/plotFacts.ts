@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
-export type FactKind = "water" | "climate";
+export type FactKind = "water" | "climate" | "analogs";
 export type Fact<T = unknown> = { state: "ok" | "error" | "off"; data?: T };
 
 const store = new Map<string, Fact>();

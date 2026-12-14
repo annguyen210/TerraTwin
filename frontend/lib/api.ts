@@ -3405,6 +3405,12 @@ export function landcoverChange(lat: number, lon: number) {
   return getJson<LandChange>(`/api/landcover/change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không đọc được loại đất AlphaEarth");
 }
 
+// ---- v1.17: tên nơi gần toạ độ (xã/phường, tỉnh sau sáp nhập — OpenStreetMap) cho đầu sổ tay thửa ----
+export type PlaceAt = { available: boolean; commune?: string | null; province?: string | null; label?: string; source?: string };
+export function placeAt(lat: number, lon: number) {
+  return getJson<PlaceAt>(`/api/place/at?lat=${lat}&lon=${lon}`, "Không tra được tên nơi");
+}
+
 // ---- Đợt E: Nơi giống thửa này (AlphaEarth 2025 × 1 098 điểm đã đo radar, giao thức analog_v1) ----
 export type AnalogPlace = { key: string; province: string; district: string; lat: number; lon: number; similarity: number; km: number;
   n_events: number; n_scenes: number; water_seen: boolean };

@@ -345,3 +345,40 @@ def search(q: str) -> dict:
     except Exception:  # noqa: BLE001
         pass
     return {"query": q, "results": out}
+
+
+# ── TÊN NƠI THEO TOẠ ĐỘ (14/12/2026, bảng điều khiển thửa v1.17) ─────────────────────────────────────────────────────────
+# Kiểm Chrome 14/12: sổ tay thửa mở ra chỉ có "20.9716, 106.2834" — người xem không biết đang ở đâu. Photon (OpenStreetMap)
+# tra ngược trả đơn vị hành chính SAU sáp nhập, có dấu ("Xã Ninh Phước", "Khánh Hòa"); hỏng thì lùi về ranh huyện 2020 có sẵn
+# (không dấu, ghi rõ "huyện cũ"). Đây là tên NƠI GẦN điểm (đối tượng OSM gần nhất), không phải địa chỉ pháp lý của thửa.
+PHOTON_REVERSE = "https://photon.komoot.io/reverse"
+
+
+def reverse(lat: float, lon: float) -> dict:
+    key = cache_store.make_key("place-at", round(lat, 4), round(lon, 4))
+    hit = cache_store.get(key)
+    if hit is not None:
+        return hit
+    d = _get(PHOTON_REVERSE + "?" + urllib.parse.urlencode({"lat": f"{lat:.5f}", "lon": f"{lon:.5f}", "limit": 1}))
+    feats = (d or {}).get("features") or []
+    p = feats[0].get("properties", {}) if feats else {}
+    if p and p.get("countrycode", "VN") == "VN":
+        commune = p.get("county") or p.get("district") or p.get("locality")
+        province = p.get("state") or p.get("city")
+        if commune and province and _fold(commune) == _fold(province):
+            commune = None
+        if commune or province:
+            out = {"available": True, "commune": commune, "province": province,
+                   "label": ", ".join(x for x in (commune, province) if x), "source": "OpenStreetMap (Photon)"}
+            cache_store.put(key, out, ttl_seconds=_TTL)
+            return out
+    try:
+        from app.services import flood_reports
+        loc = flood_reports.locate(lat, lon)
+    except Exception:  # noqa: BLE001
+        loc = None
+    if loc:
+        # không cache — lần sau Photon có thể trả tên đầy đủ hơn
+        return {"available": True, "commune": None, "province": loc["province"],
+                "label": f"{loc['province']} (ranh 2020)", "source": "geoBoundaries ADM2 2020"}
+    return {"available": False}

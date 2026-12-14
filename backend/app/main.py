@@ -1152,6 +1152,14 @@ def place_search(q: str = "") -> dict:
     return place.search(q)
 
 
+@app.get("/api/place/at")
+def place_at(lat: float, lon: float) -> dict:
+    """Tên nơi gần toạ độ (xã/phường, tỉnh sau sáp nhập — OpenStreetMap qua Photon) cho đầu sổ tay thửa. Lưu đệm 30 ngày."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5):
+        raise HTTPException(422, "Ngoài phạm vi Việt Nam.")
+    return place.reverse(lat, lon)
+
+
 @app.get("/api/model")
 def model_card() -> dict:
     """Thẻ mô hình đã huấn luyện — công bố cả chỗ nó KHÔNG thắng.

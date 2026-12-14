@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, MapPin, Ruler, Scale } from "lucide-react";
+import { AlertTriangle, FileSearch, Ruler, Scale, Share2, ArrowLeftRight, CloudSun } from "lucide-react";
 
 /**
  * SỔ TAY THỬA SỐNG (Land Passport) — trang công khai, chia sẻ được.
@@ -12,6 +12,11 @@ import { AlertTriangle, MapPin, Ruler, Scale } from "lucide-react";
  *
  * Công khai & ẩn danh: URL chỉ chứa TOẠ ĐỘ (dữ liệu về ĐẤT, không về người) — ai
  * có link đều xem được, không lộ chủ thửa.
+ *
+ * v1.17 (14/12/2026) — BẢNG ĐIỀU KHIỂN + THẺ. Kiểm Chrome: trang là một cột chữ 5 500 px (đọc như nhật ký). Nay màn đầu là
+ * bảng điều khiển (components/PlotDashboard), chi tiết chia thẻ Nước · Đất · Nơi giống · Khí hậu · Tin rao · Vì sao tin
+ * được. Mọi khối vẫn GẮN SẴN (ẩn bằng `hidden`) để số liệu tự tải và phát lên bảng điều khiển như trước; riêng Nơi giống chỉ
+ * tải khi mở thẻ (tốn một lượt hạn mức). Thẻ ghi vào #hash để chia sẻ đúng thẻ; ?xac-nhan=1 mở thẻ Nước.
  */
 
 import AppShell from "@/components/AppShell";
@@ -20,6 +25,7 @@ import ListingCheck from "@/components/ListingCheck";
 import LandChangeAI from "@/components/LandChangeAI";
 import SimilarPlaces from "@/components/SimilarPlaces";
 import Climate2050 from "@/components/Climate2050";
+import PlotDashboard, { type PlotTab } from "@/components/PlotDashboard";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -27,6 +33,7 @@ import { getPassport, type Passport } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 const MONTH = (m: number | null) => (m ? `${m}` : "—");
+const TABS: PlotTab[] = ["nuoc", "dat", "giong", "khi-hau", "tin", "tin-cay"];
 
 export default function PlotPassportPage() {
   const params = useParams();
@@ -36,15 +43,19 @@ export default function PlotPassportPage() {
   const lon = parseFloat(nums[1] ?? "");
   const valid = Number.isFinite(lat) && Number.isFinite(lon);
 
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [pp, setPp] = useState<Passport | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<PlotTab>("nuoc");
   // Link mời xác nhận (nút "Mời người ở đó xác nhận" trong lịch sử nước): ?xac-nhan=1 → lời mời + cuộn tới lịch sử nước.
   const [invited, setInvited] = useState(false);
   useEffect(() => {
+    const h = window.location.hash.replace("#", "") as PlotTab;
+    if (TABS.includes(h)) setTab(h);
     if (!new URLSearchParams(window.location.search).has("xac-nhan")) return;
     setInvited(true);
+    setTab("nuoc");
     const id = window.setTimeout(() => document.querySelector("section.wh")?.scrollIntoView({ behavior: "smooth", block: "start" }), 800);
     return () => window.clearTimeout(id);
   }, []);
@@ -57,6 +68,12 @@ export default function PlotPassportPage() {
       .catch((e) => live && setErr(e.message));
     return () => { live = false; };
   }, [lat, lon, valid]);
+
+  function openTab(next: PlotTab) {
+    setTab(next);
+    try { window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${next}`); } catch { /* bỏ qua */ }
+    window.setTimeout(() => document.getElementById("pd-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+  }
 
   function toCompare() {
     // GĐ6 — thêm thửa này vào danh sách so sánh (tối đa 4, lưu trên máy) rồi mở trang so sánh.
@@ -77,117 +94,131 @@ export default function PlotPassportPage() {
 
   const hist = pp?.history ? Object.entries(pp.history) : [];
   const terr = pp?.terrain;
+  const ok = pp && pp.available !== false;
+  const nf = (x: number, d = 1) => x.toLocaleString(lang === "en" ? "en-US" : "vi-VN", { maximumFractionDigits: d });
+  const LABEL: Record<PlotTab, [string, string]> = {
+    "nuoc": ["Nước", "Water"], "dat": ["Đất & địa hình", "Land & terrain"], "giong": ["Nơi giống", "Similar places"],
+    "khi-hau": ["Khí hậu & hiểm hoạ", "Climate & hazards"], "tin": ["Kiểm tin rao", "Check a listing"], "tin-cay": ["Vì sao tin được", "Why trust it"],
+  };
 
   return (
     <AppShell>
 
-      <main className="doc-body pp">
+      <main className="doc-body pp pp-v17">
         <div className="pp-badge">{t("SỔ TAY THỬA · Hồ sơ dữ liệu", "LAND PASSPORT · Data record")}</div>
-        <h1>{t("Sổ tay thửa đất", "Land Passport")}</h1>
-        {valid && (
-          <div className="pp-head-row">
-            <p className="pp-coord"><MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {lat.toFixed(4)}, {lon.toFixed(4)}</p>
-            {/* Nút của TRANG này nằm trong trang, không chen lên thanh điều hướng (trước đây "So sánh" lặp với mục
-                So sánh trên thanh và đẩy "Doanh nghiệp" chạm vào nút). */}
-            <div className="pp-actions">
-              <button className="pp-share" onClick={toCompare}>{t("⇄ Thêm vào so sánh", "⇄ Add to compare")}</button>
-              <button className="pp-share" onClick={share}>{copied ? t("✓ Đã sao chép", "✓ Copied") : t("Chia sẻ", "Share")}</button>
-            </div>
-          </div>
-        )}
-
+        {!valid && <h1>{t("Sổ tay thửa đất", "Land Passport")}</h1>}
         {err && <p className="doc-note">{err}</p>}
-        {pp?.headline && pp.available !== false && <p className="doc-lede">{pp.headline}</p>}
 
-        {/* BẰNG CHỨNG TRƯỚC — chạy NGAY khi mở trang, song song với hồ sơ thửa: chỉ cần toạ độ. Trước đây phải đợi
-            /api/passport (10 năm khí tượng; toạ độ mới trên Render có khi > 2 phút) xong mới bắt đầu đọc radar. */}
-        {valid && invited && (
-          <p className="pp-invite" role="note">{t(
-            "Bạn được mời xác nhận: radar ghi nhận các đợt nước ở thửa này. Nếu bạn biết ruộng/đất ở đây, bấm Có ngập / Không / Không rõ ở từng đợt trong khối Lịch sử nước bên dưới (lần đầu tạo tài khoản miễn phí ngay tại chỗ). Chỉ trả lời điều bạn thật sự nhớ; không nhớ thì chọn Không rõ.",
-            "You were invited to confirm: radar recorded water events at this plot. If you know this land, tap Flooded / No / Not sure on each event in the Water history below (the first time, create a free account right there). Only answer what you actually remember; if unsure, choose Not sure.")}</p>
-        )}
         {valid && (
           <>
-            <WaterHistory lat={lat} lon={lon} />
-            <LandChangeAI lat={lat} lon={lon} />
-            <SimilarPlaces lat={lat} lon={lon} />
-            <Climate2050 lat={lat} lon={lon} />
-            <ListingCheck lat={lat} lon={lon} />
-          </>
-        )}
+            <PlotDashboard lat={lat} lon={lon} pp={pp} onTab={openTab} />
+            {/* Nút của TRANG này nằm trong trang, không chen lên thanh điều hướng. */}
+            <div className="ph-actions">
+              <button className="ph-act ph-act-main" onClick={() => openTab("tin")}><FileSearch size={16} aria-hidden="true" />{t("Định mua? Kiểm tin rao bán", "Buying? Check the listing")}</button>
+              <button className="ph-act" onClick={toCompare}><ArrowLeftRight size={16} aria-hidden="true" />{t("Thêm vào so sánh", "Add to compare")}</button>
+              <button className="ph-act" onClick={share}><Share2 size={16} aria-hidden="true" />{copied ? t("Đã sao chép liên kết", "Link copied") : t("Chia sẻ", "Share")}</button>
+              <Link className="ph-act" href={`/?lat=${lat}&lon=${lon}`}><CloudSun size={16} aria-hidden="true" />{t("Rủi ro 7 ngày tới", "Next 7 days")}</Link>
+            </div>
 
-        {!pp && !err && <p className="doc-note">{t("Đang dựng phần địa hình và 10 năm hiểm hoạ của thửa…", "Building the terrain and 10-year hazard record…")}</p>}
+            <nav className="pw-tabs pd-tabs" id="pd-tabs" role="tablist" aria-label={t("Chi tiết thửa", "Plot details")}>
+              {TABS.map((k) => (
+                <button key={k} role="tab" id={`tab-${k}`} aria-controls={`panel-${k}`} aria-selected={tab === k}
+                        className={tab === k ? "on" : ""} onClick={() => openTab(k)}>{t(...LABEL[k])}</button>
+              ))}
+            </nav>
 
-        {pp && pp.available === false && (
-          <p className="doc-note">{pp.message || t("Chưa dựng được hồ sơ cho vị trí này.", "Couldn't build a record for this location.")}</p>
-        )}
+            {/* NƯỚC — bằng chứng trước: lịch sử nước radar chạy NGAY khi mở trang, song song với hồ sơ thửa. */}
+            <div role="tabpanel" id="panel-nuoc" aria-labelledby="tab-nuoc" hidden={tab !== "nuoc"}>
+              {invited && (
+                <p className="pp-invite" role="note">{t(
+                  "Bạn được mời xác nhận: radar ghi nhận các đợt nước ở thửa này. Nếu bạn biết ruộng/đất ở đây, bấm Có ngập / Không / Không rõ ở từng đợt trong khối Lịch sử nước bên dưới (lần đầu tạo tài khoản miễn phí ngay tại chỗ). Chỉ trả lời điều bạn thật sự nhớ; không nhớ thì chọn Không rõ.",
+                  "You were invited to confirm: radar recorded water events at this plot. If you know this land, tap Flooded / No / Not sure on each event in the Water history below (the first time, create a free account right there). Only answer what you actually remember; if unsure, choose Not sure.")}</p>
+              )}
+              <WaterHistory lat={lat} lon={lon} />
+            </div>
 
-        {pp && pp.available !== false && (
-          <>
-
-            {/* ĐỊA HÌNH */}
-            {terr && (
-              <>
-                <h2>{t("Địa hình", "Terrain")}</h2>
-                <div className="pp-grid">
-                  <div className="pp-cell"><b>{terr.elevation_m} m</b><span>{t("cao độ", "elevation")}</span></div>
-                  <div className="pp-cell"><b>{terr.lower_than_pct}%</b><span>{t("thấp hơn xung quanh", "lower than surroundings")}</span></div>
-                  <div className="pp-cell"><b>{terr.slope_deg ?? "—"}°</b><span>{t("độ dốc", "slope")}</span></div>
-                </div>
-                <p className="pp-mean">{terr.meaning}</p>
-              </>
-            )}
-
-            {/* 10 NĂM HIỂM HOẠ */}
-            {hist.length > 0 && (
-              <>
-                <h2>{t("10 năm hiểm hoạ (đo từ ERA5)", "10-year hazard record (from ERA5)")}</h2>
-                <div className="tw">
-                  <table className="pp-table">
-                    <thead>
-                      <tr>
-                        <th>{t("Hiểm hoạ", "Hazard")}</th>
-                        <th>{t("Số đợt", "Events")}</th>
-                        <th>{t("Cao điểm", "Peak")}</th>
-                        <th>{t("Gần nhất", "Latest")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {hist.map(([k, h]) => (
-                        <tr key={k}>
-                          <td>{h.name || k}</td>
-                          <td className="pp-num">{h.events}</td>
-                          <td className="pp-num">{h.events ? t(`tháng ${MONTH(h.peak_month)}`, `mo. ${MONTH(h.peak_month)}`) : "—"}</td>
-                          <td className="pp-num">{h.latest || "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {/* T1 — hai điều giám khảo ngành SẼ hỏi, giải thích ngay cạnh bảng số. */}
-                {pp.method && (
-                  <div className="doc-note" style={{ fontSize: 13, lineHeight: 1.5 }}>
-                    <p style={{ margin: "0 0 6px" }}><Ruler size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cách đếm", "Counting")}: {pp.method.counting}</p>
-                    <p style={{ margin: 0 }}><Scale size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("So sánh", "Comparison")}: {pp.method.cross_module}</p>
+            <div role="tabpanel" id="panel-dat" aria-labelledby="tab-dat" hidden={tab !== "dat"}>
+              <LandChangeAI lat={lat} lon={lon} />
+              {terr && (
+                <section className="lc2">
+                  <h2 className="ph-h2">{t("Địa hình", "Terrain")}</h2>
+                  <div className="pp-grid">
+                    <div className="pp-cell"><b>{nf(terr.elevation_m)} m</b><span>{t("cao độ", "elevation")}</span></div>
+                    <div className="pp-cell"><b>{terr.lower_than_pct}%</b><span>{t("thấp hơn xung quanh", "lower than surroundings")}</span></div>
+                    <div className="pp-cell"><b>{terr.slope_deg != null ? nf(terr.slope_deg) : "—"}°</b><span>{t("độ dốc", "slope")}</span></div>
                   </div>
-                )}
-              </>
-            )}
+                  <p className="pp-mean">{terr.meaning}</p>
+                </section>
+              )}
+              {!pp && !err && <p className="doc-note">{t("Đang dựng phần địa hình của thửa…", "Building the terrain record…")}</p>}
+            </div>
 
-            {/* VÌ SAO ĐÁNG TIN */}
-            <h2>{t("Vì sao hồ sơ này đáng tin", "Why this record is credible")}</h2>
-            <p>{pp.why_unique}</p>
-            <p className="pp-cred">
-              {t("Dữ liệu đo từ vệ tinh & khí hậu thật, hiệu chuẩn riêng cho chính điểm này. Kiểm chứng độ chính xác của mô hình tại ",
-                 "Measured from real satellite & climate data, calibrated to this exact point. Verify the model's accuracy at ")}
-              <Link href="/about">{t("trang giới thiệu", "the about page")}</Link>.
-            </p>
-            {pp.caveat && <p className="doc-note"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {pp.caveat}</p>}
+            <div role="tabpanel" id="panel-giong" aria-labelledby="tab-giong" hidden={tab !== "giong"}>
+              <SimilarPlaces lat={lat} lon={lon} />
+            </div>
 
-            <div className="doc-cta">
-              <Link href={`/?lat=${lat}&lon=${lon}`} className="doc-btn">
-                {t("Phân tích rủi ro 7 ngày tới cho thửa này", "Analyze the next 7 days for this plot")}
-              </Link>
+            <div role="tabpanel" id="panel-khi-hau" aria-labelledby="tab-khi-hau" hidden={tab !== "khi-hau"}>
+              <Climate2050 lat={lat} lon={lon} />
+              {!pp && !err && <p className="doc-note">{t("Đang dựng 10 năm hiểm hoạ của thửa…", "Building the 10-year hazard record…")}</p>}
+              {ok && hist.length > 0 && (
+                <section className="lc2">
+                  <h2 className="ph-h2">{t("10 năm hiểm hoạ (chỉ số thời tiết ERA5)", "10-year hazard record (ERA5 weather index)")}</h2>
+                  <div className="tw">
+                    <table className="pp-table">
+                      <thead>
+                        <tr>
+                          <th>{t("Hiểm hoạ", "Hazard")}</th>
+                          <th>{t("Số đợt", "Events")}</th>
+                          <th>{t("Cao điểm", "Peak")}</th>
+                          <th>{t("Gần nhất", "Latest")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {hist.map(([k, h]) => (
+                          <tr key={k}>
+                            <td>{h.name || k}</td>
+                            <td className="pp-num">{h.events}</td>
+                            <td className="pp-num">{h.events ? t(`tháng ${MONTH(h.peak_month)}`, `mo. ${MONTH(h.peak_month)}`) : "—"}</td>
+                            <td className="pp-num">{h.latest ? h.latest.split("-").reverse().map((x, i) => (i < 2 ? String(Number(x)) : x)).join("/") : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* T1 — hai điều giám khảo ngành SẼ hỏi, giải thích ngay cạnh bảng số. */}
+                  {pp.method && (
+                    <div className="doc-note" style={{ fontSize: 13, lineHeight: 1.5 }}>
+                      <p style={{ margin: "0 0 6px" }}><Ruler size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cách đếm", "Counting")}: {pp.method.counting}</p>
+                      <p style={{ margin: 0 }}><Scale size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("So sánh", "Comparison")}: {pp.method.cross_module}</p>
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+
+            <div role="tabpanel" id="panel-tin" aria-labelledby="tab-tin" hidden={tab !== "tin"}>
+              <ListingCheck lat={lat} lon={lon} />
+            </div>
+
+            <div role="tabpanel" id="panel-tin-cay" aria-labelledby="tab-tin-cay" hidden={tab !== "tin-cay"}>
+              {pp && pp.available === false && (
+                <p className="doc-note">{pp.message || t("Chưa dựng được hồ sơ cho vị trí này.", "Couldn't build a record for this location.")}</p>
+              )}
+              {ok && (
+                <section className="lc2">
+                  {pp.headline && <p className="doc-lede">{pp.headline}</p>}
+                  <h2 className="ph-h2">{t("Vì sao hồ sơ này đáng tin", "Why this record is credible")}</h2>
+                  <p>{pp.why_unique}</p>
+                  <p className="pp-cred">
+                    {t("Dữ liệu đo từ vệ tinh & khí hậu thật, hiệu chuẩn riêng cho chính điểm này. Kiểm chứng độ chính xác của mô hình tại ",
+                       "Measured from real satellite & climate data, calibrated to this exact point. Verify the model's accuracy at ")}
+                    <Link href="/about">{t("trang giới thiệu", "the about page")}</Link>{t(" và ", " and ")}
+                    <Link href="/mo-hinh">{t("thẻ mô hình", "the model cards")}</Link>.
+                  </p>
+                  {pp.caveat && <p className="doc-note"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {pp.caveat}</p>}
+                </section>
+              )}
+              {!pp && !err && <p className="doc-note">{t("Đang dựng hồ sơ thửa…", "Building the record…")}</p>}
             </div>
           </>
         )}

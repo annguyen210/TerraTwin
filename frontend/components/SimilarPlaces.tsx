@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { ScanSearch } from "lucide-react";
 import { analogsNear, type Analogs, type AnalogPlace } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { publishFact } from "@/lib/plotFacts";
 import { WATER, DRY } from "@/lib/analogColors";
 
 const AnalogMap = dynamic(() => import("@/components/AnalogMap"), { ssr: false });
@@ -32,7 +33,7 @@ export default function SimilarPlaces({ lat, lon }: { lat: number; lon: number }
     setBusy(true); setErr(null);
     try {
       const x = await analogsNear(lat, lon);
-      if (my === gen.current) setR(x);
+      if (my === gen.current) { setR(x); publishFact("analogs", lat, lon, { state: "ok", data: x }); }   // ô "Nơi giống" ở bảng điều khiển
     } catch (e) {
       if (my === gen.current) setErr((e as Error).message);
     } finally {
