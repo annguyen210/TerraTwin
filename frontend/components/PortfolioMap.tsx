@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef } from "react";
 import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
+import { useLang } from "@/lib/i18n";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type MapPlot = { id: number; name: string; lat: number; lon: number; level: string; wet: boolean };
@@ -13,6 +14,7 @@ export type MapPlot = { id: number; name: string; lat: number; lon: number; leve
 const COLOR: Record<string, string> = { danger: "#c2412e", warning: "#d68a1c", safe: "#2e9e67", unknown: "#8a96a0" };
 
 export default function PortfolioMap({ plots, onOpen, label }: { plots: MapPlot[]; onOpen: (p: MapPlot) => void; label: string }) {
+  const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
 
@@ -32,6 +34,13 @@ export default function PortfolioMap({ plots, onOpen, label }: { plots: MapPlot[
         layers: [{ id: "sat", type: "raster", source: "sat" }, { id: "labels", type: "raster", source: "labels", maxzoom: 15 }],
       },
       center: [plots[0].lon, plots[0].lat], zoom: 6, attributionControl: { compact: true },
+      // bản đồ nằm giữa trang dài (/hom-nay, /danh-muc): cuộn chuột cuộn TRANG; phóng = Ctrl/⌘ + cuộn (v1.19, như v1.16.2)
+      cooperativeGestures: true,
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": t("Giữ Ctrl và cuộn để phóng to bản đồ", "Use Ctrl + scroll to zoom the map"),
+        "CooperativeGesturesHandler.MacHelpText": t("Giữ ⌘ và cuộn để phóng to bản đồ", "Use ⌘ + scroll to zoom the map"),
+        "CooperativeGesturesHandler.MobileHelpText": t("Dùng hai ngón tay để di chuyển bản đồ", "Use two fingers to move the map"),
+      },
     });
     trackReady(map);                      // không có thì whenStyleReady sau lần nạp đầu không chạy (rà mã PR #81)
     mapRef.current = map;

@@ -3,6 +3,19 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.19.0] — 2026-12-14
+
+### Thay đổi — "Hôm nay" thành bảng điều khiển (`/hom-nay`, người đã lưu thửa)
+- **Vì sao**: kiểm Chrome 14/12 — trang chỉ hiện 4 thửa đầu, mỗi thửa một khối nhật ký dài (đọc như sổ ghi chép), thửa thứ 5
+  trở đi phải sang trang khác.
+- **Mới** (`components/TodayBoard.tsx`, một lượt `/api/plots/dashboard` — cùng nguồn với `/danh-muc`): 4 ô số (thửa đang canh ·
+  đang có cảnh báo · radar từng thấy nước · việc chờ); **bản đồ vệ tinh mọi thửa** tô theo mức cảnh báo (bấm chấm mở bảng điều
+  khiển thửa) + cột **"Cần chú ý"**; **lưới thẻ TẤT CẢ thửa** (nặng trước) với mức, câu cảnh báo, nước radar đếm theo mùa như sổ
+  tay thửa; nhật ký từng thửa gập lại, bấm mới tải.
+- **Giờ Việt Nam**: ngày và câu chào tính theo `Asia/Ho_Chi_Minh`, không theo múi giờ của máy (kiểm: máy đặt −07:00 nên 8 giờ
+  sáng thứ Hai hiện "Chủ nhật 13/12, chào buổi tối").
+- Bản đồ danh mục (`/hom-nay`, `/danh-muc`): cuộn chuột cuộn trang, phóng bằng Ctrl/⌘ + cuộn.
+
 ## [1.18.0] — 2026-12-14
 
 ### Thêm — Tua lại 2017 → nay trên bản đồ thửa
@@ -540,6 +553,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.19.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.19.0
 [1.18.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.18.0
 [1.17.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.17.0
 [1.16.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.2

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { AlertOctagon, ArrowRight, Bell, BookOpen, CheckCircle2, Columns2, Radio, ClipboardCheck, FileSearch, Footprints, Map as MapIcon, Package, ShieldCheck, Sparkles } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { floodKey, useFloodSummaries } from "@/components/FloodCount";
-import PlotJournal from "@/components/PlotJournal";
+import TodayBoard from "@/components/TodayBoard";
 import { getJournalSamples, getToday, listPlots, type PublicJournal, type ServerPlot, type Today } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { enablePush, pushState } from "@/lib/push";
@@ -68,7 +68,10 @@ export default function TodayPage() {
   // tính cả hai nơi là lệch chữ khi hydrate (lỗi React #418, đã gặp trên Render).
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); }, []);
-  const h = now?.getHours() ?? 12;
+  // Ngày & câu chào theo GIỜ VIỆT NAM, không theo múi giờ của máy (kiểm Chrome 14/12/2026: máy đặt −07:00 nên 8 giờ sáng
+  // thứ Hai ở Việt Nam hiện "Chủ nhật 13/12, chào buổi tối"). Nhật ký thửa, mưa, cảnh báo đều tính theo ngày Việt Nam.
+  const VN = "Asia/Ho_Chi_Minh";
+  const h = now ? Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: VN }).format(now)) : 12;
   const hello = !now ? t("Xin chào", "Hello") : h < 11 ? t("Chào buổi sáng", "Good morning") : h < 18 ? t("Chào buổi chiều", "Good afternoon") : t("Chào buổi tối", "Good evening");
   const icon = { urgent: AlertOctagon, action: ClipboardCheck, info: Sparkles };
 
@@ -77,7 +80,7 @@ export default function TodayPage() {
       <main className="hn-wrap tt-reveal">
         <section className="hn-hero">
           <div>
-            <p className="eu-eyebrow">{now ? now.toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : " "}</p>
+            <p className="eu-eyebrow">{now ? now.toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: VN }) : " "}</p>
             <h1>{hello}</h1>
             {/* Đang tải thì CHƯA biết đã đăng nhập hay chưa — trước đây d === null rơi vào nhánh "Đăng nhập và lưu thửa…"
                 vài giây rồi mới đổi sang thửa của người đã đăng nhập (góp ý dùng thử 7/11/2026). */}
@@ -105,18 +108,8 @@ export default function TodayPage() {
           {d && biz && <div className="hn-rings">{d.deadlines.map((x, i) => <Ring key={x.date} days={x.days} total={i === 0 ? 450 : 630} label={x.who} date={x.date} unit={t("ngày", "days")} />)}</div>}
         </section>
 
-        {plots && plots.length > 0 && (
-          <section className="hn-plots" aria-label={t("Thửa của bạn hôm nay", "Your plots today")}>
-            <h2>{t("Thửa của bạn hôm nay", "Your plots today")}</h2>
-            {plots.slice(0, 4).map((p) => (
-              <div key={p.id} className="hn-plot tt-card">
-                <div className="hn-plot-head"><b>{p.name}</b><Link prefetch={false} href={`/plot/${p.lat},${p.lon}`}>{t("Mở sổ tay thửa", "Open passport")}</Link></div>
-                <PlotJournal plotId={p.id} compact />
-              </div>
-            ))}
-            {plots.length > 4 && <Link href="/" className="doc-note">{t(`Còn ${plots.length - 4} thửa nữa — xem ở tab Canh đất`, `${plots.length - 4} more plots — see the Watch tab`)}</Link>}
-          </section>
-        )}
+        {/* v1.19 — bảng điều khiển thay 4 khối nhật ký dài: ô số, bản đồ mọi thửa, cần chú ý, thẻ từng thửa (nhật ký gập) */}
+        {plots && plots.length > 0 && <TodayBoard tasks={d?.items.length ?? 0} />}
         {plots && plots.length === 0 && samples && samples.plots.length > 0 && (
           <section className="hn-plots" aria-label={t(`Nhật ký sống ${nSamples} thửa mẫu`, `Live journal of ${nSamples} sample plots`)}>
             <h2>{t(`${nSamples} thửa mẫu được canh mỗi ngày — ${samples.n_days} ngày nhật ký sống`, `${nSamples} sample plots watched daily — ${samples.n_days} days of live journal`)}</h2>

@@ -5718,6 +5718,31 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .doc-body h2.ph-h2 { margin: 0 0 8px; }
 @media (max-width: 900px) { .ph-body { grid-template-columns: minmax(0, 1fr); } .ph-map { height: 300px; min-height: 300px; }
   .ph-mapcol { grid-template-rows: 300px auto auto; } }
+/* v1.19 — Bảng điều khiển "Hôm nay" (14/12/2026): ô số, bản đồ mọi thửa + cần chú ý, thẻ từng thửa (nhật ký gập) */
+.tb { display: grid; gap: 14px; margin: 8px 0 18px; }
+.tb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tb-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.tb-map .pd-map { min-height: 360px; margin: 0; }
+.tb-attn { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+.tb-attn h2, .tb-h2 { margin: 0; font-size: var(--fs-md); }
+.tb-attn-item { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); border-left: 4px solid var(--warn); text-decoration: none;
+  background: color-mix(in srgb, var(--warn) 9%, transparent); color: var(--text); }
+.tb-attn-item.pd-danger { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.tb-attn-item b { font-size: var(--fs-sm); } .tb-attn-item span { font-size: var(--fs-sm); color: var(--dim); }
+.tb-calm { margin: 0; color: var(--dim); }
+.tb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.tb-card { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
+.tb-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tb-name { flex: 1; min-width: 0; font-weight: 700; color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-name:hover { text-decoration: underline; }
+.tb-alert { margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.tb-water { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-sm); color: var(--dim); }
+.tb-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tb-open { font-size: var(--fs-sm); font-weight: 650; color: var(--terra); text-decoration: none; }
+.tb-log { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: var(--fs-sm); padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.tb-log .rot { transform: rotate(180deg); }
+@media (max-width: 900px) { .tb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tb-grid { grid-template-columns: minmax(0, 1fr); } }
 /* Đợt E — Nơi giống thửa này (14/12/2026) */
 .an-badge { background: color-mix(in srgb, #006D77 15%, transparent) !important; color: #006D77 !important; }
 .an-map { min-height: 340px; margin: 6px 0 4px; }
