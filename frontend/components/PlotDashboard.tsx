@@ -123,8 +123,8 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
 
       <div className="ph-body">
         <div className="ph-mapcol">
-          <PlotHeroMap lat={lat} lon={lon} overlay={a?.local ?? null} showOverlay={sim && !!a?.local && !tl} scene={tl ? scene : null}
-                       label={tl && ev ? t(`Ảnh radar Sentinel-1 ngày ${dmy(sceneDate ?? ev.start, false)}: xanh là nước`, `Sentinel-1 radar on ${dmy(sceneDate ?? ev.start, true)}: blue is water`)
+          <PlotHeroMap lat={lat} lon={lon} overlay={a?.local ?? null} showOverlay={sim && !!a?.local && !tl} scene={tl ? scene : null} onSceneError={() => setSceneMiss(true)}
+                       label={tl && ev && !sceneMiss ? t(`Ảnh radar Sentinel-1 ngày ${dmy(sceneDate ?? ev.start, false)}: xanh là nước`, `Sentinel-1 radar on ${dmy(sceneDate ?? ev.start, true)}: blue is water`)
                                        : t("Ảnh vệ tinh của thửa, khung đo radar 200 m", "Satellite view of the plot, 200 m radar frame")} />
           {tl && ev && (
             <div className="ph-tl" role="group" aria-label={t("Tua lại các đợt nước radar", "Replay radar water events")}>

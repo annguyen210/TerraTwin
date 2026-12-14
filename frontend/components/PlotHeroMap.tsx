@@ -15,15 +15,17 @@ import type { WaterScene } from "@/lib/api";
 
 const FRAME_M = 100;                     // services/water_history.py RADIUS_M — nửa cạnh khung đo radar
 
-export default function PlotHeroMap({ lat, lon, overlay, showOverlay, scene, label }: {
+export default function PlotHeroMap({ lat, lon, overlay, showOverlay, scene, onSceneError, label }: {
   lat: number; lon: number; overlay: { png: string; bounds: [number, number, number, number] } | null;
-  showOverlay: boolean; scene?: WaterScene | null; label: string;
+  showOverlay: boolean; scene?: WaterScene | null; onSceneError?: () => void; label: string;
 }) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const showRef = useRef(showOverlay);
   showRef.current = showOverlay;
+  const errRef = useRef(onSceneError);
+  errRef.current = onSceneError;
   const frame = useMemo(() => {
     const dlat = FRAME_M / 111_320, dlon = FRAME_M / (111_320 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
     return [[lon - dlon, lat - dlat], [lon + dlon, lat - dlat], [lon + dlon, lat + dlat], [lon - dlon, lat + dlat], [lon - dlon, lat - dlat]];
@@ -56,6 +58,11 @@ export default function PlotHeroMap({ lat, lon, overlay, showOverlay, scene, lab
     // khung bản đồ cao theo cột ô số bên cạnh (CSS) — báo MapLibre vẽ lại khi khung đổi cỡ
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => map.resize()) : null;
     if (ro && box.current) ro.observe(box.current);
+    // ô ảnh radar / mặt nạ nước tải hỏng → báo lên để chú thích không còn gọi bản đồ là "ảnh radar" (rà mã PR #95)
+    map.on("error", (e) => {
+      const id = (e as unknown as { sourceId?: string }).sourceId;
+      if (id === "tl-radar" || id === "tl-water") errRef.current?.();
+    });
     whenStyleReady(map, () => {
       map.addSource("frame", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: frame } } });
       map.addLayer({ id: "frame", type: "line", source: "frame", paint: { "line-color": "#ffffff", "line-width": 2, "line-dasharray": [2, 1.5] } });
