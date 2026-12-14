@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.21.2] — 2026-12-14
+
+### Sửa (kiểm Chrome sau khi 1.21.1 lên)
+- Dòng tin báo ở Lịch sử nước và ở dải Tua lại trên trang thửa còn in ngày đăng bài kiểu máy ("Mekong ASEAN 2024-09-15") →
+  d/m/yyyy ("15/9/2024"; tiếng Anh "15 Sep 2024").
+- Đã kiểm trên production (1.21.1): /so-sanh 0 ngày ISO ("27/7/2017", "12/9/2024"); trang thửa "gần nhất 1/10/2025".
+
 ## [1.21.1] — 2026-12-14
 
 ### Sửa (kiểm Chrome sau khi 1.21.0 lên)
@@ -588,6 +595,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.21.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.2
 [1.21.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.1
 [1.21.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.0
 [1.20.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.20.0

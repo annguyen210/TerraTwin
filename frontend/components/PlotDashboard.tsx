@@ -153,7 +153,7 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
               </div>
               {ev.press?.reports?.[0] && (
                 <p className="ph-tl-press">{t("Báo: ", "News: ")}<a href={ev.press.reports[0].url} target="_blank" rel="noopener noreferrer">
-                  {ev.press.reports[0].publisher} {ev.press.reports[0].published}</a> — {ev.press.reports[0].summary}</p>
+                  {ev.press.reports[0].publisher} {dmy(ev.press.reports[0].published, lang === "en")}</a> — {ev.press.reports[0].summary}</p>
               )}
             </div>
           )}

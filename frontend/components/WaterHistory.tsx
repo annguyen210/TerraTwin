@@ -25,7 +25,7 @@ const OUT_COLOR = "#9aa86b";      // đợt NGOÀI mùa lũ (thường nước t
 
 // Sổ lũ công khai (14/11/2026): bài báo ghi ngập đúng huyện cũ / tỉnh trùng đợt radar — bằng chứng độc lập, không phải xác nhận thực địa
 function PressLine({ m }: { m?: PressMatch | null }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   if (!m || !m.reports.length) return null;
   const rp = m.reports[0];
   const where = rp.via || rp.area;
@@ -34,7 +34,7 @@ function PressLine({ m }: { m?: PressMatch | null }) {
       <Newspaper size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {m.level === "district"
         ? t(`Báo ghi ngập cùng huyện cũ${where ? ` (${where})` : ""}:`, `News reports flooding in the same former district${where ? ` (${where})` : ""}:`)
         : t("Báo ghi ngập trong tỉnh, chưa nêu đúng huyện của thửa:", "News reports flooding in the province, not in the plot's district:")}{" "}
-      <a href={rp.url} target="_blank" rel="noopener noreferrer">{rp.publisher} {rp.published}</a>{" — "}{rp.summary}
+      <a href={rp.url} target="_blank" rel="noopener noreferrer">{rp.publisher} {dmy(rp.published, lang === "en")}</a>{" — "}{rp.summary}
       {m.n_reports > 1 && t(` · thêm ${m.n_reports - 1} bài`, ` · ${m.n_reports - 1} more`)}
     </span>
   );
