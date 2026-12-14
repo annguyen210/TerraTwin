@@ -1,0 +1,41 @@
+{
+ "name": "Nơi giống thửa này (v1) — so sánh bằng vectơ vệ tinh AlphaEarth với ~1 100 điểm đã đo nước phủ bằng radar, đăng ký trước",
+ "registered": "2026-12-14",
+ "why": "Thẩm định đất dùng phương pháp so sánh: tìm nơi giống thửa đang xét rồi xem chuyện gì đã xảy ra ở đó. TerraTwin có sẵn 1 098 điểm ngẫu nhiên toàn quốc đã đọc radar Sentinel-1 2017–2025 (bộ khả năng ngập v1–v3) và bộ đọc vectơ AlphaEarth 64 chiều. Câu hỏi: 'trong k nơi giống thửa nhất, bao nhiêu nơi từng có nước phủ' có đủ tin để hiện như một chỉ báo, hay chỉ nên hiện danh sách để người dùng tự so sánh?",
+ "corpus": {
+  "points": "Mọi điểm radar_ok trong data/eval/flood_susceptibility_rows.jsonl (v1), _v2_rows.jsonl, _v3_rows.jsonl — 1 098 điểm; nhãn, số đợt nước phủ, số cảnh radar giữ nguyên như đã công bố (không đọc lại radar).",
+  "embedding": "services/aef.around(lat, lon, 2025, half_px=5): trung bình 11 × 11 điểm ảnh 10 m (~110 m, khớp ô 100 m của nhãn radar) rồi chuẩn hoá lại thành vectơ đơn vị. Năm 2025 = năm mới nhất (cùng năm 'mới nhất' của LandChangeAI nên dùng chung bộ nhớ đệm khối). Điểm không có vectơ (ô trống / không tải được sau 5 lần thử) bị loại và ghi số.",
+  "freeze": "Ghi backend/data/analog_corpus.npz, tính SHA-256 và commit TRƯỚC khi chạy bước chấm. Bài kiểm ghim mã băm."
+ },
+ "evaluation": {
+  "split": "GIỐNG HỆT v3 (data/eval/flood_susceptibility_v3_result.json → test_provinces, 13 tỉnh): huấn luyện = điểm v1 + v2 + v3 ngoài 13 tỉnh; kiểm tra CHỈ điểm v3 trong 13 tỉnh. Láng giềng của điểm kiểm tra chỉ tìm trong tập huấn luyện.",
+  "distance": "Khoảng cách Euclid giữa vectơ đơn vị (tương đương cosine). Tìm chính xác bằng cây Ball (services/vindex.py), bài kiểm đối chiếu với tìm vét cạn.",
+  "score": "s = (số láng giềng có nhãn 1 + 2·b) / (k + 2), b = tỉ lệ dương của tập huấn luyện (co về tỉ lệ nền).",
+  "k_selection": "k ∈ {5, 10, 15, 25, 40} chọn bằng kiểm định chéo 5 phần theo tỉnh CHỈ trên tập huấn luyện (tỉnh sắp xếp theo tên, phần = chỉ số % 5), AUC gộp cao nhất; hoà thì lấy k lớn hơn. Không nhìn tập kiểm tra.",
+  "gate": {"auc_min": 0.75, "brier_skill_vs_base_rate_min": 0.0, "min_test_points": 90, "min_test_positives": 15,
+           "note": "Cùng cổng với v3. ĐẠT khi cả 4 điều kiện đúng trên tập kiểm tra. Đạt → sản phẩm hiện câu 'X trong k nơi giống nhất từng có nước phủ' như chỉ báo PHỤ cạnh khả năng ngập theo độ cao; trượt → chỉ hiện danh sách nơi giống để tự so sánh, ghi rõ 'chưa qua kiểm định để làm chỉ báo', không hiện con số tổng hợp."},
+  "supplementary": "Báo cáo, KHÔNG thuộc cổng: (1) AUC của mô hình độ cao v3 đang chạy trên cùng tập kiểm tra; (2) bootstrap ghép cặp 2 000 lần (hạt giống 20261214) của chênh AUC (so sánh − độ cao), KTC 95 %; (3) cùng cách tính điểm nhưng láng giềng theo 5 đặc trưng địa hình (chuẩn hoá z trên tập huấn luyện, cây KD); (4) láng giềng theo vị trí (kinh/vĩ độ quy ra km, cây KD) — 'giống' có hơn 'gần' không.",
+  "runs": "Một lần. Không đổi điểm, năm, cửa sổ, cách tính điểm, k ứng viên, chia tập hay cổng theo kết quả."
+ },
+ "product_regardless_of_gate": {
+  "national": "8 nơi giống thửa nhất trong toàn bộ 1 098 điểm (cây Ball, chính xác), kèm tỉnh/huyện, độ giống (cosine), khoảng cách, số đợt nước phủ / số cảnh radar — đây là SỐ ĐO đã công bố của từng nơi, không phải dự báo.",
+  "nearest": "8 điểm đo GẦN thửa nhất về vị trí (cây KD 2 chiều) để đối chiếu 'gần' với 'giống'.",
+  "local": "Bản đồ độ giống quanh thửa (±1,2 km): cosine giữa vectơ của thửa và từng điểm ảnh 10 m năm 2025 — chỉ là hình ảnh 'chỗ nào trông giống thửa quanh năm', không phải nhãn.",
+  "attribution": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."
+ },
+ "index_bench": {
+  "question": "Ở quy mô lưới toàn quốc (hàng triệu vectơ), chỉ mục nào nên dùng? Đo trên vectơ AlphaEarth THẬT, không cổng — sản phẩm v1 dùng cây Ball chính xác vì kho chỉ ~1 100 vectơ.",
+  "data": "Từ mỗi khối 256 × 256 đã tải cho kho, lấy 32 điểm ảnh hợp lệ ngẫu nhiên (numpy default_rng(20261214 + thứ tự điểm)) làm kho đo; 1 điểm ảnh khác ở mỗi khối của 400 điểm đầu (theo thứ tự tệp) làm truy vấn. Bỏ điểm ảnh trong cửa sổ 11 × 11 của điểm kho.",
+  "methods": {
+   "brute": "vét cạn numpy (chuẩn đúng)",
+   "kd_tree": "cây KD, lá ≤ 32, tìm chính xác",
+   "ball_tree": "cây Ball, lá ≤ 32, tìm chính xác",
+   "vp_tree": "cây VP (vantage point), lá ≤ 32, tìm chính xác",
+   "hnsw": "HNSW M = 16, ef_construction = 100, ef_search = 64",
+   "ivf_flat": "IVF-Flat 256 danh sách (k-means 20 vòng trên 20 000 mẫu), nprobe = 8",
+   "ivf_pq": "IVF-PQ cùng tầng thô, mã hoá phần dư 8 khúc × 256 tâm (8 byte / vectơ), nprobe = 8, không xếp lại"
+  },
+  "metrics": "recall@10 so với vét cạn; thời gian truy vấn trung bình (từng truy vấn một, một luồng); thời gian dựng; số byte chỉ mục / vectơ.",
+  "gate": "Không có — bảng đo công bố nguyên trạng."
+ }
+}
