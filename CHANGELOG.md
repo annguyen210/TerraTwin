@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.21.1] — 2026-12-14
+
+### Sửa (kiểm Chrome sau khi 1.21.0 lên)
+- **Ngày ISO "2024-09-12" còn sót ở 13 chỗ hiển thị** → d/m/yyyy (tiếng Anh "12 Sep 2024"): ngày chụp ảnh vệ tinh trên trang
+  thửa, câu "gần nhất …" và "Ảnh radar ngày …" ở Lịch sử nước, dòng thời gian nước trang So sánh, bản đồ ẩm, Tương lai,
+  Câu chuyện Huế, báo cáo `/bao-cao`, hồ sơ công khai `/h/…`, khoảng số liệu `/chi-so-bao-hiem`, bảng lịch sử mô hình
+  `/eudr`, ngày huấn luyện mô hình rừng/vườn, `/gan-nhan`.
+- `dmy()` nhận ngày rỗng → "" (trước in "undefined" nếu thiếu ngày).
+- Đã kiểm trên production: `/he-thong` ghi 1.21.0 · e7b7eb9 khoảng 5 phút sau khi lên (trước: gần 1 giờ); `/so-sanh` cột chỉ
+  có toạ độ hiện "Phường Thuận Hoá, Huế", số "0,5 km", "54,4 km".
+
 ## [1.21.0] — 2026-12-14
 
 ### Sửa (rà bằng Chrome, tài khoản người dùng)
@@ -577,6 +588,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.21.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.1
 [1.21.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.0
 [1.20.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.20.0
 [1.19.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.19.0

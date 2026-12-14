@@ -8,12 +8,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { waterSummary, type WaterSummary } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 const COVER: Record<string, string> = { "≥50%": "#1d5e87", "25–50%": "#3d8fc4", "10–25%": "#8cc3e6" };
 
 // stamp: đổi khi trang So sánh biết thêm thửa đã đọc radar xong → đọc lại tóm tắt (rà mã PR #82: trước giữ ô "chưa đọc")
 export default function WaterTimeline({ cols, stamp = "" }: { cols: { name: string; lat: number; lon: number }[]; stamp?: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const day = (iso: string) => dmy(iso, lang === "en");
   const [items, setItems] = useState<WaterSummary[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const key = cols.map((c) => `${c.lat.toFixed(5)},${c.lon.toFixed(5)}`).join(";");
@@ -59,9 +61,9 @@ export default function WaterTimeline({ cols, stamp = "" }: { cols: { name: stri
               {years.map((y) => {
                 const ev = byYear.get(y) ?? [];
                 const seen = read && y >= y0 && y <= y1;
-                const said = !seen ? t("chưa quan sát", "not observed") : ev.length ? ev.map((e) => `${e.start} ${e.cover}`).join(", ") : t("không thấy đợt nước", "no water event");
+                const said = !seen ? t("chưa quan sát", "not observed") : ev.length ? ev.map((e) => `${day(e.start)} ${e.cover}`).join(", ") : t("không thấy đợt nước", "no water event");
                 return (
-                  <span key={y} role="cell" className={`wt-cell${seen ? "" : " wt-unread"}`} title={ev.map((e) => `${e.start} · ${e.cover}`).join("\n") || undefined}>
+                  <span key={y} role="cell" className={`wt-cell${seen ? "" : " wt-unread"}`} title={ev.map((e) => `${day(e.start)} · ${e.cover}`).join("\n") || undefined}>
                     <span className="sr-only">{y}: {said}</span>
                     {ev.slice(0, 4).map((e, k) => <i key={k} style={{ background: COVER[e.cover] ?? COVER["10–25%"] }} aria-hidden="true" />)}
                     {ev.length > 4 && <b className="wt-more" aria-hidden="true">+{ev.length - 4}</b>}

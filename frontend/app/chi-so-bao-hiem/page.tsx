@@ -194,8 +194,8 @@ export default function IndexPage() {
                 <div><b>{fmt(res.expected_payout_per_year)} đ</b><span>{t(`chi trả kỳ vọng mỗi năm (phí thuần, khoảng ${fmt(res.expected_payout_ci95![0])}–${fmt(res.expected_payout_ci95![1])} đ)`, `expected payout per year (pure premium, ${fmt(res.expected_payout_ci95![0])}–${fmt(res.expected_payout_ci95![1])} VND)`)}</span></div>
               )}
               <div><b>{t(`T${res.trigger!.months.join(", T")}`, `M${res.trigger!.months.join(", M")}`)}</b><span>{res.radar_available === false
-                ? t(`các tháng bảo hiểm · số liệu mưa ${res.first} → ${res.last}`, `insured months · rainfall ${res.first} → ${res.last}`)
-                : t(`các tháng bảo hiểm · radar ${res.first} → ${res.last}`, `insured months · radar ${res.first} → ${res.last}`)}</span></div>
+                ? t(`các tháng bảo hiểm · số liệu mưa ${dmy(res.first)} → ${dmy(res.last)}`, `insured months · rainfall ${dmy(res.first, true)} → ${dmy(res.last, true)}`)
+                : t(`các tháng bảo hiểm · radar ${dmy(res.first)} → ${dmy(res.last)}`, `insured months · radar ${dmy(res.first, true)} → ${dmy(res.last, true)}`)}</span></div>
             </div>
             {res.crop_warning && <p className="wh-surface" role="alert"><b>{t("Cảnh báo rủi ro cơ sở:", "Basis-risk warning:")}</b> {res.crop_warning}</p>}
             {res.irrigation_warning && <p className="wh-surface" role="note">{res.irrigation_warning}</p>}

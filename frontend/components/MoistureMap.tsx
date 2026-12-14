@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Droplets } from "lucide-react";
 import { ndmi10, type Ndmi10 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 const STOPS: [number, [number, number, number]][] = [
   [-0.2, [140, 90, 40]], [0.0, [214, 178, 92]], [0.2, [190, 214, 120]], [0.4, [70, 160, 190]], [0.6, [30, 80, 160]],
@@ -115,8 +116,8 @@ export default function MoistureMap({ lat, lon }: { lat: number; lon: number }) 
       {r && r.available && r.found && r.ndmi_10m && r.ndmi_20m && (
         <>
           <p className="wh-sum">
-            {t(`Ảnh ngày ${r.date} · quang mây ${r.clear_pct}% · khung 640 m, dấu + là thửa.`,
-               `Image of ${r.date} · ${r.clear_pct}% cloud-free · 640 m frame, + marks the plot.`)}
+            {t(`Ảnh ngày ${dmy(r.date)} · quang mây ${r.clear_pct}% · khung 640 m, dấu + là thửa.`,
+               `Image of ${dmy(r.date, true)} · ${r.clear_pct}% cloud-free · 640 m frame, + marks the plot.`)}
             {r.center_ndmi_10m != null && <> {t("NDMI giữa thửa", "Plot-centre NDMI")} <b>{r.center_ndmi_10m}</b>
               {r.center_spread_10m != null && <> {t(`(chênh trong 100 m: ${r.center_spread_10m})`, `(spread within 100 m: ${r.center_spread_10m})`)}</>}.</>}
           </p>

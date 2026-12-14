@@ -9,6 +9,7 @@ import {
   type BacktestResult,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 export default function Backtest() {
   const { t, lang } = useLang();
@@ -114,7 +115,7 @@ export default function Backtest() {
               <div
                 className="bt-bar-wrap"
                 key={p.date}
-                title={`${p.date}: chỉ số ${p.value} · mưa ${p.precip} mm`}
+                title={`${dmy(p.date, lang === "en")}: chỉ số ${p.value} · mưa ${p.precip} mm`}
               >
                 <div
                   className="bt-bar"

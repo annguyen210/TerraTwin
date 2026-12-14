@@ -29,6 +29,7 @@ import { useEffect, useRef, useState } from "react";
 import { getImagery, type Imagery } from "@/lib/api";
 import { isDataSaver } from "@/lib/net";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 type Lop = "true" | "ndvi";
 
@@ -139,7 +140,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
         {!loaded && <div className="pv-skel" />}
         <img
           src={nay}
-          alt={`Ảnh vệ tinh thửa đất ngày ${d.now.date}`}
+          alt={`Ảnh vệ tinh thửa đất ngày ${dmy(d.now.date, lang === "en")}`}
           onLoad={() => setLoaded(true)}
           className="pv-img"
         />
@@ -165,7 +166,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
             <span className="pv-tag left">{d.then!.date}</span>
           </>
         )}
-        <span className="pv-tag right">{d.now.date}</span>
+        <span className="pv-tag right">{dmy(d.now.date, lang === "en")}</span>
 
         {/* Thước tỉ lệ — không có nó thì không ai biết đang nhìn 1 km hay 10 km */}
         <span className="pv-scale">
@@ -183,7 +184,7 @@ export default function PlotView({ lat, lon }: { lat: number; lon: number }) {
       )}
 
       <p className="pv-meta">
-        {t("Chụp", "Taken")} <b>{d.now.date}</b> · {t("mây toàn cảnh", "scene cloud")} {d.now.cloud_scene_pct}% ·
+        {t("Chụp", "Taken")} <b>{dmy(d.now.date, lang === "en")}</b> · {t("mây toàn cảnh", "scene cloud")} {d.now.cloud_scene_pct}% ·
         {t(" mỗi điểm ảnh", " each pixel")} {d.resolution_m}×{d.resolution_m} m
       </p>
       {soSanh && <p className="pv-note">{d.compare_note}</p>}

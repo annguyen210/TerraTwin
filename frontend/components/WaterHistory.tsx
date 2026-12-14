@@ -169,7 +169,7 @@ function MapScrubber({ r, lat, lon, onScene, focus }: { r: WaterHistoryResult; l
              onChange={(e) => setI(Number(e.target.value))} onPointerDown={() => i == null && setI(years.length - 1)} />
       <div className="wh-years" aria-hidden="true">{years.map((y) => <span key={y.year}>{String(y.year).slice(2)}</span>)}</div>
       {cur && <p className="wh-scene">{busy ? t("Đang tải ảnh radar…", "Loading radar image…")
-        : scene ? <>{t(`Ảnh radar ngày ${scene.date}`, `Radar image of ${scene.date}`)}{wet.has(cur.date) ? t(" — nằm trong một đợt nước phủ của thửa", " — inside one of the plot's water events") : ""}.{" "}
+        : scene ? <>{t(`Ảnh radar ngày ${dmy(scene.date)}`, `Radar image of ${dmy(scene.date, true)}`)}{wet.has(cur.date) ? t(" — nằm trong một đợt nước phủ của thửa", " — inside one of the plot's water events") : ""}.{" "}
           <button type="button" className="wh-off" onClick={() => { setI(null); setDay(null); setScene(null); onScene(null); }}>{t("Tắt lớp radar", "Hide radar layer")}</button></> : null}</p>}
       {day == null && <button type="button" className="bat-btn ghost" onClick={() => setI(years.length - 1)}>{t("Hiện lớp radar", "Show radar layer")}</button>}
       {unet?.pending && <p className="wh-scene" role="status">{t("Học sâu (U-Net radar, tham khảo): đang đọc 7 cảnh radar của thửa — lần đầu mất vài chục giây…",
@@ -380,8 +380,8 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
     return r.n_events === 0
       ? t(`Không thấy đợt nước phủ nào trong ${r.n_scenes} cảnh radar từ ${r.first.slice(0, 4)}.`,
           `No water events in ${r.n_scenes} radar scenes since ${r.first.slice(0, 4)}.`)
-      : t(`Nước đã phủ ${r.n_events} đợt từ ${r.first.slice(0, 4)} (${r.n_scenes} cảnh radar), gần nhất ${last.start}.`,
-          `Water covered the plot ${r.n_events} times since ${r.first.slice(0, 4)} (${r.n_scenes} radar scenes), most recently ${last.start}.`);
+      : t(`Nước đã phủ ${r.n_events} đợt từ ${r.first.slice(0, 4)} (${r.n_scenes} cảnh radar), gần nhất ${dmy(last.start)}.`,
+          `Water covered the plot ${r.n_events} times since ${r.first.slice(0, 4)} (${r.n_scenes} radar scenes), most recently ${dmy(last.start, true)}.`);
   }, [r, t]);
 
   if (!enabled) return null;

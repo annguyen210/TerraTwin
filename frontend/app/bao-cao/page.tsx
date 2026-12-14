@@ -14,6 +14,7 @@ import AppShell from "@/components/AppShell";
 import { ResultView, sortRows } from "@/components/BatchResult";
 import { getBatch, getPlotReport, type BatchRow, type BatchSummary, type PlotReport } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 import batchSample from "@/data/batch_sample.json";
 
@@ -158,7 +159,7 @@ function PlotDoc({ r }: { r: PlotReport }) {
             {r.water.events.length > 0 ? (
               <ul className="rp-events">
                 {r.water.events.map((e, i) => (
-                  <li key={i}>{e.start}{e.end && e.end !== e.start ? ` → ${e.end}` : ""} · {e.season === "in" ? t("trong mùa lũ", "flood season") : e.season === "out" ? t("ngoài mùa lũ (thường là nước tưới)", "out of season (usually irrigation)") : "—"}</li>
+                  <li key={i}>{dmy(e.start, lang === "en")}{e.end && e.end !== e.start ? ` → ${dmy(e.end, lang === "en")}` : ""} · {e.season === "in" ? t("trong mùa lũ", "flood season") : e.season === "out" ? t("ngoài mùa lũ (thường là nước tưới)", "out of season (usually irrigation)") : "—"}</li>
                 ))}
               </ul>
             ) : <p className="doc-note">{t("Radar chưa thấy đợt nước nào phủ thửa — nhưng radar 6–12 ngày mới chụp một lần, chưa đủ để nói \"không bao giờ ngập\".",

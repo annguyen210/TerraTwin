@@ -18,6 +18,7 @@ import {
   type FutureScenario,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 export default function Future({
   moduleId,
@@ -112,8 +113,8 @@ export default function Future({
           <img
             className="fut-img"
             src={d.base_image.true_color}
-            alt={t(`Ảnh vệ tinh thật của thửa, chụp ${d.base_image.date}`,
-                   `Real satellite image of the plot, captured ${d.base_image.date}`)}
+            alt={t(`Ảnh vệ tinh thật của thửa, chụp ${dmy(d.base_image.date)}`,
+                   `Real satellite image of the plot, captured ${dmy(d.base_image.date, true)}`)}
             onLoad={() => setLoaded(true)}
           />
           {/* Lớp phủ DỰ PHÓNG — tách khỏi ảnh: có vân sọc + nhãn nên không ai
@@ -126,7 +127,7 @@ export default function Future({
             }}
           />
           <span className="fut-badge">{t("DỰ PHÓNG · không phải ảnh chụp", "PROJECTION · not a real photo")}</span>
-          <span className="fut-date">{t(`nền: ảnh thật ${d.base_image.date}`, `base: real image ${d.base_image.date}`)}</span>
+          <span className="fut-date">{t(`nền: ảnh thật ${dmy(d.base_image.date)}`, `base: real image ${dmy(d.base_image.date, true)}`)}</span>
           <span className="fut-layerlabel" style={{ color }}>
             ▩ {d.layer_label} · {s.risk_vi}
           </span>

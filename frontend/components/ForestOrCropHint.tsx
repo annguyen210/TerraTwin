@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { Brain, Sparkles } from "lucide-react";
 import { eudrAefPredict, eudrAefStatus, eudrForestOrCrop, type AefPredict, type ForestOrCrop, type GeoGeometry } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 function Bar({ p, label }: { p: number; label?: string }) {
   const { t } = useLang();
@@ -58,8 +59,8 @@ export default function ForestOrCropHint({ geometry }: { geometry: GeoGeometry }
           <Bar p={p} label={r.label} />
           {r.model && (
             <p className="eu-src">
-              {t(`Mô hình ${r.model.kind} huấn luyện ${r.model.date}. Kiểm định trên ${r.model.test.n} mẫu ở vùng địa lý KHÔNG dùng để huấn luyện: độ chính xác cân bằng ${r.model.test.balanced_accuracy}, nhận đúng rừng ${r.model.test.forest_recall}, nhận đúng vườn ${r.model.test.tree_crop_recall}.`,
-                 `Model ${r.model.kind} trained ${r.model.date}. Tested on ${r.model.test.n} samples from a region NOT used for training: balanced accuracy ${r.model.test.balanced_accuracy}, forest recall ${r.model.test.forest_recall}, tree-crop recall ${r.model.test.tree_crop_recall}.`)}
+              {t(`Mô hình ${r.model.kind} huấn luyện ${dmy(r.model.date)}. Kiểm định trên ${r.model.test.n} mẫu ở vùng địa lý KHÔNG dùng để huấn luyện: độ chính xác cân bằng ${r.model.test.balanced_accuracy}, nhận đúng rừng ${r.model.test.forest_recall}, nhận đúng vườn ${r.model.test.tree_crop_recall}.`,
+                 `Model ${r.model.kind} trained ${dmy(r.model.date, true)}. Tested on ${r.model.test.n} samples from a region NOT used for training: balanced accuracy ${r.model.test.balanced_accuracy}, forest recall ${r.model.test.forest_recall}, tree-crop recall ${r.model.test.tree_crop_recall}.`)}
             </p>
           )}
         </>

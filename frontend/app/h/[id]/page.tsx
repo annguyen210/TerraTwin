@@ -27,6 +27,7 @@ import DossierNarrative from "@/components/DossierNarrative";
 import ListingCard from "@/components/ListingCard";
 import AppShell from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 import { levelOf } from "@/lib/riskScale";
 import type { EudrDossierFacts, LotCertificateFacts } from "@/lib/api";
 
@@ -325,10 +326,10 @@ export default function DossierPage() {
               <section>
                 <h2>{t("Lịch sử nước — radar Sentinel-1, ĐO THẬT", "Water history — Sentinel-1 radar, MEASURED")}</h2>
                 <p><b>{f.water_history_radar.n_events === 0
-                  ? t(`Không thấy đợt nước phủ nào trong ${f.water_history_radar.n_scenes} cảnh radar (${f.water_history_radar.first} → ${f.water_history_radar.last}).`,
-                      `No water events in ${f.water_history_radar.n_scenes} radar scenes (${f.water_history_radar.first} → ${f.water_history_radar.last}).`)
-                  : t(`Nước đã phủ ${f.water_history_radar.n_events} đợt trong ${f.water_history_radar.n_scenes} cảnh radar (${f.water_history_radar.first} → ${f.water_history_radar.last}).`,
-                      `Water covered the plot ${f.water_history_radar.n_events} times in ${f.water_history_radar.n_scenes} radar scenes (${f.water_history_radar.first} → ${f.water_history_radar.last}).`)}</b></p>
+                  ? t(`Không thấy đợt nước phủ nào trong ${f.water_history_radar.n_scenes} cảnh radar (${dmy(f.water_history_radar.first)} → ${dmy(f.water_history_radar.last)}).`,
+                      `No water events in ${f.water_history_radar.n_scenes} radar scenes (${dmy(f.water_history_radar.first, true)} → ${dmy(f.water_history_radar.last, true)}).`)
+                  : t(`Nước đã phủ ${f.water_history_radar.n_events} đợt trong ${f.water_history_radar.n_scenes} cảnh radar (${dmy(f.water_history_radar.first)} → ${dmy(f.water_history_radar.last)}).`,
+                      `Water covered the plot ${f.water_history_radar.n_events} times in ${f.water_history_radar.n_scenes} radar scenes (${dmy(f.water_history_radar.first, true)} → ${dmy(f.water_history_radar.last, true)}).`)}</b></p>
                 {d.water_annual && (
                   <p className="dos-annual">
                     <b>{d.water_annual.years_with_water}/{d.water_annual.years_observed}</b>{" "}
@@ -345,7 +346,7 @@ export default function DossierPage() {
                 {f.water_history_radar.events.length > 0 && (
                   <ul className="dos-list">
                     {f.water_history_radar.events.map((e) => (
-                      <li key={e.start}><span>{e.start === e.end ? e.start : `${e.start} → ${e.end}`}</span>
+                      <li key={e.start}><span>{e.start === e.end ? dmy(e.start, lang === "en") : `${dmy(e.start, lang === "en")} → ${dmy(e.end, lang === "en")}`}</span>
                         <b>{t(`phủ ${e.peak_cover}`, `${e.peak_cover} covered`)} · {e.n_scenes} {t("cảnh", "scenes")}</b></li>
                     ))}
                   </ul>
@@ -431,7 +432,7 @@ export default function DossierPage() {
                     <thead><tr>
                       <th>{t("Nhóm lớp phủ", "Cover group")}</th>
                       <th>2021 (WorldCover)</th>
-                      <th>{f.land_change.now.image.date} ({t("mô hình", "model")})</th>
+                      <th>{dmy(f.land_change.now.image.date, lang === "en")} ({t("mô hình", "model")})</th>
                       <th>{t("Chênh", "Change")}</th>
                     </tr></thead>
                     <tbody>

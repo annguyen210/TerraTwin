@@ -28,6 +28,7 @@ import {
   type EudrValidation, type GeoGeometry,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 const PlotDraw = dynamic(() => import("@/components/PlotDraw"), { ssr: false });
 import WhenVisible from "@/components/WhenVisible";
@@ -633,7 +634,7 @@ function Method({ lang }: { lang: string }) {
           <div className="bat-table-wrap"><table className="bat-table">
             <thead><tr><th>{t("Ngày", "Date")}</th><th>{t("Mô hình chọn", "Chosen")}</th><th>{t("Chính xác cân bằng", "Balanced acc.")}</th><th>{t("Độ nhạy rừng", "Forest recall")}</th><th>{t("Kết quả", "Result")}</th></tr></thead>
             <tbody>{ai.runs.map((r, i) => (
-              <tr key={i}><td>{r.date}</td><td>{r.chosen ?? "—"}</td><td className="num">{r.test.balanced_accuracy}</td><td className="num">{r.test.forest_recall}</td>
+              <tr key={i}><td>{dmy(r.date, lang === "en")}</td><td>{r.chosen ?? "—"}</td><td className="num">{r.test.balanced_accuracy}</td><td className="num">{r.test.forest_recall}</td>
                 <td><span className={`eu-badge ${r.status === "accepted" ? "eu-low" : "eu-high"}`}>{r.status === "accepted" ? t("Đạt — đã bật", "Passed — enabled") : t("Không đạt — không bật", "Failed — not enabled")}</span></td></tr>
             ))}</tbody>
           </table></div>
@@ -651,7 +652,7 @@ function Method({ lang }: { lang: string }) {
           <div className="bat-table-wrap"><table className="bat-table">
             <thead><tr><th>{t("Ngày", "Date")}</th><th>{t("Chính xác cân bằng", "Balanced acc.")}</th><th>{t("Độ nhạy rừng", "Forest recall")}</th><th>{t("Mô hình Sentinel-2, cùng tập", "Sentinel-2 model, same set")}</th><th>{t("Kết quả", "Result")}</th></tr></thead>
             <tbody>{aefS.runs.map((r, i) => (
-              <tr key={i}><td>{r.date}</td><td className="num">{r.test.balanced_accuracy}</td><td className="num">{r.test.forest_recall}</td>
+              <tr key={i}><td>{dmy(r.date, lang === "en")}</td><td className="num">{r.test.balanced_accuracy}</td><td className="num">{r.test.forest_recall}</td>
                 <td className="num">{r.comparator_s2_test ? `${r.comparator_s2_test.balanced_accuracy} / ${r.comparator_s2_test.forest_recall}` : "—"}</td>
                 <td><span className={`eu-badge ${r.status === "accepted" ? "eu-low" : "eu-high"}`}>{r.status === "accepted" ? t("Đạt — đã bật", "Passed — enabled") : t("Không đạt — không bật", "Failed — not enabled")}</span></td></tr>
             ))}</tbody>

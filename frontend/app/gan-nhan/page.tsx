@@ -14,6 +14,7 @@ import {
   type LabelBox, type LabelCover, type LabelIn, type LabelNext, type LabelView,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 const COVERS: [LabelCover, string, string, string][] = [
   ["natural_forest", "1", "Rừng tự nhiên", "Natural forest"],
@@ -76,7 +77,7 @@ function Views({ v }: { v: LabelView }) {
           const s = v.s2[y];
           return (
             <Panel key={y} title={`Sentinel-2 · ${t("mùa khô", "dry season")} ${y}`}
-                   sub={s ? t(`chụp ${s.date} · 10 m · mây ${s.cloud_pct}%`, `taken ${s.date} · 10 m · cloud ${s.cloud_pct}%`) : t("không có ảnh ít mây", "no cloud-free image")}>
+                   sub={s ? t(`chụp ${dmy(s.date)} · 10 m · mây ${s.cloud_pct}%`, `taken ${dmy(s.date, true)} · 10 m · cloud ${s.cloud_pct}%`) : t("không có ảnh ít mây", "no cloud-free image")}>
               {s ? <div className="gn-img"><img src={s.url} alt={`Sentinel-2 ${y}`} draggable={false} /><Frame box={s.box} /></div>
                  : <div className="gn-img gn-empty">—</div>}
             </Panel>

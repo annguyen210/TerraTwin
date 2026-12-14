@@ -4,8 +4,9 @@
  */
 const VN = "Asia/Ho_Chi_Minh";
 
-/** "2025-10-01" → "1/10/2025" (vi) / "1 Oct 2025" (en) — ngày lịch, không đổi múi giờ. */
-export function dmy(iso: string, en = false): string {
+/** "2025-10-01" → "1/10/2025" (vi) / "1 Oct 2025" (en) — ngày lịch, không đổi múi giờ. Không có ngày → "" (không in "undefined"). */
+export function dmy(iso: string | null | undefined, en = false): string {
+  if (!iso) return "";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return iso;
   return en ? `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}` : `${d}/${m}/${y}`;

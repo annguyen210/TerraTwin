@@ -28,6 +28,7 @@ import {
   type Scorecard as SC,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
 
 // Lũ lịch sử Thừa Thiên Huế 10/2020 — sự kiện có thật, có tài liệu, và model
 // backtest được: báo trước nhiều ngày với tỉ lệ báo bừa thấp.
@@ -104,8 +105,8 @@ export default function Story({ onClose, onExplore }: {
 
           {step === 0 && img?.available && (
             <div className="story-imgwrap">
-              <img className="story-img" src={img.now.true_color} alt={`Ảnh vệ tinh Huế ${img.now.date}`} />
-              <span className="story-tag"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh thật", "Real image")} {img.now.date} · {t("mây", "cloud")} {img.now.cloud_scene_pct}%</span>
+              <img className="story-img" src={img.now.true_color} alt={`Ảnh vệ tinh Huế ${dmy(img.now.date, lang === "en")}`} />
+              <span className="story-tag"><Satellite size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Ảnh thật", "Real image")} {dmy(img.now.date, lang === "en")} · {t("mây", "cloud")} {img.now.cloud_scene_pct}%</span>
             </div>
           )}
           {step === 0 && img && !img.available && (
@@ -160,7 +161,7 @@ export default function Story({ onClose, onExplore }: {
                 const sc = (fut.scenarios ?? []).reduce((a, b) => (b.peak > a.peak ? b : a), (fut.scenarios ?? [{ peak: 0, opacity: 0 } as any])[0]);
                 return <div className="story-overlay" style={{ backgroundColor: fut.overlay_color, opacity: sc?.opacity ?? 0.2 }} />;
               })()}
-              <span className="story-tag">{t("DỰ PHÓNG · nền ảnh thật", "PROJECTION · real image base")} {fut.base_image.date}</span>
+              <span className="story-tag">{t("DỰ PHÓNG · nền ảnh thật", "PROJECTION · real image base")} {dmy(fut.base_image.date, lang === "en")}</span>
             </div>
           )}
           {step === 2 && fut && (!fut.available || !fut.base_image) && (
