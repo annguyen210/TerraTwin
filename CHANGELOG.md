@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.16.2] — 2026-12-14
+
+### Sửa (kiểm bằng Chrome trên production, tài khoản người dùng)
+- **Bản đồ "Quanh thửa" của khối Nơi giống thửa này không có lớp độ giống** — chỉ thấy ảnh vệ tinh. MapLibre tải ảnh `data:`
+  bằng fetch và CSP `connect-src` chặn ("AJAXError: Failed to fetch"). Không nới CSP: nạp ảnh qua `<img>` (img-src vốn cho
+  `data:`), vẽ lên canvas, dùng nguồn `canvas` của MapLibre — không còn yêu cầu mạng nào.
+- **Cuộn chuột qua bản đồ bị kẹt** (bản đồ phóng to thay vì cuộn trang): bật cử chỉ hợp tác — phóng bằng Ctrl/⌘ + cuộn hoặc
+  nút +/−, điện thoại dùng hai ngón; lời nhắc tiếng Việt.
+
 ## [1.16.1] — 2026-12-14
 
 ### Sửa
@@ -499,6 +508,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.16.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.2
 [1.16.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.1
 [1.16.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.0
 [1.15.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.15.0

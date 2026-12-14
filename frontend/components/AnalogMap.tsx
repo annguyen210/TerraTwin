@@ -11,13 +11,17 @@ import maplibregl, { trackReady, whenStyleReady } from "@/lib/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { AnalogPlace } from "@/lib/api";
 import { WATER, DRY } from "@/lib/analogColors";
+import { useLang } from "@/lib/i18n";
 
 export default function AnalogMap({ lat, lon, local, places, view, label }: {
   lat: number; lon: number; local: { png: string; bounds: [number, number, number, number] } | null;
   places: AnalogPlace[]; view: "local" | "national"; label: string;
 }) {
+  const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const viewRef = useRef(view);                    // ảnh độ giống nạp xong SAU khi dựng bản đồ → cần khung đang chọn lúc đó
+  viewRef.current = view;
   const key = useMemo(() => JSON.stringify([lat, lon, local?.bounds, places.map((p) => [p.key, p.lat, p.lon, p.water_seen])]),
                       [lat, lon, local, places]);
 
@@ -50,6 +54,14 @@ export default function AnalogMap({ lat, lon, local, places, view, label }: {
         layers: [{ id: "sat", type: "raster", source: "sat", paint: { "raster-opacity": 0.85 } }],
       },
       center: [lon, lat], zoom: 13, attributionControl: { compact: true },
+      // Bản đồ nằm giữa trang dài: cuộn chuột qua bản đồ phải cuộn TRANG, không phóng bản đồ (kiểm Chrome 14/12/2026: cuộn
+      // lên bị kẹt ở bản đồ). Phóng = Ctrl/⌘ + cuộn hoặc nút +/−; điện thoại = hai ngón.
+      cooperativeGestures: true,
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": t("Giữ Ctrl và cuộn để phóng to bản đồ", "Use Ctrl + scroll to zoom the map"),
+        "CooperativeGesturesHandler.MacHelpText": t("Giữ ⌘ và cuộn để phóng to bản đồ", "Use ⌘ + scroll to zoom the map"),
+        "CooperativeGesturesHandler.MobileHelpText": t("Dùng hai ngón tay để di chuyển bản đồ", "Use two fingers to move the map"),
+      },
     });
     mapRef.current = map;
     trackReady(map);
@@ -58,9 +70,23 @@ export default function AnalogMap({ lat, lon, local, places, view, label }: {
     const byKey = new Map(places.map((p) => [p.key, p]));
     whenStyleReady(map, () => {
       if (local) {
+        // Kiểm production 14/12/2026: nguồn "image" với url data: → MapLibre tải bằng fetch → CSP connect-src chặn
+        // (AJAXError "Failed to fetch") → bản đồ chỉ còn ảnh vệ tinh, KHÔNG có lớp độ giống. Không nới connect-src: nạp ảnh
+        // qua <img> (img-src cho data:), vẽ lên canvas rồi dùng nguồn "canvas" — không có yêu cầu mạng nào.
         const [w, s, e, n] = local.bounds;
-        map.addSource("sim", { type: "image", url: local.png, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
-        map.addLayer({ id: "sim", type: "raster", source: "sim", paint: { "raster-opacity": 0.9, "raster-resampling": "nearest" } });
+        const img = new Image();
+        img.onload = () => {
+          if (mapRef.current !== map || map.getSource("sim")) return;
+          const cv = document.createElement("canvas");
+          cv.width = img.naturalWidth;
+          cv.height = img.naturalHeight;
+          cv.getContext("2d")?.drawImage(img, 0, 0);
+          map.addSource("sim", { type: "canvas", canvas: cv, animate: false, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+          map.addLayer({ id: "sim", type: "raster", source: "sim", paint: { "raster-opacity": 0.9, "raster-resampling": "nearest" } },
+                       map.getLayer("places") ? "places" : undefined);              // dưới chấm nơi giống + chấm thửa
+          map.setLayoutProperty("sim", "visibility", viewRef.current === "local" ? "visible" : "none");
+        };
+        img.src = local.png;
       }
       map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: places.map((p) => ({
         type: "Feature" as const, properties: { key: p.key, color: p.water_seen ? WATER : DRY },
