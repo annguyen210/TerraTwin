@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 181,
-  "no": 179,
+  "used": 187,
+  "no": 173,
   "plan": 8
  },
  "items": [
@@ -243,12 +243,8 @@
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "KD-Tree",
-   "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
-   }
+   "status": "used",
+   "note": "Cây KD trên toạ độ cầu 3 chiều tìm 8 điểm đo radar GẦN thửa nhất trong khối 'Nơi giống thửa này' (services/vindex.py + analogs.py; 0,27 ms, ngang vét cạn, cùng kết quả) và láng giềng theo địa hình / vị trí trong phần chấm; ở 64 chiều thì chậm hơn vét cạn — trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 1,000, 160,41 ms / truy vấn, 270 byte / vectơ)."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -283,24 +279,16 @@
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "Ball Tree",
-   "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
-   }
+   "status": "used",
+   "note": "Cây Ball tìm k láng giềng AlphaEarth trong phần chấm đăng ký trước (kiểm định chéo theo tỉnh + tập kiểm tra, ops/analog_arena.py) và trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 1,000, 162,46 ms / truy vấn, 298 byte / vectơ). Sản phẩm KHÔNG dùng: ở 64 chiều cây Ball chậm hơn vét cạn (5,75 ms so với 0,65 ms trên 1 098 vectơ, cùng kết quả) — ghi là chỗ lệch giao thức."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Không gian & Đồ thị",
    "item": "VP-Tree",
-   "status": "no",
-   "note": "R-tree (STRtree) đã phủ tra cứu không gian 2D; không có dữ liệu 3D/đám mây điểm.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có dữ liệu 3D/đám mây điểm (LiDAR, mô hình độ cao dựng từ flycam) — KD-Tree/Octree cho tra cứu láng giềng 3D."
-   }
+   "status": "used",
+   "note": "Cây điểm nhìn (vantage point), tìm chính xác, trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 1,000, 112,21 ms / truy vấn, 268 byte / vectơ); sản phẩm dùng cây Ball."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -1556,7 +1544,7 @@
    "category": "Vector DB",
    "item": "Qdrant",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -1568,7 +1556,7 @@
    "category": "Vector DB",
    "item": "Milvus",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -1580,7 +1568,7 @@
    "category": "Vector DB",
    "item": "Pinecone",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -1592,7 +1580,7 @@
    "category": "Vector DB",
    "item": "Weaviate",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -1604,7 +1592,7 @@
    "category": "Vector DB",
    "item": "pgvector",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -1616,7 +1604,7 @@
    "category": "Vector DB",
    "item": "FAISS",
    "status": "no",
-   "note": "Kho kinh nghiệm vài chục mẩu: BM25 + RRF đủ và không tốn lượt gọi embedding; vector DB khi lên hàng nghìn.",
+   "note": "Kho so sánh đợt E chỉ 1 098 vectơ AlphaEarth: vét cạn numpy 0,65 ms / truy vấn — CSDL vectơ thêm điểm hỏng mà không nhanh hơn. Bảng đo trên 35 136 vectơ: HNSW recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ — chỉ mục ANN khi kho lên lưới toàn quốc hàng triệu vectơ.",
    "roadmap": {
     "kind": "scale",
     "when": "Khi kho tài liệu của trợ lý vượt ~2.000 đoạn (luật đất đai, quyết định quy hoạch các tỉnh) — bật pgvector ngay trong PostgreSQL trước; kho vector riêng chỉ khi > 1 triệu vector."
@@ -2875,36 +2863,24 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "Vector Indexing",
    "item": "HNSW",
-   "status": "no",
-   "note": "Không có kho vector lớn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
-   }
+   "status": "used",
+   "note": "HNSW tự cài (M 16, ef 100/64) trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ); sản phẩm dùng cây Ball chính xác vì kho chỉ ~1 100 vectơ."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "Vector Indexing",
    "item": "IVF-Flat",
-   "status": "no",
-   "note": "Không có kho vector lớn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
-   }
+   "status": "used",
+   "note": "IVF-Flat 256 cụm k-means, nprobe 8, trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 0,989, 1,73 ms / truy vấn, 266 byte / vectơ); sản phẩm dùng cây Ball chính xác."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "Vector Indexing",
    "item": "IVF-PQ",
-   "status": "no",
-   "note": "Không có kho vector lớn.",
-   "roadmap": {
-    "kind": "scale",
-    "when": "Khi kho vector vượt ~100.000 vector dùng chỉ mục HNSW của pgvector; trên ~10 triệu mới cần IVF-PQ/DiskANN/ScaNN."
-   }
+   "status": "used",
+   "note": "IVF-PQ lượng tử hoá tích 8 khúc × 256 tâm (8 byte mã / vectơ), trong bảng đo chỉ mục đăng ký trước (giao thức analog_v1 499ce2c, ops/analog_arena.py) trên 35 136 vectơ AlphaEarth 64 chiều thật, kết quả ở /mo-hinh (recall@10 0,644, 3,27 ms / truy vấn, 20 byte / vectơ); sản phẩm dùng cây Ball."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -4035,11 +4011,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ.",
  "roadmap_counts": {
   "replaced": 37,
-  "scale": 85,
-  "data": 41,
+  "scale": 82,
+  "data": 38,
   "never": 16
  },
  "legend_roadmap": {

@@ -143,3 +143,27 @@ def test_giao_thuc_dang_ky_truoc_khong_bi_sua():
     p = json.loads((EV / "analog_v1_protocol.json").read_text(encoding="utf-8"))
     assert p["evaluation"]["gate"]["auc_min"] == 0.75 and p["corpus"]["embedding"].startswith("services/aef.around(lat, lon, 2025, half_px=5)")
     assert analogs.YEAR == 2025 and analogs.HALF_PX == 5                          # sản phẩm dùng đúng năm / cửa sổ đã đăng ký
+
+
+CORPUS_SHA256 = "ea6cd413bae57524f39c133d40f747241c32c83a8bdd7186757879724b22327f"
+CORPUS_COMMIT = "0e85ee7214409f737f55a4b1f340c8942137246c"
+
+
+def test_kho_dong_bang_va_ket_qua_cham_khop():
+    """Kho đóng băng (0e85ee7) TRƯỚC khi chấm; kết quả gắn đúng mã băm giao thức + kho; cổng tính đúng từ số; k chọn theo
+    kiểm định chéo (không theo tập kiểm tra); thẻ mô hình khớp."""
+    from app.services import model_cards
+    assert hashlib.sha256((Path(analogs.DATA) / "analog_corpus.npz").read_bytes()).hexdigest() == CORPUS_SHA256
+    r = json.loads((EV / "analog_v1_result.json").read_text(encoding="utf-8"))
+    assert (r["protocol_sha256"], r["protocol_commit"][:7]) == (PROTOCOL_SHA256, PROTOCOL_COMMIT)
+    assert (r["corpus_sha256"], r["corpus_commit"]) == (CORPUS_SHA256, CORPUS_COMMIT)
+    g = json.loads((EV / "analog_v1_protocol.json").read_text(encoding="utf-8"))["evaluation"]["gate"]
+    assert r["checks"] == {"min_test_points": r["n_test"] >= g["min_test_points"], "min_test_positives": r["pos_test"] >= g["min_test_positives"],
+                           "auc": r["auc"] >= g["auc_min"], "brier_skill": r["brier_skill"] > g["brier_skill_vs_base_rate_min"]}
+    assert r["passed"] == all(r["checks"].values())
+    cv = {int(k): v for k, v in r["cv_auc_by_k"].items()}
+    assert r["k"] == max(cv, key=lambda k: (cv[k], k))
+    assert {x["method"] for x in r["index_bench"]["rows"]} == {"brute", "kd_tree", "ball_tree", "vp_tree", "hnsw", "ivf_flat", "ivf_pq"}
+    assert all(x["recall_at_10"] == 1.0 for x in r["index_bench"]["rows"] if x["exact"])      # cây chính xác = vét cạn
+    card = next(x for x in model_cards.cards() if x["id"] == "analog_v1")
+    assert card["status"] == ("accepted" if r["passed"] else "rejected") and len(card["index_bench"]["rows"]) == 7

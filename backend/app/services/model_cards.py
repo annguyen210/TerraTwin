@@ -655,7 +655,7 @@ def cards() -> list[dict]:
                             "rows": [{**r, "name": tr(*INDEX_NAMES.get(r["method"], (r["method"], r["method"])))} for r in an["index_bench"]["rows"]]},
             "limits": tr("Nhãn = radar thấy nước phủ ≥ 1 đợt (100 m) — không phân biệt lũ với nước ruộng đầu vụ; vectơ AlphaEarth không biết "
                          "đê, kênh, san lấp. Bảng đo chỉ mục chạy một luồng Python trên máy cá nhân — so sánh tương đối, không phải tốc độ "
-                         "thư viện C++.",
+                         "thư viện C++. " + " ".join(an.get("deviations") or []) + " " + an.get("run_log", ""),
                          "Label = radar saw water ≥ 1 event (100 m) — floods and early-season paddy water are not separated; AlphaEarth "
                          "vectors know nothing of dykes, canals or fill. The index bench is single-threaded Python on a laptop — relative, "
                          "not C++ library speed."),

@@ -3,7 +3,7 @@
 /**
  * ĐỢT E — NƠI GIỐNG THỬA NÀY (14/12/2026): phương pháp so sánh của thẩm định đất, bằng vectơ vệ tinh AlphaEarth 2025.
  * Giao thức đăng ký trước analog_v1 (commit 499ce2c). Hiện: bản đồ độ giống quanh thửa, 8 nơi giống nhất trong 1 098 điểm
- * đã đo radar (cây Ball) với SỐ ĐO nước phủ của từng nơi, 8 điểm đo gần nhất (cây KD) để đối chiếu "gần" với "giống".
+ * đã đo radar (tìm chính xác) với SỐ ĐO nước phủ của từng nơi, 8 điểm đo gần nhất (cây KD) để đối chiếu "gần" với "giống".
  * Câu tổng hợp "X trong k nơi giống nhất từng có nước phủ" chỉ hiện khi bảng chấm ĐẠT — máy chủ quyết định (indicator).
  * Chỉ gọi API khi khối sắp hiện (lần đầu tải vài MB vectơ, tính một lượt hạn mức sàng lọc).
  */
@@ -60,7 +60,7 @@ export default function SimilarPlaces({ lat, lon }: { lat: number; lon: number }
       <table className="mc-table an-table">
         <caption>{caption}</caption>
         <thead><tr>
-          <th scope="col">#</th><th scope="col">{t("Nơi", "Place")}</th><th scope="col">{t("Độ giống", "Similarity")}</th>
+          <th scope="col">#</th><th scope="col">{t("Nơi (huyện theo ranh 2020)", "Place (2020 district)")}</th><th scope="col">{t("Độ giống", "Similarity")}</th>
           <th scope="col">{t("Cách thửa", "Distance")}</th><th scope="col">{t("Radar 2017–2025: đợt nước phủ / số cảnh", "Radar 2017–2025: water events / scenes")}</th>
         </tr></thead>
         <tbody>{rows.map((p, i) => (
@@ -126,8 +126,8 @@ export default function SimilarPlaces({ lat, lon }: { lat: number; lon: number }
               <span><i className="an-dot an-plot" aria-hidden="true" />{t("thửa đang xem", "this plot")}</span>
             </p>
           )}
-          {table(r.national, t(`8 nơi giống thửa nhất trong ${nf(r.n_corpus)} điểm đã đo radar (vectơ AlphaEarth ${r.year}, cây Ball)`,
-                               `8 most similar of ${nf(r.n_corpus)} radar-measured points (AlphaEarth ${r.year} vectors, ball tree)`))}
+          {table(r.national, t(`8 nơi giống thửa nhất trong ${nf(r.n_corpus)} điểm đã đo radar (vectơ AlphaEarth ${r.year}, tìm chính xác)`,
+                               `8 most similar of ${nf(r.n_corpus)} radar-measured points (AlphaEarth ${r.year} vectors, exact search)`))}
           <details className="an-near">
             <summary>{t("Đối chiếu: 8 điểm đo GẦN thửa nhất (cây KD) — gần chưa chắc đã giống", "Compare: the 8 NEAREST measured points (k-d tree) — near is not always similar")}</summary>
             {table(r.nearest, t("8 điểm đo gần thửa nhất", "8 nearest measured points"))}

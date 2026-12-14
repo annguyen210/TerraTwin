@@ -3,6 +3,30 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.16.0] — 2026-12-14
+
+### Thêm — Nơi giống thửa này (trang thửa + trang đầu)
+- **Phương pháp so sánh của thẩm định đất, bằng vectơ vệ tinh**: với mỗi thửa, tìm trong 1 098 điểm ngẫu nhiên toàn
+  quốc đã đo nước phủ bằng radar Sentinel-1 2017–2025 (bộ khả năng ngập v1–v3) **8 nơi có vectơ AlphaEarth cả năm 2025 giống thửa
+  nhất** (tìm chính xác) — mỗi nơi kèm số đợt nước phủ ĐÃ ĐO ở chính nơi đó; đối chiếu với **8 điểm đo gần nhất** (cây KD
+  trên toạ độ cầu 3 chiều): gần chưa chắc đã giống. Tỉnh đã sáp nhập ghi "… cũ"; huyện theo ranh 2020.
+- **Bản đồ độ giống quanh thửa** (±1,2 km, mỗi điểm ảnh 10 m): cosine giữa vectơ của thửa với từng điểm ảnh, phủ lên ảnh vệ tinh;
+  chuyển khung "Quanh thửa" / "Cả nước". `GET /api/analogs`, tính hạn mức như một lượt quét, nhớ đệm 30 ngày.
+- **Đăng ký trước khi tải dữ liệu** (giao thức `analog_v1_protocol.json`, commit 499ce2c): cùng cách chia tỉnh và cùng cổng với mô
+  hình độ cao v3. Kho vectơ đóng băng và commit (0e85ee7) trước khi chấm. **Kết quả: ĐẠT cổng** — AUC 0,909 trên 13 tỉnh giữ riêng (≥ 0,75), kỹ năng Brier 0,485 (> 0), k = 40 chọn bằng kiểm định chéo theo tỉnh → khối hiện câu "X trong 40 nơi giống nhất từng có nước phủ" như chỉ báo PHỤ.
+- Đối chiếu (không thuộc cổng): mô hình độ cao đang chạy AUC 0,820 trên cùng điểm; chênh AUC
+  (so sánh − độ cao) 0,088, KTC 95 % [0,019;
+  0,160]; láng giềng theo địa hình 0,822, theo vị trí
+  0,728.
+- **Bảng đo chỉ mục vectơ** trên 35 136 vectơ AlphaEarth thật (`/mo-hinh`): vét cạn, cây KD, cây Ball, cây VP, HNSW, IVF-Flat,
+  IVF-PQ — tự cài bằng numpy (`services/vindex.py`), đo recall@10, thời gian truy vấn, thời gian dựng, byte / vectơ. HNSW
+  recall@10 1,000, 5,35 ms / truy vấn, 364 byte / vectơ; IVF-PQ recall@10 0,644, 3,27 ms / truy vấn, 20 byte / vectơ. Phát hiện: ở 64 chiều mọi cây chính xác (KD, Ball, VP) CHẬM hơn vét cạn (lời
+  nguyền số chiều) → sản phẩm tìm 64 chiều bằng vét cạn (0,65 ms trên 1 098 vectơ, cùng kết quả với cây Ball đã ghi trong giao
+  thức — ghi là chỗ lệch giao thức), giữ cây KD cho toạ độ 3 chiều.
+- Bản đồ công nghệ: 6 mục chuyển sang **đang dùng** (cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ
+  trong bảng đo)
+  — 187 đang dùng, 173 không dùng kèm lý do.
+
 ## [1.15.0] — 2026-12-13
 
 ### Thêm — Bảng đấu dự báo mưa tháng (`/mo-hinh`)
@@ -466,6 +490,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.16.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.0
 [1.15.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.15.0
 [1.14.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.14.0
 [1.13.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.13.0

@@ -3,7 +3,8 @@
 Giao thức đăng ký trước data/eval/analog_v1_protocol.json (commit 499ce2c). Kho data/analog_corpus.npz: 1 098 điểm ngẫu nhiên
 toàn quốc (bộ khả năng ngập v1–v3) với SỐ ĐO radar Sentinel-1 2017–2025 đã công bố + vectơ AlphaEarth 2025 (~110 m quanh điểm).
 
-  • national — 8 nơi giống thửa nhất (cây Ball, chính xác) kèm số đợt nước phủ đã đo ở mỗi nơi.
+  • national — 8 nơi giống thửa nhất (tìm chính xác bằng vét cạn numpy — bảng đo chỉ mục đăng ký trước cho thấy ở 64 chiều cây
+    Ball CHẬM hơn: 5,75 ms so với 0,65 ms trên 1 098 vectơ, kết quả như nhau) kèm số đợt nước phủ đã đo ở mỗi nơi.
   • nearest  — 8 điểm đo GẦN thửa nhất (cây KD trên toạ độ cầu 3 chiều — dây cung đơn điệu theo khoảng cách mặt cầu).
   • local    — ảnh độ giống quanh thửa ±1,2 km (cosine với từng điểm ảnh 10 m) — chỉ là hình ảnh, không phải nhãn.
   • indicator — câu "X trong k nơi giống nhất từng có nước phủ" CHỈ khi bảng chấm đăng ký trước ĐẠT; trượt thì không hiện
@@ -56,7 +57,6 @@ def corpus() -> dict | None:
     except (OSError, ValueError):
         return None
     c = {k: z[k] for k in z.files}
-    c["ball"] = vindex.BallTree(c["emb"])
     c["kd"] = vindex.KDTree(_xyz(c["lat"], c["lon"]), leaf=16)
     return c
 
@@ -71,8 +71,15 @@ def evaluation() -> dict | None:
             "auc_elevation": (r.get("supplementary") or {}).get("auc_elevation_model")}
 
 
+def _province(name: str) -> str:
+    """Tỉnh của điểm mẫu là tỉnh TRƯỚC sáp nhập 7/2025 (ranh 2020) — tỉnh đã nhập vào tỉnh khác ghi "… cũ" như các trang khác
+    (kiểm 14/12/2026: bảng hiện "Hải Dương" như tỉnh còn tồn tại)."""
+    from app.services.place import _OLD_PROVINCE, _fold
+    return name + tr(" cũ", " (former)") if _fold(name) in _OLD_PROVINCE else name
+
+
 def _row(c: dict, i: int, v: np.ndarray, lat: float, lon: float) -> dict:
-    return {"key": str(c["key"][i]), "province": str(c["province"][i]), "district": str(c["district"][i]),
+    return {"key": str(c["key"][i]), "province": _province(str(c["province"][i])), "district": str(c["district"][i]),
             "lat": round(float(c["lat"][i]), 5), "lon": round(float(c["lon"][i]), 5),
             "similarity": round(float(c["emb"][i] @ v), 3),
             "km": round(haversine_km(lat, lon, float(c["lat"][i]), float(c["lon"][i])), 1),
@@ -128,13 +135,13 @@ def similar(lat: float, lon: float) -> dict:
     hit = cache_store.get(key)
     if hit is not None:
         return hit
-    from app.services import aef
+    from app.services import aef, vindex
     v, n_px = aef.around(lat, lon, YEAR, half_px=HALF_PX)
     if v is None:
         return {"available": False, "message": tr("AlphaEarth không có dữ liệu năm 2025 ở vị trí này.",
                                                   "AlphaEarth has no 2025 data at this location.")}
     v = v.astype(np.float32)
-    idx, _ = c["ball"].query(v, N_SHOW + 4)
+    idx, _ = vindex.brute_knn(c["emb"], v, N_SHOW + 4)
     national = [r for r in (_row(c, int(i), v, lat, lon) for i in idx) if r["km"] >= SAME_PLACE_KM][:N_SHOW]
     jdx, _ = c["kd"].query(_xyz(lat, lon), N_SHOW)
     nearest = [_row(c, int(i), v, lat, lon) for i in jdx]
@@ -142,7 +149,7 @@ def similar(lat: float, lon: float) -> dict:
     indicator = None
     if ev and ev["passed"] and ev.get("k"):
         k = int(ev["k"])
-        kidx, _ = c["ball"].query(v, k + 4)                  # như lúc chấm: không đếm chính chỗ đang xét (< 0,5 km)
+        kidx, _ = vindex.brute_knn(c["emb"], v, k + 4)       # như lúc chấm: không đếm chính chỗ đang xét (< 0,5 km)
         kidx = [int(i) for i in kidx if haversine_km(lat, lon, float(c["lat"][i]), float(c["lon"][i])) >= SAME_PLACE_KM][:k]
         pos = int(sum(int(c["label"][i]) for i in kidx))
         indicator = {"k": k, "water_seen": pos, "auc": ev["auc"],

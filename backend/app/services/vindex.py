@@ -1,10 +1,12 @@
 """CHỈ MỤC LÁNG GIỀNG GẦN NHẤT — tự cài bằng numpy (máy chủ không có scikit-learn / scipy / faiss). Đợt E, 14/12/2026.
 
-Sản phẩm (Nơi giống thửa này, services/analogs.py) dùng hai cây CHÍNH XÁC — kho chỉ ~1 100 vectơ:
-  • BallTree — vectơ AlphaEarth 64 chiều (khoảng cách Euclid giữa vectơ đơn vị ≡ cosine); cận dưới = ‖q − tâm‖ − bán kính.
-  • KDTree   — toạ độ km 2 chiều (điểm đo GẦN nhất); cắt theo chiều trải rộng nhất tại trung vị.
-VPTree, HNSW, IVFFlat, IVFPQ chỉ chạy trong bảng đo chỉ mục (ops/analog_arena.py, giao thức analog_v1) trên vectơ AlphaEarth
-thật — để biết nên dùng gì khi kho lên hàng triệu vectơ. Mọi hàm trả (chỉ số, khoảng cách Euclid) xếp tăng dần.
+Sản phẩm (Nơi giống thửa này, services/analogs.py):
+  • KDTree    — toạ độ cầu 3 chiều (điểm đo GẦN thửa nhất); cắt theo chiều trải rộng nhất tại trung vị.
+  • brute_knn — vectơ AlphaEarth 64 chiều. Bảng đo đăng ký trước (analog_v1): ở 64 chiều mọi cây chính xác đều CHẬM hơn vét
+    cạn (lời nguyền số chiều) — trên 1 098 vectơ cây Ball 5,75 ms, vét cạn 0,65 ms, cùng kết quả.
+BallTree chạy trong phần chấm đăng ký trước (k láng giềng, kiểm định chéo theo tỉnh); VPTree, HNSW, IVFFlat, IVFPQ trong bảng đo
+chỉ mục (ops/analog_arena.py) trên 35 136 vectơ AlphaEarth thật — để biết nên dùng gì khi kho lên hàng triệu vectơ. Mọi hàm trả
+(chỉ số, khoảng cách Euclid) xếp tăng dần.
 """
 from __future__ import annotations
 

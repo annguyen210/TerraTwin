@@ -138,7 +138,7 @@ def landcover_change(lat: float, lon: float, request: Request, lang: str = "vi",
 @router.get("/api/analogs")
 def analogs_near(lat: float, lon: float, request: Request, lang: str = "vi",
                  user: User | None = Depends(auth.optional_user)) -> dict:
-    """Đợt E — Nơi giống thửa này: 8 nơi giống nhất trong 1 098 điểm đã đo radar (AlphaEarth 2025, cây Ball), 8 điểm đo
+    """Đợt E — Nơi giống thửa này: 8 nơi giống nhất trong 1 098 điểm đã đo radar (AlphaEarth 2025, tìm chính xác), 8 điểm đo
     gần nhất (cây KD) và ảnh độ giống quanh thửa. Lần đầu tải vài MB vectơ → tính hạn mức như một lượt quét."""
     from app.services import analogs, cache_store
     reqlang.set_lang(lang)

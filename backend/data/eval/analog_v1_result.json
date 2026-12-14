@@ -1,0 +1,132 @@
+{
+ "protocol": "analog_v1_protocol.json",
+ "protocol_sha256": "9532101e96776be1941dbfe0b35f6178c101bf26cd44cc8fca59fc8c675267e2",
+ "protocol_commit": "499ce2cfd94d1225a031b8bcc36494e0e4e84337",
+ "corpus_sha256": "ea6cd413bae57524f39c133d40f747241c32c83a8bdd7186757879724b22327f",
+ "corpus_commit": "0e85ee7214409f737f55a4b1f340c8942137246c",
+ "ran_at": "2026-12-14T03:10:16+00:00",
+ "year": 2025,
+ "n_corpus": 1098,
+ "n_excluded": 0,
+ "excluded": [],
+ "n_train": 872,
+ "n_test": 122,
+ "pos_test": 38,
+ "pos_rate_train": 0.213,
+ "test_provinces": [
+  "Bình Dương",
+  "Bắc Giang",
+  "Cà Mau",
+  "Hà Nội",
+  "Hải Phòng",
+  "Lai Châu",
+  "Nam Định",
+  "Phú Yên",
+  "Quảng Trị",
+  "Thái Bình",
+  "Tuyên Quang",
+  "Điện Biên",
+  "Đồng Tháp"
+ ],
+ "cv_auc_by_k": {
+  "5": 0.8855,
+  "10": 0.894,
+  "15": 0.9041,
+  "25": 0.9058,
+  "40": 0.9072
+ },
+ "k": 40,
+ "auc": 0.909,
+ "brier": 0.1153,
+ "brier_base_rate": 0.2241,
+ "brier_skill": 0.485,
+ "checks": {
+  "min_test_points": true,
+  "min_test_positives": true,
+  "auc": true,
+  "brier_skill": true
+ },
+ "passed": true,
+ "supplementary": {
+  "auc_elevation_model": 0.82,
+  "delta_auc_vs_elevation": {
+   "mean": 0.088,
+   "ci95": [
+    0.019,
+    0.16
+   ],
+   "n_boot": 2000
+  },
+  "auc_terrain_knn": 0.822,
+  "auc_location_knn": 0.728
+ },
+ "index_bench": {
+  "n_corpus": 35136,
+  "n_query": 400,
+  "dim": 64,
+  "k": 10,
+  "bench_sha256": "3e765f2bdd0adddbbb58f38920547a37868b5b0c13543c9f23086c5beff9a0c2",
+  "rows": [
+   {
+    "method": "brute",
+    "exact": true,
+    "recall_at_10": 1.0,
+    "query_ms": 41.78,
+    "build_s": 0.0,
+    "bytes_per_vector": 256.0
+   },
+   {
+    "method": "kd_tree",
+    "exact": true,
+    "recall_at_10": 1.0,
+    "query_ms": 160.41,
+    "build_s": 0.8,
+    "bytes_per_vector": 269.6
+   },
+   {
+    "method": "ball_tree",
+    "exact": true,
+    "recall_at_10": 1.0,
+    "query_ms": 162.46,
+    "build_s": 1.8,
+    "bytes_per_vector": 298.5
+   },
+   {
+    "method": "vp_tree",
+    "exact": true,
+    "recall_at_10": 1.0,
+    "query_ms": 112.21,
+    "build_s": 1.3,
+    "bytes_per_vector": 267.7
+   },
+   {
+    "method": "hnsw",
+    "exact": false,
+    "recall_at_10": 1.0,
+    "query_ms": 5.35,
+    "build_s": 587.4,
+    "bytes_per_vector": 364.1
+   },
+   {
+    "method": "ivf_flat",
+    "exact": false,
+    "recall_at_10": 0.9888,
+    "query_ms": 1.73,
+    "build_s": 5.4,
+    "bytes_per_vector": 265.9
+   },
+   {
+    "method": "ivf_pq",
+    "exact": false,
+    "recall_at_10": 0.6442,
+    "query_ms": 3.27,
+    "build_s": 26.2,
+    "bytes_per_vector": 19.7
+   }
+  ]
+ },
+ "run_log": "Chạy một lần theo giao thức; vectơ tải qua services/aef.py (3 luồng), điểm lỗi mạng được thử lại trong cùng lượt tải trước khi đóng băng kho. Ghi thêm sau khi chạy (14/12/2026): trong lúc bảng đo chỉ mục chạy, máy còn chạy song song trình duyệt kiểm production, bài kiểm và TypeScript — số mili-giây chỉ để so tương đối, không phải tốc độ chuẩn; recall@10 và số byte không bị ảnh hưởng. Phần chấm cổng không phụ thuộc thời gian.",
+ "deviations": [
+  "Sản phẩm: giao thức ghi 'cây Ball, chính xác' cho 8 nơi giống nhất. Bảng đo cho thấy ở 64 chiều cây Ball chậm hơn vét cạn (đo trên đúng kho 1 098 vectơ: 5,75 ms so với 0,65 ms / truy vấn) và kết quả như nhau (cả hai chính xác) → sản phẩm dùng vét cạn numpy. Không đổi kết quả, không đổi phần chấm (phần chấm vẫn dùng cây Ball như đăng ký). Điểm đo gần nhất giữ cây KD (3 chiều: 0,267 ms, ngang vét cạn 0,274 ms, cùng kết quả)."
+ ]
+}
