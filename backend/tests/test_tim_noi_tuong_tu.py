@@ -128,6 +128,7 @@ def test_chi_bao_chi_hien_khi_bang_cham_dat(kho_gia, monkeypatch, tmp_path):
         r = analogs.similar(20.45, 105.96)
         if passed:
             assert r["indicator"]["k"] == 10 and "trong 10 nơi giống" in r["indicator"]["sentence"]
+            assert "AUC 0,8 " in r["indicator"]["sentence"]                    # dấu phẩy thập phân kiểu Việt
         else:
             assert r["indicator"] is None and "không có con số tổng hợp" in r["note"]
 

@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.16.1] — 2026-12-14
+
+### Sửa
+- Dòng đầu sổ tay thửa vẫn ghi câu cũ ("5 lần … 2025-10-01") sau khi v1.16.0 lên production: hồ sơ thửa lưu đệm 30 ngày theo
+  khoá phiên bản → tăng khoá (`passport._CACHE_V` 4 → 5) để câu đếm theo mùa, ngày kiểu Việt hiện ngay. Kiểm lại trên production.
+- Câu chỉ báo "Nơi giống thửa này": "AUC 0.909" → "AUC 0,909" (dấu phẩy thập phân kiểu Việt).
+
 ## [1.16.0] — 2026-12-14
 
 ### Thêm — Nơi giống thửa này (trang thửa + trang đầu)
@@ -492,6 +499,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.16.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.1
 [1.16.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.16.0
 [1.15.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.15.0
 [1.14.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.14.0

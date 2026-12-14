@@ -44,7 +44,8 @@ _TTL = 30 * 86400
 # đếm ĐỢT): khoá cache đổi theo nên bản cũ tự hết hiệu lực, không cần đụng CSDL.
 # v2 = chuyển từ đếm cửa sổ trượt sang đếm đợt (_group_events).
 # v3 = thêm khối "method" (giải thích đếm đợt + không so chéo mô-đun).
-_CACHE_V = 4      # 4 (20/11/2026): ERA5 không còn gọi là "lần ngập lụt"; thêm số radar vào dòng đầu
+_CACHE_V = 5      # 4 (20/11/2026): ERA5 không còn gọi là "lần ngập lụt"; thêm số radar vào dòng đầu
+                  # 5 (14/12/2026): dòng đầu đếm theo mùa + ngày kiểu Việt — không tăng thì bản đệm 30 ngày vẫn ghi "5 lần"
 
 # Cửa sổ hiểm hoạ trượt theo NGÀY, nên một đợt kéo dài sinh ra hàng loạt cửa sổ
 # vượt ngưỡng liên tiếp cho CÙNG một đợt. Hai lần vượt cách nhau ≤ ngần này ngày

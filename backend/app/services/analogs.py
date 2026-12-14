@@ -154,7 +154,7 @@ def similar(lat: float, lon: float) -> dict:
         pos = int(sum(int(c["label"][i]) for i in kidx))
         indicator = {"k": k, "water_seen": pos, "auc": ev["auc"],
                      "sentence": tr(f"{pos} trong {k} nơi giống thửa nhất từng có nước phủ trên radar 2017–2025 — chỉ báo phụ "
-                                    f"(AUC {ev['auc']} trên các tỉnh giữ riêng); lịch sử radar của chính thửa đáng tin hơn.",
+                                    f"(AUC {str(ev['auc']).replace('.', ',')} trên các tỉnh giữ riêng); lịch sử radar của chính thửa đáng tin hơn.",
                                     f"{pos} of the {k} most similar places had water on radar in 2017–2025 — a secondary "
                                     f"indicator (AUC {ev['auc']} on held-out provinces); the plot's own radar history is more reliable.")}
     out = {

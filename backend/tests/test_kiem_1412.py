@@ -46,6 +46,12 @@ def test_chua_tach_mua_thi_giu_tong_so_dot_ngay_kieu_viet(dong_dau):
     assert "thấy nước phủ thửa 5 lần từ 2017, gần nhất 1/10/2025" in head
 
 
+def test_khoa_dem_ho_so_da_tang_de_dong_dau_moi_hien_ngay():
+    """v1.16.0 lên production vẫn ghi "5 lần … 2025-10-01" — hồ sơ thửa lưu đệm 30 ngày theo _CACHE_V; đổi câu thì phải tăng khoá."""
+    from app.services import passport
+    assert passport._CACHE_V >= 5
+
+
 def test_nhat_ky_hien_ten_thua_hien_tai_khong_con_nhan_claude():
     from app.services import plot_journal
     c = TestClient(app)
