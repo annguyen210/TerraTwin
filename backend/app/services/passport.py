@@ -34,6 +34,7 @@ import math
 from collections import Counter
 from datetime import date, timedelta
 
+from app.services.textfix import vi_if
 from app.services import calibration as cal, realdata
 
 RINGS_KM = (1.0, 2.0, 3.0)
@@ -44,7 +45,8 @@ _TTL = 30 * 86400
 # đếm ĐỢT): khoá cache đổi theo nên bản cũ tự hết hiệu lực, không cần đụng CSDL.
 # v2 = chuyển từ đếm cửa sổ trượt sang đếm đợt (_group_events).
 # v3 = thêm khối "method" (giải thích đếm đợt + không so chéo mô-đun).
-_CACHE_V = 5      # 4 (20/11/2026): ERA5 không còn gọi là "lần ngập lụt"; thêm số radar vào dòng đầu
+_CACHE_V = 6      # 4 (20/11/2026): ERA5 không còn gọi là "lần ngập lụt"; thêm số radar vào dòng đầu
+                  # 6 (14/12/2026, v1.20): dòng đầu số & ngày kiểu Việt ("cao 3,0 m") — đổi câu thì PHẢI tăng khoá
                   # 5 (14/12/2026): dòng đầu đếm theo mùa + ngày kiểu Việt — không tăng thì bản đệm 30 ngày vẫn ghi "5 lần"
 
 # Cửa sổ hiểm hoạ trượt theo NGÀY, nên một đợt kéo dài sinh ra hàng loạt cửa sổ
@@ -351,7 +353,7 @@ def build(lat: float, lon: float) -> dict:
         "history_note": None if ls else tr(
             "Chưa lấy được 10 năm thời tiết của thửa này (nguồn ERA5 Open-Meteo đang hết lượt hoặc bận) — thử lại sau ít giờ.",
             "Couldn't load 10 years of weather for this plot (the ERA5 Open-Meteo source is over quota or busy) — try again in a few hours."),
-        "headline": " · ".join(diem) if diem else None,
+        "headline": vi_if(" · ".join(diem)) if diem else None,     # số & ngày kiểu Việt (v1.20)
         "why_unique": tr(
             "Ba con số trên là của RIÊNG thửa này, không phải của tỉnh hay của "
             "vùng. Một ứng dụng dự báo biết trời sắp mưa bao nhiêu, nhưng không "

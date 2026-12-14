@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.services import cache_store
 from app.services.reqlang import tr
-from app.services.textfix import alert_text
+from app.services.textfix import alert_text, vi_if
 
 RAIN_HEAVY_MM = 50.0        # mưa rất to: > 50 mm/24 giờ (phân cấp mưa của KTTV)
 RAIN_CONTEXT_MM = 16.0      # mưa to: hiện làm bối cảnh, không bật cờ
@@ -40,6 +40,20 @@ MAX_LOOKBACK = timedelta(days=30)
 
 def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+VN_OFFSET = timedelta(hours=7)
+
+
+def _vi_events(out: dict) -> dict:
+    """Số & ngày kiểu Việt cho câu tóm tắt và câu từng sự kiện (textfix.vi_text) — chỉ khi yêu cầu tiếng Việt (v1.20)."""
+    for k in ("summary", "summary_short"):
+        if out.get(k):
+            out[k] = vi_if(out[k])
+    for e in out.get("events") or []:
+        if isinstance(e.get("text"), str):
+            e["text"] = vi_if(e["text"])
+    return out
 
 
 def _iso(dt: datetime) -> str:
@@ -322,7 +336,7 @@ def journal(db: Session, user_id: int, plot, since: datetime | None = None, fast
                 e["reconcile"] = reconcile(e["observed_on"], e["occurred"], ext.get("rain"), scenes)
     events.sort(key=lambda e: e["at"], reverse=True)
     sig = [e for e in events if e["significant"]]
-    return {
+    return _vi_events({
         "plot_id": plot.id, "since": _iso(since), "first_open": seen is None, "fast": fast,
         "changed": bool(sig), "n_significant": len(sig),
         "summary": summary(since, sig, ctx) if not fast else None,
@@ -332,13 +346,13 @@ def journal(db: Session, user_id: int, plot, since: datetime | None = None, fast
                    "câu trả lời/ảnh của bạn, cảm biến vượt ngưỡng nhắc. Còn lại là bối cảnh.",
                    "Only real changes count: rain ≥ 50 mm/day, radar sees water, a new alert or grading, your "
                    "answer/photo, a sensor crossing a reminder threshold. Everything else is context."),
-    }
+    })
 
 
 def summary(since: datetime, sig: list[dict], ctx: dict, with_events: bool = True) -> str:
     """with_events=False cho chỗ hiện tóm tắt NGAY TRÊN danh sách sự kiện (PlotJournal, WatchHere): kiểm 18/11/2026 thấy
     "Chấm cảnh báo … BỎ SÓT" hiện hai lần liền — một trong câu tóm tắt, một trong danh sách. Bản đó chỉ đếm."""
-    when = since.strftime("%d/%m %H:%M")
+    when = (since + VN_OFFSET).strftime("%d/%m %H:%M")      # since là UTC — in theo giờ Việt Nam (UTC+7, không đổi giờ mùa)
     bits: list[str] = []
     if ctx.get("rain_total_mm") is not None:
         bits.append(tr(f"mưa tổng {ctx['rain_total_mm']:g} mm", f"total rain {ctx['rain_total_mm']:g} mm"))
@@ -351,9 +365,9 @@ def summary(since: datetime, sig: list[dict], ctx: dict, with_events: bool = Tru
         n = sum(1 for e in sig if e["kind"] != "rain")
         head = [tr(f"{n} thay đổi (xem dưới)", f"{n} change(s) (see below)")]
     if not sig:
-        return tr(f"Từ {when}: không có thay đổi đáng kể" + (f" ({', '.join(bits)})." if bits else "."),
-                  f"Since {when}: no significant change" + (f" ({', '.join(bits)})." if bits else "."))
-    return tr(f"Từ {when}: ", f"Since {when}: ") + "; ".join(bits + head) + "."
+        return vi_if(tr(f"Từ {when}: không có thay đổi đáng kể" + (f" ({', '.join(bits)})." if bits else "."),
+                        f"Since {when}: no significant change" + (f" ({', '.join(bits)})." if bits else ".")))
+    return vi_if(tr(f"Từ {when}: ", f"Since {when}: ") + "; ".join(bits + head) + ".")
 
 
 # ------------------------------------------------------------------ nhật ký CÔNG KHAI (chưa đăng nhập)
@@ -403,11 +417,11 @@ def public_journal(lat: float, lon: float, days: int = 7) -> dict:
     events, ctx = _ext_events(ext, since)
     events.sort(key=lambda e: e["at"], reverse=True)
     sig = [e for e in events if e["significant"]]
-    return {"lat": lat, "lon": lon, "since": _iso(since), "days": days, "changed": bool(sig), "n_significant": len(sig),
+    return _vi_events({"lat": lat, "lon": lon, "since": _iso(since), "days": days, "changed": bool(sig), "n_significant": len(sig),
             "summary": summary(since, sig, ctx), "summary_short": summary(since, sig, ctx, with_events=False),
             "events": events, "context": ctx,
             "rule": tr("Chỉ nguồn công khai: mưa ≥ 50 mm/ngày (Open-Meteo), radar Sentinel-1 thấy nước. Lưu thửa để thêm "
                        "câu trả lời, ảnh, cảm biến và báo đẩy.",
                        "Public sources only: rain ≥ 50 mm/day (Open-Meteo), Sentinel-1 radar sees water. Save the plot to add "
                        "your answers, photos, sensors and push alerts."),
-            "samples": live_samples()}
+            "samples": live_samples()})

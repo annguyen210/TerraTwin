@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPlotJournal, markJournalSeen, type JournalEvent, type PlotJournal as J } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { vnDayTime } from "@/lib/vnTime";
 
 const POLL_MS = 5000;
 const REC: Record<string, { vi: string; en: string; cls: string }> = {
@@ -20,8 +21,8 @@ function when(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   const p = (n: number) => String(n).padStart(2, "0");
-  return iso.endsWith("T00:00:00Z") ? `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}`
-    : `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  // ngày lịch (00:00Z) giữ nguyên ngày; thời điểm thật in theo GIỜ VIỆT NAM, không theo múi giờ máy (v1.20)
+  return iso.endsWith("T00:00:00Z") ? `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}` : vnDayTime(iso);
 }
 
 export default function PlotJournal({ plotId, compact = false }: { plotId: number; compact?: boolean }) {

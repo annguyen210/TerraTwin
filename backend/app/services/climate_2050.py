@@ -30,6 +30,7 @@ from __future__ import annotations
 import statistics
 from datetime import datetime, timezone
 
+from app.services.textfix import vi_if
 from app.services import cache_store
 from app.services.reqlang import tr
 
@@ -180,8 +181,9 @@ def localize(r: dict, lat: float, lon: float) -> dict:
                     f"{row['delta']:+g}% (3 models: {row['delta_min']:+g}% to {row['delta_max']:+g}%, i.e. {lo:g}–{hi:g} {u_en})")
         trend = (tr("các mô hình cùng chiều", "models agree on direction") if row["agree"] else
                  tr("chưa chắc chiều thay đổi — các mô hình không cùng chiều", "direction uncertain — models disagree"))
-        items.append({**row, "name": tr(vi, en), "change": ch, "trend": trend,
-                      "base_txt": f"{row['base']:g} {tr(u_vi, u_en)}", "future_txt": f"{row['future']:g} {tr(u_vi, u_en)}"})
+        # số kiểu Việt khi trả tiếng Việt (v1.20) — dựng lúc trả lời, đệm chỉ giữ số đo nên không cần đổi khoá đệm
+        items.append({**row, "name": tr(vi, en), "change": vi_if(ch), "trend": trend,
+                      "base_txt": vi_if(f"{row['base']:g} {tr(u_vi, u_en)}"), "future_txt": vi_if(f"{row['future']:g} {tr(u_vi, u_en)}")})
     out = {**r, "indicators": items, "scenario": tr("phát thải cao (HighResMIP, tương đương SSP5-8.5)",
                                                     "high emissions (HighResMIP, ≈ SSP5-8.5)"),
            "model_names": [MODEL_NAMES[m] for m in r["models"]],

@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.20.0] — 2026-12-14
+
+### Sửa — số, ngày, giờ kiểu Việt
+- **Vì sao**: kiểm Chrome 14/12 — cùng một trang có "mưa tổng 24.1 mm", "NDVI 0.3236 → 0.199", "cao 3.0 m" (dấu chấm thập
+  phân), ngày máy "2026-12-10" cạnh "1/10/2025"; nhật ký thửa ghi **giờ UTC** ("Từ 07/12 13:13" lúc 20:13 ở Việt Nam) và giờ
+  sự kiện theo múi giờ của máy người xem.
+- `textfix.vi_text` / `vi_if` (chỉ khi trả tiếng Việt): số thập phân kèm đơn vị (mm, m, km, ha, dB, °C, °, %, ngày, giờ) và
+  khoảng số ("1580,2–1700,4 mm") → dấu phẩy; số ngay sau chỉ số (NDVI, NDMI, NDWI, EVI, AUC, chỉ số, "3 mô hình:") → dấu phẩy;
+  ngày ISO đứng riêng → d/m/yyyy. Không đụng toạ độ, số phiên bản, ngày giờ ISO đầy đủ, đường dẫn. Áp cho: câu cảnh báo (mọi
+  nơi dùng `alert_text`), tóm tắt + từng sự kiện nhật ký thửa, dòng đầu sổ tay thửa (`passport._CACHE_V` 5 → 6), việc trong
+  "Hôm nay", chuỗi số khối Khí hậu 2050. Rào chắn trợ lý vốn đọc "4,2" = "4.2" nên không che nhầm.
+- **Giờ Việt Nam**: tóm tắt nhật ký ("Từ dd/mm HH:MM") đổi UTC → UTC+7; giờ sự kiện nhật ký trên giao diện theo
+  `Asia/Ho_Chi_Minh` (`lib/vnTime.ts`); ngày từng đợt nước ở khối Lịch sử nước viết d/m/yyyy.
+
 ## [1.19.0] — 2026-12-14
 
 ### Thay đổi — "Hôm nay" thành bảng điều khiển (`/hom-nay`, người đã lưu thửa)
@@ -553,6 +567,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.20.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.20.0
 [1.19.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.19.0
 [1.18.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.18.0
 [1.17.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.17.0

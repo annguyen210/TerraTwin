@@ -18,7 +18,7 @@ from app import auth
 from app.db import Alert, Dossier, DossierMonitor, EudrSet, Lot, Plot, User, get_session
 from app.services import reqlang, translog
 from app.services.reqlang import tr
-from app.services.textfix import alert_text
+from app.services.textfix import alert_text, vi_if
 
 router = APIRouter(tags=["today"])
 
@@ -167,6 +167,10 @@ def today(lang: str = "vi", user: User | None = Depends(auth.optional_user), db:
     from app.routes_iot import today_items as _iot_items
     items.extend(_iot_items(db, user))
     items.sort(key=lambda x: _RANK.get(x["priority"], 9))
+    for it in items:                                          # số & ngày kiểu Việt cho câu hiển thị (v1.20)
+        for f in ("title", "body"):
+            if isinstance(it.get(f), str):
+                it[f] = vi_if(it[f])
     out["readiness"] = _readiness(db, user, eudr_ids)
     out["counts"] = {"plots_saved": int(db.scalar(select(func.count()).select_from(Plot).where(Plot.user_id == user.id)) or 0),
                      "dossiers": len(my_dossiers), "eudr_dossiers": len(eudr_ids)}

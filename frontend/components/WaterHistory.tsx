@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 import { comparePair } from "@/lib/radarCompare";
 import MonthCalendar from "@/components/MonthCalendar";
 import { publishFact } from "@/lib/plotFacts";
+import { dmy } from "@/lib/vnTime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
 import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
@@ -272,7 +273,7 @@ function ConfirmEvent({ lat, lon, start, count, onSaved }: { lat: number; lon: n
 }
 
 export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: number; onScene?: (s: WaterScene | null) => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [r, setR] = useState<WaterHistoryResult | null>(null);
   // P2-1 (kiểm A–Z 21/11/2026): phần kỹ thuật (dB, phân vị VV, ngưỡng −18, phương pháp) thu gọn, bấm mới mở.
@@ -460,7 +461,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
             <ol className="wh-list">
               {r.events.slice().reverse().map((e) => (
                 <li key={e.start}>
-                  <b>{e.start === e.end ? e.start : `${e.start} → ${e.end}`}</b>
+                  <b>{e.start === e.end ? dmy(e.start, lang === "en") : `${dmy(e.start, lang === "en")} → ${dmy(e.end, lang === "en")}`}</b>
                   {e.season && <span className={`wh-season ${e.season}`}>{e.season === "in" ? t("trong mùa lũ", "flood season") : t("ngoài mùa lũ", "out of season")}</span>}
                   <span>{t(`phủ ${e.peak_cover} thửa`, `${e.peak_cover} of plot covered`)} · {t(`${e.n_scenes} ảnh radar`, `${e.n_scenes} radar images`)}{tech && <> · {e.min_flag_db != null && e.flag_pct != null
                     ? t(`VV phân vị ${e.flag_pct} thấp nhất ${e.min_flag_db} dB (ngưỡng −18; trung vị ${e.min_p50_db})`,
