@@ -112,6 +112,10 @@ export default function PlotPassportPage() {
         {valid && (
           <>
             <PlotDashboard lat={lat} lon={lon} pp={pp} onTab={openTab} />
+            {/* hồ sơ không dựng được → nói ngay ở vùng đang nhìn, không giấu trong thẻ ẩn (rà mã PR #94) */}
+            {pp && pp.available === false && (
+              <p className="doc-note">{pp.message || t("Chưa dựng được hồ sơ cho vị trí này.", "Couldn't build a record for this location.")}</p>
+            )}
             {/* Nút của TRANG này nằm trong trang, không chen lên thanh điều hướng. */}
             <div className="ph-actions">
               <button className="ph-act ph-act-main" onClick={() => openTab("tin")}><FileSearch size={16} aria-hidden="true" />{t("Định mua? Kiểm tin rao bán", "Buying? Check the listing")}</button>
@@ -201,9 +205,7 @@ export default function PlotPassportPage() {
             </div>
 
             <div role="tabpanel" id="panel-tin-cay" aria-labelledby="tab-tin-cay" hidden={tab !== "tin-cay"}>
-              {pp && pp.available === false && (
-                <p className="doc-note">{pp.message || t("Chưa dựng được hồ sơ cho vị trí này.", "Couldn't build a record for this location.")}</p>
-              )}
+              {pp && pp.available === false && <p className="doc-note">{t("Xem thông báo ở đầu trang.", "See the notice at the top of the page.")}</p>}
               {ok && (
                 <section className="lc2">
                   {pp.headline && <p className="doc-lede">{pp.headline}</p>}
