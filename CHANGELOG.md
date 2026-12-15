@@ -3,6 +3,29 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.24.0] — 2026-12-15
+
+### Mới — Bản đồ tương đồng đất Việt Nam `/kham-pha` (đợt G1: áp tiếp các mục "không dùng" của file full upgrade theo hướng mới)
+- **1 098 điểm đất đã đo nước phủ bằng radar Sentinel-1, xếp theo độ giống nhau nhìn từ vệ tinh**: biểu đồ chấm (UMAP trên 64 đặc
+  trưng AlphaEarth 2025), tô theo cụm hoặc theo "radar từng thấy nước"; rê chuột xem huyện/tỉnh + số đợt nước, bấm chấm để giữ và
+  **mở thửa đó**. Chú giải + bảng số liệu đi kèm, không đọc bằng màu một mình.
+- **7 nhóm đất máy tự chia** (HDBSCAN trên UMAP 10 chiều; số đợt nước KHÔNG dùng khi chia): từ đồi núi Tây Bắc 4,4% từng có nước
+  tới đồng bằng thấp An Giang–Đồng Tháp–Kiên Giang 94,7%. Bấm tên cụm để lọc biểu đồ và xem danh sách điểm (mở thẳng trang thửa).
+  Kiểm chéo bằng OPTICS: 18 cụm nhỏ, độ khớp ARI 0,28 — trang ghi thẳng "nhóm lớn có thật, ranh giới cụm chỉ tương đối".
+- **Luật địa hình dữ liệu tự tìm ra** (FP-Growth, ngưỡng 2%; Apriori chạy đối chiếu ra đúng 1 503 tập mục): chỉ dùng thứ người
+  dùng tự đối chiếu được — độ cao, độ dốc, cách sông/biển, vĩ độ — vd "36/40 điểm thấp dưới 2 m ở phía Nam từng có nước (90%),
+  gấp 4,0 lần mức chung 22,4%"; 6 luật "chưa thấy nước lần nào".
+- **Một trục địa hình tách nơi từng có nước** (LDA trên 5 số địa hình): độ chính xác cân bằng 73,1% ± 2,5 qua 5 lần chia (đoán mò
+  50%), tỉ lệ có nước dọc trục 2,4% → 94,1%, trọng số có chú thích đa cộng tuyến; ghi rõ trục KHÔNG dùng để chấm thửa.
+- Từ trang thửa: khối **"Nơi giống thửa này"** có lối "Xem những nơi này trên bản đồ tương đồng đất" (`/kham-pha?lat=&lon=`) —
+  khoanh 8 nơi giống nhất và nói đa số thuộc cụm nào, cụm đó từng có nước bao nhiêu. Lối vào thêm ở trang chủ (vai HTX–xuất khẩu),
+  `/du-lieu`, `/he-thong`, bảng lệnh Ctrl K, sitemap, bài kiểm a11y.
+- Dựng bằng `ops/similarity_map.py` (umap-learn, scikit-learn, mlxtend — chạy lúc dựng, máy chủ không cài) từ kho đóng băng
+  analog_v1; tệp `frontend/public/data/ban-do-tuong-dong.json` mang SHA-256 nguồn. Bài kiểm `tests/test_ban_do_tuong_dong.py`
+  đếm lại từng luật từ kho, khớp toạ độ + nhãn nước 1 098 điểm, số đếm từng cụm.
+- Bản đồ công nghệ: UMAP, HDBSCAN, OPTICS, LDA, Apriori, FP-Growth → **đang dùng** (194 đang dùng / 166 không dùng / 45 nền tảng
+  / 8 kế hoạch). Là phân tích mô tả — không vào điểm rủi ro của thửa nào.
+
 ## [1.23.0] — 2026-12-15
 
 ### Mới — dùng được ngoài đời thật

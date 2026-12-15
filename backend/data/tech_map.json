@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 188,
-  "no": 172,
+  "used": 194,
+  "no": 166,
   "plan": 8
  },
  "items": [
@@ -1743,12 +1743,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "Linear Discriminant Analysis (LDA)",
-   "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): LDA (scikit-learn) trên 5 số địa hình (thang log, chuẩn hoá) tách điểm từng có nước — độ chính xác cân bằng 73,1% ± 2,5 qua 5 lần chia (đoán mò 50%); trang vẽ tỉ lệ có nước dọc trục và ghi rõ trục KHÔNG dùng để chấm thửa (đa cộng tuyến độ dốc–chênh cao)."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1763,12 +1759,8 @@
    "section": "3. Khai phá & Tiền xử lý Dữ liệu (Data Mining & Preprocessing)",
    "category": "Kỹ thuật Đặc trưng (Feature Engineering)",
    "item": "UMAP",
-   "status": "no",
-   "note": "Chưa cần giảm chiều; 'gen đất' so khoảng cách chuẩn hoá trực tiếp.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi đặc trưng 'gen đất' vượt ~30 chiều (thêm phổ vệ tinh, radar băng L) — PCA để so khoảng cách và vẽ bản đồ tương đồng."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): UMAP (umap-learn, cosine, n_neighbors 15, hạt giống 42) nén 64 đặc trưng AlphaEarth 2025 của 1 098 điểm đã đo nước radar xuống 2 chiều để vẽ biểu đồ chấm bấm-mở-thửa và 10 chiều để phân cụm. Chạy lúc dựng (máy chủ không cài umap); bài kiểm backend/tests/test_ban_do_tuong_dong.py ghim nguồn, toạ độ, số đếm."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -1955,24 +1947,16 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "HDBSCAN",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): HDBSCAN (scikit-learn, cụm ≥ 25 điểm) trên UMAP 10 chiều chia 1 098 điểm thành 7 nhóm đất, 2,5% không vào cụm; số đợt nước KHÔNG dùng khi chia — tỉ lệ từng có nước 3,3% → 94,7% giữa các cụm là điều dữ liệu tự cho thấy."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "OPTICS",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): OPTICS (scikit-learn) kiểm chéo HDBSCAN trên cùng UMAP 10 chiều — 18 cụm nhỏ, 47,4% ngoài cụm, độ khớp ARI 0,28 trên 577 điểm cả hai cùng xếp; trang ghi thẳng: nhóm lớn có thật, ranh giới cụm chỉ tương đối."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2003,24 +1987,16 @@
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "Apriori",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): Apriori (mlxtend) chạy đối chiếu trên cùng giỏ mục địa hình của 1 098 điểm — ra ĐÚNG 1 503 tập mục phổ biến như FP-Growth (script dừng nếu lệch)."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
    "section": "1. Học máy Cổ điển (Machine Learning)",
    "category": "Phân cụm & Luật kết hợp",
    "item": "FP-Growth",
-   "status": "no",
-   "note": "k-means đủ cho 4 vùng khí hậu; không có bài toán luật kết hợp.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Đã có k-means (vùng khí hậu) và DBSCAN (rủi ro tập trung danh mục). Đổi khi các cụm có mật độ chênh nhau rõ (HDBSCAN) hoặc có dữ liệu giỏ giao dịch (Apriori/FP-Growth)."
-   }
+   "status": "used",
+   "note": "Bản đồ tương đồng đất /kham-pha (v1.24.0, 15/12/2026; dựng bằng ops/similarity_map.py từ kho đóng băng analog_v1, kết quả frontend/public/data/ban-do-tuong-dong.json kèm SHA-256 nguồn): FP-Growth (mlxtend, ngưỡng hỗ trợ 2%) khai phá luật 'độ cao/dốc/cách sông/cách biển/vĩ độ ⇒ từng có nước' — 10 luật hay có nước (vd 36/40 điểm thấp dưới 2 m ở phía Nam từng có nước, gấp 4,0 lần mức chung 22,4%) + 6 luật chưa thấy nước, mỗi luật ≥ 20 điểm; bài kiểm đếm lại n và mẫu số từ kho."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -4007,11 +3983,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL. 15/12/2026: đợt G1 (Bản đồ tương đồng đất, /kham-pha) — 6 mục chuyển sang ĐANG DÙNG vì chạy thật trên 1 098 điểm radar của kho đóng băng analog_v1 (ops/similarity_map.py, kết quả có SHA-256 nguồn + bài kiểm): UMAP, HDBSCAN, OPTICS (kiểm chéo, ARI 0,28), LDA (73,1% cân bằng — không dùng chấm thửa), FP-Growth (luật địa hình ⇒ nước), Apriori (đối chiếu ra cùng 1 503 tập mục). Phân tích mô tả, không vào điểm rủi ro.",
  "roadmap_counts": {
-  "replaced": 37,
+  "replaced": 33,
   "scale": 81,
-  "data": 38,
+  "data": 36,
   "never": 16
  },
  "legend_roadmap": {

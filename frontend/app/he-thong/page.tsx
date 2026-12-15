@@ -166,7 +166,8 @@ export default function SystemPage() {
               </tbody></table>
             ) : <p className="doc-note">{healthFailed ? t("Chưa đọc được trạng thái vận hành — xem trang trạng thái.", "Could not read operations status — see the status page.") : t("Đang tải…", "Loading…")}</p>}
             <p className="doc-note"><Link href="/status">{t("Trạng thái chi tiết →", "Detailed status →")}</Link> · <Link href="/cong-nghe">{t("Bản đồ 413 công nghệ →", "Map of 413 technologies →")}</Link>
-              {" · "}<Link href="/du-lieu">{t("Phòng dữ liệu — tự truy vấn SQL →", "Data room — run your own SQL →")}</Link></p>
+              {" · "}<Link href="/du-lieu">{t("Phòng dữ liệu — tự truy vấn SQL →", "Data room — run your own SQL →")}</Link>
+              {" · "}<Link href="/kham-pha">{t("Bản đồ tương đồng đất →", "Land similarity map →")}</Link></p>
           </section>
         </div>
       </main>

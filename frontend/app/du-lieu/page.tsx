@@ -235,6 +235,7 @@ export default function DataRoomPage() {
           <a href="/data/diem-radar-1098.json" target="_blank" rel="noopener noreferrer">diem-radar-1098.json</a>
           {t("); các bảng khác đọc thẳng từ API công khai lúc bạn mở trang. Tỉnh/huyện của điểm radar theo ranh 2020. ", "); the other tables are read from the public API when you open the page. Radar points use 2020 province/district boundaries. ")}
           <Link href="/nha-phat-trien">{t("Muốn gọi thẳng API? Tài liệu cho nhà phát triển →", "Prefer the API? Developer docs →")}</Link>
+          {" · "}<Link href="/kham-pha">{t("Xem 1 098 điểm radar xếp theo độ giống nhau →", "See the 1,098 radar points arranged by likeness →")}</Link>
         </p>
       </main>
     </AppShell>

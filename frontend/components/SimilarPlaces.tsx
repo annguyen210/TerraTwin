@@ -129,6 +129,10 @@ export default function SimilarPlaces({ lat, lon }: { lat: number; lon: number }
           )}
           {table(r.national, t(`8 nơi giống thửa nhất trong ${nf(r.n_corpus)} điểm đã đo radar (vectơ AlphaEarth ${r.year}, tìm chính xác)`,
                                `8 most similar of ${nf(r.n_corpus)} radar-measured points (AlphaEarth ${r.year} vectors, exact search)`))}
+          <p className="an-more">
+            <a href={`/kham-pha?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`}>{t("Xem những nơi này trên bản đồ tương đồng đất — thửa thuộc nhóm đất nào, nhóm đó từng có nước bao nhiêu →",
+                                                                             "See these places on the land similarity map — which land group the plot belongs to and how often that group had water →")}</a>
+          </p>
           <details className="an-near">
             <summary>{t("Đối chiếu: 8 điểm đo GẦN thửa nhất (cây KD) — gần chưa chắc đã giống", "Compare: the 8 NEAREST measured points (k-d tree) — near is not always similar")}</summary>
             {table(r.nearest, t("8 điểm đo gần thửa nhất", "8 nearest measured points"))}

@@ -47,7 +47,8 @@ const ROLES: { icon: LucideIcon; vi: string; en: string; whyVi: string; whyEn: s
     whyEn: "Signed EUDR plot dossiers, shipment lots, and your own queries over the whole area's data.",
     go: [{ href: "/eudr", vi: "Hồ sơ vườn chuẩn EUDR", en: "EUDR plot dossiers" },
          { href: "/lo", vi: "Lô hàng", en: "Shipment lots" },
-         { href: "/du-lieu", vi: "Phòng dữ liệu (SQL)", en: "Data room (SQL)" }] },
+         { href: "/du-lieu", vi: "Phòng dữ liệu (SQL)", en: "Data room (SQL)" },
+         { href: "/kham-pha", vi: "Bản đồ tương đồng đất", en: "Land similarity map" }] },
 ];
 
 import AppShell from "./AppShell";
