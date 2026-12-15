@@ -257,7 +257,9 @@ export default function Landing({
                       ? <Link href={g.href}>{t(g.vi, g.en)} →</Link>
                       : <button type="button" className="rg-link" onClick={() => {
                           setWant("verify");
-                          document.getElementById("tim-thua")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                          // tôn trọng "giảm chuyển động" của hệ điều hành (rà mã PR #102)
+                          const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+                          document.getElementById("tim-thua")?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
                         }}>{t(g.vi, g.en)} →</button>}
                     </li>
                   ))}
