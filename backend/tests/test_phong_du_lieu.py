@@ -45,8 +45,22 @@ def test_duckdb_tu_host_khong_mo_cdn():
     assert "copy-duckdb.mjs" in pkg["scripts"]["postinstall"]
     assert "frontend/public/duckdb/" in (ROOT / ".gitignore").read_text(encoding="utf-8")
     csp = (ROOT / "frontend" / "next.config.mjs").read_text(encoding="utf-8")
-    # bộ máy wasm tự host; chỉ phần mở rộng chính thức (parquet, json) tải từ đúng host của DuckDB — không mở CDN chung
-    assert "jsdelivr" not in csp and "unpkg" not in csp and '"https://extensions.duckdb.org"' in csp
+    # bộ máy wasm + phần mở rộng parquet/json đều tự host → CSP không thêm host nào cho DuckDB
+    assert "jsdelivr" not in csp and "unpkg" not in csp and '"https://extensions.duckdb.org"' not in csp
+
+
+def test_phan_mo_rong_tu_host_ghim_ma_bam():
+    """Thử bản xem trước 15/12/2026: tải phần mở rộng thẳng từ extensions.duckdb.org trong trình duyệt hỏng → tự host, kiểm SHA-256."""
+    import re
+    script = (ROOT / "frontend" / "scripts" / "copy-duckdb.mjs").read_text(encoding="utf-8")
+    assert 'DUCKDB_CORE = "v1.4.3"' in script                              # @duckdb/duckdb-wasm 1.32.0 = DuckDB v1.4.3
+    pins = dict(re.findall(r"(parquet|json): \"([0-9a-f]{64})\"", script))
+    assert set(pins) == {"parquet", "json"}
+    assert "sha(buf) !== want" in script                                  # lệch mã băm thì không ghi tệp
+    room = (ROOT / "frontend" / "lib" / "dataRoom.ts").read_text(encoding="utf-8")
+    assert "custom_extension_repository" in room and "/duckdb/ext" in room
+    page = (ROOT / "frontend" / "app" / "du-lieu" / "page.tsx").read_text(encoding="utf-8")
+    assert "await loadTable(d, tb.name)" in page                          # nạp bảng lần lượt, không song song
 
 
 def test_ban_do_cong_nghe_ghi_duckdb_dang_dung():

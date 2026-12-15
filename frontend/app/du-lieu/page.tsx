@@ -42,15 +42,19 @@ export default function DataRoomPage() {
 
   useEffect(() => {
     let live = true;
-    openDuck().then((d) => {
+    openDuck().then(async (d) => {
       if (!live) return;
       setDuck(d); setBoot("ok");
+      // LẦN LƯỢT, không song song: cùng một kết nối DuckDB — thử bản xem trước 15/12/2026, nạp song song làm hỏng cả phiên
       for (const tb of TABLES) {
-        loadTable(d, tb.name)
-          .then((info) => live && setTable(tb.name, { status: "ok", info }))
-          .catch((e: Error) => live && setTable(tb.name, e.message === "login"
-            ? { status: "skip", note: "login" }
-            : { status: "error", note: e.message }));
+        if (!live) return;
+        try {
+          const info = await loadTable(d, tb.name);
+          if (live) setTable(tb.name, { status: "ok", info });
+        } catch (e) {
+          const msg = (e as Error).message;
+          if (live) setTable(tb.name, msg === "login" ? { status: "skip", note: "login" } : { status: "error", note: msg });
+        }
       }
     }).catch((e: Error) => { if (live) { setBoot("error"); setBootErr(e.message); } });
     return () => { live = false; };

@@ -27,8 +27,14 @@ export function openDuck(): Promise<Duck> {
       // số nguyên lớn / thập phân / thời điểm → kiểu JS thường để hiện và xuất CSV (không ra BigInt, mảng Uint32)
       await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true, castTimestampToDate: true } });
       const conn = await db.connect();
-      // Parquet + JSON KHÔNG nhúng sẵn trong bản wasm: DuckDB tự tải phần mở rộng chính thức từ extensions.duckdb.org khi
-      // câu SQL cần (CSP connect-src cho đúng host này). Thử trên bản xem trước 14/12: tắt tự tải là cả 4 bảng hỏng.
+      // Parquet + JSON KHÔNG nhúng sẵn trong bản wasm. Thử bản xem trước 15/12/2026: tải thẳng từ extensions.duckdb.org hỏng,
+      // và nạp 4 bảng song song làm hỏng cả phiên ("table index is out of bounds") → tự host 2 phần mở rộng đã ký ở
+      // /duckdb/ext/ (scripts/copy-duckdb.mjs, kiểm SHA-256) và nạp TRƯỚC, lần lượt, một lần cho cả trang.
+      await conn.query(`SET custom_extension_repository = '${window.location.origin}/duckdb/ext'`);
+      for (const ext of ["parquet", "json"]) {
+        await conn.query(`INSTALL ${ext}`);
+        await conn.query(`LOAD ${ext}`);
+      }
       return { db, conn };
     })().catch((e) => { ready = null; throw e; });
   }
