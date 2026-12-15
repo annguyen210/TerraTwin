@@ -18,7 +18,8 @@ OUT = ROOT / "frontend" / "public" / "data" / "ban-do-tuong-dong.json"
 CORPUS = ROOT / "backend" / "data" / "analog_corpus.npz"
 PAGE = ROOT / "frontend" / "app" / "kham-pha" / "page.tsx"
 D = json.loads(OUT.read_text(encoding="utf-8"))
-Z = np.load(CORPUS, allow_pickle=False)
+with np.load(CORPUS, allow_pickle=False) as _npz:     # đóng tệp zip ngay (rà mã PR #103) — chép mảng ra dict
+    Z = {k: _npz[k] for k in _npz.files}
 
 
 def _script():

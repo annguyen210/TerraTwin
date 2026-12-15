@@ -69,6 +69,7 @@ export default function SimilarityMapPage() {
   const [pinned, setPinned] = useState<Pt | null>(null);
   const [near, setNear] = useState<Near | null>(null);
   const [nearState, setNearState] = useState<"none" | "loading" | "ok" | "error">("none");
+  const [allOpen, setAllOpen] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const nf = (v: number, d = 1) => v.toLocaleString(en ? "en-GB" : "vi-VN", { maximumFractionDigits: d });
@@ -141,6 +142,13 @@ export default function SimilarityMapPage() {
     if (!data || focus == null) return [];
     return data.points.filter((p) => p.c === focus).sort((a, b) => b.n - a.n || a.p.localeCompare(b.p));
   }, [data, focus]);
+
+  // danh sách đủ mọi điểm theo cụm — lối thay cho biểu đồ với bàn phím / trình đọc màn hình (rà mã PR #103)
+  const allGroups = useMemo(() => {
+    if (!data) return [];
+    const ids = [...data.clusters.map((c) => c.id), 0];
+    return ids.map((id) => ({ id, pts: data.points.filter((p) => p.c === id).sort((a, b) => b.n - a.n || a.p.localeCompare(b.p)) }));
+  }, [data]);
 
   const nearestAt = (e: { clientX: number; clientY: number }) => {
     const svg = svgRef.current;
@@ -218,6 +226,8 @@ export default function SimilarityMapPage() {
             </ul>
 
             <figure className="kp-fig">
+              {/* khung chỉ chứa biểu đồ: toạ độ % của chú thích nổi tính đúng theo SVG, không lệch vì chú thích dưới (rà mã PR #103) */}
+              <div className="kp-plot">
               <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="kp-svg" role="img"
                    aria-label={t(`Biểu đồ chấm ${nf(data.metrics.n, 0)} điểm chia ${data.metrics.hdbscan.clusters} cụm; bảng số liệu ngay bên dưới.`,
                                  `Scatter of ${nf(data.metrics.n, 0)} points in ${data.metrics.hdbscan.clusters} clusters; the data table is below.`)}
@@ -239,6 +249,7 @@ export default function SimilarityMapPage() {
               </svg>
               {shown && shownGeo && (
                 <div className={`kp-tip${pinned ? " is-pinned" : ""}`} role={pinned ? "dialog" : "tooltip"}
+                     aria-label={`${shown.d ? `${shown.d}, ` : ""}${shown.p}`}
                      style={{ left: `${(shownGeo.px / W) * 100}%`, top: `${(shownGeo.py / H) * 100}%`,
                               transform: `translate(${shownGeo.px < W * 0.2 ? "-8%" : shownGeo.px > W * 0.8 ? "-92%" : "-50%"}, ${shownGeo.py < 150 ? "18px" : "calc(-100% - 14px)"})` }}>
                   <strong>{shown.d ? `${shown.d}, ` : ""}{shown.p}</strong>
@@ -249,6 +260,7 @@ export default function SimilarityMapPage() {
                     : <small>{t("Bấm để giữ và mở thửa", "Click to pin and open")}</small>}
                 </div>
               )}
+              </div>
               <figcaption>{t("Trục không có đơn vị — chỉ khoảng cách giữa các chấm có nghĩa. Tỉnh/huyện theo ranh 2020.",
                               "Axes have no units — only distances between dots mean something. Provinces/districts use 2020 boundaries.")}</figcaption>
             </figure>
@@ -302,9 +314,25 @@ export default function SimilarityMapPage() {
                       </li>
                     ))}
                   </ul>
-                  {focusPts.length > 40 && <p className="ws-hint">{t(`Và ${focusPts.length - 40} điểm nữa — xem đủ trong `, `And ${focusPts.length - 40} more — see all in the `)}<Link href="/du-lieu">{t("Phòng dữ liệu", "Data room")}</Link>.</p>}
+                  {focusPts.length > 40 && <p className="ws-hint">{t(`Và ${focusPts.length - 40} điểm nữa — xem đủ ở "Danh sách đủ mọi điểm" bên dưới hoặc trong `, `And ${focusPts.length - 40} more — see all under "Full list of points" below or in the `)}<Link href="/du-lieu">{t("Phòng dữ liệu", "Data room")}</Link>.</p>}
                 </div>
               )}
+              <details className="kp-all" onToggle={(e) => setAllOpen(e.currentTarget.open)}>
+                <summary>{t(`Danh sách đủ mọi điểm (${nf(data.metrics.n, 0)}) theo cụm — mở thửa bằng bàn phím`, `Full list of points (${nf(data.metrics.n, 0)}) by cluster — open plots by keyboard`)}</summary>
+                {allOpen && allGroups.map((g) => (
+                  <div key={g.id} className="kp-list">
+                    <h3>{g.id ? t(`Cụm ${g.id}`, `Cluster ${g.id}`) : t("Không vào cụm nào", "No cluster")} <span className="ws-hint">({nf(g.pts.length, 0)})</span></h3>
+                    <ul>
+                      {g.pts.map((p) => (
+                        <li key={p.k}>
+                          <Link href={`/plot/${p.la.toFixed(5)},${p.lo.toFixed(5)}`}>{p.d ? `${p.d}, ` : ""}{p.p}</Link>
+                          <span>{p.n ? t(`${p.n} đợt nước`, `${p.n} water events`) : t("chưa thấy nước", "no water seen")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </details>
               <p className="doc-note">{t(
                 `Kiểm chéo bằng thuật toán thứ hai (OPTICS): ra ${data.metrics.optics.clusters} cụm nhỏ hơn và để ${pct(data.metrics.optics.noise_pct)} điểm ngoài cụm; trên ${nf(data.metrics.optics.both_clustered, 0)} điểm cả hai cùng xếp được, độ khớp ARI = ${nf(data.metrics.optics.ari_vs_hdbscan ?? 0, 2)} (1 là trùng hẳn, 0 là ngẫu nhiên). Nghĩa là: các nhóm lớn có thật, nhưng ranh giới giữa các cụm chỉ tương đối — đừng coi "cụm" như một vùng hành chính.`,
                 `Cross-check with a second algorithm (OPTICS): it finds ${data.metrics.optics.clusters} smaller clusters and leaves ${pct(data.metrics.optics.noise_pct)} of points unclustered; on the ${nf(data.metrics.optics.both_clustered, 0)} points both place, agreement ARI = ${nf(data.metrics.optics.ari_vs_hdbscan ?? 0, 2)} (1 = identical, 0 = random). So the broad groups are real, but cluster borders are only approximate — don't read a "cluster" as an administrative area.`)}</p>

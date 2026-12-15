@@ -5874,6 +5874,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .kp-noise { background: var(--dim); opacity: .55; }
 .kp-fig { position: relative; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
 .kp-fig figcaption { font-size: var(--fs-xs); color: var(--dim); padding: 4px 6px 0; }
+.kp-plot { position: relative; }
 .kp-svg { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; }
 .kp-dot { stroke: var(--panel); stroke-width: 1.25; transition: opacity .2s; }
 .kp-ring { fill: none; stroke: var(--text); stroke-width: 2; pointer-events: none; }
@@ -5895,6 +5896,9 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .kp-list ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 16px; }
 .kp-list li { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); }
 .kp-list li span { color: var(--dim); white-space: nowrap; }
+.kp-all { font-size: var(--fs-sm); padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.kp-all summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.kp-all .kp-list { margin-top: 10px; }
 .kp-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .kp-rules > div { display: grid; gap: 8px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
 .kp-rules ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: var(--fs-sm); }
