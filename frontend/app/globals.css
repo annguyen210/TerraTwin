@@ -5852,5 +5852,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .rg-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-md); }
 .rg-card p { margin: 0; color: var(--dim); font-size: var(--fs-sm); }
 .rg-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.rg-card a, .rg-link { font-size: var(--fs-sm); font-weight: 600; color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: inherit; }
+.rg-card a, .rg-link { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 0; font-size: var(--fs-sm); font-weight: 600; color: var(--accent); text-decoration: none; background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit; }
+.rg-card ul { gap: 2px; }
+.ruc-scroll { overflow-x: auto; }
 .rg-card a:hover, .rg-link:hover { text-decoration: underline; }

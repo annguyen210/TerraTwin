@@ -22,7 +22,8 @@ function RealUserChecks() {
   const { t, lang } = useLang();
   const [s, setS] = useState<VerdictStats | null>(null);
   const [fail, setFail] = useState(false);
-  useEffect(() => { verdictStats().then(setS).catch(() => setFail(true)); }, [lang]);
+  // mỗi lần tải lại (đổi ngôn ngữ) xoá cờ lỗi cũ — một lần lỗi không giấu mục này mãi (rà mã PR #102)
+  useEffect(() => { setFail(false); verdictStats().then(setS).catch(() => setFail(true)); }, [lang]);
   if (fail) return null;
   const pct = (r: number | null) => (r == null ? t("chưa đủ", "not enough") : `${(r * 100).toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 0 })}%`);
   return (
@@ -33,6 +34,7 @@ function RealUserChecks() {
       {!s ? <p className="doc-note">{t("Đang tải…", "Loading…")}</p> : s.total === 0 ? (
         <p className="ruc-empty">{t("Chưa có câu trả lời nào — hãy mở thửa của bạn và đối chiếu kết luận đầu tiên.", "No answers yet — open your plot and check the first conclusion.")}</p>
       ) : (
+        <div className="ruc-scroll">{/* 6 cột: cuộn ngang trên điện thoại (rà mã PR #102) */}
         <table className="mc-table">
           <thead><tr><th scope="col">{t("Kết luận", "Conclusion")}</th><th scope="col" className="num">{t("Đúng", "Right")}</th>
             <th scope="col" className="num">{t("Sai", "Wrong")}</th><th scope="col" className="num">{t("Không chắc", "Not sure")}</th>
@@ -42,6 +44,7 @@ function RealUserChecks() {
               <td className="num">{v.users} · {v.plots}</td><td className="num">{pct(v.agree_rate)}</td></tr>
           ))}</tbody>
         </table>
+        </div>
       )}
     </section>
   );

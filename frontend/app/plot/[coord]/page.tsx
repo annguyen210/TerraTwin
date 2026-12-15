@@ -71,7 +71,8 @@ export default function PlotPassportPage() {
     let live = true;
     const key = `passport:${lat.toFixed(5)},${lon.toFixed(5)}:${lang}`;
     const prev = recall<Passport>(key);
-    if (prev) { setPp(prev.v); setStaleAt(prev.at); }
+    // đổi sang thửa khác: bỏ số và giờ của thửa trước (rà mã PR #102) — chỉ hiện bản đã nhớ của ĐÚNG thửa này nếu có
+    setPp(prev ? prev.v : null); setStaleAt(prev ? prev.at : null); setStaleFail(false); setErr(null);
     getPassport(lat, lon)
       .then((d) => {
         if (!live) return;
