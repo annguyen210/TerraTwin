@@ -51,7 +51,7 @@ const MO_HINH_DOC: ColDoc = { ma: "Mã thẻ", ten: "Tên mô hình / quy tắc"
   nhan_trang_thai: "Trạng thái như trên thẻ", nhiem_vu: "Bài toán", so_chi_so: "Số chỉ số đã chấm", so_chi_so_dat: "Số chỉ số qua ngưỡng ghi trước", ma_nguon: "Tệp mã" };
 const CONG_NGHE_DOC: ColDoc = { phan: "Phần trong file đối chiếu", muc: "Mục", nhom: "Nhóm", cong_nghe: "Tên công nghệ",
   trang_thai: "used = đang dùng · platform = có sẵn trong nền tảng · plan = đã lên kế hoạch · no = không dùng", lo_trinh: "Khi nào cần (mục không dùng)", ghi_chu: "Dùng ở đâu / vì sao không" };
-const THUA_DOC: ColDoc = { ten: "Tên thửa", vi_do: "Vĩ độ", kinh_do: "Kinh độ", dien_tich_ha: "Diện tích (ha)", diem: "Điểm rà soát", hang: "Hạng", ngay_tao: "Ngày lưu" };
+const THUA_DOC: ColDoc = { ma: "Mã thửa trong tài khoản (hai thửa trùng tên vẫn tách được)", ten: "Tên thửa", vi_do: "Vĩ độ", kinh_do: "Kinh độ", dien_tich_ha: "Diện tích (ha)", diem: "Điểm rà soát", hang: "Hạng", ngay_tao: "Ngày lưu" };
 
 async function describe(conn: AsyncDuckDBConnection, name: string, vi: string, en: string, docs: ColDoc): Promise<TableInfo> {
   const cols = (await conn.query(`DESCRIBE ${name}`)).toArray().map((r) => r.toJSON() as { column_name: string; column_type: string });
@@ -113,12 +113,25 @@ export async function loadTable(d: Duck, name: string): Promise<TableInfo> {
   if (name === "thua_cua_toi") {
     if (!getToken()) throw new Error("login");
     const plots = await listPlots();
-    await fromRows(d, name, plots.map((p) => ({
-      ten: p.name, vi_do: p.lat, kinh_do: p.lon, dien_tich_ha: p.area_ha, diem: p.score, hang: p.grade, ngay_tao: p.created_at?.slice(0, 10) ?? null,
-    })), "* REPLACE (TRY_CAST(ngay_tao AS DATE) AS ngay_tao)");
+    if (!plots.length) {
+      // tài khoản chưa lưu thửa: JSON rỗng thì DuckDB không suy được cột (rà mã PR #101) → tạo bảng rỗng đúng cột
+      await d.conn.query(`CREATE OR REPLACE TABLE ${name} (ma INTEGER, ten VARCHAR, vi_do DOUBLE, kinh_do DOUBLE, dien_tich_ha DOUBLE,
+        diem DOUBLE, hang VARCHAR, ngay_tao DATE)`);
+    } else {
+      await fromRows(d, name, plots.map((p) => ({
+        ma: p.id, ten: p.name, vi_do: p.lat, kinh_do: p.lon, dien_tich_ha: p.area_ha, diem: p.score, hang: p.grade,
+        ngay_tao: p.created_at?.slice(0, 10) ?? null,
+      })), "* REPLACE (TRY_CAST(ngay_tao AS DATE) AS ngay_tao)");
+    }
     return describe(d.conn, name, meta.vi, meta.en, THUA_DOC);
   }
   throw new Error(`bảng lạ: ${name}`);
+}
+
+/** Đăng xuất / đổi tài khoản: xoá bảng thửa của người trước khỏi DuckDB trong trình duyệt (rà mã PR #101). */
+export async function dropMyPlots(d: Duck): Promise<void> {
+  await d.conn.query("DROP TABLE IF EXISTS thua_cua_toi");
+  try { await d.db.dropFile("thua_cua_toi.json"); } catch { /* chưa từng nạp */ }
 }
 
 /** Câu mẫu — chỉ dùng cột có thật; mỗi câu ghi bảng cần có. */
@@ -187,7 +200,7 @@ GROUP BY 1
 ORDER BY 1` },
   { id: "thua-gan", needs: ["thua_cua_toi", "diem_radar"], vi: "Điểm radar gần nhất với từng thửa của tôi", en: "Nearest radar point to each of my plots",
     sql: `WITH cap AS (
-  SELECT t.ten, d.ma_diem, d.tinh_cu, d.so_dot_nuoc, d.cao_do_m,
+  SELECT t.ma, t.ten, d.ma_diem, d.tinh_cu, d.so_dot_nuoc, d.cao_do_m,
          2 * 6371 * asin(sqrt(
            pow(sin(radians(d.vi_do - t.vi_do) / 2), 2) +
            cos(radians(t.vi_do)) * cos(radians(d.vi_do)) * pow(sin(radians(d.kinh_do - t.kinh_do) / 2), 2))) AS cach_km
@@ -195,7 +208,7 @@ ORDER BY 1` },
 )
 SELECT ten, ma_diem, tinh_cu, round(cach_km, 1) AS cach_km, so_dot_nuoc, cao_do_m
 FROM cap
-QUALIFY row_number() OVER (PARTITION BY ten ORDER BY cach_km) = 1
+QUALIFY row_number() OVER (PARTITION BY ma ORDER BY cach_km) = 1
 ORDER BY cach_km` },
 ];
 

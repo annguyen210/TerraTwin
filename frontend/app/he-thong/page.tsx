@@ -34,6 +34,10 @@ export default function SystemPage() {
   const [err, setErr] = useState<string | null>(null);
 
   const [healthFailed, setHealthFailed] = useState(false);
+  // thẻ mô hình không tải được thì ghi rõ, không để "đang tải…" mãi (rà mã PR #101)
+  const [cardsFailed, setCardsFailed] = useState(false);
+  const cardsWait = cardsFailed ? "chưa tải được" : "đang tải…";
+  const cardsWaitEn = cardsFailed ? "could not load" : "loading…";
   useEffect(() => {
     // Mỗi nguồn hiện NGAY khi về — một nguồn treo không giữ cả trang (rà mã PR #80).
     let failed = 0;
@@ -44,7 +48,7 @@ export default function SystemPage() {
     };
     getSystemInventory().then(setInv).catch(fail);
     getModules().then(setMods).catch(fail);
-    getModelCards().then(setCards).catch(fail);
+    getModelCards().then(setCards).catch(() => { setCardsFailed(true); fail(); });
     getTechMap().then(setTech).catch(fail);
     getHealth().then(setHealth).catch(() => { setHealthFailed(true); fail(); });
   }, [t]);
@@ -87,7 +91,7 @@ export default function SystemPage() {
           <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{cards
             ? t(`mô hình & quy tắc · ${cardCount.live} đạt · ${cardCount.ref} đang thử / tham chiếu · ${cardCount.failed} trượt, công bố`, `models & rules · ${cardCount.live} passed · ${cardCount.ref} trial / reference · ${cardCount.failed} failed, published`)
             // kiểm Chrome 14/12/2026: lúc máy chủ đang thức dậy, ô này ghi "0 đạt · 0 trượt" ~30 giây — người xem tưởng không có mô hình
-            : t("mô hình & quy tắc · đang tải…", "models & rules · loading…")}</span></div>
+            : t(`mô hình & quy tắc · ${cardsWait}`, `models & rules · ${cardsWaitEn}`)}</span></div>
           <div><Satellite size={20} aria-hidden="true" /><b>{n(inv?.radar.scenes_read)}</b><span>{t("lượt đọc cảnh radar Sentinel-1 đã lưu", "Sentinel-1 scene reads stored")}</span></div>
           <div><Activity size={20} aria-hidden="true" /><b>{n(inv?.radar.histories)}</b><span>{t("lịch sử nước theo vị trí đã dựng, còn hạn", "water histories built per location, still valid")}</span></div>
           <div><FileCheck2 size={20} aria-hidden="true" /><b>{n(inv?.records.dossiers)}</b><span>{t("hồ sơ đất ký số Ed25519 trong sổ Merkle", "Ed25519-signed dossiers in the Merkle log")}</span></div>
@@ -106,7 +110,7 @@ export default function SystemPage() {
           <div role="listitem"><h3>{t("3. Kiểm định", "3. Validation")}</h3>
             <p>{cards
               ? t(`Ngưỡng ghi trước khi chấm · ${cardCount.live} đạt · ${cardCount.ref} đang thử · ${cardCount.failed} trượt và công bố`, `Thresholds fixed before scoring · ${cardCount.live} passed · ${cardCount.ref} on trial · ${cardCount.failed} failed and published`)
-              : t("Ngưỡng ghi trước khi chấm · đang tải số mô hình…", "Thresholds fixed before scoring · loading model counts…")}</p></div>
+              : t(`Ngưỡng ghi trước khi chấm · số mô hình ${cardsWait}`, `Thresholds fixed before scoring · model counts ${cardsWaitEn}`)}</p></div>
           <div role="listitem"><h3>{t("4. Ký số", "4. Signing")}</h3>
             <p>{t(`Ed25519 + sổ Merkle neo GitHub & Bitcoin · ${n(inv?.records.dossiers)} hồ sơ`, `Ed25519 + Merkle log anchored to GitHub & Bitcoin · ${n(inv?.records.dossiers)} dossiers`)}</p></div>
           <div role="listitem"><h3>{t("5. Phân phối", "5. Delivery")}</h3>

@@ -10,7 +10,8 @@ import Link from "next/link";
 import { Database, Download, FileSpreadsheet, Play, Table2 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
-import { cell, exportableSql, loadTable, openDuck, runSql, SAMPLES, TABLES, toCsv, toParquet, type Duck, type QueryResult,
+import { getToken } from "@/lib/api";
+import { cell, dropMyPlots, exportableSql, loadTable, openDuck, runSql, SAMPLES, TABLES, toCsv, toParquet, type Duck, type QueryResult,
          type TableState } from "@/lib/dataRoom";
 
 const SHOW = 500;   // số dòng hiện trên trang; CSV / Parquet xuất đủ
@@ -32,18 +33,40 @@ export default function DataRoomPage() {
   const [tables, setTables] = useState<TableState[]>(TABLES.map((x) => ({ ...x, status: "loading" })));
   const [sql, setSql] = useState(SAMPLES[0].sql);
   const [res, setRes] = useState<QueryResult | null>(null);
+  const [resSql, setResSql] = useState("");   // câu đã cho ra `res` — Parquet xuất ĐÚNG kết quả đang hiện, không phải câu đang gõ dở
   const [qErr, setQErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const ranFirst = useRef(false);
+  const duckRef = useRef<Duck | null>(null);
+  const resSqlRef = useRef("");
+  resSqlRef.current = resSql;
 
   const setTable = (name: string, patch: Partial<TableState>) =>
     setTables((ts) => ts.map((x) => (x.name === name ? { ...x, ...patch } : x)));
+
+  // Đăng nhập / đăng xuất / đổi tài khoản ngay trên trang (rà mã PR #101): bảng thửa phải theo đúng tài khoản đang đăng nhập —
+  // đăng xuất thì XOÁ khỏi DuckDB (người sau dùng chung máy không truy vấn được thửa của người trước), đăng nhập thì nạp.
+  useEffect(() => {
+    const onAuth = async () => {
+      const d = duckRef.current;
+      if (!d) return;
+      await dropMyPlots(d).catch(() => undefined);
+      setRes((r) => (r && /thua_cua_toi/.test(resSqlRef.current) ? null : r));
+      if (!getToken()) { setTable("thua_cua_toi", { status: "skip", note: "login", info: undefined }); return; }
+      setTable("thua_cua_toi", { status: "loading", note: undefined, info: undefined });
+      try { setTable("thua_cua_toi", { status: "ok", info: await loadTable(d, "thua_cua_toi") }); }
+      catch (e) { setTable("thua_cua_toi", { status: "error", note: (e as Error).message }); }
+    };
+    window.addEventListener("tt-auth", onAuth);
+    return () => window.removeEventListener("tt-auth", onAuth);
+  }, []);
 
   useEffect(() => {
     let live = true;
     openDuck().then(async (d) => {
       if (!live) return;
+      duckRef.current = d;
       setDuck(d); setBoot("ok");
       // LẦN LƯỢT, không song song: cùng một kết nối DuckDB — thử bản xem trước 15/12/2026, nạp song song làm hỏng cả phiên
       for (const tb of TABLES) {
@@ -64,16 +87,17 @@ export default function DataRoomPage() {
     if (!duck) return;
     const text = (q ?? sql).trim();
     if (!text) return;
+    ranFirst.current = true;   // người dùng đã tự chạy → câu mẫu tự chạy không đè kết quả của họ (rà mã PR #101)
     setBusy(true); setQErr(null);
-    try { setRes(await runSql(duck, text)); }
-    catch (e) { setRes(null); setQErr((e as Error).message); }
+    try { const r = await runSql(duck, text); setRes(r); setResSql(text); }
+    catch (e) { setRes(null); setResSql(""); setQErr((e as Error).message); }
     finally { setBusy(false); }
   }, [duck, sql]);
 
   // chạy câu mẫu đầu tiên ngay khi bảng radar sẵn sàng — người mở trang thấy kết quả thật, không phải ô trống
   const radarReady = tables.find((x) => x.name === "diem_radar")?.status === "ok";
   useEffect(() => {
-    if (radarReady && duck && !ranFirst.current) { ranFirst.current = true; run(SAMPLES[0].sql); }
+    if (radarReady && duck && !ranFirst.current) run(SAMPLES[0].sql);
   }, [radarReady, duck, run]);
 
   const ready = (names: string[]) => names.every((n) => tables.find((x) => x.name === n)?.status === "ok");
@@ -89,7 +113,7 @@ export default function DataRoomPage() {
     return { label: label.name, value: value.name, max, rows: res.rows.map((r, i) => ({ k: cell(r[label.name], lang), v: vals[i] })) };
   }, [res, lang]);
 
-  const exportSql = exportableSql(sql);
+  const exportSql = res ? exportableSql(resSql) : null;
   const doParquet = async () => {
     if (!duck || !exportSql) return;
     setExporting(true);

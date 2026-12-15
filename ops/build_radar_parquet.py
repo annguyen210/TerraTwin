@@ -76,6 +76,7 @@ def main() -> None:
             w.writerow([c for c, _, _ in COLUMNS])
             w.writerows(data)
         types = ", ".join(f"'{c}': '{t}'" for c, t, _ in COLUMNS)
+        PARQUET.unlink(missing_ok=True)   # chạy lại thì ghi mới, không phụ thuộc COPY có ghi đè hay không (rà mã PR #101)
         con = duckdb.connect()
         con.execute(f"COPY (SELECT * FROM read_csv('{csv_path.as_posix()}', header = true, columns = {{{types}}}) "
                     f"ORDER BY ma_diem) TO '{PARQUET.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD)")
