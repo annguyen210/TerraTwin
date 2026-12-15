@@ -2147,7 +2147,8 @@ export type DashboardPlot = { id: number; name: string; lat: number; lon: number
   grade: string | null; scored_at: string | null; stale: boolean; level: "danger" | "warning" | "safe" | "unknown" | string;
   headline: string | null; location_code: string;
   water: { cached: boolean; available?: boolean; n_events?: number | null; n_in?: number | null; n_out?: number | null;
-           last_event?: string | null; years: string[]; p_year?: number | null } };
+           last_event?: string | null; years: string[]; p_year?: number | null;
+           blind?: { kind: "urban" | "canopy"; pct: number } | null } };
 export type PlotsDashboard = { available: boolean; message?: string; headline: string;
   kpis: { plots: number; area_ha: number | null; at_risk: number; at_risk_pct: number; avg_score: number | null; radar_read: number;
           radar_wet: number; codes: number; stale: number };
@@ -3160,7 +3161,9 @@ export type WaterJob = { state: "queued" | "running" | "done" | "error"; job_id?
 export type WaterSummary = { lat: number; lon: number; cached: boolean; available?: boolean; n_events?: number;
   events?: { start: string; end: string; cover: string | null }[];   // từng đợt (backend water_history.summary, 24/11/2026)
   n_in?: number; n_out?: number; first?: string | null; last?: string | null; last_event?: string | null;
-  annual?: FloodAnnualIndex | null };
+  annual?: FloodAnnualIndex | null;
+  /** v1.23.0: radar mù ở khung đo (nhà cửa / tán cây dày) — "0 đợt" ở đó không có nghĩa là không ngập */
+  blind?: { kind: "urban" | "canopy"; pct: number } | null };
 export function waterSummary(points: { lat: number; lon: number }[]) {
   const q = points.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join(";");
   return getJson<{ enabled: boolean; items: WaterSummary[] }>(`/api/water/summary?points=${encodeURIComponent(q)}&lang=${curLang()}`,

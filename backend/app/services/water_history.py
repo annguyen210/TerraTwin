@@ -199,11 +199,34 @@ def _frame_pct(lat: float, lon: float) -> dict[int, float] | None:
         raw = landuse.fetch_raw(lat, lon, RADIUS_M)
     except Exception:  # noqa: BLE001
         return None
+    return _pct_from_raw(raw)
+
+
+def _pct_from_raw(raw: dict | None) -> dict[int, float] | None:
     if not raw or not raw.get("hist"):
         return None
     hist = {int(k): float(v) for k, v in raw["hist"].items()}
     tot = sum(hist.values()) or 1.0
     return {k: 100.0 * v / tot for k, v in hist.items()}
+
+
+def blind_cached(lat: float, lon: float) -> dict | None:
+    """Radar có "mù" ở khung đo không (nhà cửa / tán cây dày) — CHỈ đọc WorldCover đã lưu, không gọi mạng (cho tóm tắt
+    nhiều thửa). Kiểm Chrome 15/12/2026: danh mục ghi "Lịch sử ngập radar: 0 đợt" cho Bảo Lộc (84,7% nhà cửa) và Mỹ Xuyên
+    (98,7%) trong khi trang thửa nói đúng "vệ tinh KHÔNG kết luận được" — "0 đợt" ở đó dễ đọc thành "không ngập"."""
+    from app.services import landuse
+    try:
+        f = _pct_from_raw(landuse.cached_raw(lat, lon, RADIUS_M))
+    except Exception:  # noqa: BLE001
+        return None
+    if not f:
+        return None
+    built, tree = round(f.get(50, 0.0), 1), round(f.get(10, 0.0) + f.get(95, 0.0), 1)
+    if built >= URBAN_BUILT_PCT:
+        return {"kind": "urban", "pct": built}
+    if tree >= CANOPY_PCT:
+        return {"kind": "canopy", "pct": tree}
+    return None
 
 
 POND_PCT = 20.0            # WorldCover Mặt nước thường xuyên (80) + Đầm lầy (90) trong khung đo → có ao/đầm/lồng bè
@@ -555,7 +578,9 @@ def summary(lat: float, lon: float) -> dict:
            # Kiểm 24/11/2026: trợ lý chỉ biết số đợt + đợt gần nhất nên hỏi "năm 2024 có ngập không" trả "không có dữ liệu"
            # dù radar thấy 26/7 và 12/9/2024 — kèm từng đợt (ngày, mức phủ thửa).
            "events": [{"start": e["start"], "end": e.get("end") or e["start"], "cover": e.get("peak_cover")}
-                      for e in sorted(ev, key=lambda e: e["start"])]}
+                      for e in sorted(ev, key=lambda e: e["start"])],
+           # radar mù ở khung đo → nơi hiện số đợt phải nói "không kết luận được", không nói "0 đợt" (15/12/2026)
+           "blind": blind_cached(lat, lon)}
     s = fs.season_cached(lat, lon) if ev and fs.gate_passed() else None
     if s:
         n_in = sum(1 for e in ev if fs.label(e["start"], s) == "in")

@@ -36,6 +36,10 @@ export default function TodayBoard({ tasks }: { tasks: number }) {
   // nước radar đếm theo mùa như khối Lịch sử nước của sổ tay thửa (v1.16): có lớp mùa lũ thì tách trong / ngoài mùa
   const water = (w: DashboardPlot["water"]) => {
     if (!w.cached) return t("chưa đọc radar — mở thửa để đọc", "radar not read — open the plot to read it");
+    // radar mù giữa nhà cửa / dưới tán cây: "chưa thấy nước" ở đây dễ đọc thành "không ngập" (kiểm Chrome 15/12/2026)
+    if (!w.n_events && w.blind) return w.blind.kind === "urban"
+      ? t("radar không kết luận được — thửa giữa nhà cửa", "radar inconclusive — plot among buildings")
+      : t("radar không kết luận được — dưới tán cây dày", "radar inconclusive — under dense canopy");
     if (!w.n_events) return t("radar chưa thấy nước phủ thửa", "radar has not seen water on the plot");
     if (w.n_in != null && w.n_out) return t(`${w.n_in} đợt nước trong mùa lũ (+${w.n_out} ngoài mùa)`, `${w.n_in} water events in flood season (+${w.n_out} off-season)`);
     return t(`${w.n_in ?? w.n_events} đợt nước${w.n_in != null ? " trong mùa lũ" : ""}`, `${w.n_in ?? w.n_events} water events${w.n_in != null ? " in flood season" : ""}`);

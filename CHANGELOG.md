@@ -17,8 +17,12 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **Bắt đầu theo vai trò** ở trang chủ: nông dân / người mua đất / ngân hàng–bảo hiểm / hợp tác xã–xuất khẩu — mỗi vai đi thẳng
   tới 3 trang của mình.
 
-### Sửa
-- Câu "nhà cửa chiếm 79.3% khung đo" (radar mù giữa nhà) → "79,3%" (kiểm Chrome thửa Hội An).
+### Sửa (kiểm Chrome 15/12 bằng tài khoản người dùng, đọc radar cho 4 thửa mẫu)
+- **Danh mục / Hôm nay ghi "0 đợt" ở nơi radar không nhìn thấy nước**: Bảo Lộc (nhà cửa 84,7% khung đo), Mỹ Xuyên (98,7%) hiện
+  "Lịch sử ngập radar: 0 đợt" / "radar chưa thấy nước phủ thửa" trong khi trang thửa nói đúng "vệ tinh KHÔNG kết luận được" —
+  dễ đọc thành "không ngập". Nay tóm tắt mang cờ radar mù (đọc WorldCover CHỈ từ bộ nhớ đệm, không gọi mạng) và ghi
+  "không kết luận được — nhà cửa chiếm …% khung đo"; có đợt thì ghi "ít nhất N đợt … radar còn bỏ sót".
+- Câu "nhà cửa chiếm 79.3% khung đo" (radar mù giữa nhà) → "79,3%" (thửa Hội An).
 
 ## [1.22.0] — 2026-12-15
 

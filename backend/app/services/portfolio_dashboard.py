@@ -66,7 +66,9 @@ def build(db: Session, user) -> dict:
                       "n_in": w.get("n_in"), "n_out": w.get("n_out"), "last_event": w.get("last_event"),
                       # năm của CẢ đầu và cuối đợt — đợt vắt qua năm mới không mất năm sau (rà mã PR #80)
                       "years": sorted({y for e in (w.get("events") or []) for y in (e["start"][:4], (e.get("end") or e["start"])[:4])}),
-                      "p_year": (w.get("annual") or {}).get("p_year")},
+                      "p_year": (w.get("annual") or {}).get("p_year"),
+                      # radar mù (nhà cửa / tán cây) — trang Hôm nay không được nói "radar chưa thấy nước" ở đây (15/12/2026)
+                      "blind": w.get("blind")},
         })
     n = len(rows)
     levels = Counter(r["level"] for r in rows)

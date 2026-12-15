@@ -22,6 +22,16 @@ export function floodLine(s: WaterSummary | null | undefined, t: T): string {
   const y = s.first ? s.first.slice(0, 4) : "2017";
   const n = s.n_events ?? 0;
   const season = n > 0 && s.n_in != null ? t(` (${s.n_in} trong mùa lũ)`, ` (${s.n_in} in flood season)`) : "";
+  // radar mù (nhà cửa / tán cây dày): "0 đợt" ở đây KHÔNG có nghĩa là không ngập — kiểm Chrome 15/12/2026, Bảo Lộc, Mỹ Xuyên
+  if (s.blind) {
+    const pct = s.blind.pct.toLocaleString(t("vi", "en") === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 1 });
+    const what = s.blind.kind === "urban" ? t(`nhà cửa chiếm ${pct}% khung đo`, `buildings cover ${pct}% of the frame`)
+                                          : t(`tán cây dày chiếm ${pct}% khung đo`, `dense canopy covers ${pct}% of the frame`);
+    return n === 0
+      ? t(`Lịch sử ngập radar: không kết luận được — ${what}`, `Radar flood history: inconclusive — ${what}`)
+      : t(`Lịch sử ngập radar ${y}–nay: ít nhất ${n} đợt${season} — ${what}, radar còn bỏ sót`,
+          `Radar flood history ${y}–now: at least ${n} event${n === 1 ? "" : "s"}${season} — ${what}, radar misses some`);
+  }
   return t(`Lịch sử ngập radar ${y}–nay: ${n} đợt${season}`, `Radar flood history ${y}–now: ${n} event${n === 1 ? "" : "s"}${season}`);
 }
 

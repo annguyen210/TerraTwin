@@ -78,6 +78,25 @@ def test_cau_radar_mu_giua_nha_so_kieu_viet():
         reqlang.set_lang("vi")
 
 
+def test_tom_tat_danh_muc_bao_radar_mu(monkeypatch):
+    """Kiểm Chrome 15/12/2026: danh mục ghi "0 đợt" cho thửa giữa nhà cửa (Bảo Lộc 84,7%) — tóm tắt phải mang cờ radar mù,
+    đọc WorldCover CHỈ từ bộ nhớ đệm (không gọi mạng); chưa có WorldCover thì không đoán."""
+    from app.services import cache_store, landuse
+    from app.services import water_history as wh
+    lat, lon = 11.548, 107.8077
+    store = {wh.cache_key(lat, lon): {"available": True, "events": [], "first": "2017-01-04", "last": "2026-12-01"}}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else real_get(k))
+    monkeypatch.setattr(landuse, "fetch_raw", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được gọi mạng")))
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=60.0: {"hist": {"50": 847, "40": 153}})
+    s = wh.summary(lat, lon)
+    assert s["n_events"] == 0 and s["blind"] == {"kind": "urban", "pct": 84.7}
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=60.0: {"hist": {"10": 700, "40": 300}})
+    assert wh.summary(lat, lon)["blind"] == {"kind": "canopy", "pct": 70.0}
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=60.0: None)
+    assert wh.summary(lat, lon)["blind"] is None                                  # chưa có WorldCover: không đoán
+
+
 def test_ho_so_thua_get_bang_post(monkeypatch):
     from app import main
     from app.services import passport
