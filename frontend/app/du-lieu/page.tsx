@@ -117,6 +117,8 @@ export default function DataRoomPage() {
                 <Table2 size={16} aria-hidden="true" /> <code>{x.name}</code>
                 <span className="dr-tstat">{status(x)}</span>
                 <small>{t(x.vi, x.en)}</small>
+                {/* chi tiết lỗi thật của DuckDB / API — thử bản xem trước 14/12: chỉ ghi "chưa tải được" thì không dò được nguyên nhân */}
+                {x.status === "error" && x.note && <small className="dr-terr">{x.note.slice(0, 240)}</small>}
               </summary>
               {x.info && (
                 <>

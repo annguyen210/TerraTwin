@@ -27,10 +27,8 @@ export function openDuck(): Promise<Duck> {
       // số nguyên lớn / thập phân / thời điểm → kiểu JS thường để hiện và xuất CSV (không ra BigInt, mảng Uint32)
       await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true, castTimestampToDate: true } });
       const conn = await db.connect();
-      // Parquet + JSON đã nhúng sẵn trong bản wasm; không tự tải phần mở rộng từ mạng (CSP chặn, và không cần)
-      for (const s of ["SET autoinstall_known_extensions = false", "SET autoload_known_extensions = false"]) {
-        try { await conn.query(s); } catch { /* bản cũ không có tuỳ chọn này */ }
-      }
+      // Parquet + JSON KHÔNG nhúng sẵn trong bản wasm: DuckDB tự tải phần mở rộng chính thức từ extensions.duckdb.org khi
+      // câu SQL cần (CSP connect-src cho đúng host này). Thử trên bản xem trước 14/12: tắt tự tải là cả 4 bảng hỏng.
       return { db, conn };
     })().catch((e) => { ready = null; throw e; });
   }

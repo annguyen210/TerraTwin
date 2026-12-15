@@ -53,10 +53,14 @@ const CSP = [
   //   · planetarycomputer.microsoft.com: ảnh vệ tinh Sentinel-2 /api/imagery trả về.
   //   · s3.amazonaws.com (elevation-tiles-prod): tile độ cao Terrain Tiles cho địa hình 3D và mô phỏng nước dâng
   //     (nâng cấp 24/11/2026) — MapLibre tải bằng fetch như tile ảnh nền.
+  //   · extensions.duckdb.org: Phòng dữ liệu /du-lieu (14/12/2026) — DuckDB-WASM KHÔNG nhúng sẵn Parquet/JSON, nó tự tải
+  //     đúng phần mở rộng chính thức (parquet, json .wasm) từ máy chủ của DuckDB khi câu SQL cần. Thử trên bản xem trước:
+  //     thiếu host này thì mọi bảng báo lỗi. Chỉ đúng host này, không mở CDN chung.
   // Mọi nguồn khác (Open-Meteo, NASA, Overpass, LLM…) là fetch phía SERVER, không
   // qua trình duyệt nên không cần ở đây.
   ["connect-src 'self'", API_ORIGIN, "https://server.arcgisonline.com",
-   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com", "https://accounts.google.com/gsi/"].filter(Boolean).join(" "),
+   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com", "https://accounts.google.com/gsi/",
+   "https://extensions.duckdb.org"].filter(Boolean).join(" "),
   "worker-src 'self' blob:",
   "frame-ancestors 'self'",
   "base-uri 'self'",
