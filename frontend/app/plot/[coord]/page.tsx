@@ -23,6 +23,9 @@ import AppShell from "@/components/AppShell";
 import WaterHistory from "@/components/WaterHistory";
 import ListingCheck from "@/components/ListingCheck";
 import LandChangeAI from "@/components/LandChangeAI";
+import VerdictCheck from "@/components/VerdictCheck";
+import { recall, remember } from "@/lib/lastKnown";
+import { vnDayTime } from "@/lib/vnTime";
 import SimilarPlaces from "@/components/SimilarPlaces";
 import Climate2050 from "@/components/Climate2050";
 import PlotDashboard, { type PlotTab } from "@/components/PlotDashboard";
@@ -60,14 +63,24 @@ export default function PlotPassportPage() {
     return () => window.clearTimeout(id);
   }, []);
 
+  // v1.23.0: bản lần trước trên máy hiện ngay (ghi giờ) trong lúc chờ máy chủ; có bản mới thì thay và nhớ lại
+  const [staleAt, setStaleAt] = useState<string | null>(null);
+  const [staleFail, setStaleFail] = useState(false);
   useEffect(() => {
     if (!valid) { setErr("Toạ độ không hợp lệ."); return; }
     let live = true;
+    const key = `passport:${lat.toFixed(5)},${lon.toFixed(5)}:${lang}`;
+    const prev = recall<Passport>(key);
+    if (prev) { setPp(prev.v); setStaleAt(prev.at); }
     getPassport(lat, lon)
-      .then((d) => live && setPp(d))
-      .catch((e) => live && setErr(e.message));
+      .then((d) => {
+        if (!live) return;
+        setPp(d); setStaleAt(null); setStaleFail(false);
+        if (d && d.available !== false) remember(key, d);
+      })
+      .catch((e) => { if (!live) return; if (prev) setStaleFail(true); else setErr(e.message); });
     return () => { live = false; };
-  }, [lat, lon, valid]);
+  }, [lat, lon, valid, lang]);
 
   function openTab(next: PlotTab) {
     setTab(next);
@@ -111,6 +124,15 @@ export default function PlotPassportPage() {
 
         {valid && (
           <>
+            {staleAt && (
+              <p className="lk-note" role="status">
+                {staleFail
+                  ? t(`Máy chủ chưa trả lời — đang hiện số liệu lúc ${vnDayTime(staleAt)} (lần bạn xem trước). Tải lại trang sau ít phút.`,
+                      `The server hasn't answered — showing figures from ${vnDayTime(staleAt)} (your last visit). Reload in a minute.`)
+                  : t(`Đang hiện số liệu lúc ${vnDayTime(staleAt)} (lần bạn xem trước) — đang cập nhật…`,
+                      `Showing figures from ${vnDayTime(staleAt)} (your last visit) — updating…`)}
+              </p>
+            )}
             <PlotDashboard lat={lat} lon={lon} pp={pp} onTab={openTab} />
             {/* hồ sơ không dựng được → nói ngay ở vùng đang nhìn, không giấu trong thẻ ẩn (rà mã PR #94) */}
             {pp && pp.available === false && (
@@ -143,6 +165,7 @@ export default function PlotPassportPage() {
 
             <div role="tabpanel" id="panel-dat" aria-labelledby="tab-dat" hidden={tab !== "dat"}>
               <LandChangeAI lat={lat} lon={lon} />
+              <VerdictCheck lat={lat} lon={lon} kind="land" what={["Loại đất & lớp phủ ở trên", "The land type & cover above"]} />
               {terr && (
                 <section className="lc2">
                   <h2 className="ph-h2">{t("Địa hình", "Terrain")}</h2>
@@ -209,6 +232,7 @@ export default function PlotPassportPage() {
               {ok && (
                 <section className="lc2">
                   {pp.headline && <p className="doc-lede">{pp.headline}</p>}
+                  {pp.headline && <VerdictCheck lat={lat} lon={lon} kind="headline" what={["Câu kết luận đầu hồ sơ", "The passport headline"]} />}
                   <h2 className="ph-h2">{t("Vì sao hồ sơ này đáng tin", "Why this record is credible")}</h2>
                   <p>{pp.why_unique}</p>
                   <p className="pp-cred">

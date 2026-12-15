@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.23.0] — 2026-12-15
+
+### Mới — dùng được ngoài đời thật
+- **"Kết luận này có đúng với thực tế không?"** — dưới 4 loại kết luận ở trang thửa (nước phủ, loại đất & lớp phủ, lịch vụ lúa,
+  câu đầu hồ sơ): người ở đó bấm Đúng / Sai / Không chắc, sai thì ghi vì sao. Cần đăng nhập (một người một câu mỗi thửa, bấm lại
+  = sửa), công khai chỉ số đếm (`/api/verdict/check`, `/checks`, `/stats`; bảng `verdict_checks`, xoá theo tài khoản).
+  Trang **/mo-hinh** có mục "Người dùng thật đối chiếu với thực tế" — tách khỏi kiểm định đăng ký trước, tỉ lệ đúng chỉ hiện từ
+  10 câu đúng/sai.
+- **Mở thửa là có số ngay**: hồ sơ thửa đọc qua lớp đệm của trang web (`GET /api/passport/at`) — thửa đã có ai xem gần đây hiện
+  ngay cả khi máy chủ miễn phí đang ngủ; thêm nữa trình duyệt nhớ bản lần trước bạn xem, hiện ngay kèm giờ "Đang hiện số liệu lúc
+  … — đang cập nhật…", có bản mới thì tự thay (`lib/lastKnown.ts`, tối đa 30 thửa).
+- **Bắt đầu theo vai trò** ở trang chủ: nông dân / người mua đất / ngân hàng–bảo hiểm / hợp tác xã–xuất khẩu — mỗi vai đi thẳng
+  tới 3 trang của mình.
+
+### Sửa
+- Câu "nhà cửa chiếm 79.3% khung đo" (radar mù giữa nhà) → "79,3%" (kiểm Chrome thửa Hội An).
+
 ## [1.22.0] — 2026-12-15
 
 ### Mới — Phòng dữ liệu `/du-lieu` (đợt D, đợt cuối của file full upgrade)
@@ -619,6 +636,7 @@ dưới đây xem lại được trên `/mo-hinh`, bảng đối chiếu công n
 117 đang dùng · 45 do nền tảng cung cấp · 8 có kế hoạch (chờ tài khoản: Google, Kaggle, Grafana, Langfuse…) · 243 không
 áp dụng, mỗi mục ghi lý do — `/cong-nghe`.
 
+[1.23.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.23.0
 [1.22.0]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.22.0
 [1.21.2]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.2
 [1.21.1]: https://github.com/annguyen210/TerraTwin/releases/tag/v1.21.1

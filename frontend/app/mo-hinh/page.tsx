@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { getModelCards, type AiModelCards } from "@/lib/api";
+import { getModelCards, verdictStats, type AiModelCards, type VerdictStats } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 const ST: Record<string, string> = { accepted: "mc-ok", active_v1: "mc-mid", pending: "mc-mid", rejected: "mc-bad" };
@@ -15,6 +15,37 @@ const ST: Record<string, string> = { accepted: "mc-ok", active_v1: "mc-mid", pen
 // ô tìm; thẻ thu gọn còn tên, trạng thái, chỉ số chính so với ngưỡng — bấm mới mở bảng chi tiết. Thẻ TRƯỢT vẫn hiện đủ như cũ.
 type Grp = "ok" | "mid" | "bad";
 const grp = (status: string): Grp => (ST[status] === "mc-ok" ? "ok" : ST[status] === "mc-bad" ? "bad" : "mid");
+
+/** v1.23.0 (15/12/2026): người dùng thật đối chiếu kết luận với điều họ thấy tận mắt (nút "đúng với thực tế không?" ở trang thửa).
+ *  Tách khỏi số kiểm định đăng ký trước; dưới 10 câu đúng/sai thì ghi "chưa đủ", không khoe tỉ lệ. */
+function RealUserChecks() {
+  const { t, lang } = useLang();
+  const [s, setS] = useState<VerdictStats | null>(null);
+  const [fail, setFail] = useState(false);
+  useEffect(() => { verdictStats().then(setS).catch(() => setFail(true)); }, [lang]);
+  if (fail) return null;
+  const pct = (r: number | null) => (r == null ? t("chưa đủ", "not enough") : `${(r * 100).toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 0 })}%`);
+  return (
+    <section className="ruc" aria-label={t("Người dùng thật đối chiếu", "Real-user checks")}>
+      <h2>{t("Người dùng thật đối chiếu với thực tế", "Real users check against reality")}</h2>
+      <p className="doc-note">{t(`Ở trang mỗi thửa, người ở đó bấm "Đúng / Sai / Không chắc" dưới từng kết luận. Đây là số đếm thật, tách riêng khỏi kiểm định đăng ký trước; tỉ lệ đúng chỉ hiện khi có từ ${s?.min_for_rate ?? 10} câu đúng/sai trở lên.`,
+                                 `On each plot page, people who know the place press "Right / Wrong / Not sure" under each conclusion. These are real counts, kept apart from pre-registered validation; the agreement rate shows only from ${s?.min_for_rate ?? 10} right/wrong answers.`)}</p>
+      {!s ? <p className="doc-note">{t("Đang tải…", "Loading…")}</p> : s.total === 0 ? (
+        <p className="ruc-empty">{t("Chưa có câu trả lời nào — hãy mở thửa của bạn và đối chiếu kết luận đầu tiên.", "No answers yet — open your plot and check the first conclusion.")}</p>
+      ) : (
+        <table className="mc-table">
+          <thead><tr><th scope="col">{t("Kết luận", "Conclusion")}</th><th scope="col" className="num">{t("Đúng", "Right")}</th>
+            <th scope="col" className="num">{t("Sai", "Wrong")}</th><th scope="col" className="num">{t("Không chắc", "Not sure")}</th>
+            <th scope="col" className="num">{t("Người · thửa", "People · plots")}</th><th scope="col" className="num">{t("Tỉ lệ đúng", "Agreement")}</th></tr></thead>
+          <tbody>{Object.entries(s.kinds).map(([k, v]) => (
+            <tr key={k}><th scope="row">{v.label}</th><td className="num">{v.yes}</td><td className="num">{v.no}</td><td className="num">{v.unsure}</td>
+              <td className="num">{v.users} · {v.plots}</td><td className="num">{pct(v.agree_rate)}</td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
 
 export default function ModelCardsPage() {
   const { t, lang } = useLang();
@@ -44,6 +75,8 @@ export default function ModelCardsPage() {
                                                       "See the technology map: 413 CS, data and AI items — where used, or why not →")}</a></p>
         {err && <p className="bat-err">{err}</p>}
         {!d && !err && <p className="doc-note">{t("Đang tải…", "Loading…")}</p>}
+        <RealUserChecks />
+
         {d && (
           <div className="tm-filter mc-filter" role="group" aria-label={t("Lọc thẻ mô hình", "Filter model cards")}>
             {([["all", t(`Tất cả (${d.cards.length})`, `All (${d.cards.length})`)],

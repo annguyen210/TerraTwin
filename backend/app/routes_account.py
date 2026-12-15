@@ -22,7 +22,7 @@ from app.db import (
     ActionLog, Alert, ApiKey, AuditLog, BatchRun, Dataset, Device, Dossier, EudrSet, FieldPhoto, Lot,
     KnowledgeNote, LabelerGrant, LabelV3, NotifyChannel, Observation, Passkey, PilotFeedback, Plot, PushSub, SeasonCase,
     SensorReading, Twin,
-    UpgradeRequest, User, WaterConfirm, FieldEntry, get_session,
+    UpgradeRequest, User, WaterConfirm, FieldEntry, VerdictCheck, get_session,
 )
 from app.schemas import Location
 
@@ -910,7 +910,7 @@ _OWNED = [
     ("datasets", Dataset), ("alerts", Alert), ("audit_logs", AuditLog),
     ("push_subs", PushSub), ("batch_runs", BatchRun), ("eudr_sets", EudrSet),
     ("devices", Device), ("upgrade_requests", UpgradeRequest), ("water_confirms", WaterConfirm),
-    ("passkeys", Passkey), ("field_entries", FieldEntry),
+    ("passkeys", Passkey), ("field_entries", FieldEntry), ("verdict_checks", VerdictCheck),
 ]
 # Xuất nhưng KHÔNG xoá theo tài khoản: hồ sơ đất số nằm trong sổ đăng ký công
 # khai móc xích — xoá một hồ sơ là gãy mọi mắt xích sau nó; ảnh đã gắn vào hồ sơ

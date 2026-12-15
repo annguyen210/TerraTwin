@@ -939,6 +939,26 @@ class WaterConfirm(Base):
     v1_label: Mapped[str | None] = mapped_column(String(12), nullable=True)   # in | out | None (không có khí hậu)
 
 
+class VerdictCheck(Base):
+    """"Kết luận này có đúng với thực tế không?" (v1.23.0, 15/12/2026) — người dùng đối chiếu MỘT kết luận của TerraTwin ở
+    thửa của họ với điều họ biết tận mắt (ngập, loại đất, cây trồng, dòng đầu hồ sơ). Cùng khuôn WaterConfirm: cần đăng nhập,
+    mỗi người một câu cho mỗi loại kết luận ở mỗi ô ~100 m (bấm lại = sửa), công khai CHỈ số đếm. Tỉ lệ đúng/sai gom lại là
+    thước đo "sát thực tế" của người dùng thật — hiện trên /mo-hinh, không trộn với số kiểm định đăng ký trước."""
+    __tablename__ = "verdict_checks"
+    __table_args__ = (UniqueConstraint("user_id", "cell", "kind", name="uq_verdict_check"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    cell: Mapped[str] = mapped_column(String(24), index=True)          # toạ độ làm tròn 0,001° (~100 m)
+    kind: Mapped[str] = mapped_column(String(16), index=True)          # flood | land | crop | headline
+    answer: Mapped[str] = mapped_column(String(8))                      # yes | no | unsure
+    note: Mapped[str | None] = mapped_column(String(280), nullable=True)   # vì sao sai — ngắn, tuỳ chọn
+
+
 class FieldEntry(Base):
     """Một mục phiếu thực địa (một câu hỏi ở một thửa) đồng bộ từ máy ngoại tuyến (11/12/2026, services/field_sync.py): giá trị
     mới nhất + dấu thời gian Lamport + đồng hồ vector + xung đột (khi hai máy sửa đồng thời)."""

@@ -19,6 +19,7 @@ import { getToken, listPlots, placeAt, waterScene, type Analogs, type Climate205
 import { wettest } from "@/lib/radarCompare";
 import { usePlotFact } from "@/lib/plotFacts";
 import { AnnualIndex, YearStrip, dmy } from "@/components/PlotSummary";
+import VerdictCheck from "@/components/VerdictCheck";
 import { useLang } from "@/lib/i18n";
 
 const PlotHeroMap = dynamic(() => import("@/components/PlotHeroMap"), { ssr: false });
@@ -119,6 +120,7 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
                        : water?.state === "off" ? t("Lịch sử nước radar đang tắt trên máy chủ.", "Radar water history is off on the server.")
                        : t("Đang đọc ảnh radar của đúng thửa này từ 2017…", "Reading this exact plot's radar images since 2017…"))}
         </p>
+        {verdict && <VerdictCheck lat={lat} lon={lon} kind="flood" what={["Kết luận về nước", "The water conclusion"]} />}
       </div>
 
       <div className="ph-body">

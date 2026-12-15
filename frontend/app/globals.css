@@ -5826,3 +5826,31 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .dr-grid th { position: sticky; top: 0; background: var(--panel); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--fs-xs); z-index: 1; }
 .dr-grid .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 640px) { .dr-tables { grid-template-columns: 1fr; } .dr-bar { grid-template-columns: minmax(70px, 40%) minmax(0, 1fr) auto; } }
+
+/* v1.23.0 (15/12/2026): đối chiếu với thực tế, bản đã nhớ trên máy, người dùng thật đối chiếu, bắt đầu theo vai trò */
+.vc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.vc-q { color: var(--dim); }
+.vc-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.vc-b { font-size: var(--fs-sm); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.vc-b:hover:not(:disabled) { border-color: var(--accent); }
+.vc-b:disabled { opacity: .6; cursor: wait; }
+.vc-yes.on { background: color-mix(in srgb, var(--ok, #2e8b57) 18%, transparent); border-color: var(--ok, #2e8b57); }
+.vc-no.on { background: color-mix(in srgb, var(--bad) 16%, transparent); border-color: var(--bad); }
+.vc-unsure.on { background: color-mix(in srgb, var(--dim) 18%, transparent); border-color: var(--dim); }
+.vc-count, .vc-msg { flex-basis: 100%; color: var(--dim); }
+.vc-login a { font-weight: 600; }
+.vc-note { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vc-note label { flex-basis: 100%; color: var(--dim); font-size: var(--fs-xs); }
+.vc-note input { flex: 1 1 220px; min-width: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); color: var(--text); font: inherit; }
+.lk-note { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--r-md); font-size: var(--fs-sm); background: color-mix(in srgb, var(--warn, #d68a1c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--warn, #d68a1c) 40%, transparent); }
+.ruc { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+.ruc h2 { margin: 0; font-size: var(--fs-md); }
+.ruc-empty { margin: 0; color: var(--dim); }
+.ruc .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.rg-card { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+.rg-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-md); }
+.rg-card p { margin: 0; color: var(--dim); font-size: var(--fs-sm); }
+.rg-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rg-card a, .rg-link { font-size: var(--fs-sm); font-weight: 600; color: var(--accent); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: inherit; }
+.rg-card a:hover, .rg-link:hover { text-decoration: underline; }

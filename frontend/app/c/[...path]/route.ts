@@ -24,6 +24,8 @@ const ALLOW: Record<string, { revalidate: number; params: string[] }> = {
   "api/system/inventory": { revalidate: 600, params: [] },
   // /ban-do-lu (10/12/2026): sổ lũ công khai dạng GeoJSON — chỉ đổi khi triển khai backend
   "api/ogc/collections/flood-reports/items": { revalidate: 3600, params: ["limit"] },
+  // v1.23.0 (15/12/2026): hồ sơ thửa (không phụ thuộc tài khoản) — thửa đã có ai xem gần đây hiện ngay khi máy chủ đang ngủ
+  "api/passport/at": { revalidate: 1800, params: ["lat", "lon", "lang"] },
 };
 
 // Kiểm 14/12/2026: phát hành v1.15.0 xong ~10 giờ mà /mo-hinh vẫn 24 thẻ (thiếu bảng đấu mưa) và /cong-nghe vẫn 172/188 —

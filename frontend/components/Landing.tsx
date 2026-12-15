@@ -17,8 +17,38 @@ import LiveStats from "@/components/LiveStats";
 import dynamic from "next/dynamic";
 import {
   BadgeCheck, Check, ClipboardList, Umbrella, LayoutGrid, Cpu, Newspaper, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen,
-  Package, Radar, ScanSearch, Settings, ShieldCheck, Sprout, TreePine, Waves, X, type LucideIcon,
+  Package, Radar, ScanSearch, Settings, ShieldCheck, Sprout, TreePine, Waves, X, Landmark, Users, type LucideIcon,
 } from "lucide-react";
+
+/** BẮT ĐẦU THEO VAI TRÒ (v1.23.0, 15/12/2026): mỗi kiểu người dùng đi thẳng tới 2–3 trang của mình thay vì thấy cả chục mục cùng
+ *  lúc. Chỉ dẫn tới trang ĐÃ CÓ; "verify" mở ô tìm thửa ở chế độ Kiểm chứng ngay trên trang này. */
+const ROLES: { icon: LucideIcon; vi: string; en: string; whyVi: string; whyEn: string;
+               go: { href?: string; want?: "verify"; vi: string; en: string }[] }[] = [
+  { icon: Sprout, vi: "Nông dân, chủ đất", en: "Farmers, landowners",
+    whyVi: "Biết thửa mình có ngập không, việc cần làm hôm nay, và bảo hiểm chỉ số chi trả thế nào.",
+    whyEn: "Know whether your plot floods, what to do today, and how index insurance would pay.",
+    go: [{ href: "/hom-nay", vi: "Hôm nay: cảnh báo & việc cần làm", en: "Today: alerts & tasks" },
+         { href: "/chi-so-bao-hiem", vi: "Bảo hiểm chỉ số ngập cho thửa", en: "Flood index insurance for a plot" },
+         { href: "/thuc-dia", vi: "Ghi thực địa — chạy cả khi mất mạng", en: "Field notes — works offline" }] },
+  { icon: FileSearch, vi: "Người định mua đất", en: "Land buyers",
+    whyVi: "Dán lời rao, xem câu nào trái với số đo thật của đúng thửa đó; đặt các thửa định mua cạnh nhau.",
+    whyEn: "Paste the listing and see which claims the plot's real measurements contradict; compare candidates side by side.",
+    go: [{ want: "verify", vi: "Kiểm một lời rao", en: "Check a listing" },
+         { href: "/so-sanh", vi: "So sánh 2–4 thửa", en: "Compare 2–4 plots" },
+         { href: "/kiem", vi: "Kiểm hồ sơ người bán đưa", en: "Verify a seller's dossier" }] },
+  { icon: Landmark, vi: "Ngân hàng, bảo hiểm", en: "Banks, insurers",
+    whyVi: "Sàng lọc cả danh mục thửa thế chấp / bảo hiểm, báo cáo thẩm định in được, chỉ số chi trả thử ngược trên radar thật.",
+    whyEn: "Screen a whole collateral / insured portfolio, printable appraisal reports, payout indices backtested on real radar.",
+    go: [{ href: "/batch", vi: "Sàng lọc hàng loạt", en: "Batch screening" },
+         { href: "/danh-muc", vi: "Bảng điều khiển danh mục", en: "Portfolio dashboard" },
+         { href: "/bao-cao", vi: "Báo cáo thẩm định", en: "Appraisal report" }] },
+  { icon: Users, vi: "Hợp tác xã, doanh nghiệp xuất khẩu", en: "Co-ops, exporters",
+    whyVi: "Hồ sơ vườn chuẩn EUDR ký số, quản lý lô hàng, và tự truy vấn dữ liệu của cả vùng.",
+    whyEn: "Signed EUDR plot dossiers, shipment lots, and your own queries over the whole area's data.",
+    go: [{ href: "/eudr", vi: "Hồ sơ vườn chuẩn EUDR", en: "EUDR plot dossiers" },
+         { href: "/lo", vi: "Lô hàng", en: "Shipment lots" },
+         { href: "/du-lieu", vi: "Phòng dữ liệu (SQL)", en: "Data room (SQL)" }] },
+];
 
 import AppShell from "./AppShell";
 import Scorecard from "./Scorecard";
@@ -210,6 +240,30 @@ export default function Landing({
             </div>
             {user && <MyLand user={user} onOpen={(la, lo, lab) => onStart(la, lo, lab, want)} />}
             <Start onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
+          </div>
+        </section>
+
+        <section className="lp3-sec rg" aria-labelledby="rg-h">
+          <p className="eu-eyebrow">{t("Bắt đầu theo vai trò", "Start by role")}</p>
+          <h2 className="lp3-h2" id="rg-h">{t("Bạn là ai? Đi thẳng tới việc của bạn", "Who are you? Go straight to your job")}</h2>
+          <div className="rg-grid">
+            {ROLES.map((r) => (
+              <div key={r.vi} className="rg-card">
+                <h3><r.icon size={18} aria-hidden="true" /> {t(r.vi, r.en)}</h3>
+                <p>{t(r.whyVi, r.whyEn)}</p>
+                <ul>
+                  {r.go.map((g) => (
+                    <li key={g.vi}>{g.href
+                      ? <Link href={g.href}>{t(g.vi, g.en)} →</Link>
+                      : <button type="button" className="rg-link" onClick={() => {
+                          setWant("verify");
+                          document.getElementById("tim-thua")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}>{t(g.vi, g.en)} →</button>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
 

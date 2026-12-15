@@ -431,7 +431,9 @@ def plain(r: dict) -> dict | None:
         u, c = r.get("urban") or {}, r.get("canopy") or {}
         what = tr("nhà cửa", "buildings") if u else tr("tán cây dày", "dense tree canopy")
         pct = u.get("built_pct") if u else c.get("tree_pct")
-        share = tr(f" chiếm {pct:g}% khung đo", f" cover {pct:g}% of the frame") if isinstance(pct, (int, float)) else ""
+        # số kiểu Việt (kiểm Chrome 15/12/2026: thửa Hội An ghi "79.3%" giữa câu tiếng Việt)
+        share = (tr(f" chiếm {f'{pct:g}'.replace('.', ',')}% khung đo", f" cover {pct:g}% of the frame")
+                 if isinstance(pct, (int, float)) else "")
         text = tr(f"Vệ tinh KHÔNG kết luận được thửa này có ngập hay không: {what}{share}, radar không nhìn thấy nước giữa "
                   "chúng. Hãy hỏi người dân hoặc chính quyền địa phương.",
                   f"Satellites CANNOT tell whether this plot floods: {what}{share}, and radar can't see water among them. "

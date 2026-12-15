@@ -11,6 +11,7 @@ import { comparePair } from "@/lib/radarCompare";
 import MonthCalendar from "@/components/MonthCalendar";
 import { publishFact } from "@/lib/plotFacts";
 import { dmy } from "@/lib/vnTime";
+import VerdictCheck from "@/components/VerdictCheck";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
 import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
@@ -60,6 +61,7 @@ function RiceCalendarView({ rc, lat, lon }: { rc: RiceCalendar; lat: number; lon
           </tr>))}</tbody>
       </table>
       <p className="doc-note"><b>{t("Tưới ngập – khô xen kẽ:", "Alternate wetting & drying:")}</b> {rc.awd_note}</p>
+      <VerdictCheck lat={lat} lon={lon} kind="crop" what={["Lịch vụ lúa radar đo", "The radar crop calendar"]} />
       <p className="doc-note">{rc.limits}</p>
       <p className="wh-rice-actions">
         <a className="bat-btn ghost" href={riceCalendarCsvUrl(lat, lon)} download>{t("Tải CSV cho hồ sơ MRV", "Download CSV for MRV records")}</a>

@@ -1445,7 +1445,9 @@ export type Passport = {
 };
 
 export function getPassport(lat: number, lon: number) {
-  return postJson<Passport>(`/api/passport${_lp()}`, { location: { lat, lon } },
+  // v1.23.0: GET qua lớp đệm /c — thửa đã có ai xem gần đây hiện NGAY cả khi máy chủ miễn phí đang ngủ (30–60 giây),
+  // rồi tự làm mới ngầm; toạ độ làm tròn 5 chữ số (~1 m) để cùng thửa trúng cùng một khoá đệm
+  return publicJson<Passport>(`/api/passport/at?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&lang=${curLang()}`,
     "Không dựng được hồ sơ thửa đất");
 }
 
@@ -3394,6 +3396,24 @@ export function waterConfirm(lat: number, lon: number, event_start: string, answ
   return authed<{ ok: boolean; answer: WaterAnswer; v1_label: "in" | "out" | null; season_case: boolean; message: string }>(
     `/api/water/confirm?lang=${curLang()}`, { method: "POST", body: JSON.stringify({ lat, lon, event_start, answer }) },
     "Không ghi được xác nhận");
+}
+
+// ---- v1.23.0: "Kết luận này có đúng với thực tế không?" — người dùng thật đối chiếu từng kết luận ở thửa của họ ----
+export type VerdictKind = "flood" | "land" | "crop" | "headline";
+export type VerdictCount = { yes: number; no: number; unsure: number; mine: WaterAnswer | null };
+export function verdictChecks(lat: number, lon: number) {
+  const path = `/api/verdict/checks?lat=${lat}&lon=${lon}`;
+  return getToken() ? authed<{ kinds: Record<VerdictKind, VerdictCount> }>(path, { method: "GET" }, "Không đọc được đối chiếu")
+                    : getJson<{ kinds: Record<VerdictKind, VerdictCount> }>(path, "Không đọc được đối chiếu");
+}
+export function verdictCheck(lat: number, lon: number, kind: VerdictKind, answer: WaterAnswer, note?: string) {
+  return authed<{ ok: boolean; message: string }>(`/api/verdict/check?lang=${curLang()}`,
+    { method: "POST", body: JSON.stringify({ lat, lon, kind, answer, note: note || null }) }, "Không ghi được câu trả lời");
+}
+export type VerdictStats = { kinds: Record<VerdictKind, { label: string; yes: number; no: number; unsure: number; users: number;
+  plots: number; agree_rate: number | null }>; min_for_rate: number; total: number };
+export function verdictStats() {
+  return getJson<VerdictStats>(`/api/verdict/stats?lang=${curLang()}`, "Không đọc được thống kê đối chiếu");
 }
 
 // ---- GĐ5: loại đất 2021 so với năm mới nhất (AlphaEarth + bộ phân loại đã qua kiểm định) ----

@@ -15,7 +15,7 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request, Depends, Header
+from fastapi import FastAPI, HTTPException, Request, Depends, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -33,6 +33,7 @@ from app.routes_iot import router as iot_router
 from app.routes_pilot import router as pilot_router
 from app.routes_label import router as label_router
 from app.routes_water import router as water_router
+from app.routes_verdict import router as verdict_router
 from app.routes_journal import router as journal_router
 from app.routes_ogc import router as ogc_router
 from app.routes_admin import router as admin_router
@@ -607,6 +608,7 @@ app.include_router(iot_router)
 app.include_router(pilot_router)
 app.include_router(label_router)
 app.include_router(water_router)
+app.include_router(verdict_router)
 app.include_router(journal_router)
 app.include_router(admin_router)
 app.include_router(today_router)
@@ -1120,6 +1122,18 @@ def passport_endpoint(req: ContrastRequest, lang: str = "vi") -> dict:
     if off:
         return off
     return passport.build(req.location.lat, req.location.lon)
+
+
+@app.get("/api/passport/at")
+def passport_at(lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180), lang: str = "vi") -> dict:
+    """Cùng hồ sơ thửa nhưng bằng GET (v1.23.0, 15/12/2026) — để lớp đệm /c của trang web giữ sẵn bản gần nhất: người mở thửa
+    đã có ai xem gần đây thấy NGAY cả khi máy chủ miễn phí đang ngủ (30–60 giây), rồi tự làm mới ngầm. Hồ sơ không phụ thuộc
+    tài khoản (passport.build chỉ theo toạ độ) nên dùng chung đệm được."""
+    reqlang.set_lang(lang)
+    off = _off_site_dict(lat, lon)
+    if off:
+        return off
+    return passport.build(lat, lon)
 
 
 @app.get("/api/landcover")
