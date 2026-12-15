@@ -12,7 +12,7 @@ import Link from "next/link";
 import { FileDown, MapPinned, FileSignature } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { ResultView, sortRows } from "@/components/BatchResult";
-import { getBatch, getPlotReport, type BatchRow, type BatchSummary, type PlotReport } from "@/lib/api";
+import { getBatch, getPlotReport, placeAt, type BatchRow, type BatchSummary, type PlotReport } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { dmy } from "@/lib/vnTime";
 import { badgeBg, levelOf } from "@/lib/riskScale";
@@ -96,15 +96,24 @@ function PlotDoc({ r }: { r: PlotReport }) {
   const { t, lang } = useLang();
   const a = r.appraisal, lv = levelOf(a.risk_level);
   // salinity_zone: None = NGOÀI vùng mặn (như trang So sánh), không phải "không lấy được".
+  // số kiểu Việt (kiểm Chrome 15/12/2026: báo cáo in "0.1°", "54.4 km" giữa trang tiếng Việt)
   const fmt = (v: number | string | null, unit: string, key = "") => v == null ? (key === "salinity_zone" ? t("ngoài vùng", "outside") : t("không lấy được", "not available"))
-    : typeof v === "number" ? `${Number.isInteger(v) ? v : v.toFixed(1)}${unit}` : v;
+    : typeof v === "number" ? `${v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 1 })}${unit}` : v;
   const ann = r.water?.annual;
+  // tên xã/phường + tỉnh (OpenStreetMap) trên đầu báo cáo — chỉ toạ độ thì cán bộ tín dụng không biết thửa ở đâu
+  const [place, setPlace] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    placeAt(r.lat, r.lon).then((x) => { if (live && x.available && x.label) setPlace(x.label); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [r.lat, r.lon]);
   return (
     <article className="dos-paper rp-paper">
       <div className="dos-head">
         <div>
           <p className="dos-eyebrow">{t("BÁO CÁO THẨM ĐỊNH THỬA ĐẤT · TERRATWIN", "PLOT APPRAISAL REPORT · TERRATWIN")}</p>
-          <h1>{t("Thửa", "Plot")} {r.lat.toFixed(5)}, {r.lon.toFixed(5)}</h1>
+          <h1>{place ? place : <>{t("Thửa", "Plot")} {r.lat.toFixed(5)}, {r.lon.toFixed(5)}</>}</h1>
+          {place && <p className="dos-meta">{t("Toạ độ", "Coordinates")} {r.lat.toFixed(5)}, {r.lon.toFixed(5)} · {t("tên nơi gần nhất theo OpenStreetMap", "nearest place name, OpenStreetMap")}</p>}
           <p className="dos-meta">{t("Lập lúc", "Generated")} {when(r.generated_at, lang)} · {t("Mã vân tay", "Fingerprint")} <code>{r.fingerprint.slice(0, 16)}</code></p>
         </div>
         {r.qr && (
@@ -152,8 +161,8 @@ function PlotDoc({ r }: { r: PlotReport }) {
         <h2>{t("3 · Lịch sử nước radar Sentinel-1", "3 · Sentinel-1 radar water history")}</h2>
         {r.water ? (
           <>
-            <p>{t(`${r.water.scenes ?? "?"} cảnh radar, từ ${r.water.first ?? "?"} đến ${r.water.last ?? "?"}.`,
-                  `${r.water.scenes ?? "?"} radar scenes, ${r.water.first ?? "?"} to ${r.water.last ?? "?"}.`)}
+            <p>{t(`${r.water.scenes ?? "?"} cảnh radar, từ ${r.water.first ? dmy(r.water.first) : "?"} đến ${r.water.last ? dmy(r.water.last) : "?"}.`,
+                  `${r.water.scenes ?? "?"} radar scenes, ${r.water.first ? dmy(r.water.first, true) : "?"} to ${r.water.last ? dmy(r.water.last, true) : "?"}.`)}
               {ann && t(` Giữ nhịp này, 10 năm tới khả năng gặp ít nhất một năm có nước ${Math.round(ann.p_10y * 100)}% (khoảng tin cậy 95%: ${Math.round(ann.p_10y_ci95[0] * 100)}–${Math.round(ann.p_10y_ci95[1] * 100)}%).`,
                         ` At this rate, chance of at least one wet year in the next 10: ${Math.round(ann.p_10y * 100)}% (95% CI ${Math.round(ann.p_10y_ci95[0] * 100)}–${Math.round(ann.p_10y_ci95[1] * 100)}%).`)}</p>
             {r.water.events.length > 0 ? (

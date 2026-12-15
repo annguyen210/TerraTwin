@@ -23,6 +23,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   dễ đọc thành "không ngập". Nay tóm tắt mang cờ radar mù (đọc WorldCover CHỈ từ bộ nhớ đệm, không gọi mạng) và ghi
   "không kết luận được — nhà cửa chiếm …% khung đo"; có đợt thì ghi "ít nhất N đợt … radar còn bỏ sót".
 - Câu "nhà cửa chiếm 79.3% khung đo" (radar mù giữa nhà) → "79,3%" (thửa Hội An).
+- **Báo cáo thẩm định `/bao-cao`**: đầu báo cáo ghi tên xã/phường + tỉnh (OpenStreetMap) thay vì chỉ toạ độ; số đo kiểu Việt
+  ("0,1°", "54,4 km" — trước "0.1°", "54.4 km"); khoảng ảnh radar d/m/yyyy (trước "2017-01-04 đến 2026-12-02").
 
 ## [1.22.0] — 2026-12-15
 
