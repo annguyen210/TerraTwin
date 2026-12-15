@@ -3,11 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
-## [1.22.0] — 2026-12-14
+## [1.22.0] — 2026-12-15
 
 ### Mới — Phòng dữ liệu `/du-lieu` (đợt D, đợt cuối của file full upgrade)
 - **Tự hỏi dữ liệu của TerraTwin bằng SQL, ngay trong trình duyệt** — DuckDB-WASM 1.32 (bản "eh", tự host ở `/duckdb/`, chép từ
   node_modules lúc cài như onnxruntime; CSP không mở CDN). Câu truy vấn không gửi về máy chủ.
+- Phần mở rộng **parquet** và **json** của DuckDB (bản wasm không nhúng sẵn) cũng tự host ở `/duckdb/ext/v1.4.3/wasm_eh/`: tải
+  lúc cài và **kiểm SHA-256 ghim** trong `scripts/copy-duckdb.mjs`. Thử trên bản xem trước Vercel: tải thẳng từ extensions.duckdb.org
+  hỏng, và nạp 4 bảng song song làm hỏng cả phiên → nay nạp phần mở rộng trước, nạp bảng lần lượt; lỗi từng bảng hiện rõ.
+  Đã thử trên bản xem trước: 4 bảng nạp đủ (1.098 / 49 / 26 / 413 dòng), câu mẫu chạy 120–270 ms.
 - **5 bảng dữ liệu thật**: `diem_radar` — 1 098 điểm đã đo nước phủ bằng radar Sentinel-1 2017→2025 (tệp Parquet tĩnh 38 KB dựng
   bằng `ops/build_radar_parquet.py` từ kho đóng băng analog_v1, SHA-256 nguồn + tệp ghi trong `diem-radar-1098.json`); `so_lu` —
   sổ lũ công khai; `mo_hinh` — thẻ mô hình, kể cả mô hình trượt; `cong_nghe` — bản đồ 413 công nghệ; `thua_cua_toi` — thửa đã lưu
