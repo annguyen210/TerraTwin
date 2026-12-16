@@ -18,6 +18,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   này phải sau bước nào"; đồ thị có vòng báo lỗi ngay (`services/buy_steps.py`). Không thay luật sư/công chứng viên; không vào hồ
   sơ ký số.
 - Gọt: khối "Giấy tờ" không còn lặp câu "Không thấy cụm từ rủi ro…" (dòng tóm tắt chỉ để trình đọc màn hình đọc khi không có gì).
+- Sửa (kiểm production v1.26 ngày 16/12): tiêu đề đội ở `/thuc-dia` in "636.547 km" kiểu máy — đọc như 636 nghìn km; nay số kiểu
+  Việt "636,55 km" (cả cận dưới, độ lệch điểm tập kết, bảng so thuật toán).
 - Bài kiểm `tests/test_cac_buoc_mua_dat.py`: 300 đồ thị ngẫu nhiên không vòng, bắt vòng, thứ tự từng ca rủi ro, gắn vào kiểm tin.
   Bản đồ công nghệ: Topological Sort → đang dùng (202 / 158 / 45 / 8).
 
