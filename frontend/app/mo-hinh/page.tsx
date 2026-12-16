@@ -54,7 +54,8 @@ function RealUserChecks() {
 export default function ModelCardsPage() {
   const { t, lang } = useLang();
   // kiểm Chrome 16/12/2026: thẻ mô hình hiện "90.2%", "125.2 mm", "Loại đất — U-Net (2026-10-01)" — số & ngày kiểu Việt khi xem tiếng Việt
-  const v = (x: string | null | undefined) => (x && lang !== "en" ? viStr(x) : x);
+  // v1.28.2: ô số liệu của thẻ có thể là SỐ (không phải chuỗi) — v1.28.1 gọi viStr trên số → "e.replace is not a function", sập trang
+  const v = <T,>(x: T): T | string => (typeof x === "string" && lang !== "en" ? viStr(x) : x);
   const fx = (x: number, d: number) => (lang === "en" ? x.toFixed(d) : x.toFixed(d).replace(".", ","));
   const [d, setD] = useState<AiModelCards | null>(null);
   const [err, setErr] = useState<string | null>(null);

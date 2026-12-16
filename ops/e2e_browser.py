@@ -442,6 +442,11 @@ with sync_playwright() as p:
             # 30/11/2026: thẻ mô hình thu gọn bằng <details> — mở hết để chữ ẩn trong thẻ vẫn được kiểm.
             page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
             txt = page.locator("body").inner_text()
+            # 16/12/2026: v1.28.1 làm sập /mo-hinh ("e.replace is not a function") mà bước này vẫn đạt — trang lỗi không chứa
+            # chữ cấm. Nay đòi trang KHÔNG hiện màn lỗi và /mo-hinh có thẻ mô hình thật.
+            assert "Có gì đó trục trặc" not in txt, f"{path}: trang hiện màn lỗi"
+            if path == "/mo-hinh":
+                assert page.locator(".mc-card").count() >= 5, "/mo-hinh không hiện thẻ mô hình nào"
             bad += [f"{path}: {w}" for w in ("giám khảo", "cuộc thi", "Claude") if w.lower() in txt.lower()]
         page.goto(WEB + "/", wait_until="networkidle", timeout=120_000)
         col = page.locator(".lp3-note a").first.evaluate("e => getComputedStyle(e).color")

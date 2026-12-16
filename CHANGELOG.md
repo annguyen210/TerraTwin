@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.28.2] — 2026-12-16
+
+### Sửa khẩn
+- **`/mo-hinh` sập** sau 1.28.1 ("e.replace is not a function" → màn "Có gì đó trục trặc"): hàm đổi số kiểu Việt được gọi cả trên ô
+  số liệu là SỐ chứ không phải chuỗi. Nay chỉ đổi khi là chuỗi; `viStr` tự bỏ qua đầu vào không phải chuỗi. Phát hiện khi kiểm
+  Chrome trên production ngay sau khi gộp.
+- E2E (bước "trang công khai"): đòi không trang nào hiện màn lỗi và `/mo-hinh` có ít nhất 5 thẻ — trước đây trang sập vẫn đạt.
+
 ## [1.28.1] — 2026-12-16
 
 ### Sửa (kiểm production v1.28 trong Chrome)

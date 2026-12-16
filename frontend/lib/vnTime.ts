@@ -15,6 +15,7 @@ export function dmy(iso: string | null | undefined, en = false): string {
 /** Câu/ô chữ từ máy chủ hiển thị tiếng Việt: ngày ISO đứng riêng → d/m/yyyy, số thập phân kèm đơn vị → dấu phẩy (cùng quy tắc
  *  backend textfix.vi_text). Không đụng toạ độ (không đơn vị), số phiên bản, ngày giờ ISO đầy đủ. */
 export function viStr(s: string): string {
+  if (typeof s !== "string") return s;     // v1.28.2: dữ liệu máy chủ đôi khi là số — không làm sập trang (sự cố /mo-hinh 16/12)
   return s
     .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2")
     .replace(/(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])/g, (_m, y, mo, d) => `${Number(d)}/${Number(mo)}/${y}`);
