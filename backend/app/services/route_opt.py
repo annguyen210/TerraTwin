@@ -404,6 +404,12 @@ def depot(pts: list[tuple[float, float]], seed: int = 0) -> dict:
     """Điểm tập kết: Weiszfeld + PSO; lấy nghiệm có tổng quãng đường (haversine) nhỏ hơn; báo độ lệch hai nghiệm."""
     if len(pts) == 1:
         return {"lat": pts[0][0], "lon": pts[0][1], "method": "single", "sum_km": 0.0, "agree_m": 0.0}
+    if len(pts) == 2:
+        # 16/12/2026 (kiểm production v1.28): với 2 thửa, MỌI điểm trên đoạn nối có cùng tổng quãng — bài toán Weber không có nghiệm
+        # duy nhất, Weiszfeld và PSO dừng ở hai chỗ khác nhau trên đoạn và trang in "lệch nhau 63.034,9 m" như một lỗi. Lấy điểm giữa.
+        a, b = pts
+        return {"lat": round((a[0] + b[0]) / 2, 6), "lon": round((a[1] + b[1]) / 2, 6), "method": "pair",
+                "sum_km": round(haversine(a, b), 3), "agree_m": 0.0}
     w, p = weiszfeld(pts), pso(pts, seed)
     cost = lambda c: sum(haversine(c, q) for q in pts)       # noqa: E731
     cw, cp = cost(w), cost(p)

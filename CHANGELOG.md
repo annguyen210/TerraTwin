@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.28.1] — 2026-12-16
+
+### Sửa (kiểm production v1.28 trong Chrome)
+- `/thuc-dia`, đội có đúng 2 thửa: trang in "Weiszfeld và PSO lệch nhau 63.034,9 m" như một lỗi — với 2 điểm, mọi chỗ trên đoạn
+  nối đều có cùng tổng quãng (bài toán Weber không có nghiệm duy nhất) nên hai cách giải dừng ở hai chỗ khác nhau. Nay lấy điểm
+  giữa và nói rõ "với 2 thửa, mọi điểm trên đoạn nối đều có cùng tổng quãng đường".
+
 ## [1.28.0] — 2026-12-16
 
 ### Mới — từ điển rủi ro giấy tờ học thêm từ tin rao thật (đợt G5)

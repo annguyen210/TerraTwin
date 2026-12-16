@@ -76,6 +76,16 @@ def test_diem_tap_ket_weiszfeld_khop_pso():
     assert ro.depot([(10.0, 105.0)])["method"] == "single"
 
 
+def test_hai_thua_lay_diem_giua_khong_bao_lech():
+    """Kiểm production 16/12/2026: 2 thửa cách 636 km → trang in "Weiszfeld và PSO lệch nhau 63.034,9 m". Với 2 điểm mọi chỗ trên
+    đoạn nối đều tối ưu — lấy điểm giữa, không báo lệch."""
+    a, b = (10.70, 105.12), (15.88, 108.33)
+    d = ro.depot([a, b])
+    assert d["method"] == "pair" and d["agree_m"] == 0.0
+    assert d["lat"] == pytest.approx((a[0] + b[0]) / 2) and d["sum_km"] == pytest.approx(ro.haversine(a, b), abs=1e-3)
+    assert d["sum_km"] <= ro.haversine((d["lat"], d["lon"]), a) + ro.haversine((d["lat"], d["lon"]), b) + 1e-3
+
+
 def test_qua_nhieu_diem_bi_tu_choi():
     with pytest.raises(ValueError):
         ro.solve_all(_pts(ro.MAX_POINTS + 1))
@@ -157,7 +167,7 @@ def test_api_lap_ke_hoach_thuc_dia(monkeypatch):
     assert len(d["stops"]) == 4 and len(d["teams"]) == 2
     assert sorted(pid for t in d["teams"] for pid in t["order"]) == sorted(s["plot_id"] for s in d["stops"])
     for t in d["teams"]:
-        assert t["length_km"] >= t["lower_bound_km"] - 1e-9 and t["depot"]["method"] in ("single", "weiszfeld", "pso")
+        assert t["length_km"] >= t["lower_bound_km"] - 1e-9 and t["depot"]["method"] in ("single", "pair", "weiszfeld", "pso")
     q = next(s for s in d["stops"] if s["lat"] == 10.30)["questions"]
     assert [x["event_start"] for x in q] == [f"{y}-05-02", f"{y}-10-05"]           # một thửa, hỏi hết các đợt
     # đã xác nhận đợt thì không hỏi lại

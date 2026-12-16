@@ -309,7 +309,10 @@ export default function FieldPage() {
                                   : t(`Lộ trình tốt nhất dài hơn cận dưới (cây khung nhỏ nhất ${nf(tm.lower_bound_km)} km) tối đa ${nf(tm.gap_pct ?? 0)}% — khoảng cách thật tới tối ưu nhỏ hơn con số này.`,
                                       `Best route is at most ${nf(tm.gap_pct ?? 0)}% above the lower bound (minimum spanning tree ${nf(tm.lower_bound_km)} km) — the true gap to optimal is smaller.`)}
                       {" "}{tm.depot.method === "base" ? t("Xuất phát từ điểm bạn nhập.", "Starts at your start point.")
-                        : tm.depot.method === "single" ? "" : t(`Điểm tập kết: tổng quãng đường tới các thửa nhỏ nhất (Weiszfeld và PSO lệch nhau ${nf(tm.depot.agree_m ?? 0)} m).`, `Depot: minimum total distance to the plots (Weiszfeld and PSO differ by ${nf(tm.depot.agree_m ?? 0)} m).`)}
+                        : tm.depot.method === "single" ? ""
+                        : tm.depot.method === "pair" ? t("Điểm tập kết: điểm giữa hai thửa — với 2 thửa, mọi điểm trên đoạn nối đều có cùng tổng quãng đường.",
+                                                         "Depot: midpoint of the two plots — with 2 plots every point on the segment has the same total distance.")
+                        : t(`Điểm tập kết: tổng quãng đường tới các thửa nhỏ nhất (Weiszfeld và PSO lệch nhau ${nf(tm.depot.agree_m ?? 0)} m).`, `Depot: minimum total distance to the plots (Weiszfeld and PSO differ by ${nf(tm.depot.agree_m ?? 0)} m).`)}
                     </p>
                     <details className="fd-solvers"><summary>{t(`So sánh ${tm.solvers.length} thuật toán`, `Compare ${tm.solvers.length} algorithms`)}</summary>
                       <table className="mc-table"><thead><tr><th scope="col">{t("Thuật toán", "Algorithm")}</th><th scope="col">km</th><th scope="col">ms</th></tr></thead>
