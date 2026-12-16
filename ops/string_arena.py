@@ -30,6 +30,8 @@ SHARDS = {   # trùng ops/listing_gate_hf.py RUNS
     "shard_0002.parquet": "d731d5785f9d46316c280e1353814f2477e35cef97092ae926e493c29447b2c9",
 }
 SEED, SAMPLE = 20261215, 2000
+TIMING_NOTE = ("Thời gian đo MỘT lần trên máy phát triển, dao động theo tải máy: qua 2 lần đo (15/12/2026) thứ tự các cách Python thuầ"
+               "n giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick.")
 
 
 def _sha(p: Path) -> str:
@@ -46,7 +48,8 @@ def load(folder: Path) -> list[str]:
     for name, sha in SHARDS.items():
         p = folder / name
         assert _sha(p) == sha, f"{name}: SHA-256 lệch — không phải shard đã ghim"
-        rows = duckdb.sql(f"SELECT description FROM read_parquet('{p.as_posix()}') "
+        lit = p.as_posix().replace("'", "''")          # rà mã PR #104: thư mục có dấu nháy đơn không làm hỏng câu SQL
+        rows = duckdb.sql(f"SELECT description FROM read_parquet('{lit}') "
                           "WHERE property_type_name = 'Đất' AND description IS NOT NULL").fetchall()
         for (d,) in rows:
             d = d.strip()
@@ -113,6 +116,7 @@ def main() -> None:
         "any_high_pct": round(100 * any_high / n, 2),
         "clean_claim_pct": round(100 * clean / n, 2),
         "note": "Tỉ lệ tin NHẮC tới cụm từ (sau lọc ranh giới từ và phủ định) — không phải tỉ lệ tin có rủi ro thật; chữ tin không lưu.",
+        "timing_note": TIMING_NOTE,
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{n} tin · mẫu {len(folded)} · {len(pats)} cụm từ · cả 6 cách ra cùng {res['naive']['raw_hits']} chỗ khớp")

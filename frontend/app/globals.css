@@ -5944,6 +5944,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 /* ---- v1.25.0 · Giấy tờ: chữ trong tin nói gì (đợt G2) ---- */
 .pr { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
 .pr h3 { margin: 0; font-size: var(--fs-md); display: flex; align-items: center; gap: 8px; }
+.pr-sum { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
 .pr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .pr-item { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--r-md); font-size: var(--fs-sm); }
 .pr-item p { margin: 0; }

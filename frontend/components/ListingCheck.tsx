@@ -182,21 +182,29 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
           </div>
         </>
       ))}
-      {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null} />}
+      {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
+                                   zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}
     </section>
   );
 }
 
 /** v1.25.0 (đợt G2): chữ tin rao tự nói ra rủi ro giấy tờ — vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới,
  *  thế chấp, giục cọc. Dò bằng Aho-Corasick ở máy chủ (services/listing_risk.py); câu phủ định / "sổ riêng" là lời cam kết. */
-function PaperRiskBlock({ p, zoning }: { p: PaperRisks; zoning: ZoningPortal | null }) {
+function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: ZoningPortal | null; zoningShown: boolean }) {
   const { t, lang } = useLang();
   const nf = (v: number, d = 1) => v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: d });
   const SEV = { high: t("Mức cao", "High"), medium: t("Cần hỏi rõ", "Ask about it"), low: t("Lưu ý", "Note") } as const;
-  const showZoning = zoning && p.items.some((i) => i.id === "quy_hoach" || i.id === "nong_nghiep" || i.id === "gop_von");
+  // cổng quy hoạch đã hiện dưới câu thổ cư "không đủ dữ liệu" thì không lặp lại (rà mã PR #104)
+  const showZoning = !zoningShown && zoning && p.items.some((i) => i.id === "quy_hoach" || i.id === "nong_nghiep" || i.id === "gop_von");
+  const high = p.items.filter((i) => i.severity === "high").length;
   return (
     <section className="pr" aria-labelledby="pr-h">
       <h3 id="pr-h"><ShieldAlert size={18} aria-hidden /> {t("Giấy tờ: chữ trong tin nói gì", "Paperwork: what the listing's words say")}</h3>
+      {/* tóm tắt đọc ra cho trình đọc màn hình — kết quả chỉ có phần giấy tờ thì không có câu đầu nào khác báo (rà mã PR #104) */}
+      <p className="pr-sum" role="status" aria-live="polite">{p.items.length
+        ? t(`${p.items.length} nhóm dấu hiệu rủi ro giấy tờ${high ? `, ${high} nhóm mức cao` : ""}${p.clean_claims.length ? ` · ${p.clean_claims.length} lời cam kết cần tự kiểm` : ""}.`,
+            `${p.items.length} paperwork risk group(s)${high ? `, ${high} high` : ""}${p.clean_claims.length ? ` · ${p.clean_claims.length} promise(s) to verify` : ""}.`)
+        : t("Không thấy cụm từ rủi ro giấy tờ nào.", "No paperwork risk phrases found.")}</p>
       {p.items.length === 0 ? (
         <p className="doc-note">{t(`Không thấy cụm từ rủi ro giấy tờ nào trong ${p.n_patterns} cụm đã dò (vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới, thế chấp, giục cọc…). Không có nghĩa là giấy tờ sạch — vẫn phải xem sổ gốc.`,
                                    `No paperwork risk phrases among the ${p.n_patterns} searched (bailiff record, handwritten papers, shared certificate, no certificate, capital contribution, road reserve, mortgage, deposit pressure…). That does not mean the papers are clean — still see the original certificate.`)}</p>
@@ -209,8 +217,8 @@ function PaperRiskBlock({ p, zoning }: { p: PaperRisks; zoning: ZoningPortal | n
               <p>{i.why}</p>
               <p className="pr-check"><b>{t("Tự kiểm: ", "Check: ")}</b>{i.check}</p>
               {i.prevalence_pct != null && p.corpus_n != null && (
-                <small>{t(`Trong ${nf(p.corpus_n, 0)} tin rao đất công khai, ${nf(i.prevalence_pct)}% có nhắc tới nhóm này.`,
-                          `In ${nf(p.corpus_n, 0)} public land listings, ${nf(i.prevalence_pct)}% mention this group.`)}</small>
+                <small>{t(`Trong ${nf(p.corpus_n, 0)} tin rao đất công khai, ${nf(i.prevalence_pct, 2)}% có nhắc tới nhóm này.`,
+                          `In ${nf(p.corpus_n, 0)} public land listings, ${nf(i.prevalence_pct, 2)}% mention this group.`)}</small>
               )}
             </li>
           ))}

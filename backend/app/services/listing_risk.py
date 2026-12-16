@@ -90,7 +90,7 @@ GROUPS: list[tuple[str, str, str, str, str, str, str, str, list[str]]] = [
      "Giải chấp trước rồi mới ký chuyển nhượng; tự hỏi văn phòng đăng ký đất đai về thế chấp, tranh chấp.",
      "Release the mortgage before signing; ask the land registration office about mortgages and disputes yourself.",
      ["dang the chap", "so dang the chap", "dang vay ngan hang", "ngan hang dang giu so", "so dang o ngan hang", "bi ke bien",
-      "tranh chap", "giai chap"]),
+      "tranh chap", "chua giai chap", "ho tro giai chap", "can giai chap", "cho giai chap"]),
     ("ep_coc", "low", "Giục đặt cọc / bán gấp", "Pressure to deposit / urgent sale",
      "Lời giục ('bán gấp', 'cọc giữ chỗ', 'chỉ còn 1 lô') làm người mua bỏ qua bước kiểm giấy tờ.",
      "Urgency ('urgent sale', 'deposit to hold', 'only 1 lot left') pushes buyers to skip the paperwork checks.",
@@ -103,7 +103,10 @@ GROUPS: list[tuple[str, str, str, str, str, str, str, str, list[str]]] = [
 # bề rộng đường quy hoạch — chỉ nhận khi đất NẰM TRONG / DÍNH / VƯỚNG / phải LÙI lộ giới.
 # Lời CAM KẾT giấy tờ sạch của người bán — không phải bằng chứng
 CLAIMS_CLEAN = ["phap ly sach", "phap ly chuan", "phap ly ro rang", "so rieng", "so hong rieng", "so do rieng",
-                "cong chung ngay", "cong chung trong ngay", "so san", "so hong san", "so do san"]
+                "cong chung ngay", "cong chung trong ngay", "so san", "so hong san", "so do san", "da giai chap", "da xoa the chap"]
+# Rà mã PR #104: "giải chấp" trơn không dùng — "ĐÃ giải chấp" là lời cam kết, "CHƯA / hỗ trợ / cần / chờ giải chấp" là đang thế
+# chấp. Chữ "chưa" đứng trước cụm rủi ro thường nghĩa "chưa xong" chứ không phải "không có": khi một chỗ khớp bị coi là phủ định
+# lại nằm chồng lên chỗ khớp KHÔNG phủ định cùng nhóm ("chưa lên thổ được" = "chua len tho" + "len tho duoc"), bỏ chỗ phủ định.
 
 _NEG = re.compile(r"(?:\b(?:khong|ko|k|kg|chua|chang|hong)\b)(?: (?:he|bi|co|phai|dinh|vuong|nam|trong|lo|gi))*\s+$")
 
@@ -149,7 +152,9 @@ def hits(text: str) -> list[dict]:
             continue                                   # "so tong" trong "so tong cong", "cln" trong "cl nhanh"…
         out.append({"group": group, "phrase": phrase, "start": start, "end": end,
                     "negated": bool(_NEG.search(f[max(0, start - 24):start]))})
-    return out
+    live = [h for h in out if not h["negated"]]
+    return [h for h in out if not h["negated"] or not any(
+        x["group"] == h["group"] and x["start"] < h["end"] and h["start"] < x["end"] for x in live)]
 
 
 _ARENA = Path(__file__).resolve().parents[2] / "data" / "eval" / "string_arena.json"

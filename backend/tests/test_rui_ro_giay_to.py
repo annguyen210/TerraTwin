@@ -57,6 +57,20 @@ def test_bat_dung_nhom_va_tach_loi_cam_ket():
     assert all(i["why"] and i["check"] for i in r["items"])
 
 
+def test_giai_chap_va_chua_khong_dao_nghia():
+    """Rà mã PR #104: "chưa giải chấp" là ĐANG thế chấp (không phải cam kết sạch); "đã giải chấp" là cam kết; "chưa lên thổ được"
+    không được tách nửa sau thành lời cam kết."""
+    r = listing_risk.scan("Sổ chưa giải chấp, chủ cần tiền.")
+    assert [i["id"] for i in r["items"]] == ["the_chap"] and r["clean_claims"] == []
+    r = listing_risk.scan("Ngân hàng hỗ trợ giải chấp nhanh.")
+    assert [i["id"] for i in r["items"]] == ["the_chap"]
+    r = listing_risk.scan("Sổ hồng riêng, đã giải chấp.")
+    assert r["items"] == [] and "đã giải chấp" in " | ".join(r["clean_claims"])
+    r = listing_risk.scan("Đất vườn chưa lên thổ được.")
+    assert [i["id"] for i in r["items"]] == ["nong_nghiep"] and r["clean_claims"] == []
+    assert listing_risk.scan("Không phải đất nông nghiệp.")["items"] == []
+
+
 def test_khong_nham_chu_trung_khi_bo_dau():
     assert listing_risk.scan("Lô góc, cách đất kế biển 300m, đường lộ giới 16m, so sánh giá khu vực.")["items"] == []
     assert listing_risk.hits("xvi bằngx, ABCLN2, bángấp") == []       # cụm từ dính liền chữ/số khác: không tính (ranh giới từ)
