@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.27.0] — 2026-12-16
+
+### Mới — "Các bước mua an toàn — theo đúng thứ tự" ở ô kiểm tin rao (đợt G4)
+- Kiểm tin rao nay kết thúc bằng **danh sách việc phải làm, xếp đúng thứ tự**: xem sổ gốc → tra quy hoạch → hỏi văn phòng đăng
+  ký đất đai → xem tận nơi → đặt cọc có điều kiện hoàn cọc → công chứng → nộp thuế phí, sang tên.
+- **Bước thêm theo đúng tin đang kiểm** (gắn nhãn "thêm vì tin này"): tin nhắc vi bằng / giấy tay / chưa có sổ / góp vốn → "chờ
+  có sổ đứng tên người bán — chưa đặt cọc"; sổ chung → "có văn bản đồng ý của đồng sở hữu hoặc tách thửa trước"; đất nông nghiệp
+  → "hỏi có được chuyển lên đất ở, ước tiền sử dụng đất"; đang thế chấp → "người bán giải chấp" (trước công chứng); câu "không
+  ngập / cao ráo" trái số đo radar → "hỏi hàng xóm về mùa lũ, xem lại lịch sử nước radar" (trước đặt cọc); tin giục cọc → bước
+  đặt cọc nhắc "đừng để bị giục bỏ qua các bước trên".
+- Thứ tự là **sắp xếp tô-pô** (Kahn, hàng đợi ưu tiên — bước từ rủi ro mức cao lên trước khi cùng sẵn sàng) trên đồ thị "bước
+  này phải sau bước nào"; đồ thị có vòng báo lỗi ngay (`services/buy_steps.py`). Không thay luật sư/công chứng viên; không vào hồ
+  sơ ký số.
+- Gọt: khối "Giấy tờ" không còn lặp câu "Không thấy cụm từ rủi ro…" (dòng tóm tắt chỉ để trình đọc màn hình đọc khi không có gì).
+- Bài kiểm `tests/test_cac_buoc_mua_dat.py`: 300 đồ thị ngẫu nhiên không vòng, bắt vòng, thứ tự từng ca rủi ro, gắn vào kiểm tin.
+  Bản đồ công nghệ: Topological Sort → đang dùng (202 / 158 / 45 / 8).
+
 ## [1.26.0] — 2026-12-15
 
 ### Mới — Chia đội thực địa đều tải `/thuc-dia` (đợt G3)

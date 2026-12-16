@@ -7,8 +7,8 @@
 import { useEffect, useState } from "react";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
-import { FileSearch, ShieldAlert } from "lucide-react";
-import { issueDossier, listingCheck, waterPoll, waterStart, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
+import { FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
+import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 // Đổi tab trong thẻ thửa (Kiểm chứng → Hồ sơ → Kiểm chứng) dựng lại thẻ này từ đầu: chữ đã dán và kết quả mất trắng —
@@ -184,6 +184,7 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       ))}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
                                    zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}
+      {r?.buy_steps && <BuyStepsBlock s={r.buy_steps} />}
     </section>
   );
 }
@@ -201,7 +202,7 @@ function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: Zon
     <section className="pr" aria-labelledby="pr-h">
       <h3 id="pr-h"><ShieldAlert size={18} aria-hidden /> {t("Giấy tờ: chữ trong tin nói gì", "Paperwork: what the listing's words say")}</h3>
       {/* tóm tắt đọc ra cho trình đọc màn hình — kết quả chỉ có phần giấy tờ thì không có câu đầu nào khác báo (rà mã PR #104) */}
-      <p className="pr-sum" role="status" aria-live="polite">{p.items.length
+      <p className={p.items.length ? "pr-sum" : "sr-only"} role="status" aria-live="polite">{p.items.length
         ? t(`${p.items.length} nhóm dấu hiệu rủi ro giấy tờ${high ? `, ${high} nhóm mức cao` : ""}${p.clean_claims.length ? ` · ${p.clean_claims.length} lời cam kết cần tự kiểm` : ""}.`,
             `${p.items.length} paperwork risk group(s)${high ? `, ${high} high` : ""}${p.clean_claims.length ? ` · ${p.clean_claims.length} promise(s) to verify` : ""}.`)
         : t("Không thấy cụm từ rủi ro giấy tờ nào.", "No paperwork risk phrases found.")}</p>
@@ -247,6 +248,27 @@ function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: Zon
         </p>
       )}
       <p className="eu-src">{p.note}</p>
+    </section>
+  );
+}
+
+/** v1.27.0 (đợt G4): các bước mua đất an toàn — thứ tự là sắp xếp tô-pô (Kahn) ở máy chủ; bước gắn nhãn "thêm" sinh ra từ dấu hiệu
+ *  của chính tin này (giải chấp, tách thửa, chờ có sổ, xem lại mùa lũ…). */
+function BuyStepsBlock({ s }: { s: BuySteps }) {
+  const { t } = useLang();
+  return (
+    <section className="pr bs" aria-labelledby="bs-h">
+      <h3 id="bs-h"><ListOrdered size={18} aria-hidden /> {t("Các bước mua an toàn — theo đúng thứ tự", "Safe buying steps — in order")}</h3>
+      {s.added > 0 && <p className="pr-sum">{t(`${s.added} bước được thêm vì dấu hiệu trong tin này.`, `${s.added} step(s) added because of signs in this listing.`)}</p>}
+      <ol className="bs-list">
+        {s.steps.map((x) => (
+          <li key={x.id} className={x.added ? "bs-added" : undefined}>
+            <b>{x.text}</b>{x.added && <span className="bs-tag">{t("thêm vì tin này", "added for this listing")}</span>}
+            <p>{x.why}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="eu-src">{s.note}</p>
     </section>
   );
 }

@@ -5961,3 +5961,9 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .pr-check { color: var(--text); }
 .pr-clean { font-size: var(--fs-sm); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); }
 .pr-clean p { margin: 0 0 4px; }
+
+/* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
+.bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
+.bs-list li p { margin: 2px 0 0; color: var(--dim); }
+.bs-added { padding: 6px 8px; border-radius: var(--r-md); background: color-mix(in srgb, var(--warn) 9%, transparent); }
+.bs-tag { margin-left: 8px; font-size: var(--fs-xs); font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); white-space: nowrap; }

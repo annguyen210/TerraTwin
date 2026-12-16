@@ -529,7 +529,11 @@ def check(text: str, lat: float, lon: float) -> dict:
     if any(r["type"] == "residential" and r["verdict"] == "insufficient" for r in rows) or             any(i["id"] in ("quy_hoach", "nong_nghiep", "gop_von") for i in paper["items"]):
         from app.services import zoning_portals
         zoning = zoning_portals.for_point(lat, lon)
-    return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water,
+    # v1.27.0 (đợt G4): các bước mua đất an toàn, xếp tô-pô theo dấu hiệu vừa tìm (services/buy_steps.py)
+    from app.services import buy_steps
+    steps = buy_steps.plan({i["id"] for i in paper["items"]},
+                           flood_contradicted=any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows))
+    return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
             "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
