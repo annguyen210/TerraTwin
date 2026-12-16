@@ -87,7 +87,12 @@ jobs:
           grep -q "Feature Count: 49" /tmp/ogr.txt
       - name: Nhật ký máy chủ khi trượt
         if: failure()
-        run: tail -n 200 /tmp/api.log; tail -n 60 /tmp/web.log
+        # 16/12/2026: 200 dòng cuối không còn phần EUDR (bài EUDR chạy sớm) → lọc riêng dòng EUDR / lỗi / giới hạn tần suất
+        run: |
+          echo "== EUDR, lỗi, 429, quá giờ trong cả nhật ký máy chủ =="
+          grep -n -iE "eudr|traceback|exception|error|429|too many|timed? ?out|retry" /tmp/api.log | tail -n 150 || true
+          echo "== 200 dòng cuối =="
+          tail -n 200 /tmp/api.log; tail -n 60 /tmp/web.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:

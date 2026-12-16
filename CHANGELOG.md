@@ -29,6 +29,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Bộ kiểm `ops/a11y_axe.py` kết thúc mọi hiệu ứng hiện dần trước khi đo — lỗi "tương phản 1,75:1" ở thẻ thửa nền tối là đo giữa
   chừng hiệu ứng mờ → rõ, màu thật đạt.
 - Lỗi "/so-sanh tràn ngang 417 px" của lượt rà trang 14/12 chạy trên bản cũ (a421b75); kiểm Chrome 16/12 trên production: không tràn.
+- Chẩn đoán E2E: hai bài EUDR quá giờ 3 lượt liền trên CI (máy dev đo 16 nguồn đều ≤ 8 giây) mà nhật ký không cho biết vì sao —
+  nay bài kiểm in chữ đang hiện trên trang khi quá giờ, bước "Nhật ký máy chủ khi trượt" lọc riêng dòng EUDR / lỗi / 429.
 
 ## [1.27.0] — 2026-12-16
 

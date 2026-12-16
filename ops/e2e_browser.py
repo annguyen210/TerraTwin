@@ -118,7 +118,13 @@ with sync_playwright() as p:
         pg.get_by_role("button", name="Thử ngay với vườn cà phê mẫu").click()
         pg.locator(".eu-sample").wait_for(timeout=10_000)
         nut = pg.get_by_role("button", name="Phát hành Hồ sơ vườn ký số")
-        nut.wait_for(timeout=180_000)
+        try:
+            nut.wait_for(timeout=180_000)
+        except Exception:
+            # 16/12/2026: hai lượt E2E liền đỏ ở đây mà nhật ký không nói trang đang hiện gì — in chữ đang hiện để chẩn đoán
+            seen = pg.locator("main").inner_text()[:700].replace("\n", " | ")
+            ctx.close()
+            raise AssertionError(f"quá 180 s chưa có kết quả sàng lọc — trang đang hiện: {seen}")
         pg.wait_for_timeout(4000)                      # bản đồ nạp xong không được xoá kết quả
         khoa, con = nut.is_disabled(), pg.locator("main h2").count()
         ctx.close()
@@ -260,7 +266,11 @@ with sync_playwright() as p:
         page.fill("input[placeholder*='Vườn rẫy']", "Vườn thử E2E")
         page.fill("input[placeholder='Họ tên chủ hộ']", "Nguyễn Văn Kiểm")
         page.get_by_role("button", name=re.compile("Kiểm chuẩn EU \\+ sàng lọc")).click()
-        page.locator(".eu-verdict .eu-badge").wait_for(timeout=240_000)      # máy chủ miễn phí lạnh: ~1 phút
+        try:
+            page.locator(".eu-verdict .eu-badge").wait_for(timeout=240_000)      # máy chủ miễn phí lạnh: ~1 phút
+        except Exception:
+            seen = page.locator("main").inner_text()[:700].replace("\n", " | ")  # 16/12/2026: chẩn đoán khi quá giờ
+            raise AssertionError(f"quá 240 s chưa có kết luận EUDR — trang đang hiện: {seen}")
         lv = page.locator(".eu-verdict .eu-badge").inner_text()
         imgs = page.locator(".eu-img img").count()
         # Ảnh vệ tinh phải TẢI XONG thật (Planetary Computer dựng theo yêu cầu, mất vài giây).
