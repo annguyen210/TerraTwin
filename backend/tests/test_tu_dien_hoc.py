@@ -52,6 +52,14 @@ def test_cum_hoc_them_bat_dung_nhom(text, group):
 def test_phu_dinh_cum_hoc_them_van_la_cam_ket():
     r = L.scan("Đất không dính qh, không vướng qui hoạch.")
     assert r["items"] == [] and len(r["clean_claims"]) == 2
+    r = L.scan("Đất không thuộc diện đền bù.")                         # rà mã PR #107
+    assert r["items"] == [] and len(r["clean_claims"]) == 1
+
+
+def test_diem_cosin_trong_khoang_va_giam_dan():
+    for v in CAND["groups"].values():
+        cs = [c["cos"] for c in v["candidates"]]
+        assert all(-1.0 <= x <= 1.0 for x in cs) and cs == sorted(cs, reverse=True)
 
 
 def test_ban_do_cong_nghe_ghi_svd_va_mo_rong_truy_van():

@@ -26,33 +26,33 @@
  "identical_hits": true,
  "methods": {
   "aho_corasick": {
-   "seconds": 0.254,
-   "ms_per_1000_listings": 127.2,
+   "seconds": 0.437,
+   "ms_per_1000_listings": 218.7,
    "raw_hits": 1088
   },
   "kmp": {
-   "seconds": 18.847,
-   "ms_per_1000_listings": 9423.5,
+   "seconds": 24.605,
+   "ms_per_1000_listings": 12302.5,
    "raw_hits": 1088
   },
   "boyer_moore": {
-   "seconds": 18.663,
-   "ms_per_1000_listings": 9331.3,
+   "seconds": 13.754,
+   "ms_per_1000_listings": 6877.0,
    "raw_hits": 1088
   },
   "z": {
-   "seconds": 56.562,
-   "ms_per_1000_listings": 28281.1,
+   "seconds": 82.424,
+   "ms_per_1000_listings": 41211.9,
    "raw_hits": 1088
   },
   "rabin_karp": {
-   "seconds": 118.116,
-   "ms_per_1000_listings": 59058.0,
+   "seconds": 56.193,
+   "ms_per_1000_listings": 28096.6,
    "raw_hits": 1088
   },
   "naive": {
-   "seconds": 0.27,
-   "ms_per_1000_listings": 134.8,
+   "seconds": 0.158,
+   "ms_per_1000_listings": 78.9,
    "raw_hits": 1088
   }
  },
@@ -97,5 +97,5 @@
  "any_high_pct": 0.48,
  "clean_claim_pct": 30.99,
  "note": "Tỉ lệ tin NHẮC tới cụm từ (sau lọc ranh giới từ và phủ định) — không phải tỉ lệ tin có rủi ro thật; chữ tin không lưu.",
- "timing_note": "Thời gian đo MỘT lần mỗi lượt trên máy phát triển, dao động theo tải máy: qua 3 lượt đo (15–16/12/2026) thứ tự các cách Python thuần giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick."
+ "timing_note": "Thời gian đo MỘT lần mỗi lượt trên máy phát triển, dao động theo tải máy. Qua 4 lượt đo (15–16/12/2026): Aho-Corasick luôn nhanh nhất trong các cách Python thuần, Boyer-Moore luôn nhanh hơn KMP, Z và Rabin-Karp chậm nhất (thứ tự giữa hai cái đổi theo lượt); str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick."
 }

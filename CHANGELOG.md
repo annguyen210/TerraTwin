@@ -15,6 +15,9 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Kết quả trên kho tin thật: từ điển 92 → **110 cụm**, chỗ khớp 1 058 → 1 088 trên mẫu 2 000 tin; tỉ lệ tin nhắc **đất nông nghiệp
   1,15% → 2,10%**, quy hoạch 0,17% → 0,19%, giục cọc 7,80% → 8,39%. Câu phủ định ("không dính qh") vẫn là lời cam kết.
 - Trên trang: ghi chú cuối khối giấy tờ nói rõ bao nhiêu cụm do máy gợi ý rồi duyệt tay.
+- Rà mã PR #107: "không **thuộc** diện đền bù" là phủ định (trước bị báo rủi ro); điểm cosin của tệp gợi ý chuẩn hoá đúng.
+- Đính chính mục 1.25.0: sau 4 lượt đo, thứ tự **không** cố định như đã ghi — Aho-Corasick luôn nhanh nhất trong Python thuần,
+  Boyer-Moore luôn nhanh hơn KMP, nhưng Z và Rabin-Karp đổi chỗ tuỳ lượt (ghi trong `string_arena.json` → `timing_note`).
 - Bản đồ công nghệ: Matrix Factorization (SVD), Query Expansion → **đang dùng** (204 / 156 / 45 / 8); Word2Vec/GloVe/FastText vẫn
   "không dùng" (vectơ dựng bằng đếm + phân rã, ghi rõ).
 

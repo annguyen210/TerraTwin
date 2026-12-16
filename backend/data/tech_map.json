@@ -564,7 +564,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "KMP",
    "status": "used",
-   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json): KMP (bảng tiền tố–hậu tố) chạy trong bảng đo, mỗi cụm một lượt — 9,42 ms/tin; bài kiểm backend/tests/test_rui_ro_giay_to.py khẳng định ra đúng chỗ khớp như str.find trên 800 ca ngẫu nhiên."
+   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json; thời gian một lượt đo, dao động theo tải máy): KMP (bảng tiền tố–hậu tố) chạy trong bảng đo, mỗi cụm một lượt — 12,30 ms/tin; bài kiểm backend/tests/test_rui_ro_giay_to.py khẳng định ra đúng chỗ khớp như str.find trên 800 ca ngẫu nhiên."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -572,7 +572,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Rabin-Karp",
    "status": "used",
-   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json): Rabin-Karp (băm cuộn modulo 2^61−1, so chuỗi khi trùng băm) trong bảng đo — 59,06 ms/tin, chậm nhất vì phép modulo số lớn trong Python; cùng bài kiểm khớp str.find."
+   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json; thời gian một lượt đo, dao động theo tải máy): Rabin-Karp (băm cuộn modulo 2^61−1, so chuỗi khi trùng băm) trong bảng đo — 28,10 ms/tin; cùng Z là hai cách chậm nhất (thứ tự giữa hai cái đổi theo lượt); cùng bài kiểm khớp str.find."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -580,7 +580,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Boyer-Moore",
    "status": "used",
-   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json): Boyer-Moore đầy đủ (ký tự xấu + hậu tố tốt) trong bảng đo — 9,33 ms/tin, nhanh nhất trong các thuật toán một-mẫu; cùng bài kiểm khớp str.find."
+   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json; thời gian một lượt đo, dao động theo tải máy): Boyer-Moore đầy đủ (ký tự xấu + hậu tố tốt) trong bảng đo — 6,88 ms/tin, nhanh nhất trong các thuật toán một-mẫu ở cả 4 lượt đo; cùng bài kiểm khớp str.find."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -588,7 +588,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Z-Algorithm",
    "status": "used",
-   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json): thuật toán Z (mẫu + dấu ngăn + văn bản) trong bảng đo — 28,28 ms/tin; cùng bài kiểm khớp str.find."
+   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json; thời gian một lượt đo, dao động theo tải máy): thuật toán Z (mẫu + dấu ngăn + văn bản) trong bảng đo — 41,21 ms/tin; cùng bài kiểm khớp str.find."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -596,7 +596,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Aho-Corasick",
    "status": "used",
-   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json): SẢN PHẨM dùng Aho-Corasick — một lượt qua tin rao tìm đủ 110 cụm từ rủi ro giấy tờ (vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới, thế chấp, giục cọc), 0,13 ms/tin; nhanh nhất trong các cách viết bằng Python thuần (thứ tự giữ nguyên qua 3 lượt đo). Ghi thẳng: str.find của Python (viết bằng C) cùng cỡ — lượt này 0,13 ms/tin, có lượt nhanh hơn Aho-Corasick; thời gian dao động theo tải máy. Giữ Aho-Corasick vì một lượt cho mọi cụm, không tăng theo số cụm khi từ điển lớn lên."
+   "note": "Dấu hiệu rủi ro giấy tờ trong tin rao (v1.25.0, 15/12/2026; từ điển mở rộng v1.28.0): backend/app/services/textsearch.py + services/listing_risk.py, bảng đo ops/string_arena.py trên 247 438 tin rao đất thật (tinixai/vietnam-real-estates, mẫu 2 000 tin; cả 6 cách ra cùng 1088 chỗ khớp, kết quả backend/data/eval/string_arena.json; thời gian một lượt đo, dao động theo tải máy): SẢN PHẨM dùng Aho-Corasick — một lượt qua tin rao tìm đủ 110 cụm từ rủi ro giấy tờ (vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới, thế chấp, giục cọc), 0,22 ms/tin; nhanh nhất trong các cách viết bằng Python thuần ở cả 4 lượt đo. Ghi thẳng: str.find của Python (viết bằng C) cùng cỡ — lượt này 0,08 ms/tin, lúc nhanh hơn lúc chậm hơn Aho-Corasick. Giữ Aho-Corasick vì một lượt cho mọi cụm, không tăng theo số cụm khi từ điển lớn lên."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",

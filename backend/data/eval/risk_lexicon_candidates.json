@@ -336,151 +336,151 @@
    "candidates": [
     {
      "term": "lam duong",
-     "cos": 0.532,
+     "cos": 0.639,
      "listings": 99,
      "in_dictionary": false
     },
     {
      "term": "bi lam",
-     "cos": 0.514,
+     "cos": 0.619,
      "listings": 27,
      "in_dictionary": false
     },
     {
      "term": "duoc lam",
-     "cos": 0.5,
+     "cos": 0.601,
      "listings": 39,
      "in_dictionary": false
     },
     {
      "term": "da lam",
-     "cos": 0.496,
+     "cos": 0.596,
      "listings": 52,
      "in_dictionary": false
     },
     {
      "term": "den bu",
-     "cos": 0.494,
+     "cos": 0.595,
      "listings": 53,
      "in_dictionary": false
     },
     {
      "term": "dang chuan",
-     "cos": 0.486,
+     "cos": 0.585,
      "listings": 69,
      "in_dictionary": false
     },
     {
      "term": "moi lam",
-     "cos": 0.483,
+     "cos": 0.581,
      "listings": 49,
      "in_dictionary": false
     },
     {
      "term": "xong",
-     "cos": 0.482,
+     "cos": 0.58,
      "listings": 235,
      "in_dictionary": false
     },
     {
      "term": "chu da",
-     "cos": 0.479,
+     "cos": 0.576,
      "listings": 101,
      "in_dictionary": false
     },
     {
      "term": "bu",
-     "cos": 0.466,
+     "cos": 0.56,
      "listings": 91,
      "in_dictionary": false
     },
     {
      "term": "lam dang",
-     "cos": 0.464,
+     "cos": 0.558,
      "listings": 23,
      "in_dictionary": false
     },
     {
      "term": "nha nuoc",
-     "cos": 0.463,
+     "cos": 0.556,
      "listings": 319,
      "in_dictionary": false
     },
     {
      "term": "tiep tuc",
-     "cos": 0.461,
+     "cos": 0.555,
      "listings": 61,
      "in_dictionary": false
     },
     {
      "term": "ho so",
-     "cos": 0.46,
+     "cos": 0.554,
      "listings": 260,
      "in_dictionary": false
     },
     {
      "term": "tach so",
-     "cos": 0.46,
+     "cos": 0.553,
      "listings": 114,
      "in_dictionary": false
     },
     {
      "term": "lam",
-     "cos": 0.458,
+     "cos": 0.551,
      "listings": 10646,
      "in_dictionary": false
     },
     {
      "term": "chuan bi",
-     "cos": 0.454,
+     "cos": 0.547,
      "listings": 527,
      "in_dictionary": false
     },
     {
      "term": "do dac",
-     "cos": 0.453,
+     "cos": 0.544,
      "listings": 75,
      "in_dictionary": false
     },
     {
      "term": "nop",
-     "cos": 0.451,
+     "cos": 0.543,
      "listings": 32,
      "in_dictionary": false
     },
     {
      "term": "lam ho",
-     "cos": 0.449,
+     "cos": 0.54,
      "listings": 60,
      "in_dictionary": false
     },
     {
      "term": "nhan lam",
-     "cos": 0.447,
+     "cos": 0.538,
      "listings": 37,
      "in_dictionary": false
     },
     {
      "term": "lam moi",
-     "cos": 0.447,
+     "cos": 0.537,
      "listings": 40,
      "in_dictionary": false
     },
     {
      "term": "bia",
-     "cos": 0.443,
+     "cos": 0.533,
      "listings": 688,
      "in_dictionary": false
     },
     {
      "term": "gia lam",
-     "cos": 0.44,
+     "cos": 0.529,
      "listings": 761,
      "in_dictionary": false
     },
     {
      "term": "trich luc",
-     "cos": 0.439,
+     "cos": 0.528,
      "listings": 33,
      "in_dictionary": false
     }
@@ -651,151 +651,151 @@
    "candidates": [
     {
      "term": "number so",
-     "cos": 0.461,
+     "cos": 0.62,
      "listings": 81,
      "in_dictionary": false
     },
     {
      "term": "rieng so",
-     "cos": 0.455,
+     "cos": 0.612,
      "listings": 71,
      "in_dictionary": false
     },
     {
      "term": "chung chi",
-     "cos": 0.454,
+     "cos": 0.611,
      "listings": 113,
      "in_dictionary": false
     },
     {
      "term": "chi kh",
-     "cos": 0.441,
+     "cos": 0.594,
      "listings": 46,
      "in_dictionary": false
     },
     {
      "term": "chung so",
-     "cos": 0.439,
+     "cos": 0.591,
      "listings": 26,
      "in_dictionary": true
     },
     {
      "term": "so so",
-     "cos": 0.435,
+     "cos": 0.586,
      "listings": 39,
      "in_dictionary": false
     },
     {
      "term": "moi so",
-     "cos": 0.435,
+     "cos": 0.585,
      "listings": 97,
      "in_dictionary": false
     },
     {
      "term": "vao so",
-     "cos": 0.433,
+     "cos": 0.583,
      "listings": 42,
      "in_dictionary": false
     },
     {
      "term": "rieng moi",
-     "cos": 0.432,
+     "cos": 0.582,
      "listings": 33,
      "in_dictionary": false
     },
     {
      "term": "lam so",
-     "cos": 0.426,
+     "cos": 0.574,
      "listings": 99,
      "in_dictionary": false
     },
     {
      "term": "dung ten",
-     "cos": 0.426,
+     "cos": 0.573,
      "listings": 110,
      "in_dictionary": false
     },
     {
      "term": "nhan so",
-     "cos": 0.423,
+     "cos": 0.569,
      "listings": 140,
      "in_dictionary": false
     },
     {
      "term": "co bia",
-     "cos": 0.42,
+     "cos": 0.566,
      "listings": 33,
      "in_dictionary": false
     },
     {
      "term": "huu so",
-     "cos": 0.42,
+     "cos": 0.565,
      "listings": 89,
      "in_dictionary": false
     },
     {
      "term": "5 so",
-     "cos": 0.42,
+     "cos": 0.565,
      "listings": 40,
      "in_dictionary": false
     },
     {
      "term": "cc",
-     "cos": 0.419,
+     "cos": 0.564,
      "listings": 393,
      "in_dictionary": false
     },
     {
      "term": "a so",
-     "cos": 0.417,
+     "cos": 0.562,
      "listings": 25,
      "in_dictionary": false
     },
     {
      "term": "rieng lh",
-     "cos": 0.417,
+     "cos": 0.562,
      "listings": 40,
      "in_dictionary": false
     },
     {
      "term": "san so",
-     "cos": 0.412,
+     "cos": 0.555,
      "listings": 809,
      "in_dictionary": false
     },
     {
      "term": "hong so",
-     "cos": 0.411,
+     "cos": 0.553,
      "listings": 48,
      "in_dictionary": false
     },
     {
      "term": "chung lh",
-     "cos": 0.408,
+     "cos": 0.55,
      "listings": 28,
      "in_dictionary": false
     },
     {
      "term": "bia hong",
-     "cos": 0.407,
+     "cos": 0.548,
      "listings": 48,
      "in_dictionary": false
     },
     {
      "term": "150m so",
-     "cos": 0.406,
+     "cos": 0.547,
      "listings": 24,
      "in_dictionary": false
     },
     {
      "term": "hong moi",
-     "cos": 0.406,
+     "cos": 0.546,
      "listings": 65,
      "in_dictionary": false
     },
     {
      "term": "4 so",
-     "cos": 0.405,
+     "cos": 0.546,
      "listings": 45,
      "in_dictionary": false
     }
@@ -809,151 +809,151 @@
    "candidates": [
     {
      "term": "dat nong",
-     "cos": 0.778,
+     "cos": 0.885,
      "listings": 157,
      "in_dictionary": false
     },
     {
      "term": "dat cln",
-     "cos": 0.748,
+     "cos": 0.852,
      "listings": 151,
      "in_dictionary": true
     },
     {
      "term": "cay lau",
-     "cos": 0.714,
+     "cos": 0.813,
      "listings": 694,
      "in_dictionary": false
     },
     {
      "term": "dat cay",
-     "cos": 0.694,
+     "cos": 0.79,
      "listings": 167,
      "in_dictionary": false
     },
     {
      "term": "nong thon",
-     "cos": 0.693,
+     "cos": 0.789,
      "listings": 287,
      "in_dictionary": false
     },
     {
      "term": "dat lua",
-     "cos": 0.686,
+     "cos": 0.781,
      "listings": 97,
      "in_dictionary": true
     },
     {
      "term": "dat rung",
-     "cos": 0.683,
+     "cos": 0.777,
      "listings": 55,
-     "in_dictionary": false
+     "in_dictionary": true
     },
     {
      "term": "trong cay",
-     "cos": 0.68,
+     "cos": 0.774,
      "listings": 780,
      "in_dictionary": false
     },
     {
      "term": "cay hang",
-     "cos": 0.678,
+     "cos": 0.771,
      "listings": 107,
      "in_dictionary": false
     },
     {
      "term": "ont",
-     "cos": 0.673,
+     "cos": 0.766,
      "listings": 318,
      "in_dictionary": false
     },
     {
      "term": "lau nam",
-     "cos": 0.669,
+     "cos": 0.761,
      "listings": 787,
      "in_dictionary": false
     },
     {
      "term": "o nong",
-     "cos": 0.667,
+     "cos": 0.759,
      "listings": 161,
      "in_dictionary": false
     },
     {
      "term": "trong lua",
-     "cos": 0.651,
+     "cos": 0.741,
      "listings": 31,
      "in_dictionary": false
     },
     {
      "term": "dat o",
-     "cos": 0.65,
+     "cos": 0.74,
      "listings": 3291,
      "in_dictionary": false
     },
     {
      "term": "tai nong",
-     "cos": 0.648,
+     "cos": 0.738,
      "listings": 82,
      "in_dictionary": false
     },
     {
      "term": "dat vuon",
-     "cos": 0.644,
+     "cos": 0.733,
      "listings": 519,
      "in_dictionary": false
     },
     {
      "term": "rung san",
-     "cos": 0.635,
+     "cos": 0.723,
      "listings": 39,
      "in_dictionary": false
     },
     {
      "term": "dat trong",
-     "cos": 0.631,
+     "cos": 0.719,
      "listings": 2192,
      "in_dictionary": false
     },
     {
      "term": "nong",
-     "cos": 0.626,
+     "cos": 0.712,
      "listings": 1472,
      "in_dictionary": false
     },
     {
      "term": "odt",
-     "cos": 0.622,
+     "cos": 0.707,
      "listings": 458,
      "in_dictionary": false
     },
     {
      "term": "dat ont",
-     "cos": 0.611,
+     "cos": 0.695,
      "listings": 37,
      "in_dictionary": false
     },
     {
      "term": "con lai",
-     "cos": 0.611,
+     "cos": 0.695,
      "listings": 826,
      "in_dictionary": false
     },
     {
      "term": "skc",
-     "cos": 0.611,
+     "cos": 0.695,
      "listings": 46,
      "in_dictionary": false
     },
     {
      "term": "o do",
-     "cos": 0.607,
+     "cos": 0.691,
      "listings": 782,
      "in_dictionary": false
     },
     {
      "term": "o 100",
-     "cos": 0.6,
+     "cos": 0.683,
      "listings": 103,
      "in_dictionary": false
     }
@@ -967,151 +967,151 @@
    "candidates": [
     {
      "term": "hoach",
-     "cos": 0.793,
+     "cos": 0.889,
      "listings": 6478,
      "in_dictionary": false
     },
     {
      "term": "qui hoach",
-     "cos": 0.738,
+     "cos": 0.828,
      "listings": 83,
      "in_dictionary": false
     },
     {
      "term": "hoach lo",
-     "cos": 0.717,
+     "cos": 0.804,
      "listings": 95,
      "in_dictionary": false
     },
     {
      "term": "quy",
-     "cos": 0.699,
+     "cos": 0.783,
      "listings": 10029,
      "in_dictionary": false
     },
     {
      "term": "hoach duong",
-     "cos": 0.695,
+     "cos": 0.778,
      "listings": 188,
      "in_dictionary": false
     },
     {
      "term": "qh",
-     "cos": 0.668,
+     "cos": 0.748,
      "listings": 593,
      "in_dictionary": false
     },
     {
      "term": "hoach mo",
-     "cos": 0.666,
+     "cos": 0.746,
      "listings": 318,
      "in_dictionary": false
     },
     {
      "term": "gioi mo",
-     "cos": 0.659,
+     "cos": 0.739,
      "listings": 31,
      "in_dictionary": false
     },
     {
      "term": "bi quy",
-     "cos": 0.641,
+     "cos": 0.719,
      "listings": 96,
      "in_dictionary": false
     },
     {
      "term": "dinh quy",
-     "cos": 0.639,
+     "cos": 0.716,
      "listings": 526,
      "in_dictionary": false
     },
     {
      "term": "khong dinh",
-     "cos": 0.633,
+     "cos": 0.71,
      "listings": 598,
      "in_dictionary": false
     },
     {
      "term": "gioi duong",
-     "cos": 0.626,
+     "cos": 0.702,
      "listings": 138,
      "in_dictionary": false
     },
     {
      "term": "gioi",
-     "cos": 0.624,
+     "cos": 0.699,
      "listings": 2889,
      "in_dictionary": false
     },
     {
      "term": "mo duong",
-     "cos": 0.613,
+     "cos": 0.687,
      "listings": 148,
      "in_dictionary": false
     },
     {
      "term": "vuong quy",
-     "cos": 0.611,
+     "cos": 0.685,
      "listings": 139,
      "in_dictionary": false
     },
     {
      "term": "khong quy",
-     "cos": 0.61,
+     "cos": 0.683,
      "listings": 486,
      "in_dictionary": false
     },
     {
      "term": "gioi khong",
-     "cos": 0.594,
+     "cos": 0.666,
      "listings": 44,
      "in_dictionary": false
     },
     {
      "term": "mo rong",
-     "cos": 0.594,
+     "cos": 0.665,
      "listings": 1412,
      "in_dictionary": false
     },
     {
      "term": "khong vuong",
-     "cos": 0.592,
+     "cos": 0.664,
      "listings": 332,
      "in_dictionary": false
     },
     {
      "term": "chi gioi",
-     "cos": 0.592,
+     "cos": 0.664,
      "listings": 25,
      "in_dictionary": false
     },
     {
      "term": "hoach mat",
-     "cos": 0.589,
+     "cos": 0.66,
      "listings": 35,
      "in_dictionary": false
     },
     {
      "term": "qui",
-     "cos": 0.587,
+     "cos": 0.658,
      "listings": 175,
      "in_dictionary": false
     },
     {
      "term": "hoach khong",
-     "cos": 0.585,
+     "cos": 0.655,
      "listings": 251,
      "in_dictionary": false
     },
     {
      "term": "hoach chuan",
-     "cos": 0.585,
+     "cos": 0.655,
      "listings": 136,
      "in_dictionary": false
     },
     {
      "term": "chap khong",
-     "cos": 0.577,
+     "cos": 0.647,
      "listings": 107,
      "in_dictionary": false
     }
@@ -1125,151 +1125,151 @@
    "candidates": [
     {
      "term": "chap",
-     "cos": 0.823,
+     "cos": 0.919,
      "listings": 732,
      "in_dictionary": false
     },
     {
      "term": "khong tranh",
-     "cos": 0.778,
+     "cos": 0.868,
      "listings": 364,
      "in_dictionary": false
     },
     {
      "term": "khong vay",
-     "cos": 0.715,
+     "cos": 0.798,
      "listings": 55,
      "in_dictionary": false
     },
     {
      "term": "vuong quy",
-     "cos": 0.699,
+     "cos": 0.781,
      "listings": 139,
      "in_dictionary": false
     },
     {
      "term": "chap khong",
-     "cos": 0.698,
+     "cos": 0.779,
      "listings": 107,
      "in_dictionary": false
     },
     {
      "term": "khong quy",
-     "cos": 0.695,
+     "cos": 0.775,
      "listings": 486,
      "in_dictionary": false
     },
     {
      "term": "chap san",
-     "cos": 0.689,
+     "cos": 0.77,
      "listings": 76,
      "in_dictionary": false
     },
     {
      "term": "dinh quy",
-     "cos": 0.688,
+     "cos": 0.768,
      "listings": 526,
      "in_dictionary": false
     },
     {
      "term": "san khong",
-     "cos": 0.683,
+     "cos": 0.763,
      "listings": 46,
      "in_dictionary": false
     },
     {
      "term": "khong dinh",
-     "cos": 0.667,
+     "cos": 0.745,
      "listings": 598,
      "in_dictionary": false
     },
     {
      "term": "hoach khong",
-     "cos": 0.664,
+     "cos": 0.742,
      "listings": 251,
      "in_dictionary": false
     },
     {
      "term": "ket khong",
-     "cos": 0.659,
+     "cos": 0.736,
      "listings": 112,
      "in_dictionary": false
     },
     {
      "term": "khong vuong",
-     "cos": 0.651,
+     "cos": 0.727,
      "listings": 332,
      "in_dictionary": false
     },
     {
      "term": "ket dat",
-     "cos": 0.645,
+     "cos": 0.72,
      "listings": 36,
      "in_dictionary": false
     },
     {
      "term": "khong lo",
-     "cos": 0.639,
+     "cos": 0.714,
      "listings": 644,
      "in_dictionary": false
     },
     {
      "term": "bi quy",
-     "cos": 0.638,
+     "cos": 0.713,
      "listings": 96,
      "in_dictionary": false
     },
     {
      "term": "rang khong",
-     "cos": 0.632,
+     "cos": 0.706,
      "listings": 157,
      "in_dictionary": false
     },
     {
      "term": "khong can",
-     "cos": 0.629,
+     "cos": 0.703,
      "listings": 216,
      "in_dictionary": false
     },
     {
      "term": "chuan khong",
-     "cos": 0.627,
+     "cos": 0.7,
      "listings": 52,
      "in_dictionary": false
     },
     {
      "term": "hoach so",
-     "cos": 0.626,
+     "cos": 0.699,
      "listings": 83,
      "in_dictionary": false
     },
     {
      "term": "ma khong",
-     "cos": 0.619,
+     "cos": 0.692,
      "listings": 91,
      "in_dictionary": false
     },
     {
      "term": "chap so",
-     "cos": 0.618,
+     "cos": 0.69,
      "listings": 25,
      "in_dictionary": false
     },
     {
      "term": "mo ma",
-     "cos": 0.617,
+     "cos": 0.689,
      "listings": 209,
      "in_dictionary": false
     },
     {
      "term": "lo ve",
-     "cos": 0.608,
+     "cos": 0.679,
      "listings": 97,
      "in_dictionary": false
     },
     {
      "term": "gioi khong",
-     "cos": 0.6,
+     "cos": 0.67,
      "listings": 44,
      "in_dictionary": false
     }
@@ -1283,156 +1283,156 @@
    "candidates": [
     {
      "term": "tien nen",
-     "cos": 0.919,
+     "cos": 0.947,
      "listings": 223,
      "in_dictionary": false
     },
     {
      "term": "ket tien",
-     "cos": 0.917,
+     "cos": 0.945,
      "listings": 357,
-     "in_dictionary": false
+     "in_dictionary": true
     },
     {
      "term": "tien gap",
-     "cos": 0.91,
+     "cos": 0.939,
      "listings": 131,
      "in_dictionary": false
     },
     {
      "term": "can ban",
-     "cos": 0.907,
+     "cos": 0.935,
      "listings": 7645,
      "in_dictionary": false
     },
     {
      "term": "chu can",
-     "cos": 0.902,
+     "cos": 0.93,
      "listings": 2842,
      "in_dictionary": false
     },
     {
      "term": "gap nen",
-     "cos": 0.899,
+     "cos": 0.927,
      "listings": 190,
      "in_dictionary": false
     },
     {
      "term": "tien ban",
-     "cos": 0.885,
+     "cos": 0.912,
      "listings": 626,
      "in_dictionary": false
     },
     {
      "term": "muon ban",
-     "cos": 0.881,
+     "cos": 0.908,
      "listings": 186,
      "in_dictionary": false
     },
     {
      "term": "nen ban",
-     "cos": 0.872,
+     "cos": 0.899,
      "listings": 302,
      "in_dictionary": false
     },
     {
      "term": "ra gap",
-     "cos": 0.869,
+     "cos": 0.896,
      "listings": 101,
      "in_dictionary": false
     },
     {
      "term": "chu ket",
-     "cos": 0.867,
+     "cos": 0.894,
      "listings": 213,
      "in_dictionary": false
     },
     {
      "term": "dang can",
-     "cos": 0.859,
+     "cos": 0.885,
      "listings": 239,
      "in_dictionary": false
     },
     {
      "term": "em can",
-     "cos": 0.859,
+     "cos": 0.885,
      "listings": 153,
      "in_dictionary": false
     },
     {
      "term": "toi can",
-     "cos": 0.858,
+     "cos": 0.884,
      "listings": 251,
      "in_dictionary": false
     },
     {
      "term": "can ra",
-     "cos": 0.852,
+     "cos": 0.878,
      "listings": 213,
      "in_dictionary": false
     },
     {
      "term": "tien can",
-     "cos": 0.851,
+     "cos": 0.877,
      "listings": 180,
      "in_dictionary": false
     },
     {
      "term": "nen can",
-     "cos": 0.85,
+     "cos": 0.876,
      "listings": 185,
      "in_dictionary": false
     },
     {
      "term": "dinh can",
-     "cos": 0.849,
+     "cos": 0.876,
      "listings": 229,
      "in_dictionary": false
     },
     {
      "term": "chu ngop",
-     "cos": 0.849,
+     "cos": 0.875,
      "listings": 165,
-     "in_dictionary": false
+     "in_dictionary": true
     },
     {
      "term": "ngop can",
-     "cos": 0.844,
+     "cos": 0.87,
      "listings": 71,
      "in_dictionary": false
     },
     {
      "term": "viec nen",
-     "cos": 0.844,
+     "cos": 0.87,
      "listings": 49,
      "in_dictionary": false
     },
     {
      "term": "gap ban",
-     "cos": 0.839,
+     "cos": 0.865,
      "listings": 92,
      "in_dictionary": false
     },
     {
      "term": "tien muon",
-     "cos": 0.836,
+     "cos": 0.862,
      "listings": 26,
      "in_dictionary": false
     },
     {
      "term": "tien xoay",
-     "cos": 0.836,
+     "cos": 0.862,
      "listings": 42,
      "in_dictionary": false
     },
     {
      "term": "gap de",
-     "cos": 0.835,
+     "cos": 0.861,
      "listings": 60,
      "in_dictionary": false
     }
    ]
   }
  },
- "seconds": 160.8
+ "seconds": 220.1
 }

@@ -96,6 +96,7 @@ def main() -> None:
         if not seeds:
             continue
         q = E[[idx[s] for s in seeds]].mean(axis=0)
+        q = q / max(float(np.linalg.norm(q)), 1e-9)      # rà mã PR #107: chuẩn hoá để E @ q đúng là cosin
         sim = E @ q
         cand = []
         for i in np.argsort(-sim):

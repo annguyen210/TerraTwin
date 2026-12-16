@@ -120,7 +120,8 @@ LEARNED: dict[str, list[str]] = {
     "ep_coc": ["ket tien", "chu ngop", "can tien gap"],
 }
 
-_NEG = re.compile(r"(?:\b(?:khong|ko|k|kg|chua|chang|hong)\b)(?: (?:he|bi|co|phai|dinh|vuong|nam|trong|lo|gi))*\s+$")
+# rà mã PR #107: thêm "thuoc" — "không thuộc diện đền bù / quy hoạch" là phủ định, không phải rủi ro
+_NEG = re.compile(r"(?:\b(?:khong|ko|k|kg|chua|chang|hong)\b)(?: (?:he|bi|co|phai|dinh|vuong|nam|trong|lo|gi|thuoc))*\s+$")
 
 _PATTERNS: list[tuple[str, str]] = [(g[0], p) for g in GROUPS for p in g[8]] + \
     [(g, p) for g, ps in LEARNED.items() for p in ps] + [("clean", p) for p in CLAIMS_CLEAN]
