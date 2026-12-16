@@ -35,6 +35,8 @@ const COVER_VI: Record<string, string> = { "≥50%": "phủ ≥ 50 %", "25–50%
 
 export default function FieldPage() {
   const { t, lang } = useLang();
+  // số kiểu Việt (kiểm production 16/12: tiêu đề đội in "636.547 km" — dấu chấm đọc như hàng nghìn)
+  const nf = (v: number) => v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 2 });
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [mode, setMode] = useState<"estimate" | "hunt">("estimate");
   const [stops, setStops] = useState("12");
@@ -301,18 +303,18 @@ export default function FieldPage() {
 
                 {plan.teams.map((tm, k) => (
                   <section key={tm.team} className="bat-card fd-team" style={{ borderTopColor: TEAM_COLORS[k % TEAM_COLORS.length] }}>
-                    <h2><Route size={20} aria-hidden="true" className="ui-ic" /> {t(`Đội ${tm.team}: ${tm.order.length} thửa, ${tm.length_km} km`, `Team ${tm.team}: ${tm.order.length} plots, ${tm.length_km} km`)}</h2>
+                    <h2><Route size={20} aria-hidden="true" className="ui-ic" /> {t(`Đội ${tm.team}: ${tm.order.length} thửa, ${nf(tm.length_km)} km`, `Team ${tm.team}: ${tm.order.length} plots, ${nf(tm.length_km)} km`)}</h2>
                     <p className="ws-hint">
                       {tm.optimal ? t("Lộ trình đã chứng minh là ngắn nhất (nhánh và cận).", "Route proven shortest (branch & bound).")
-                                  : t(`Lộ trình tốt nhất dài hơn cận dưới (cây khung nhỏ nhất ${tm.lower_bound_km} km) tối đa ${tm.gap_pct} % — khoảng cách thật tới tối ưu nhỏ hơn con số này.`,
-                                      `Best route is at most ${tm.gap_pct} % above the lower bound (minimum spanning tree ${tm.lower_bound_km} km) — the true gap to optimal is smaller.`)}
+                                  : t(`Lộ trình tốt nhất dài hơn cận dưới (cây khung nhỏ nhất ${nf(tm.lower_bound_km)} km) tối đa ${nf(tm.gap_pct ?? 0)}% — khoảng cách thật tới tối ưu nhỏ hơn con số này.`,
+                                      `Best route is at most ${nf(tm.gap_pct ?? 0)}% above the lower bound (minimum spanning tree ${nf(tm.lower_bound_km)} km) — the true gap to optimal is smaller.`)}
                       {" "}{tm.depot.method === "base" ? t("Xuất phát từ điểm bạn nhập.", "Starts at your start point.")
-                        : tm.depot.method === "single" ? "" : t(`Điểm tập kết: tổng quãng đường tới các thửa nhỏ nhất (Weiszfeld và PSO lệch nhau ${tm.depot.agree_m} m).`, `Depot: minimum total distance to the plots (Weiszfeld and PSO differ by ${tm.depot.agree_m} m).`)}
+                        : tm.depot.method === "single" ? "" : t(`Điểm tập kết: tổng quãng đường tới các thửa nhỏ nhất (Weiszfeld và PSO lệch nhau ${nf(tm.depot.agree_m ?? 0)} m).`, `Depot: minimum total distance to the plots (Weiszfeld and PSO differ by ${nf(tm.depot.agree_m ?? 0)} m).`)}
                     </p>
                     <details className="fd-solvers"><summary>{t(`So sánh ${tm.solvers.length} thuật toán`, `Compare ${tm.solvers.length} algorithms`)}</summary>
                       <table className="mc-table"><thead><tr><th scope="col">{t("Thuật toán", "Algorithm")}</th><th scope="col">km</th><th scope="col">ms</th></tr></thead>
                         <tbody>{[...tm.solvers].sort((a, b) => a.length_km - b.length_km).map((s) => (
-                          <tr key={s.solver} className={s.solver === tm.best_solver ? "fd-best" : ""}><th scope="row">{t(...(SOLVER[s.solver] ?? [s.solver, s.solver]))}{s.optimal ? t(" — tối ưu", " — optimal") : ""}</th><td>{s.length_km}</td><td>{s.ms}</td></tr>))}</tbody></table>
+                          <tr key={s.solver} className={s.solver === tm.best_solver ? "fd-best" : ""}><th scope="row">{t(...(SOLVER[s.solver] ?? [s.solver, s.solver]))}{s.optimal ? t(" — tối ưu", " — optimal") : ""}</th><td>{nf(s.length_km)}</td><td>{nf(s.ms)}</td></tr>))}</tbody></table>
                     </details>
                     <ol className="fd-stops">
                       {tm.order.map((id) => {
