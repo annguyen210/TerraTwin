@@ -18,6 +18,9 @@ from app.services.textfix import vi_if, vi_text
     ("+3.5 ngày (3 mô hình: +1.2 đến +6)", "+3,5 ngày (3 mô hình: +1,2 đến +6)"),
     ("Bê tông hoá 69.5% trong 500 m; nhiệt độ 35.2°C; độ dốc 0.6°", "Bê tông hoá 69,5% trong 500 m; nhiệt độ 35,2°C; độ dốc 0,6°"),
     ("2024-07-26 → 2024-08-07 phủ 10–25% thửa", "26/7/2024 → 7/8/2024 phủ 10–25% thửa"),
+    # kiểm Chrome 16/12/2026 (/hom-nay): câu cảnh báo bê tông hoá có "mưa 71.4 mm" và "gấp 2.1 lần"
+    ("Bê tông hoá 55.3% trong bán kính 1 km — cùng trận mưa 71.4 mm, nước chảy tràn 41 mm (gấp 2.1 lần)",
+     "Bê tông hoá 55,3% trong bán kính 1 km — cùng trận mưa 71,4 mm, nước chảy tràn 41 mm (gấp 2,1 lần)"),
 ])
 def test_doi_so_va_ngay_kieu_viet(src, want):
     assert vi_text(src) == want

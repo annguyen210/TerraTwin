@@ -14,6 +14,7 @@ import AppShell from "@/components/AppShell";
 import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, type AiModelCards, type HealthStatus,
          type ModuleInfo, type SystemInventory, type TechMap } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { viStr } from "@/lib/vnTime";
 
 // Nhãn theo KẾT QUẢ KIỂM ĐỊNH, không khẳng định "đang chạy" (rà mã PR #80: thẻ đạt vẫn có thể không bật ở máy chủ này) —
 // trạng thái chạy cụ thể nằm ở dòng status_label của từng thẻ, in ngay bên dưới.
@@ -123,7 +124,7 @@ export default function SystemPage() {
             <ul className="sys-list">
               {(cards?.cards ?? []).map((c) => {
                 const s = ST[c.status] ?? ST.info;
-                return <li key={c.id + c.name}><span className={`tm-badge ${s.cls}`}>{t(s.vi, s.en)}</span> <b>{c.name}</b><small>{c.kind} · {c.status_label}</small></li>;
+                return <li key={c.id + c.name}><span className={`tm-badge ${s.cls}`}>{t(s.vi, s.en)}</span> <b>{lang === "en" ? c.name : viStr(c.name)}</b><small>{c.kind} · {c.status_label}</small></li>;
               })}
             </ul>
             <p className="doc-note"><Link href="/mo-hinh">{t("Xem thẻ mô hình đầy đủ: dữ liệu, ngưỡng, số đo →", "Full model cards: data, thresholds, metrics →")}</Link></p>

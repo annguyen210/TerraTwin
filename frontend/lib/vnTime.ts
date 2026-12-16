@@ -16,7 +16,7 @@ export function dmy(iso: string | null | undefined, en = false): string {
  *  backend textfix.vi_text). Không đụng toạ độ (không đơn vị), số phiên bản, ngày giờ ISO đầy đủ. */
 export function viStr(s: string): string {
   return s
-    .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ)(?![\p{L}\d]))/gu, "$1,$2")
+    .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2")
     .replace(/(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])/g, (_m, y, mo, d) => `${Number(d)}/${Number(mo)}/${y}`);
 }
 

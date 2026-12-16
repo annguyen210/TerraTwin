@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { getModelCards, verdictStats, type AiModelCards, type VerdictStats } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { viStr } from "@/lib/vnTime";
 
 const ST: Record<string, string> = { accepted: "mc-ok", active_v1: "mc-mid", pending: "mc-mid", rejected: "mc-bad" };
 // 30/11/2026 — trang dài 25 000 px trên điện thoại (23 thẻ mở hết bảng). Nay: thanh tóm tắt Đạt/Đang thử/Trượt làm bộ lọc +
@@ -52,6 +53,9 @@ function RealUserChecks() {
 
 export default function ModelCardsPage() {
   const { t, lang } = useLang();
+  // kiểm Chrome 16/12/2026: thẻ mô hình hiện "90.2%", "125.2 mm", "Loại đất — U-Net (2026-10-01)" — số & ngày kiểu Việt khi xem tiếng Việt
+  const v = (x: string | null | undefined) => (x && lang !== "en" ? viStr(x) : x);
+  const fx = (x: number, d: number) => (lang === "en" ? x.toFixed(d) : x.toFixed(d).replace(".", ","));
   const [d, setD] = useState<AiModelCards | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { getModelCards().then(setD).catch((e) => setErr(e.message)); }, [lang]);
@@ -100,15 +104,15 @@ export default function ModelCardsPage() {
             <article key={c.id} className={`mc-card ${ST[c.status] ?? "mc-mid"}`}>
               <header>
                 <span className="mc-kind">{c.kind}</span>
-                <h2>{c.name}</h2>
+                <h2>{v(c.name)}</h2>
                 <b className="mc-status">{c.status_label}</b>
               </header>
-              <p className="mc-task">{c.task}</p>
+              <p className="mc-task">{v(c.task)}</p>
               {key && (
                 <p className={`mc-key ${key.passed === true ? "mc-pass" : key.passed === false ? "mc-fail" : ""}`}>
-                  <span>{key.label}</span>
-                  <b>{key.value ?? "—"}{key.passed === true ? " ✓" : key.passed === false ? " ✗" : ""}</b>
-                  {key.threshold && <small>{t(`ngưỡng ${key.threshold}`, `threshold ${key.threshold}`)}</small>}
+                  <span>{v(key.label)}</span>
+                  <b>{v(key.value) ?? "—"}{key.passed === true ? " ✓" : key.passed === false ? " ✗" : ""}</b>
+                  {key.threshold && <small>{t(`ngưỡng ${v(key.threshold)}`, `threshold ${key.threshold}`)}</small>}
                 </p>
               )}
               <details className="mc-more">
@@ -119,10 +123,10 @@ export default function ModelCardsPage() {
                   <tbody>
                     {c.metrics.map((m, i) => (
                       <tr key={i}>
-                        <td>{m.label}</td>
+                        <td>{v(m.label)}</td>
                         <td className={m.passed === true ? "mc-pass" : m.passed === false ? "mc-fail" : ""}>
-                          {m.value ?? "—"}{m.passed === true ? " ✓" : m.passed === false ? " ✗" : ""}</td>
-                        <td>{m.threshold}</td>
+                          {v(m.value) ?? "—"}{m.passed === true ? " ✓" : m.passed === false ? " ✗" : ""}</td>
+                        <td>{v(m.threshold)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -138,8 +142,8 @@ export default function ModelCardsPage() {
                       <th scope="col">{t("ms / truy vấn", "ms / query")}</th><th scope="col">{t("Dựng (giây)", "Build (s)")}</th><th scope="col">{t("Byte / vectơ", "Bytes / vector")}</th></tr></thead>
                     <tbody>{c.index_bench.rows.map((r) => (
                       <tr key={r.method} className={r.method === "brute" ? "ma-base" : ""}>
-                        <th scope="row">{r.name}</th><td>{r.exact ? t("có", "yes") : t("xấp xỉ", "approx.")}</td><td>{r.recall_at_10.toFixed(3)}</td>
-                        <td>{r.query_ms.toFixed(2)}</td><td>{r.build_s.toFixed(1)}</td><td>{r.bytes_per_vector.toFixed(0)}</td>
+                        <th scope="row">{r.name}</th><td>{r.exact ? t("có", "yes") : t("xấp xỉ", "approx.")}</td><td>{fx(r.recall_at_10, 3)}</td>
+                        <td>{fx(r.query_ms, 2)}</td><td>{fx(r.build_s, 1)}</td><td>{r.bytes_per_vector.toFixed(0)}</td>
                       </tr>))}</tbody>
                   </table>
                 </div>
@@ -157,7 +161,7 @@ export default function ModelCardsPage() {
                       return (
                         <tr key={r.model} className={r.baseline ? "ma-base" : r.model === pick.model ? "fd-best" : ""}>
                           <td>{i + 1}</td><th scope="row">{r.name}{r.model === pick.model ? " ★" : ""}</th>
-                          <td>{r.validation_h1_skill.toFixed(3)}</td><td>{r.test_h1_skill.toFixed(3)}</td><td>{r.test_h3_skill.toFixed(3)}</td><td>{r.test_h1_mae.toFixed(1)}</td>
+                          <td>{fx(r.validation_h1_skill, 3)}</td><td>{fx(r.test_h1_skill, 3)}</td><td>{fx(r.test_h3_skill, 3)}</td><td>{fx(r.test_h1_mae, 1)}</td>
                         </tr>);
                     })}</tbody>
                   </table>
@@ -175,7 +179,7 @@ export default function ModelCardsPage() {
                       return (
                         <tr key={r.model} className={r.model === "logreg_1var" ? "ma-base" : r.model === pick.model ? "fd-best" : ""}>
                           <td>{i + 1}</td><th scope="row">{r.name}{r.model === pick.model ? " ★" : ""}</th>
-                          <td>{r.cv_auc.toFixed(3)} ± {r.cv_sd.toFixed(3)}</td><td>{r.test_auc.toFixed(3)}</td><td>{r.test_brier.toFixed(3)}</td>
+                          <td>{fx(r.cv_auc, 3)} ± {fx(r.cv_sd, 3)}</td><td>{fx(r.test_auc, 3)}</td><td>{fx(r.test_brier, 3)}</td>
                         </tr>);
                     })}</tbody>
                   </table>
@@ -191,10 +195,10 @@ export default function ModelCardsPage() {
                 </div>
               )}
               <dl>
-                <dt>{t("Dữ liệu", "Data")}</dt><dd>{c.data ?? "—"}</dd>
-                <dt>{t("Chia tập / cổng", "Split / gate")}</dt><dd>{c.split}</dd>
-                {c.limits && <><dt>{t("Giới hạn đã biết", "Known limits")}</dt><dd>{c.limits}</dd></>}
-                <dt>{t("Không nên dùng cho", "Not for")}</dt><dd>{c.not_for}</dd>
+                <dt>{t("Dữ liệu", "Data")}</dt><dd>{v(c.data) ?? "—"}</dd>
+                <dt>{t("Chia tập / cổng", "Split / gate")}</dt><dd>{v(c.split)}</dd>
+                {c.limits && <><dt>{t("Giới hạn đã biết", "Known limits")}</dt><dd>{v(c.limits)}</dd></>}
+                <dt>{t("Không nên dùng cho", "Not for")}</dt><dd>{v(c.not_for)}</dd>
               </dl>
               <a href={c.code} target="_blank" rel="noreferrer" className="mc-code">{t("Mã nguồn", "Source code")} →</a>
               </details>

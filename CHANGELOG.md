@@ -9,6 +9,15 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - `/thuc-dia`, đội có đúng 2 thửa: trang in "Weiszfeld và PSO lệch nhau 63.034,9 m" như một lỗi — với 2 điểm, mọi chỗ trên đoạn
   nối đều có cùng tổng quãng (bài toán Weber không có nghiệm duy nhất) nên hai cách giải dừng ở hai chỗ khác nhau. Nay lấy điểm
   giữa và nói rõ "với 2 thửa, mọi điểm trên đoạn nối đều có cùng tổng quãng đường".
+- Lượt rà 22 trang production (Chrome, tài khoản người dùng, 16/12) còn số/ngày kiểu máy ở 3 chỗ:
+  - `/hom-nay`, `/danh-muc`: câu cảnh báo lưu từ lượt rà soát "Bê tông hoá 55.3% … mưa 71.4 mm … gấp 2.0 lần" → nay qua bộ đổi
+    kiểu Việt khi đọc ra ("55,3%", "71,4 mm", "gấp 2,0 lần"); thêm đơn vị "lần" vào bộ đổi (máy chủ + giao diện).
+  - `/mo-hinh`: tên thẻ "Loại đất — U-Net (2026-10-01)", ô số "90.2%", "125.2 mm", bảng xếp hạng "0.825" → "1/10/2026",
+    "90,2%", "0,825" khi xem tiếng Việt.
+  - `/he-thong`: tên mô hình có ngày ISO → d/m/yyyy.
+  Các trang còn lại (trang đầu, thửa 6 thẻ, /kham-pha, /so-sanh, /batch, /du-lieu, /bao-cao, /eudr, /lo, /kiem, /tai-khoan,
+  /chi-so-bao-hiem, /ban-do-lu, /status, /nha-phat-trien, /dung-thu, /tai-cho, /thuc-dia, /cong-nghe): không tràn ngang, không
+  "undefined/NaN", không lỗi console.
 
 ## [1.28.0] — 2026-12-16
 

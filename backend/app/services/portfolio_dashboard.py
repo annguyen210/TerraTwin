@@ -41,7 +41,9 @@ def _level(p, now: datetime) -> tuple[str, str | None]:
     if not mods:
         return "safe", None
     worst = min(mods.values(), key=lambda m: _RANK.get(m.get("level"), 9))
-    return (worst.get("level") or "unknown"), worst.get("headline")
+    # kiểm Chrome 16/12/2026: /hom-nay in "Bê tông hoá 55.3% … mưa 71.4 mm" — câu lưu từ lượt rà soát chưa qua số kiểu Việt
+    from app.services.textfix import alert_text
+    return (worst.get("level") or "unknown"), alert_text(worst.get("headline"))
 
 
 def build(db: Session, user) -> dict:

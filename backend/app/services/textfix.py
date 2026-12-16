@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 
 _KM_VI = re.compile(r"(cách )(\d+)\.(\d+)( km)")
-_UNITS = r"(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ)"
+_UNITS = r"(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)"          # "lần": "gấp 2.1 lần" (kiểm Chrome 16/12/2026)
 _DEC_UNIT = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?" + _UNITS + r"(?!\w))")
 # vế đầu của khoảng "1580.2–1700.4 mm" / "5.1–7.3%": đơn vị chỉ đứng sau vế cuối
 _DEC_RANGE = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?[–-]\s?[+-]?\d+(?:[.,]\d+)?\s?" + _UNITS + r"(?!\w))")
