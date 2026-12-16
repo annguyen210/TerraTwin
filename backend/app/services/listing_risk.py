@@ -108,9 +108,22 @@ CLAIMS_CLEAN = ["phap ly sach", "phap ly chuan", "phap ly ro rang", "so rieng", 
 # chấp. Chữ "chưa" đứng trước cụm rủi ro thường nghĩa "chưa xong" chứ không phải "không có": khi một chỗ khớp bị coi là phủ định
 # lại nằm chồng lên chỗ khớp KHÔNG phủ định cùng nhóm ("chưa lên thổ được" = "chua len tho" + "len tho duoc"), bỏ chỗ phủ định.
 
+# v1.28.0 (đợt G5, 16/12/2026): cụm MÁY GỢI Ý từ 60 000 tin rao thật — vectơ từ PPMI + SVD (ops/risk_lexicon.py, láng giềng
+# cosin quanh cụm hạt giống, kết quả backend/data/eval/risk_lexicon_candidates.json) — rồi DUYỆT TAY (Claude, chưa có chuyên gia
+# pháp lý duyệt): chỉ giữ cụm tự nó mang nghĩa rủi ro; bỏ nhiễu như tên phố ("Cầu Giấy", "Tây Hồ" đi theo "giấy tay") và từ trung
+# tính ("mua bán", "chuyển nhượng", "phân lô"). Viết khác / viết tắt của cụm đã có ("qui hoạch", "qh"), cách nói gần nghĩa
+# ("chỉ giới", "đền bù", "đất rừng", "cây lâu năm"), tiếng lóng giục bán ("kẹt tiền", "chủ ngộp").
+LEARNED: dict[str, list[str]] = {
+    "quy_hoach": ["dinh qui hoach", "vuong qui hoach", "nam trong qui hoach", "qui hoach treo", "dinh qh", "vuong qh",
+                  "nam trong qh", "dinh chi gioi", "lui chi gioi", "trong chi gioi", "dang den bu", "dien den bu"],
+    "nong_nghiep": ["dat trong cay lau nam", "dat cay lau nam", "dat rung"],
+    "ep_coc": ["ket tien", "chu ngop", "can tien gap"],
+}
+
 _NEG = re.compile(r"(?:\b(?:khong|ko|k|kg|chua|chang|hong)\b)(?: (?:he|bi|co|phai|dinh|vuong|nam|trong|lo|gi))*\s+$")
 
-_PATTERNS: list[tuple[str, str]] = [(g[0], p) for g in GROUPS for p in g[8]] + [("clean", p) for p in CLAIMS_CLEAN]
+_PATTERNS: list[tuple[str, str]] = [(g[0], p) for g in GROUPS for p in g[8]] + \
+    [(g, p) for g, ps in LEARNED.items() for p in ps] + [("clean", p) for p in CLAIMS_CLEAN]
 _AC = AhoCorasick([p for _g, p in _PATTERNS])
 _BY = {g[0]: g for g in GROUPS}
 
@@ -201,7 +214,7 @@ def scan(text: str) -> dict:
     items.sort(key=lambda x: (rank[x["severity"]], [g[0] for g in GROUPS].index(x["id"])))
     return {"items": items, "clean_claims": clean[:4], "denied_clean": denied[:4], "n_patterns": len(_PATTERNS),
             "algorithm": "Aho-Corasick",
-            "corpus_n": corpus_n,
+            "corpus_n": corpus_n, "n_learned": sum(len(v) for v in LEARNED.values()),
             "note": tr("Dò chữ trong tin, không đọc được sổ thật — không kết luận người bán gian dối. Trước khi đặt cọc: xem sổ gốc,"
                        " tra quy hoạch ở cổng chính thức, hỏi văn phòng đăng ký đất đai.",
                        "Scans the listing's words; it cannot read the real certificate and does not accuse the seller. Before any"

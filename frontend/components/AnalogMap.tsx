@@ -127,5 +127,5 @@ export default function AnalogMap({ lat, lon, local, places, view, label }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
-  return <div ref={box} className="pd-map an-map" role="img" aria-label={label} />;
+  return <div ref={box} className="pd-map an-map" role="region" aria-label={label} />;   // có nút bấm bên trong → region, không phải img
 }

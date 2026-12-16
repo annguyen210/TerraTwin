@@ -3,6 +3,30 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.28.0] — 2026-12-16
+
+### Mới — từ điển rủi ro giấy tờ học thêm từ tin rao thật (đợt G5)
+- Từ điển của khối "Giấy tờ: chữ trong tin nói gì" do người viết — chắc chắn sót cách nói. `ops/risk_lexicon.py` học **vectơ từ**
+  trên 60 000 tin rao đất thật (cùng kho 247 438 tin của bảng đo): đồng xuất hiện ±3 vị trí → PPMI → **SVD rút gọn 200 chiều**
+  (tương đương Word2Vec về toán học), rồi gợi ý láng giềng của các cụm hạt giống. Máy chỉ gợi ý; **18 cụm** được giữ sau khi duyệt
+  tay (Claude duyệt, chưa có chuyên gia pháp lý duyệt) — bỏ nhiễu như tên phố "Cầu Giấy, Tây Hồ" bị kéo theo chữ "giấy tay":
+  viết khác "qui hoạch", viết tắt "qh" (dính/vướng/nằm trong qh), "chỉ giới" (dính/lùi/trong), "đang/diện đền bù", "đất (trồng) cây
+  lâu năm", "đất rừng", tiếng lóng giục bán "kẹt tiền", "chủ ngộp", "cần tiền gấp".
+- Kết quả trên kho tin thật: từ điển 92 → **110 cụm**, chỗ khớp 1 058 → 1 088 trên mẫu 2 000 tin; tỉ lệ tin nhắc **đất nông nghiệp
+  1,15% → 2,10%**, quy hoạch 0,17% → 0,19%, giục cọc 7,80% → 8,39%. Câu phủ định ("không dính qh") vẫn là lời cam kết.
+- Trên trang: ghi chú cuối khối giấy tờ nói rõ bao nhiêu cụm do máy gợi ý rồi duyệt tay.
+- Bản đồ công nghệ: Matrix Factorization (SVD), Query Expansion → **đang dùng** (204 / 156 / 45 / 8); Word2Vec/GloVe/FastText vẫn
+  "không dùng" (vectơ dựng bằng đếm + phân rã, ghi rõ).
+
+### Sửa — trợ năng (lượt kiểm production theo lịch 14/12 báo đỏ)
+- `/batch` (và mọi bản đồ): khung bản đồ khai `role="img"` nhưng chứa nút phóng to/thu nhỏ → "nested-interactive"; nay
+  `role="region"`.
+- `/so-sanh`, bảng "Lịch sử nước radar, đặt cạnh nhau": tiêu đề cột nằm thẳng trong bảng (thiếu hàng) → 12 lỗi ARIA nghiêm trọng;
+  nay có hàng tiêu đề `role="row"` (giữ nguyên lưới).
+- Bộ kiểm `ops/a11y_axe.py` kết thúc mọi hiệu ứng hiện dần trước khi đo — lỗi "tương phản 1,75:1" ở thẻ thửa nền tối là đo giữa
+  chừng hiệu ứng mờ → rõ, màu thật đạt.
+- Lỗi "/so-sanh tràn ngang 417 px" của lượt rà trang 14/12 chạy trên bản cũ (a421b75); kiểm Chrome 16/12 trên production: không tràn.
+
 ## [1.27.0] — 2026-12-16
 
 ### Mới — "Các bước mua an toàn — theo đúng thứ tự" ở ô kiểm tin rao (đợt G4)

@@ -74,5 +74,6 @@ export default function PortfolioMap({ plots, onOpen, label }: { plots: MapPlot[
     return () => { map.remove(); mapRef.current = null; };
   }, [plots, onOpen]);
 
-  return <div ref={box} className="pd-map" role="img" aria-label={label} />;
+  // role="region", không phải "img": bản đồ có nút phóng to/thu nhỏ bấm được — axe 14/12 bắt "nested-interactive" ở /batch
+  return <div ref={box} className="pd-map" role="region" aria-label={label} />;
 }

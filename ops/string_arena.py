@@ -30,8 +30,8 @@ SHARDS = {   # trùng ops/listing_gate_hf.py RUNS
     "shard_0002.parquet": "d731d5785f9d46316c280e1353814f2477e35cef97092ae926e493c29447b2c9",
 }
 SEED, SAMPLE = 20261215, 2000
-TIMING_NOTE = ("Thời gian đo MỘT lần trên máy phát triển, dao động theo tải máy: qua 2 lần đo (15/12/2026) thứ tự các cách Python thuầ"
-               "n giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick.")
+TIMING_NOTE = ("Thời gian đo MỘT lần mỗi lượt trên máy phát triển, dao động theo tải máy: qua 3 lượt đo (15–16/12/2026) thứ tự"
+               " các cách Python thuần giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick.")
 
 
 def _sha(p: Path) -> str:

@@ -18,7 +18,7 @@
   }
  ],
  "n_listings": 247438,
- "n_patterns": 92,
+ "n_patterns": 110,
  "arena_sample": {
   "n": 2000,
   "seed": 20261215
@@ -26,34 +26,34 @@
  "identical_hits": true,
  "methods": {
   "aho_corasick": {
-   "seconds": 1.007,
-   "ms_per_1000_listings": 503.4,
-   "raw_hits": 1058
+   "seconds": 0.254,
+   "ms_per_1000_listings": 127.2,
+   "raw_hits": 1088
   },
   "kmp": {
-   "seconds": 56.607,
-   "ms_per_1000_listings": 28303.3,
-   "raw_hits": 1058
+   "seconds": 18.847,
+   "ms_per_1000_listings": 9423.5,
+   "raw_hits": 1088
   },
   "boyer_moore": {
-   "seconds": 36.793,
-   "ms_per_1000_listings": 18396.4,
-   "raw_hits": 1058
+   "seconds": 18.663,
+   "ms_per_1000_listings": 9331.3,
+   "raw_hits": 1088
   },
   "z": {
-   "seconds": 106.97,
-   "ms_per_1000_listings": 53485.1,
-   "raw_hits": 1058
+   "seconds": 56.562,
+   "ms_per_1000_listings": 28281.1,
+   "raw_hits": 1088
   },
   "rabin_karp": {
-   "seconds": 234.578,
-   "ms_per_1000_listings": 117289.0,
-   "raw_hits": 1058
+   "seconds": 118.116,
+   "ms_per_1000_listings": 59058.0,
+   "raw_hits": 1088
   },
   "naive": {
-   "seconds": 2.056,
-   "ms_per_1000_listings": 1027.9,
-   "raw_hits": 1058
+   "seconds": 0.27,
+   "ms_per_1000_listings": 134.8,
+   "raw_hits": 1088
   }
  },
  "prevalence": {
@@ -78,24 +78,24 @@
    "pct": 0.21
   },
   "nong_nghiep": {
-   "n": 2855,
-   "pct": 1.15
+   "n": 5208,
+   "pct": 2.1
   },
   "quy_hoach": {
-   "n": 429,
-   "pct": 0.17
+   "n": 480,
+   "pct": 0.19
   },
   "the_chap": {
    "n": 450,
    "pct": 0.18
   },
   "ep_coc": {
-   "n": 19302,
-   "pct": 7.8
+   "n": 20761,
+   "pct": 8.39
   }
  },
  "any_high_pct": 0.48,
- "clean_claim_pct": 30.98,
+ "clean_claim_pct": 30.99,
  "note": "Tỉ lệ tin NHẮC tới cụm từ (sau lọc ranh giới từ và phủ định) — không phải tỉ lệ tin có rủi ro thật; chữ tin không lưu.",
- "timing_note": "Thời gian đo MỘT lần trên máy phát triển, dao động theo tải máy: qua 2 lần đo (15/12/2026) thứ tự các cách Python thuần giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick."
+ "timing_note": "Thời gian đo MỘT lần mỗi lượt trên máy phát triển, dao động theo tải máy: qua 3 lượt đo (15–16/12/2026) thứ tự các cách Python thuần giữ nguyên — Aho-Corasick < Boyer-Moore < KMP < Z < Rabin-Karp; str.find (viết bằng C) lúc nhanh hơn, lúc chậm hơn Aho-Corasick."
 }

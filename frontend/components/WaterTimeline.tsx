@@ -41,8 +41,11 @@ export default function WaterTimeline({ cols, stamp = "" }: { cols: { name: stri
       <h2>{t("Lịch sử nước radar, đặt cạnh nhau", "Radar water history, side by side")}</h2>
       <div className="wt-grid" role="table" aria-label={t("Đợt nước radar theo năm của từng thửa", "Radar water events per year for each plot")}
            style={{ gridTemplateColumns: `minmax(120px, 1.4fr) repeat(${years.length}, minmax(26px, 1fr))` }}>
-        <span className="wt-corner" role="columnheader"><span className="sr-only">{t("Thửa", "Plot")}</span></span>
-        {years.map((y) => <span key={y} className="wt-year" role="columnheader" aria-label={String(y)}>{String(y).slice(2)}</span>)}
+        {/* hàng tiêu đề phải là role="row" (axe 14/12: columnheader nằm thẳng trong table) — display: contents giữ lưới */}
+        <div className="wt-row" role="row">
+          <span className="wt-corner" role="columnheader"><span className="sr-only">{t("Thửa", "Plot")}</span></span>
+          {years.map((y) => <span key={y} className="wt-year" role="columnheader" aria-label={String(y)}>{String(y).slice(2)}</span>)}
+        </div>
         {cols.map((c, i) => {
           const it = items[i];
           const read = it?.cached && it.available;

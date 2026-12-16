@@ -75,5 +75,5 @@ export default function FieldMap({ routes, label }: { routes: FieldRoute[]; labe
     routes.forEach((r) => r.stops.forEach((s) => stopEls.current.get(s.id)?.classList.toggle("done", s.done)));
   }, [routes]);
 
-  return <div ref={box} className="pd-map fm-map" role="img" aria-label={label} />;
+  return <div ref={box} className="pd-map fm-map" role="region" aria-label={label} />;   // có nút bấm bên trong → region, không phải img
 }

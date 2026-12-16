@@ -24,6 +24,9 @@ SLEEP_PAGES = ["/", "/so-sanh", "/eudr", "/hom-nay", "/kiem"]
 if os.environ.get("TT_AXE_DOSSIER"):
     PAGES.append("/h/" + os.environ["TT_AXE_DOSSIER"].strip())   # trang đầu tiên khách mở, quét lúc máy chủ ngủ
 RUN = """async () => {
+  // 16/12/2026: kết thúc mọi hiệu ứng hiện dần trước khi đo — lượt quét 14/12 đo màu thẻ thửa giữa chừng hiệu ứng mờ → rõ
+  // (.terra-grade 1,75:1 trên nền tối) dù màu thật đạt; người dùng chỉ thấy trạng thái nửa chừng đó trong tích tắc.
+  for (const a of document.getAnimations()) { try { a.finish(); } catch (e) { /* hiệu ứng lặp vô hạn: bỏ qua */ } }
   const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
                                       resultTypes: ['violations'] });
   return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,

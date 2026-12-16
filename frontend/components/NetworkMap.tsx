@@ -80,5 +80,5 @@ export default function NetworkMap({ nodes, edges, label, groupName, colorOf }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return <div ref={box} className="pd-map rn-map" role="img" aria-label={label} />;
+  return <div ref={box} className="pd-map rn-map" role="region" aria-label={label} />;   // có nút bấm bên trong → region, không phải img
 }

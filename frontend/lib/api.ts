@@ -3228,7 +3228,7 @@ export type ListingFingerprint = {
 export type PaperRisk = { id: string; severity: "high" | "medium" | "low"; label: string; why: string; check: string;
   quotes: string[]; phrases: string[]; prevalence_pct?: number | null };
 export type PaperRisks = { items: PaperRisk[]; clean_claims: string[]; denied_clean?: string[]; n_patterns: number; algorithm: string; note: string;
-  corpus_n?: number | null };
+  corpus_n?: number | null; n_learned?: number };
 // v1.27.0 (đợt G4): các bước mua đất an toàn — sắp xếp tô-pô theo dấu hiệu của tin (services/buy_steps.py)
 export type BuyStep = { n: number; id: string; text: string; why: string; added: boolean; after: string[] };
 export type BuySteps = { steps: BuyStep[]; added: number; note: string };

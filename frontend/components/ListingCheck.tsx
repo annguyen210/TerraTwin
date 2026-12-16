@@ -247,7 +247,8 @@ function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: Zon
           <span className="doc-note">{zoning.note}</span>
         </p>
       )}
-      <p className="eu-src">{p.note}</p>
+      <p className="eu-src">{p.note}{(p.n_learned ?? 0) > 0 && t(` Từ điển ${p.n_patterns} cụm, trong đó ${p.n_learned} cụm do máy gợi ý từ tin rao thật (vectơ từ PPMI + SVD) rồi duyệt tay.`,
+                                                                  ` Dictionary of ${p.n_patterns} phrases, ${p.n_learned} of them suggested by a model trained on real listings (PPMI + SVD word vectors) and then reviewed by hand.`)}</p>
     </section>
   );
 }
