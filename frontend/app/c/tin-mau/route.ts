@@ -25,8 +25,11 @@ const compute = unstable_cache(async (lang: string) => {
   if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
   if (j.needs_water) throw new Error("chưa đọc lịch sử nước — không lưu kết quả thiếu");
+  // v1.27.0 (rà mã PR #106): khoá đệm giữ qua các lần triển khai → đổi khoá khi dạng kết quả đổi, và không lưu kết quả của máy
+  // chủ bản cũ (thiếu khối giấy tờ / các bước mua an toàn) — nếu không, lúc máy chủ ngủ người dùng chỉ thấy bản cũ thiếu khối mới.
+  if (!j.paper || !j.buy_steps) throw new Error("máy chủ chưa lên bản có khối giấy tờ + các bước — không lưu");
   return { ...j, fingerprint: null, cached_at: new Date().toISOString() };
-}, ["tin-mau-v1"], { revalidate: 3600, tags: ["tin-mau"] });
+}, ["tin-mau-v3-buy-steps"], { revalidate: 3600, tags: ["tin-mau"] });
 
 export async function GET(req: Request) {
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "vi";
