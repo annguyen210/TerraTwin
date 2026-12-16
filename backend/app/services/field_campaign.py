@@ -217,10 +217,10 @@ def plan(db: Session, user, mode: str = "estimate", stops: int = 12, teams: int 
         # v1.26.0 (đợt G3): "balanced" = chia đều tải bằng luồng chi phí nhỏ nhất (+ Dinic cho bán kính tối đa);
         # "nearest" = cắt cây khung Kruskal như cũ (có thể lệch tải)
         if split == "balanced" or max_km:
-            bal = route_opt.balance_teams(pts, teams, seed=seed, base=base, max_km=max_km)
+            bal = route_opt.balance_teams(pts, teams, seed=seed, base=base, max_km=max_km, balanced=split == "balanced")
             groups, depots = bal["groups"], bal["depots"]
             name = lambda i: chosen[i]["name"]                                          # noqa: E731
-            split_out = {"method": "balanced", "cap": bal["cap"], "max_km": max_km, "iterations": bal["iterations"],
+            split_out = {"method": split, "cap": bal["cap"], "max_km": max_km, "iterations": bal["iterations"],
                          "sizes": bal["sizes"], "sum_km": bal["sum_km"], "sizes_nearest": bal["sizes_nearest"],
                          "sum_km_nearest": bal["sum_km_nearest"],
                          "out_of_reach": [name(i) for i in bal["out_of_reach"]], "over_capacity": [name(i) for i in bal["over_capacity"]]}

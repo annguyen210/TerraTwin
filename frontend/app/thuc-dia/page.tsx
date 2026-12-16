@@ -15,7 +15,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Download, Footprints, MapPinned, Route } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { fieldSync, getToken, planField, type FieldPlan } from "@/lib/api";
+import { fieldSync, getToken, planField, type FieldPlan, type FieldSplitFull } from "@/lib/api";
 import { accountOf, applyServer, conflicts, controlKey, emptyOutbox, eventKey, loadBox, record, saveBox, type Outbox } from "@/lib/fieldOutbox";
 import { downloadCsv } from "@/lib/csv";
 import { useLang } from "@/lib/i18n";
@@ -290,7 +290,9 @@ export default function FieldPage() {
                     <ul>{clashes.map((c) => <li key={c.key}>{c.key.replace(/^ev:|^ctl:/, "")}: {showVal(c.conflict!.stored.value)} ({c.conflict!.stored.device}) ↔ {showVal(c.conflict!.incoming.value)} ({c.conflict!.incoming.device}) — {t("đang giữ", "keeping")} <b>{showVal(c.value)}</b>. {t("Trả lời lại để chốt.", "Answer again to settle it.")}</li>)}</ul>
                   </div>
                 )}
-                {plan.split?.method === "balanced" && plan.split.sizes.length > 1 && <SplitCard split={plan.split} />}
+                {/* rà mã PR #105: có bán kính thì luôn hiện (kể cả 1 đội) — thửa bị bỏ phải có lời giải thích */}
+                {plan.split && plan.split.cap !== undefined && (plan.split.max_km != null || (plan.split.method === "balanced" && plan.split.sizes.length > 1)) &&
+                  <SplitCard split={plan.split} />}
                 <FieldMap routes={routes} label={t(`Bản đồ lộ trình ${plan.teams.length} đội, ${plan.stops.length} thửa`, `Route map: ${plan.teams.length} team(s), ${plan.stops.length} plots`)} />
                 <p className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportGpx}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Tải GPX (mở bằng ứng dụng bản đồ trên điện thoại)", "Download GPX (open in a phone map app)")}</button>
@@ -352,23 +354,26 @@ export default function FieldPage() {
 }
 
 /** v1.26.0 (đợt G3): so cách chia đều tải (luồng chi phí nhỏ nhất + Dinic) với cách theo cụm gần nhau (Kruskal). */
-function SplitCard({ split }: { split: Extract<NonNullable<FieldPlan["split"]>, { method: "balanced" }> }) {
+function SplitCard({ split }: { split: FieldSplitFull }) {
   const { t, lang } = useLang();
   const km = (v: number) => `${v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} km`;
   const missing = split.out_of_reach.length + split.over_capacity.length;
+  const bal = split.method === "balanced";
   return (
     <section className="bat-card fd-split" aria-labelledby="fd-split-h">
-      <h2 id="fd-split-h">{t("Chia đội đều tải", "Balanced team split")}</h2>
-      <div className="pd-tablewrap"><table className="mc-table">
+      <h2 id="fd-split-h">{bal ? t("Chia đội đều tải", "Balanced team split") : t(`Bán kính tối đa ${split.max_km} km mỗi đội`, `Max radius ${split.max_km} km per team`)}</h2>
+      {!bal && <p className="ws-hint">{t(`Chia theo cụm gần nhau (như bạn chọn): mỗi thửa về đội gần nhất trong bán kính, không giới hạn số thửa mỗi đội — ${split.sizes.join(" / ")} thửa.`,
+                                          `By nearby clusters (as chosen): each plot goes to the nearest team within the radius, no per-team limit — ${split.sizes.join(" / ")} plots.`)}</p>}
+      {bal && <div className="pd-tablewrap"><table className="mc-table">
         <thead><tr><th scope="col">{t("Cách chia", "Method")}</th><th scope="col">{t("Số thửa mỗi đội", "Plots per team")}</th>
           <th scope="col">{t("Tổng quãng thửa → điểm tập kết", "Total plot → depot distance")}</th></tr></thead>
         <tbody>
           <tr><th scope="row">{t("Đều tải (đang dùng)", "Balanced (in use)")}</th><td>{split.sizes.join(" / ")}</td><td>{km(split.sum_km)}</td></tr>
           <tr><th scope="row">{t("Theo cụm gần nhau", "Nearby clusters")}</th><td>{split.sizes_nearest.join(" / ")}</td><td>{km(split.sum_km_nearest)}</td></tr>
         </tbody>
-      </table></div>
-      <p className="ws-hint">{t(`Mỗi đội tối đa ${split.cap} thửa; giao thửa sao cho tổng quãng từ điểm tập kết tới thửa nhỏ nhất (luồng chi phí nhỏ nhất, đường tăng luồng tìm bằng Bellman-Ford), lặp ${split.iterations} lượt giao thửa ↔ tính lại điểm tập kết. Chia đều thường làm tổng quãng dài hơn cách theo cụm — đổi lại không đội nào ôm hết việc.`,
-                              `Each team takes at most ${split.cap} plots; plots are assigned to minimise total depot-to-plot distance (min-cost flow, augmenting paths by Bellman-Ford), ${split.iterations} round(s) of assign ↔ re-place depots. Balancing usually costs more total distance than clustering — in exchange no team carries all the work.`)}</p>
+      </table></div>}
+      {bal && <p className="ws-hint">{t(`Mỗi đội tối đa ${split.cap} thửa; giao thửa sao cho tổng quãng từ điểm tập kết tới thửa nhỏ nhất (luồng chi phí nhỏ nhất, đường tăng luồng tìm bằng Bellman-Ford), lặp ${split.iterations} lượt giao thửa ↔ tính lại điểm tập kết. Chia đều thường làm tổng quãng dài hơn cách theo cụm — đổi lại không đội nào ôm hết việc.`,
+                              `Each team takes at most ${split.cap} plots; plots are assigned to minimise total depot-to-plot distance (min-cost flow, augmenting paths by Bellman-Ford), ${split.iterations} round(s) of assign ↔ re-place depots. Balancing usually costs more total distance than clustering — in exchange no team carries all the work.`)}</p>}
       {split.max_km != null && missing > 0 && (
         <p className="bat-err" role="status">
           {split.out_of_reach.length > 0 && t(`${split.out_of_reach.length} thửa ngoài bán kính ${split.max_km} km của mọi đội (luồng cực đại Dinic): ${split.out_of_reach.join(", ")}. `,

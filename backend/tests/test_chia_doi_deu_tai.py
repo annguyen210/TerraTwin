@@ -71,6 +71,15 @@ def test_ban_kinh_tach_thua_ngoai_tam_va_qua_tai():
     assert b["out_of_reach"] and b["over_capacity"]
     assigned = sum(b["sizes"])
     assert assigned + len(b["out_of_reach"]) + len(b["over_capacity"]) == 12
+    # rà mã PR #105: điểm tập kết trả về là cái đã dùng để giao thửa — kể cả khi dừng vì hết số lượt lặp
+    for iters in (1, 2, 3):
+        b3 = route_opt.balance_teams(_lech(), 3, seed=0, max_km=25, iters=iters)
+        for j, g in enumerate(b3["groups"]):
+            d = b3["depots"][j]
+            assert all(route_opt.haversine(pts[i], (d["lat"], d["lon"])) <= 25 + 1e-6 for i in g)
+    # "theo cụm gần" + bán kính: không giới hạn số thửa mỗi đội, điểm tập kết của cách Kruskal, không đổi sang chia đều
+    nb = route_opt.balance_teams(_lech(), 3, seed=0, max_km=10, balanced=False)
+    assert nb["cap"] == 12 and nb["over_capacity"] == [] and nb["iterations"] == 1 and max(nb["sizes"]) > 4
     one = route_opt.balance_teams(_lech(), 2, seed=0, base=(10.71, 105.11))
     assert all(d["method"] == "base" for d in one["depots"]) and one["iterations"] == 1
 
@@ -103,6 +112,8 @@ def test_api_nhan_split_va_mac_dinh_giu_cach_cu(monkeypatch):
     new = c.post("/api/field/plan", json={"stops": 5, "teams": 2, "split": "balanced"}, headers=h).json()
     assert new["split"]["method"] == "balanced" and sorted(new["split"]["sizes"]) == [2, 3]
     assert sorted(pid for t in new["teams"] for pid in t["order"]) == sorted(s["plot_id"] for s in new["stops"])
+    nr = c.post("/api/field/plan", json={"stops": 5, "teams": 2, "split": "nearest", "max_km": 50}, headers=h).json()
+    assert nr["split"]["method"] == "nearest" and nr["split"]["over_capacity"] == []      # giữ đúng cách chia đã chọn
     far = c.post("/api/field/plan", json={"stops": 5, "teams": 2, "split": "balanced", "max_km": 5}, headers=h).json()
     lost = far["split"]["out_of_reach"] + far["split"]["over_capacity"]
     assert sum(len(t["order"]) for t in far["teams"]) + len(lost) == 5

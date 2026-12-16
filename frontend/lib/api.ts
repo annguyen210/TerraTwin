@@ -2184,8 +2184,9 @@ export function getRiskNetwork() {
 /** Kế hoạch đi thực địa (10/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
 export type FieldQuestion = { kind: "event" | "control"; stratum: string; event_start?: string; event_end?: string; cover?: string; since?: string };
 // v1.26.0 (đợt G3): cách chia đội — "balanced" = luồng chi phí nhỏ nhất (Bellman-Ford) + Dinic cho bán kính tối đa
-export type FieldSplit = { method: "nearest"; sizes: number[] } | { method: "balanced"; cap: number; max_km: number | null; iterations: number;
+export type FieldSplitFull = { method: "nearest" | "balanced"; cap: number; max_km: number | null; iterations: number;
   sizes: number[]; sum_km: number; sizes_nearest: number[]; sum_km_nearest: number; out_of_reach: string[]; over_capacity: string[] };
+export type FieldSplit = { method: "nearest"; sizes: number[]; cap?: undefined } | FieldSplitFull;
 export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number; n_candidates: number; total_km: number; note: string;
   split?: FieldSplit | null;
   skipped: { unread: number; unavailable: number; blind: number; no_landcover: number; answered: number };
