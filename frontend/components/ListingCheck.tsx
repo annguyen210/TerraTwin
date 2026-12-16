@@ -7,8 +7,8 @@
 import { useEffect, useState } from "react";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
-import { FileSearch } from "lucide-react";
-import { issueDossier, listingCheck, waterPoll, waterStart, type ListingCheckResult } from "@/lib/api";
+import { FileSearch, ShieldAlert } from "lucide-react";
+import { issueDossier, listingCheck, waterPoll, waterStart, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 // Đổi tab trong thẻ thửa (Kiểm chứng → Hồ sơ → Kiểm chứng) dựng lại thẻ này từ đầu: chữ đã dán và kết quả mất trắng —
@@ -182,6 +182,56 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
           </div>
         </>
       ))}
+      {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null} />}
+    </section>
+  );
+}
+
+/** v1.25.0 (đợt G2): chữ tin rao tự nói ra rủi ro giấy tờ — vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới,
+ *  thế chấp, giục cọc. Dò bằng Aho-Corasick ở máy chủ (services/listing_risk.py); câu phủ định / "sổ riêng" là lời cam kết. */
+function PaperRiskBlock({ p, zoning }: { p: PaperRisks; zoning: ZoningPortal | null }) {
+  const { t, lang } = useLang();
+  const nf = (v: number, d = 1) => v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: d });
+  const SEV = { high: t("Mức cao", "High"), medium: t("Cần hỏi rõ", "Ask about it"), low: t("Lưu ý", "Note") } as const;
+  const showZoning = zoning && p.items.some((i) => i.id === "quy_hoach" || i.id === "nong_nghiep" || i.id === "gop_von");
+  return (
+    <section className="pr" aria-labelledby="pr-h">
+      <h3 id="pr-h"><ShieldAlert size={18} aria-hidden /> {t("Giấy tờ: chữ trong tin nói gì", "Paperwork: what the listing's words say")}</h3>
+      {p.items.length === 0 ? (
+        <p className="doc-note">{t(`Không thấy cụm từ rủi ro giấy tờ nào trong ${p.n_patterns} cụm đã dò (vi bằng, giấy tay, sổ chung, chưa có sổ, góp vốn, lộ giới, thế chấp, giục cọc…). Không có nghĩa là giấy tờ sạch — vẫn phải xem sổ gốc.`,
+                                   `No paperwork risk phrases among the ${p.n_patterns} searched (bailiff record, handwritten papers, shared certificate, no certificate, capital contribution, road reserve, mortgage, deposit pressure…). That does not mean the papers are clean — still see the original certificate.`)}</p>
+      ) : (
+        <ul className="pr-list">
+          {p.items.map((i) => (
+            <li key={i.id} className={`pr-item pr-${i.severity}`}>
+              <div className="pr-top"><span className="pr-sev">{SEV[i.severity]}</span><b>{i.label}</b></div>
+              {i.quotes.map((q, k) => <q key={k} className="pr-q">{q}</q>)}
+              <p>{i.why}</p>
+              <p className="pr-check"><b>{t("Tự kiểm: ", "Check: ")}</b>{i.check}</p>
+              {i.prevalence_pct != null && p.corpus_n != null && (
+                <small>{t(`Trong ${nf(p.corpus_n, 0)} tin rao đất công khai, ${nf(i.prevalence_pct)}% có nhắc tới nhóm này.`,
+                          `In ${nf(p.corpus_n, 0)} public land listings, ${nf(i.prevalence_pct)}% mention this group.`)}</small>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {p.clean_claims.length > 0 && (
+        <div className="pr-clean">
+          <p><b>{t("Tin nói giấy tờ sạch — đó là lời cam kết, hãy tự kiểm:", "The listing says the papers are clean — that is a promise; check it yourself:")}</b></p>
+          <p>{p.clean_claims.map((q, k) => <q key={k} className="pr-q">{q}</q>)}</p>
+        </div>
+      )}
+      {showZoning && zoning && (
+        <p className="lc-next">
+          {zoning.portal ? (
+            <a className="bat-btn ghost" href={zoning.portal.url} target="_blank" rel="noopener noreferrer">
+              {t(`Tra quy hoạch ở cổng chính thức — ${zoning.portal.name}`, `Look up zoning on the official portal — ${zoning.portal.name}`)}</a>
+          ) : null}
+          <span className="doc-note">{zoning.note}</span>
+        </p>
+      )}
+      <p className="eu-src">{p.note}</p>
     </section>
   );
 }

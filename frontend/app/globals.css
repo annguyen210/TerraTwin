@@ -5940,3 +5940,23 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 @media (prefers-reduced-motion: reduce) { .kp-dot { transition: none; } }
 .an-more { margin: 4px 0 0; font-size: var(--fs-sm); }
 .an-more a { display: inline-flex; min-height: 36px; align-items: center; font-weight: 600; color: var(--accent); }
+
+/* ---- v1.25.0 · Giấy tờ: chữ trong tin nói gì (đợt G2) ---- */
+.pr { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+.pr h3 { margin: 0; font-size: var(--fs-md); display: flex; align-items: center; gap: 8px; }
+.pr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pr-item { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--r-md); font-size: var(--fs-sm); }
+.pr-item p { margin: 0; }
+.pr-item small { color: var(--dim); }
+.pr-high { border-left-color: var(--bad); }
+.pr-medium { border-left-color: var(--warn); }
+.pr-low { border-left-color: var(--line-2, var(--dim)); }
+.pr-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-sev { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.pr-high .pr-sev { color: var(--bad); }
+.pr-medium .pr-sev { color: var(--warn); }
+.pr-low .pr-sev { color: var(--dim); }
+.pr-q { display: inline-block; margin: 0 6px 2px 0; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--text) 7%, transparent); font-style: italic; }
+.pr-check { color: var(--text); }
+.pr-clean { font-size: var(--fs-sm); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); }
+.pr-clean p { margin: 0 0 4px; }

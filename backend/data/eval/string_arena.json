@@ -1,0 +1,100 @@
+{
+ "protocol": "terratwin.string_arena/1",
+ "built": "2026-12-15",
+ "builder": "ops/string_arena.py",
+ "source": "tinixai/vietnam-real-estates (Hugging Face, CC BY-NC 4.0) — 3 shard của cổng GĐ3, tin loại 'Đất', mô tả ≥ 50 ký tự, bỏ trùng",
+ "shards": [
+  {
+   "name": "shard_0000.parquet",
+   "sha256": "e3fe7e7af9b4b4d01f6a93a3d9ba9dde49f7fc828eaa785a653d35d9d6a42e13"
+  },
+  {
+   "name": "shard_0001.parquet",
+   "sha256": "5c5600cde592f6d13d81898204d67c1bed54523c147e8a65666f436fdaf9c33e"
+  },
+  {
+   "name": "shard_0002.parquet",
+   "sha256": "d731d5785f9d46316c280e1353814f2477e35cef97092ae926e493c29447b2c9"
+  }
+ ],
+ "n_listings": 247438,
+ "n_patterns": 87,
+ "arena_sample": {
+  "n": 2000,
+  "seed": 20261215
+ },
+ "identical_hits": true,
+ "methods": {
+  "aho_corasick": {
+   "seconds": 0.577,
+   "ms_per_1000_listings": 288.4,
+   "raw_hits": 1058
+  },
+  "kmp": {
+   "seconds": 30.275,
+   "ms_per_1000_listings": 15137.7,
+   "raw_hits": 1058
+  },
+  "boyer_moore": {
+   "seconds": 9.449,
+   "ms_per_1000_listings": 4724.7,
+   "raw_hits": 1058
+  },
+  "z": {
+   "seconds": 80.504,
+   "ms_per_1000_listings": 40252.1,
+   "raw_hits": 1058
+  },
+  "rabin_karp": {
+   "seconds": 175.216,
+   "ms_per_1000_listings": 87608.0,
+   "raw_hits": 1058
+  },
+  "naive": {
+   "seconds": 0.471,
+   "ms_per_1000_listings": 235.4,
+   "raw_hits": 1058
+  }
+ },
+ "prevalence": {
+  "vi_bang": {
+   "n": 136,
+   "pct": 0.05
+  },
+  "giay_tay": {
+   "n": 121,
+   "pct": 0.05
+  },
+  "chua_so": {
+   "n": 525,
+   "pct": 0.21
+  },
+  "gop_von": {
+   "n": 435,
+   "pct": 0.18
+  },
+  "so_chung": {
+   "n": 524,
+   "pct": 0.21
+  },
+  "nong_nghiep": {
+   "n": 2855,
+   "pct": 1.15
+  },
+  "quy_hoach": {
+   "n": 429,
+   "pct": 0.17
+  },
+  "the_chap": {
+   "n": 459,
+   "pct": 0.19
+  },
+  "ep_coc": {
+   "n": 19302,
+   "pct": 7.8
+  }
+ },
+ "any_high_pct": 0.48,
+ "clean_claim_pct": 30.98,
+ "note": "Tỉ lệ tin NHẮC tới cụm từ (sau lọc ranh giới từ và phủ định) — không phải tỉ lệ tin có rủi ro thật; chữ tin không lưu."
+}

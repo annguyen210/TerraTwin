@@ -522,12 +522,15 @@ def check(text: str, lat: float, lon: float) -> dict:
     needs_water = needs_water and not on_water
     # P2-2 (kiểm A–Z 21/11/2026): câu thổ cư/quy hoạch "Không đủ dữ liệu" → chỉ cổng tra quy hoạch CHÍNH THỨC của tỉnh.
     # Khoá riêng ở cấp trên — KHÔNG nằm trong từng câu, nên không vào nội dung hồ sơ đã ký (dossier.listing_section).
+    # v1.25.0 (đợt G2): chữ tin tự nói ra rủi ro giấy tờ (vi bằng, giấy tay, sổ chung, lộ giới…) — services/listing_risk.py
+    from app.services import listing_risk
+    paper = listing_risk.scan(text)
     zoning = None
-    if any(r["type"] == "residential" and r["verdict"] == "insufficient" for r in rows):
+    if any(r["type"] == "residential" and r["verdict"] == "insufficient" for r in rows) or             any(i["id"] in ("quy_hoach", "nong_nghiep", "gop_von") for i in paper["items"]):
         from app.services import zoning_portals
         zoning = zoning_portals.for_point(lat, lon)
     return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water,
-            "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning,
+            "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
                        "Compared against measured data, in neutral wording — not a legal finding about the seller. "

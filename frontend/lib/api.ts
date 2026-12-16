@@ -3217,8 +3217,14 @@ export type ListingFingerprint = {
   reuse: { similarity: number; province: string; date: string; km: number }[];
   anomaly: { score: number; unusual: boolean; n: number } | null; n_prints?: number;
 } | null;
+// v1.25.0 (đợt G2): dấu hiệu rủi ro giấy tờ trong chữ tin rao — Aho-Corasick, services/listing_risk.py
+export type PaperRisk = { id: string; severity: "high" | "medium" | "low"; label: string; why: string; check: string;
+  quotes: string[]; phrases: string[]; prevalence_pct?: number | null };
+export type PaperRisks = { items: PaperRisk[]; clean_claims: string[]; n_patterns: number; algorithm: string; note: string;
+  corpus_n?: number | null };
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
   fingerprint?: ListingFingerprint;
+  paper?: PaperRisks;
   zoning?: ZoningPortal | null;
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };
 export function listingCheck(text: string, lat: number, lon: number) {

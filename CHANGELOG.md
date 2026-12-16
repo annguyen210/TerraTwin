@@ -3,6 +3,29 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.25.0] — 2026-12-15
+
+### Mới — "Giấy tờ: chữ trong tin nói gì" ở ô kiểm tin rao (đợt G2)
+- Vệ tinh không đọc được sổ đỏ, nhưng **chữ trong tin rao thường tự nói ra rủi ro pháp lý**. Kiểm tin rao nay dò một lượt 87 cụm
+  từ chia 9 nhóm: mua bán bằng **vi bằng**, **giấy tay**, **chưa có sổ / đang làm sổ**, **góp vốn / phân lô tự phát** (mức cao);
+  **sổ chung / chưa tách sổ**, **đất nông nghiệp / chưa lên thổ cư** (kể cả mã CLN, HNK), **nằm trong quy hoạch / lộ giới /
+  hành lang**, **đang thế chấp / tranh chấp** (cần hỏi rõ); **bán gấp / cọc giữ chỗ** (lưu ý). Mỗi nhóm hiện đoạn trích nguyên
+  văn từ tin, vì sao đáng để ý và **tự kiểm thế nào** (xem sổ gốc, công chứng, văn phòng đăng ký đất đai, cổng quy hoạch chính
+  thức — nút cổng quy hoạch hiện luôn khi tin nhắc quy hoạch / đất nông nghiệp / góp vốn).
+- Câu phủ định ("không dính quy hoạch", "không tranh chấp") và "sổ riêng, pháp lý sạch, công chứng ngay" tách riêng thành **lời
+  cam kết của người bán — hãy tự kiểm**, không tính là rủi ro mà cũng không tính là bằng chứng.
+- Không nhầm chữ trùng khi bỏ dấu: "kế biển" (sát biển) ≠ "kê biên"; "lộ giới 13m" (bề rộng đường) không tính, chỉ tính khi
+  đất NẰM TRONG / DÍNH / VƯỚNG / phải LÙI lộ giới; cụm từ dính liền chữ khác không tính.
+- Mỗi nhóm kèm **tỉ lệ nhắc tới trong 247 438 tin rao đất công khai** (bộ tinixai/vietnam-real-estates, đã dùng cho cổng GĐ3):
+  vi bằng 0,05%, giấy tay 0,05%, chưa có sổ 0,21%, góp vốn/phân lô 0,18%, sổ chung 0,21%, đất nông nghiệp 1,15%, quy hoạch/lộ
+  giới 0,17%, thế chấp/tranh chấp 0,19%, giục cọc 7,8%; 31% tin có lời cam kết giấy tờ sạch. Chữ tin không lưu, không chép vào repo.
+- Dò bằng **Aho-Corasick** tự cài (`services/textsearch.py`); bảng đo `ops/string_arena.py` chạy thêm **KMP, Boyer-Moore, thuật
+  toán Z, Rabin-Karp** và `str.find` trên mẫu 2 000 tin thật: cả 6 cách ra đúng cùng 1 058 chỗ khớp. Ghi thẳng: `str.find` (viết
+  bằng C) nhanh nhất (0,24 ms/tin); Aho-Corasick nhanh nhất trong các cách Python thuần (0,29 ms/tin; Boyer-Moore 4,7, KMP 15,
+  Z 40, Rabin-Karp 88 ms/tin) và thời gian không tăng theo số cụm từ.
+- Không kết luận người bán gian dối, không thay luật sư/công chứng viên; không vào hồ sơ ký số. Bản đồ công nghệ: Aho-Corasick,
+  KMP, Boyer-Moore, Z-Algorithm, Rabin-Karp → **đang dùng** (199 / 161 / 45 / 8).
+
 ## [1.24.0] — 2026-12-15
 
 ### Mới — Bản đồ tương đồng đất Việt Nam `/kham-pha` (đợt G1: áp tiếp các mục "không dùng" của file full upgrade theo hướng mới)
