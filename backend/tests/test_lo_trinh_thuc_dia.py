@@ -82,8 +82,10 @@ def test_hai_thua_lay_diem_giua_khong_bao_lech():
     a, b = (10.70, 105.12), (15.88, 108.33)
     d = ro.depot([a, b])
     assert d["method"] == "pair" and d["agree_m"] == 0.0
-    assert d["lat"] == pytest.approx((a[0] + b[0]) / 2) and d["sum_km"] == pytest.approx(ro.haversine(a, b), abs=1e-3)
-    assert d["sum_km"] <= ro.haversine((d["lat"], d["lon"]), a) + ro.haversine((d["lat"], d["lon"]), b) + 1e-3
+    m = (d["lat"], d["lon"])
+    # điểm giữa cung tròn lớn: cách đều hai thửa và nằm trên đoạn (tổng = khoảng cách hai thửa) — rà mã PR #108
+    assert ro.haversine(m, a) == pytest.approx(ro.haversine(m, b), abs=0.01)
+    assert d["sum_km"] == pytest.approx(ro.haversine(a, b), abs=0.01)
 
 
 def test_qua_nhieu_diem_bi_tu_choi():
