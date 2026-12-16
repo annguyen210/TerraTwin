@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.26.0] — 2026-12-15
+
+### Mới — Chia đội thực địa đều tải `/thuc-dia` (đợt G3)
+- Trước đây kế hoạch thực địa chia đội bằng cách cắt cây khung (Kruskal) — gom thửa gần nhau nhưng có thể **dồn 10 thửa cho một
+  đội, 1 thửa cho đội kia**. Nay có lựa chọn **"Đều tải — mỗi đội số thửa ngang nhau"** (mặc định trên trang): mỗi đội tối đa
+  ⌈n/K⌉ thửa, giao thửa sao cho tổng quãng từ điểm tập kết tới thửa nhỏ nhất — **luồng chi phí nhỏ nhất**, đường tăng luồng rẻ
+  nhất tìm bằng **Bellman-Ford**; lặp giao thửa ↔ tính lại điểm tập kết (Weiszfeld/PSO) tới khi cách giao không đổi.
+- **Bán kính tối đa mỗi đội (km, tuỳ chọn)**: **luồng cực đại Dinic** cho số thửa giao được nhiều nhất; trang báo riêng thửa NGOÀI
+  TẦM mọi đội và thửa trong tầm nhưng các đội gần đã đủ — gợi ý thêm đội hoặc nới bán kính.
+- Bảng so hai cách chia: số thửa mỗi đội và tổng quãng thửa → điểm tập kết. Ghi thẳng cái giá: chia đều thường làm tổng quãng
+  dài hơn (ca mẫu: 10/1/1 → 4/4/4, 40,2 → 117,7 km) — đổi lại không đội nào ôm hết việc.
+- API `POST /api/field/plan` nhận thêm `split` ("nearest" | "balanced") và `max_km`; mặc định giữ cách cũ cho người gọi API sẵn có.
+- `services/flow.py` (Dinic + luồng chi phí nhỏ nhất, thuần Python, số nguyên mét → tất định). Bài kiểm: đồ thị CLRS (luồng 23),
+  khớp vét cạn trên 150 ca ngẫu nhiên, ca lệch tải, bán kính, API. Bản đồ công nghệ: Ford-Fulkerson/Dinic, Bellman-Ford → đang
+  dùng (201 / 159 / 45 / 8).
+
 ## [1.25.0] — 2026-12-15
 
 ### Mới — "Giấy tờ: chữ trong tin nói gì" ở ô kiểm tin rao (đợt G2)

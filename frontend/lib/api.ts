@@ -2183,7 +2183,11 @@ export function getRiskNetwork() {
 
 /** Kế hoạch đi thực địa (10/12/2026) — chọn thửa (Neyman / Thompson Sampling) + lộ trình nhiều bộ giải. */
 export type FieldQuestion = { kind: "event" | "control"; stratum: string; event_start?: string; event_end?: string; cover?: string; since?: string };
+// v1.26.0 (đợt G3): cách chia đội — "balanced" = luồng chi phí nhỏ nhất (Bellman-Ford) + Dinic cho bán kính tối đa
+export type FieldSplit = { method: "nearest"; sizes: number[] } | { method: "balanced"; cap: number; max_km: number | null; iterations: number;
+  sizes: number[]; sum_km: number; sizes_nearest: number[]; sum_km_nearest: number; out_of_reach: string[]; over_capacity: string[] };
 export type FieldPlan = { mode: "estimate" | "hunt"; seed: number; years: number; n_candidates: number; total_km: number; note: string;
+  split?: FieldSplit | null;
   skipped: { unread: number; unavailable: number; blind: number; no_landcover: number; answered: number };
   strata: { key: string; label: string; candidates: number; chosen_questions: number; radar_wrong: number; radar_right: number; posterior_error_mean: number }[];
   stops: { plot_id: number; name: string; lat: number; lon: number; state: string; questions: FieldQuestion[] }[];
@@ -2197,9 +2201,11 @@ export function fieldSync(device: string, entries: import("@/lib/fieldOutbox").O
     `/api/field/sync?lang=${curLang()}`, { method: "POST", body: JSON.stringify({ device, entries }) }, "Không đồng bộ được phiếu thực địa");
 }
 
-export function planField(o: { mode: "estimate" | "hunt"; stops: number; teams: number; years: number; seed: number; base: [number, number] | null }) {
+export function planField(o: { mode: "estimate" | "hunt"; stops: number; teams: number; years: number; seed: number; base: [number, number] | null;
+                                split?: "nearest" | "balanced"; maxKm?: number | null }) {
   return authed<FieldPlan>(`/api/field/plan?lang=${curLang()}`, { method: "POST", body: JSON.stringify({
-    mode: o.mode, stops: o.stops, teams: o.teams, years: o.years, seed: o.seed,
+    mode: o.mode, stops: o.stops, teams: o.teams, years: o.years, seed: o.seed, split: o.split ?? "nearest",
+    ...(o.maxKm ? { max_km: o.maxKm } : {}),
     ...(o.base ? { base_lat: o.base[0], base_lon: o.base[1] } : {}) }) }, "Không lập được kế hoạch thực địa");
 }
 

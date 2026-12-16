@@ -200,7 +200,7 @@ def select_stops(cands: list[dict], priors: dict[str, list[int]], mode: str, sto
 
 
 def plan(db: Session, user, mode: str = "estimate", stops: int = 12, teams: int = 1, seed: int = 0,
-         base: tuple[float, float] | None = None, years: int = 3) -> dict:
+         base: tuple[float, float] | None = None, years: int = 3, split: str = "nearest", max_km: float | None = None) -> dict:
     from app.services import route_opt
     cands, skipped = candidates(db, user, years)
     priors = _priors(db)
@@ -211,12 +211,28 @@ def plan(db: Session, user, mode: str = "estimate", stops: int = 12, teams: int 
                "radar_wrong": priors[s][0], "radar_right": priors[s][1],
                "posterior_error_mean": round((1 + priors[s][0]) / (2 + sum(priors[s])), 3)} for s in STRATA if counts[s] or sum(priors[s])]
     team_out = []
+    split_out = None
     if chosen:
         pts = [(s["lat"], s["lon"]) for s in chosen]
-        groups = route_opt.split_teams(route_opt.dist_matrix(pts), teams)
+        # v1.26.0 (đợt G3): "balanced" = chia đều tải bằng luồng chi phí nhỏ nhất (+ Dinic cho bán kính tối đa);
+        # "nearest" = cắt cây khung Kruskal như cũ (có thể lệch tải)
+        if split == "balanced" or max_km:
+            bal = route_opt.balance_teams(pts, teams, seed=seed, base=base, max_km=max_km)
+            groups, depots = bal["groups"], bal["depots"]
+            name = lambda i: chosen[i]["name"]                                          # noqa: E731
+            split_out = {"method": "balanced", "cap": bal["cap"], "max_km": max_km, "iterations": bal["iterations"],
+                         "sizes": bal["sizes"], "sum_km": bal["sum_km"], "sizes_nearest": bal["sizes_nearest"],
+                         "sum_km_nearest": bal["sum_km_nearest"],
+                         "out_of_reach": [name(i) for i in bal["out_of_reach"]], "over_capacity": [name(i) for i in bal["over_capacity"]]}
+        else:
+            groups = route_opt.split_teams(route_opt.dist_matrix(pts), teams)
+            depots = [None] * len(groups)
+            split_out = {"method": "nearest", "sizes": [len(g) for g in groups]}
         for k, g in enumerate(groups):
+            if not g:
+                continue
             gp = [pts[i] for i in g]
-            dep = {"lat": base[0], "lon": base[1], "method": "base"} if base else route_opt.depot(gp, seed)
+            dep = depots[k] or ({"lat": base[0], "lon": base[1], "method": "base"} if base else route_opt.depot(gp, seed))
             nodes = [(dep["lat"], dep["lon"])] + gp                     # nút 0 = điểm tập kết: đi rồi quay về
             sol = route_opt.solve_all(nodes, start=0, seed=seed + k)
             order = [g[i - 1] for i in sol["tour"] if i != 0]
@@ -224,7 +240,7 @@ def plan(db: Session, user, mode: str = "estimate", stops: int = 12, teams: int 
                              **{x: sol[x] for x in ("length_km", "best_solver", "optimal", "lower_bound_km", "gap_pct", "solvers")}})
     return {
         "mode": mode, "seed": seed, "years": years, "n_candidates": len(cands), "skipped": skipped, "strata": strata,
-        "stops": chosen, "teams": team_out, "selection_log": log,
+        "stops": chosen, "teams": team_out, "selection_log": log, "split": split_out,
         "total_km": round(sum(t["length_km"] for t in team_out), 2),
         "note": tr("Khoảng cách là đường chim bay — đường thật dài hơn. Chế độ \"ước lượng\" lấy mẫu phân tầng (Neyman) cho số đo "
                    "độ chính xác không thiên lệch; chế độ \"săn lỗi\" (Thompson Sampling) cố ý dồn vào nhóm dễ sai để sửa mô hình, "

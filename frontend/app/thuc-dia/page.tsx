@@ -42,6 +42,8 @@ export default function FieldPage() {
   const [years, setYears] = useState("3");
   const [seed, setSeed] = useState("0");
   const [base, setBase] = useState("");
+  const [split, setSplit] = useState<"balanced" | "nearest">("balanced");
+  const [maxKm, setMaxKm] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [plan, setPlan] = useState<FieldPlan | null>(null);
@@ -135,9 +137,12 @@ export default function FieldPage() {
       if (!m) return setErr(t("Điểm xuất phát dạng: 10.30, 105.23", "Start point as: 10.30, 105.23"));
       b = [Number(m[1]), Number(m[2])];
     }
+    const r = maxKm.trim() ? Number(maxKm.replace(",", ".")) : null;
+    if (r != null && (!Number.isFinite(r) || r <= 0 || r > 200)) return setErr(t("Bán kính từ 0 đến 200 km.", "Radius: 0 to 200 km."));
     setBusy(true); setErr(null); setPlan(null);
     try {
-      setPlan(await planField({ mode, stops: n, teams: k, years: Number.isInteger(y) ? y : 3, seed: Number.isInteger(s) && s >= 0 ? s : 0, base: b }));
+      setPlan(await planField({ mode, stops: n, teams: k, years: Number.isInteger(y) ? y : 3, seed: Number.isInteger(s) && s >= 0 ? s : 0, base: b,
+                                split, maxKm: r }));
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
@@ -239,6 +244,12 @@ export default function FieldPage() {
                 <label>{t("Hỏi đợt trong (năm)", "Events within (years)")}<input inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} /></label>
                 <label>{t("Điểm xuất phát (tuỳ chọn)", "Start point (optional)")}<input placeholder="10.30, 105.23" value={base} onChange={(e) => setBase(e.target.value)} /></label>
                 <label>{t("Hạt giống ngẫu nhiên", "Random seed")}<input inputMode="numeric" value={seed} onChange={(e) => setSeed(e.target.value)} /></label>
+                <label>{t("Chia đội", "Split teams")}
+                  <select value={split} onChange={(e) => setSplit(e.target.value as "balanced" | "nearest")}>
+                    <option value="balanced">{t("Đều tải — mỗi đội số thửa ngang nhau", "Balanced — equal plots per team")}</option>
+                    <option value="nearest">{t("Theo cụm gần nhau — có thể lệch tải", "By nearby clusters — may be unequal")}</option>
+                  </select></label>
+                <label>{t("Bán kính tối đa mỗi đội (km, tuỳ chọn)", "Max radius per team (km, optional)")}<input inputMode="decimal" placeholder="15" value={maxKm} onChange={(e) => setMaxKm(e.target.value)} /></label>
               </div>
               <button className="bat-btn" onClick={run}>{busy ? t("Đang chọn thửa và giải lộ trình…", "Choosing plots and solving routes…") : t("Lập kế hoạch", "Plan the campaign")}</button>
             </fieldset>
@@ -279,6 +290,7 @@ export default function FieldPage() {
                     <ul>{clashes.map((c) => <li key={c.key}>{c.key.replace(/^ev:|^ctl:/, "")}: {showVal(c.conflict!.stored.value)} ({c.conflict!.stored.device}) ↔ {showVal(c.conflict!.incoming.value)} ({c.conflict!.incoming.device}) — {t("đang giữ", "keeping")} <b>{showVal(c.value)}</b>. {t("Trả lời lại để chốt.", "Answer again to settle it.")}</li>)}</ul>
                   </div>
                 )}
+                {plan.split?.method === "balanced" && plan.split.sizes.length > 1 && <SplitCard split={plan.split} />}
                 <FieldMap routes={routes} label={t(`Bản đồ lộ trình ${plan.teams.length} đội, ${plan.stops.length} thửa`, `Route map: ${plan.teams.length} team(s), ${plan.stops.length} plots`)} />
                 <p className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportGpx}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Tải GPX (mở bằng ứng dụng bản đồ trên điện thoại)", "Download GPX (open in a phone map app)")}</button>
@@ -336,5 +348,39 @@ export default function FieldPage() {
         )}
       </main>
     </AppShell>
+  );
+}
+
+/** v1.26.0 (đợt G3): so cách chia đều tải (luồng chi phí nhỏ nhất + Dinic) với cách theo cụm gần nhau (Kruskal). */
+function SplitCard({ split }: { split: Extract<NonNullable<FieldPlan["split"]>, { method: "balanced" }> }) {
+  const { t, lang } = useLang();
+  const km = (v: number) => `${v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} km`;
+  const missing = split.out_of_reach.length + split.over_capacity.length;
+  return (
+    <section className="bat-card fd-split" aria-labelledby="fd-split-h">
+      <h2 id="fd-split-h">{t("Chia đội đều tải", "Balanced team split")}</h2>
+      <div className="pd-tablewrap"><table className="mc-table">
+        <thead><tr><th scope="col">{t("Cách chia", "Method")}</th><th scope="col">{t("Số thửa mỗi đội", "Plots per team")}</th>
+          <th scope="col">{t("Tổng quãng thửa → điểm tập kết", "Total plot → depot distance")}</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">{t("Đều tải (đang dùng)", "Balanced (in use)")}</th><td>{split.sizes.join(" / ")}</td><td>{km(split.sum_km)}</td></tr>
+          <tr><th scope="row">{t("Theo cụm gần nhau", "Nearby clusters")}</th><td>{split.sizes_nearest.join(" / ")}</td><td>{km(split.sum_km_nearest)}</td></tr>
+        </tbody>
+      </table></div>
+      <p className="ws-hint">{t(`Mỗi đội tối đa ${split.cap} thửa; giao thửa sao cho tổng quãng từ điểm tập kết tới thửa nhỏ nhất (luồng chi phí nhỏ nhất, đường tăng luồng tìm bằng Bellman-Ford), lặp ${split.iterations} lượt giao thửa ↔ tính lại điểm tập kết. Chia đều thường làm tổng quãng dài hơn cách theo cụm — đổi lại không đội nào ôm hết việc.`,
+                              `Each team takes at most ${split.cap} plots; plots are assigned to minimise total depot-to-plot distance (min-cost flow, augmenting paths by Bellman-Ford), ${split.iterations} round(s) of assign ↔ re-place depots. Balancing usually costs more total distance than clustering — in exchange no team carries all the work.`)}</p>
+      {split.max_km != null && missing > 0 && (
+        <p className="bat-err" role="status">
+          {split.out_of_reach.length > 0 && t(`${split.out_of_reach.length} thửa ngoài bán kính ${split.max_km} km của mọi đội (luồng cực đại Dinic): ${split.out_of_reach.join(", ")}. `,
+                                              `${split.out_of_reach.length} plot(s) beyond ${split.max_km} km of every team (Dinic max flow): ${split.out_of_reach.join(", ")}. `)}
+          {split.over_capacity.length > 0 && t(`${split.over_capacity.length} thửa trong tầm nhưng các đội gần đã đủ ${split.cap} thửa: ${split.over_capacity.join(", ")} — thêm đội hoặc nới bán kính.`,
+                                               `${split.over_capacity.length} plot(s) in reach but nearby teams are full at ${split.cap}: ${split.over_capacity.join(", ")} — add a team or widen the radius.`)}
+        </p>
+      )}
+      {split.max_km != null && missing === 0 && (
+        <p className="doc-note">{t(`Mọi thửa đều trong bán kính ${split.max_km} km của ít nhất một đội (luồng cực đại Dinic).`,
+                                   `Every plot is within ${split.max_km} km of at least one team (Dinic max flow).`)}</p>
+      )}
+    </section>
   );
 }

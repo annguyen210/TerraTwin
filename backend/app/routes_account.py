@@ -633,6 +633,8 @@ class FieldPlanIn(BaseModel):
     years: int = Field(default=3, ge=1, le=5)
     base_lat: float | None = Field(default=None, ge=8.0, le=24.0)
     base_lon: float | None = Field(default=None, ge=102.0, le=110.0)
+    split: str = Field(default="nearest", pattern="^(nearest|balanced)$")     # v1.26.0: chia đều tải (luồng chi phí nhỏ nhất)
+    max_km: float | None = Field(default=None, gt=0, le=200)                   # đội chỉ nhận thửa trong bán kính này (Dinic)
 
 
 class FieldSyncEntry(BaseModel):
@@ -673,7 +675,7 @@ def field_plan(body: FieldPlanIn, lang: str = "vi", user: User = Depends(auth.cu
         raise HTTPException(422, "Điểm xuất phát cần đủ cả vĩ độ và kinh độ.")
     base = (body.base_lat, body.base_lon) if body.base_lat is not None else None
     return field_campaign.plan(db, user, mode=body.mode, stops=body.stops, teams=body.teams, seed=body.seed,
-                               base=base, years=body.years)
+                               base=base, years=body.years, split=body.split, max_km=body.max_km)
 
 
 @router.get("/api/plots/risk-network")

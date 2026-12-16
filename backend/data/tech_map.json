@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 199,
-  "no": 161,
+  "used": 201,
+  "no": 159,
   "plan": 8
  },
  "items": [
@@ -399,12 +399,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "Bellman-Ford",
-   "status": "no",
-   "note": "Không có cạnh âm / không cần mọi cặp đỉnh; A* một nguồn đủ.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "A* đang chạy cho đường tới chỗ đất cao. Floyd-Warshall/Bellman-Ford khi cần khoảng cách mọi cặp điểm (vd tối ưu điểm sơ tán cho cả xã)."
-   }
+   "status": "used",
+   "note": "Chia đội thực địa đều tải /thuc-dia (v1.26.0, 15/12/2026): backend/app/services/flow.py + services/route_opt.py (balance_teams), bài kiểm backend/tests/test_chia_doi_deu_tai.py: luồng chi phí nhỏ nhất (successive shortest path) tìm đường tăng luồng rẻ nhất bằng Bellman-Ford (đồ thị dư có cạnh chi phí âm) — giao thửa cho đội sao cho tổng quãng thửa→điểm tập kết nhỏ nhất mà không đội nào quá tải; ca mẫu: cắt cây khung dồn 10/1/1 thửa → chia đều 4/4/4 (trang ghi thẳng tổng quãng dài hơn). Khớp vét cạn trên 150 ca ngẫu nhiên."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -475,12 +471,8 @@
    "section": "2. Thuật toán (Algorithms)",
    "category": "Thuật toán Đồ thị",
    "item": "Ford-Fulkerson / Dinic (Max Flow)",
-   "status": "no",
-   "note": "Không có bài toán luồng cực đại.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi tính năng lực sơ tán qua mạng đường thật (bao nhiêu người thoát kịp trong N giờ)."
-   }
+   "status": "used",
+   "note": "Chia đội thực địa đều tải /thuc-dia (v1.26.0, 15/12/2026): backend/app/services/flow.py + services/route_opt.py (balance_teams), bài kiểm backend/tests/test_chia_doi_deu_tai.py: Dinic (đồ thị phân tầng BFS + luồng chặn DFS) cho số thửa giao được nhiều nhất khi mỗi đội chỉ nhận thửa trong bán kính người dùng đặt và tối đa ⌈n/K⌉ thửa — trang báo riêng thửa NGOÀI TẦM mọi đội và thửa trong tầm nhưng các đội đã đầy. Kiểm: đồ thị kinh điển CLRS (luồng 23) + khớp vét cạn trên 150 ca ngẫu nhiên."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -3963,11 +3955,11 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL. 15/12/2026: đợt G1 (Bản đồ tương đồng đất, /kham-pha) — 6 mục chuyển sang ĐANG DÙNG vì chạy thật trên 1 098 điểm radar của kho đóng băng analog_v1 (ops/similarity_map.py, kết quả có SHA-256 nguồn + bài kiểm): UMAP, HDBSCAN, OPTICS (kiểm chéo, ARI 0,28), LDA (73,1% cân bằng — không dùng chấm thửa), FP-Growth (luật địa hình ⇒ nước), Apriori (đối chiếu ra cùng 1 503 tập mục). Phân tích mô tả, không vào điểm rủi ro. 15/12/2026: đợt G2 (Giấy tờ: chữ trong tin nói gì, trang kiểm tin rao) — 5 mục chuyển sang ĐANG DÙNG: Aho-Corasick trong sản phẩm; KMP, Boyer-Moore, thuật toán Z, Rabin-Karp trong bảng đo trên 247 438 tin rao đất thật (cả 6 cách ra cùng chỗ khớp; Aho-Corasick nhanh nhất trong các cách Python thuần, str.find viết bằng C cùng cỡ).",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL. 15/12/2026: đợt G1 (Bản đồ tương đồng đất, /kham-pha) — 6 mục chuyển sang ĐANG DÙNG vì chạy thật trên 1 098 điểm radar của kho đóng băng analog_v1 (ops/similarity_map.py, kết quả có SHA-256 nguồn + bài kiểm): UMAP, HDBSCAN, OPTICS (kiểm chéo, ARI 0,28), LDA (73,1% cân bằng — không dùng chấm thửa), FP-Growth (luật địa hình ⇒ nước), Apriori (đối chiếu ra cùng 1 503 tập mục). Phân tích mô tả, không vào điểm rủi ro. 15/12/2026: đợt G2 (Giấy tờ: chữ trong tin nói gì, trang kiểm tin rao) — 5 mục chuyển sang ĐANG DÙNG: Aho-Corasick trong sản phẩm; KMP, Boyer-Moore, thuật toán Z, Rabin-Karp trong bảng đo trên 247 438 tin rao đất thật (cả 6 cách ra cùng chỗ khớp; Aho-Corasick nhanh nhất trong các cách Python thuần, str.find viết bằng C cùng cỡ). 15/12/2026: đợt G3 (Chia đội đều tải, /thuc-dia) — 2 mục chuyển sang ĐANG DÙNG trong sản phẩm: Ford-Fulkerson/Dinic (luồng cực đại cho bán kính tối đa mỗi đội) và Bellman-Ford (đường tăng luồng rẻ nhất của luồng chi phí nhỏ nhất); khớp vét cạn trên ca ngẫu nhiên.",
  "roadmap_counts": {
-  "replaced": 33,
+  "replaced": 32,
   "scale": 76,
-  "data": 36,
+  "data": 35,
   "never": 16
  },
  "legend_roadmap": {

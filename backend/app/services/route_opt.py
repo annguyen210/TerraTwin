@@ -410,3 +410,37 @@ def depot(pts: list[tuple[float, float]], seed: int = 0) -> dict:
     best, method = (w, "weiszfeld") if cw <= cp else (p, "pso")
     return {"lat": round(best[0], 6), "lon": round(best[1], 6), "method": method, "sum_km": round(min(cw, cp), 3),
             "weiszfeld_km": round(cw, 3), "pso_km": round(cp, 3), "agree_m": round(1000 * haversine(w, p), 1)}
+
+
+# ---------------------------------------------------------------- chia đều tải (v1.26.0, đợt G3)
+def balance_teams(pts: list[tuple[float, float]], k: int, seed: int = 0, base: tuple[float, float] | None = None,
+                  max_km: float | None = None, iters: int = 3) -> dict:
+    """Chia thửa cho K đội ĐỀU TẢI: mỗi đội tối đa ⌈n/K⌉ thửa, tổng quãng thửa→điểm tập kết nhỏ nhất (luồng chi phí nhỏ nhất,
+    services/flow.py); `max_km` = đội chỉ nhận thửa trong bán kính đó (Dinic báo thửa ngoài tầm mọi đội). Điểm tập kết khởi
+    đầu từ cách cắt cây khung (Kruskal), rồi lặp: giao thửa ↔ tính lại điểm tập kết (Weiszfeld/PSO) tới khi cách giao không đổi
+    (kiểu K-trung vị có sức chứa). Có `base` thì mọi đội xuất phát từ đó, không lặp. Trả kèm số liệu của cách Kruskal để so."""
+    from app.services import flow
+    n = len(pts)
+    D = dist_matrix(pts)
+    near = split_teams(D, k)
+    k = len(near)
+    dep = [{"lat": base[0], "lon": base[1], "method": "base"} if base else depot([pts[i] for i in g], seed) for g in near]
+    sum_near = sum(haversine(pts[i], (dep[j]["lat"], dep[j]["lon"])) for j, g in enumerate(near) for i in g)
+    cap = -(-n // k)
+    max_m = int(round(max_km * 1000)) if max_km else None
+    groups: list[list[int]] = near
+    res: dict = {}
+    for it in range(1, iters + 1):
+        cost = [[int(round(1000 * haversine(p, (d["lat"], d["lon"])))) for d in dep] for p in pts]
+        res = flow.assign(cost, [cap] * k, max_m)
+        new = [[i for i in range(n) if res["team"][i] == j] for j in range(k)]
+        if base or new == groups:
+            groups = new
+            break
+        groups = new
+        dep = [depot([pts[i] for i in g], seed) if g else dep[j] for j, g in enumerate(groups)]
+    sum_bal = sum(haversine(pts[i], (dep[j]["lat"], dep[j]["lon"])) for j, g in enumerate(groups) for i in g)
+    return {"groups": groups, "depots": dep, "cap": cap, "iterations": it,
+            "out_of_reach": res.get("out_of_reach", []), "over_capacity": res.get("over_capacity", []),
+            "sizes": [len(g) for g in groups], "sum_km": round(sum_bal, 2),
+            "sizes_nearest": [len(g) for g in near], "sum_km_nearest": round(sum_near, 2)}
