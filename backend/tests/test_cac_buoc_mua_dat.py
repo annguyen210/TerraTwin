@@ -63,12 +63,25 @@ def test_buoc_them_theo_dau_hieu_va_dung_thu_tu(flags, flood, extra):
         assert "giục" in next(s for s in r["steps"] if s["id"] == "dat_coc")["why"]
 
 
+def test_tranh_chap_khong_phai_giai_chap_ngan_hang():
+    """Rà mã PR #106: tin chỉ nhắc tranh chấp / kê biên → bước "chờ giải quyết xong" (trước đặt cọc), KHÔNG phải ngân hàng giải chấp."""
+    ids = [s["id"] for s in B.plan({"the_chap"}, the_chap_phrases={"tranh chap"})["steps"]]
+    assert "xong_tranh_chap" in ids and "giai_chap" not in ids and ids.index("xong_tranh_chap") < ids.index("dat_coc")
+    ids = [s["id"] for s in B.plan({"the_chap"}, the_chap_phrases={"dang the chap"})["steps"]]
+    assert "giai_chap" in ids and "xong_tranh_chap" not in ids
+    ids = [s["id"] for s in B.plan({"the_chap"}, the_chap_phrases={"dang the chap", "bi ke bien"})["steps"]]
+    assert {"giai_chap", "xong_tranh_chap"} <= set(ids)
+
+
 def test_kiem_tin_kem_cac_buoc(monkeypatch):
     from app.services import listing_check
     monkeypatch.setattr(listing_check, "evidence", lambda lat, lon, types: {})
     r = listing_check.check("Sổ đang thế chấp ngân hàng, bán gấp.", 21.1405, 105.8468)
     ids = [s["id"] for s in r["buy_steps"]["steps"]]
     assert "giai_chap" in ids and ids.index("giai_chap") < ids.index("cong_chung")
+    r = listing_check.check("Đất đang tranh chấp với hàng xóm, bán rẻ.", 21.1405, 105.8468)
+    ids = [s["id"] for s in r["buy_steps"]["steps"]]
+    assert "xong_tranh_chap" in ids and "giai_chap" not in ids
 
 
 def test_ban_do_cong_nghe_ghi_sap_xep_to_po():

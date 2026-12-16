@@ -532,7 +532,8 @@ def check(text: str, lat: float, lon: float) -> dict:
     # v1.27.0 (đợt G4): các bước mua đất an toàn, xếp tô-pô theo dấu hiệu vừa tìm (services/buy_steps.py)
     from app.services import buy_steps
     steps = buy_steps.plan({i["id"] for i in paper["items"]},
-                           flood_contradicted=any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows))
+                           flood_contradicted=any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows),
+                           the_chap_phrases={ph for i in paper["items"] if i["id"] == "the_chap" for ph in i["phrases"]})
     return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
             "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "

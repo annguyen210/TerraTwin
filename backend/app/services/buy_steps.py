@@ -50,9 +50,14 @@ STEPS: list[tuple[str, str, str, str, str, tuple[str, ...], frozenset[str] | Non
      "Write down: refund if zoning, mortgage or dispute checks fail or notarisation is impossible.",
      ("tra_quy_hoach", "hoi_vpdk", "xem_tai_cho"), None),
     ("giai_chap", "Người bán giải chấp — ngân hàng xoá thế chấp trên sổ", "Seller releases the mortgage — the bank clears it on the certificate",
-     "Tin nhắc đang thế chấp / tranh chấp: chưa giải chấp thì không công chứng chuyển nhượng được.",
-     "The listing mentions a mortgage / dispute: no notarised transfer until it is released.",
-     ("dat_coc",), frozenset({"the_chap"})),
+     "Tin nhắc đang thế chấp ngân hàng: chưa giải chấp thì không công chứng chuyển nhượng được.",
+     "The listing mentions a bank mortgage: no notarised transfer until it is released.",
+     ("dat_coc",), frozenset({"the_chap_ngan_hang"})),
+    # rà mã PR #106: tranh chấp / kê biên không phải việc của ngân hàng — phải được giải quyết xong (có văn bản) TRƯỚC khi đặt cọc
+    ("xong_tranh_chap", "Chờ tranh chấp / kê biên được giải quyết xong, có văn bản", "Wait until the dispute / seizure is resolved, in writing",
+     "Tin nhắc tranh chấp hoặc kê biên: đất đang có tranh chấp, bị kê biên thì không chuyển nhượng được.",
+     "The listing mentions a dispute or seizure: disputed or seized land cannot be transferred.",
+     ("hoi_vpdk",), frozenset({"tranh_chap"})),
     ("cong_chung", "Ký hợp đồng chuyển nhượng tại văn phòng công chứng", "Sign the transfer contract at a notary office",
      "Chuyển nhượng quyền sử dụng đất phải có hợp đồng công chứng hoặc chứng thực.",
      "A land-use right transfer needs a notarised or certified contract.",
@@ -63,8 +68,9 @@ STEPS: list[tuple[str, str, str, str, str, tuple[str, ...], frozenset[str] | Non
 ]
 # bước sinh ra từ rủi ro phải xong trước khi ký công chứng / đặt cọc — thêm cạnh khi bước đó có mặt
 EXTRA_EDGES = [("cho_so", "dat_coc"), ("chuyen_muc_dich", "dat_coc"), ("xem_mua_lu", "dat_coc"),
-               ("tach_thua", "cong_chung"), ("giai_chap", "cong_chung")]
-HIGH = {"vi_bang", "giay_tay", "chua_so", "gop_von"}
+               ("tach_thua", "cong_chung"), ("giai_chap", "cong_chung"), ("xong_tranh_chap", "dat_coc")]
+HIGH = {"vi_bang", "giay_tay", "chua_so", "gop_von", "tranh_chap"}
+DISPUTE_PHRASES = {"tranh chap", "bi ke bien"}        # còn lại của nhóm the_chap là thế chấp ngân hàng
 
 
 class CycleError(ValueError):
@@ -95,9 +101,16 @@ def topo_order(nodes: list[str], edges: list[tuple[str, str]], rank: dict[str, i
     return order
 
 
-def plan(risk_ids: set[str], flood_contradicted: bool = False) -> dict:
-    """Danh sách bước theo thứ tự phải làm cho kết quả kiểm tin này."""
+def plan(risk_ids: set[str], flood_contradicted: bool = False, the_chap_phrases: set[str] | None = None) -> dict:
+    """Danh sách bước theo thứ tự phải làm cho kết quả kiểm tin này. Nhóm "the_chap" của listing_risk gộp cả thế chấp ngân hàng lẫn
+    tranh chấp / kê biên — `the_chap_phrases` (cụm đã khớp) tách hai việc; không có thì coi là thế chấp ngân hàng."""
     flags = set(risk_ids) | ({"flood"} if flood_contradicted else set())
+    if "the_chap" in flags:
+        ph = set(the_chap_phrases or ())
+        if not ph or ph - DISPUTE_PHRASES:
+            flags.add("the_chap_ngan_hang")
+        if ph & DISPUTE_PHRASES:
+            flags.add("tranh_chap")
     chosen = [s for s in STEPS if s[6] is None or s[6] & flags]
     ids = [s[0] for s in chosen]
     edges = [(a, s[0]) for s in chosen for a in s[5]] + [(a, b) for a, b in EXTRA_EDGES]

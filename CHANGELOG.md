@@ -10,7 +10,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   ký đất đai → xem tận nơi → đặt cọc có điều kiện hoàn cọc → công chứng → nộp thuế phí, sang tên.
 - **Bước thêm theo đúng tin đang kiểm** (gắn nhãn "thêm vì tin này"): tin nhắc vi bằng / giấy tay / chưa có sổ / góp vốn → "chờ
   có sổ đứng tên người bán — chưa đặt cọc"; sổ chung → "có văn bản đồng ý của đồng sở hữu hoặc tách thửa trước"; đất nông nghiệp
-  → "hỏi có được chuyển lên đất ở, ước tiền sử dụng đất"; đang thế chấp → "người bán giải chấp" (trước công chứng); câu "không
+  → "hỏi có được chuyển lên đất ở, ước tiền sử dụng đất"; đang thế chấp ngân hàng → "người bán giải chấp" (trước công chứng);
+  tranh chấp / kê biên → "chờ giải quyết xong, có văn bản" (trước đặt cọc — rà mã PR #106); câu "không
   ngập / cao ráo" trái số đo radar → "hỏi hàng xóm về mùa lũ, xem lại lịch sử nước radar" (trước đặt cọc); tin giục cọc → bước
   đặt cọc nhắc "đừng để bị giục bỏ qua các bước trên".
 - Thứ tự là **sắp xếp tô-pô** (Kahn, hàng đợi ưu tiên — bước từ rủi ro mức cao lên trước khi cùng sẵn sàng) trên đồ thị "bước
