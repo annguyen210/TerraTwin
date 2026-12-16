@@ -224,6 +224,13 @@ function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: Zon
           ))}
         </ul>
       )}
+      {(p.denied_clean?.length ?? 0) > 0 && (
+        <div className="pr-item pr-medium">
+          <div className="pr-top"><span className="pr-sev">{t("Cần hỏi rõ", "Ask about it")}</span><b>{t("Tin tự nói CHƯA có", "The listing itself says it does NOT have")}</b></div>
+          <p>{p.denied_clean!.map((q, k) => <q key={k} className="pr-q">{q}</q>)}</p>
+          <p className="pr-check"><b>{t("Tự kiểm: ", "Check: ")}</b>{t("hỏi vì sao chưa có, và chỉ đặt cọc khi điều kiện hoàn cọc ghi rõ việc này.", "ask why not, and only pay a deposit with refund conditions that cover it.")}</p>
+        </div>
+      )}
       {p.clean_claims.length > 0 && (
         <div className="pr-clean">
           <p><b>{t("Tin nói giấy tờ sạch — đó là lời cam kết, hãy tự kiểm:", "The listing says the papers are clean — that is a promise; check it yourself:")}</b></p>

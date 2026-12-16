@@ -175,8 +175,13 @@ def scan(text: str) -> dict:
     src, _f = fold_aligned(text[:5000])
     found: dict[str, dict] = {}
     clean: list[str] = []
+    denied: list[str] = []          # lời cam kết sạch bị PHỦ ĐỊNH ("không công chứng ngay", "chưa sổ riêng") — rà mã PR #104
     for h in hits(text):
         q = _quote(src, h["start"], h["end"])
+        if h["group"] == "clean" and h["negated"]:
+            if q and q not in denied:
+                denied.append(q)
+            continue
         if h["group"] == "clean" or h["negated"]:
             if q and q not in clean:
                 clean.append(q)
@@ -194,7 +199,8 @@ def scan(text: str) -> dict:
         items.append({"id": gid, "severity": sev, "label": tr(lvi, len_), "why": tr(wvi, wen), "check": tr(cvi, cen),
                       "quotes": v["quotes"][:3], "phrases": v["phrases"], "prevalence_pct": prev.get(gid)})
     items.sort(key=lambda x: (rank[x["severity"]], [g[0] for g in GROUPS].index(x["id"])))
-    return {"items": items, "clean_claims": clean[:4], "n_patterns": len(_PATTERNS), "algorithm": "Aho-Corasick",
+    return {"items": items, "clean_claims": clean[:4], "denied_clean": denied[:4], "n_patterns": len(_PATTERNS),
+            "algorithm": "Aho-Corasick",
             "corpus_n": corpus_n,
             "note": tr("Dò chữ trong tin, không đọc được sổ thật — không kết luận người bán gian dối. Trước khi đặt cọc: xem sổ gốc,"
                        " tra quy hoạch ở cổng chính thức, hỏi văn phòng đăng ký đất đai.",

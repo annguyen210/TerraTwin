@@ -69,6 +69,8 @@ def test_giai_chap_va_chua_khong_dao_nghia():
     r = listing_risk.scan("Đất vườn chưa lên thổ được.")
     assert [i["id"] for i in r["items"]] == ["nong_nghiep"] and r["clean_claims"] == []
     assert listing_risk.scan("Không phải đất nông nghiệp.")["items"] == []
+    r = listing_risk.scan("Sổ hồng, không công chứng ngay được, chưa sổ riêng.")   # cam kết sạch bị phủ định ≠ lời trấn an
+    assert r["clean_claims"] == [] and len(r["denied_clean"]) == 2
 
 
 def test_khong_nham_chu_trung_khi_bo_dau():

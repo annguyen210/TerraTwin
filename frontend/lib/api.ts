@@ -3220,7 +3220,7 @@ export type ListingFingerprint = {
 // v1.25.0 (đợt G2): dấu hiệu rủi ro giấy tờ trong chữ tin rao — Aho-Corasick, services/listing_risk.py
 export type PaperRisk = { id: string; severity: "high" | "medium" | "low"; label: string; why: string; check: string;
   quotes: string[]; phrases: string[]; prevalence_pct?: number | null };
-export type PaperRisks = { items: PaperRisk[]; clean_claims: string[]; n_patterns: number; algorithm: string; note: string;
+export type PaperRisks = { items: PaperRisk[]; clean_claims: string[]; denied_clean?: string[]; n_patterns: number; algorithm: string; note: string;
   corpus_n?: number | null };
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
   fingerprint?: ListingFingerprint;
