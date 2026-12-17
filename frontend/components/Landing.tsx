@@ -16,7 +16,7 @@ import Link from "next/link";
 import LiveStats from "@/components/LiveStats";
 import dynamic from "next/dynamic";
 import {
-  BadgeCheck, Check, ClipboardList, Umbrella, LayoutGrid, Cpu, Newspaper, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen,
+  BadgeCheck, Check, ClipboardList, Umbrella, LayoutGrid, Cpu, Newspaper, FileSearch, FileSignature, Footprints, GitCompare, Link2, NotebookPen, Tags,
   Package, Radar, ScanSearch, Settings, ShieldCheck, Sprout, TreePine, Waves, X, Landmark, Users, type LucideIcon,
 } from "lucide-react";
 
@@ -337,6 +337,7 @@ export default function Landing({
           <Link href="/hom-nay" className="tt-card lift"><BadgeCheck size={20} aria-hidden="true" /><b>{t("Hôm nay", "Today")}</b><small>{t("Việc cần làm mỗi sáng", "Your morning to-do")}</small></Link>
           <Link href="/kiem" className="tt-card lift"><ShieldCheck size={20} aria-hidden="true" /><b>{t("Kiểm một hồ sơ", "Verify a dossier")}</b><small>{t("Mã, QR hoặc tệp JSON đã ký", "ID, QR or signed JSON")}</small></Link>
           <Link href="/so-sanh" className="tt-card lift"><GitCompare size={20} aria-hidden="true" /><b>{t("So sánh thửa", "Compare plots")}</b><small>{t("2–4 thửa trên một màn", "2–4 plots on one screen")}</small></Link>
+          <Link href="/gia-dat" className="tt-card lift"><Tags size={20} aria-hidden="true" /><b>{t("Giá đất × ngập", "Land price × flooding")}</b><small>{t("Giá rao từng huyện cạnh nơi radar thấy nước", "Asking price per district next to radar water")}</small></Link>
           <Link href="/mo-hinh" className="tt-card lift"><Sprout size={20} aria-hidden="true" /><b>{t("Thẻ mô hình AI", "AI model cards")}</b><small>{t("Kể cả mô hình đã trượt", "Including the failures")}</small></Link>
         </section>
 

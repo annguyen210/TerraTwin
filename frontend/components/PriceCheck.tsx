@@ -9,6 +9,7 @@
  * PriceRef — thẻ "Giá rao đất quanh đây" trên trang thửa (GET /api/price/at).
  */
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Tags } from "lucide-react";
 import { priceAt, type PriceAt, type PriceCompare } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -109,6 +110,7 @@ export function PriceRef({ lat, lon }: { lat: number; lon: number }) {
           </div>
           <p className="doc-note">{t("Có tin rao cụ thể? Dán vào thẻ “Kiểm tin rao” — TerraTwin đọc giá trong tin và đặt cạnh dải giá này, cùng lịch sử ngập và rủi ro giấy tờ.",
                                      "Have a specific listing? Paste it into the “Check a listing” tab — TerraTwin reads its price and places it on this range, next to the flood history and paperwork risks.")}</p>
+          <p className="px-more"><Link href="/gia-dat">{t("Xem bản đồ giá rao × ngập cả nước →", "See the nationwide price × flooding map →")}</Link></p>
           <p className="eu-src">{d.note}</p>
         </>
       )}

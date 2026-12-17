@@ -5995,6 +5995,14 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .sq-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
 .sq-share .bat-btn { display: inline-flex; align-items: center; gap: 6px; }
 
+/* ---- v1.31.0 · Bản đồ giá rao × ngập /gia-dat (đợt G6) ---- */
+.pd-dot.gm-dry { background: #fff; box-shadow: inset 0 0 0 1px #333; }
+.gm-table tr.on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.gm-link { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
+.gm-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.px-more { margin: 0; font-size: var(--fs-sm); }
+.px-more a { font-weight: 600; color: var(--accent); }
+
 /* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
 .bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }

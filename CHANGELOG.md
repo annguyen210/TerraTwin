@@ -3,6 +3,28 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.31.0] — 2026-12-17
+
+Đợt G6 "chỉ TerraTwin có" — bản 3/3.
+
+### Thêm
+- **Trang `/gia-dat` — "Bản đồ giá rao đất × ngập"**: 708 huyện (ranh 2020) tô theo giá rao đất trung vị lô ≤ 1.000 m² (348 huyện
+  đủ ≥ 20 tin; thang một họ màu vàng → nâu, ngưỡng cố định 2/5/10/20/50 triệu/m²; xám = chưa đủ tin), chồng 1.098 điểm radar
+  Sentinel-1 đã đo nước 2017→2025 (chấm xanh = đã thấy nước, to theo số đợt). Bấm một huyện → giá trung vị, khoảng giữa, số tin,
+  số điểm radar thấy nước, nút mở hồ sơ một thửa ở giữa huyện. Danh sách "giá trên trung vị cả nước (13,3 triệu/m²) mà radar đã
+  thấy nước" (45 huyện) và bảng đầy đủ có ô tìm huyện/tỉnh (đọc được không cần bản đồ).
+- Dữ liệu tĩnh `frontend/public/data/gia-huyen.json` (468 KB) dựng bằng `ops/price_map.py` từ bảng giá v1.29 + điểm radar của
+  `/kham-pha`; ranh huyện giản lược ~1 km chỉ để tô màu.
+- Lối vào: thẻ "Giá đất × ngập" ở trang đầu, bảng lệnh (Ctrl+K), sơ đồ trang, thẻ "Giá rao đất quanh đây" trên trang thửa.
+- E2E: `/gia-dat` có bảng 25 huyện, tìm "Cẩm Giàng" ra đúng 1 dòng, bấm ra thẻ có liên kết hồ sơ thửa.
+
+### Sửa trong lúc làm
+- Hoàng Sa, Trường Sa nằm ngoài khung toạ độ máy chủ dựng hồ sơ thửa (102–110,5°Đ) → thẻ huyện ở đó không hiện nút mở hồ sơ.
+
+### Giới hạn (ghi trên trang)
+- Không tính "điểm rủi ro giá": chỉ đặt hai lớp số đo cạnh nhau. Điểm radar thưa (1.098 điểm / 708 huyện) — huyện không có chấm
+  xanh KHÔNG có nghĩa là không ngập.
+
 ## [1.30.0] — 2026-12-17
 
 Đợt G6 "chỉ TerraTwin có" — bản 2/3.

@@ -29,6 +29,7 @@ const ITEMS: Item[] = [
   { href: "/kham-pha", vi: "Bản đồ tương đồng đất — 1 098 điểm radar xếp theo độ giống nhau, nhóm đất, luật địa hình đi cùng nước", en: "Land similarity map — 1,098 radar points arranged by likeness, land groups, terrain rules that go with water" },
   { href: "/tai-cho", vi: "Triển khai tại chỗ — Docker, Kubernetes + Helm, LLM nội bộ cho ngân hàng / bảo hiểm", en: "On-premises — Docker, Kubernetes + Helm, in-house LLM for banks / insurers" },
   { href: "/ban-do-lu", vi: "Bản đồ sổ lũ công khai — báo chí ghi ngập theo huyện, theo năm", en: "Public flood log map — press flood reports by district and year" },
+  { href: "/gia-dat", vi: "Bản đồ giá rao đất × ngập — giá trung vị từng huyện cạnh nơi radar thấy nước", en: "Land price × flooding map — median asking price per district next to where radar saw water" },
   { href: "/he-thong", vi: "Trung tâm hệ thống — API, mô hình AI, radar, số liệu sống", en: "System centre — API, AI models, radar, live figures" },
   { href: "/chi-so-bao-hiem", vi: "Bảo hiểm — chỉ số ngập viễn thám, mưa (thử ngược)", en: "Insurance — remote-sensing flood & rain index (backtest)" },
   { href: "/mo-hinh", vi: "Thẻ mô hình AI (kể cả cái trượt)", en: "AI model cards (incl. failures)" },

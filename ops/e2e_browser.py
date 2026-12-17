@@ -242,6 +242,24 @@ with sync_playwright() as p:
         return f"{n} bài, bấm ra tóm tắt + bài gốc"
     flood_map_page()
 
+    @step("Bản đồ giá rao × ngập (/gia-dat): bảng 25 huyện, tìm 'Cẩm Giàng' ra 1 dòng, bấm ra thẻ + liên kết hồ sơ thửa")
+    def price_map_page():
+        # v1.31.0 (17/12/2026): dữ liệu tĩnh /data/gia-huyen.json — không phụ thuộc máy chủ API
+        page.goto(WEB + "/gia-dat", wait_until="domcontentloaded", timeout=120_000)
+        page.locator(".gm-table tbody tr").first.wait_for(timeout=60_000)
+        n = page.locator(".gm-table tbody tr").count()
+        assert n == 25, n
+        assert "Có gì đó trục trặc" not in page.inner_text("body")
+        page.get_by_label("Tìm huyện / tỉnh").fill("Cẩm Giàng")
+        page.wait_for_timeout(300)
+        assert page.locator(".gm-table tbody tr").count() == 1
+        page.locator(".gm-link").first.click()
+        card = page.locator(".fm-card")
+        card.wait_for(timeout=10_000)
+        assert "Cẩm Giàng" in card.inner_text() and card.locator("a[href^='/plot/']").count() == 1
+        return f"{n} dòng · Cẩm Giàng: {card.locator('p').nth(1).inner_text()[:70]}"
+    price_map_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)
