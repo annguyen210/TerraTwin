@@ -20,8 +20,8 @@ export const RAMP = ["#fff7bc", "#fee391", "#fec44f", "#fe9929", "#d95f0e", "#99
 export const NODATA = "#9aa29e";
 export const WET = "#1d6fb8";
 
-export default function PriceMap({ fc, points, selected, onSelect, label }:
-  { fc: PriceFC; points: RadarPoint[]; selected: string | null; onSelect: (p: PriceProps) => void; label: string }) {
+export default function PriceMap({ fc, points, selected, onSelect, label, showDry }:
+  { fc: PriceFC; points: RadarPoint[]; selected: string | null; onSelect: (p: PriceProps) => void; label: string; showDry: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
 
@@ -59,11 +59,14 @@ export default function PriceMap({ fc, points, selected, onSelect, label }:
       map.addLayer({ id: "gh-line", type: "line", source: "gh", paint: { "line-color": "#ffffff", "line-width": 0.5, "line-opacity": 0.7 } });
       map.addLayer({ id: "gh-sel", type: "line", source: "gh", filter: ["==", ["get", "k"], ""], paint: { "line-color": "#111", "line-width": 2.5 } });
       map.addSource("rp", { type: "geojson", data: pts as never });
-      map.addLayer({ id: "rp-dot", type: "circle", source: "rp", paint: {
-        "circle-radius": ["interpolate", ["linear"], ["get", "n"], 0, 2.5, 10, 5, 30, 8] as never,
-        "circle-color": ["case", ["==", ["get", "w"], 1], WET, "#ffffff"] as never,
-        "circle-stroke-color": ["case", ["==", ["get", "w"], 1], "#ffffff", "#333333"] as never,
-        "circle-stroke-width": 1 } });
+      // kiểm bản xem trước 17/12: 800+ chấm trắng "không thấy nước" phủ kín màu giá → mặc định chỉ hiện chấm xanh, chấm khô
+      // nhỏ, mờ và chỉ hiện khi người dùng bật
+      map.addLayer({ id: "rp-dry", type: "circle", source: "rp", filter: ["!=", ["get", "w"], 1],
+                     layout: { visibility: showDry ? "visible" : "none" },
+                     paint: { "circle-radius": 2, "circle-color": "#ffffff", "circle-opacity": 0.6 } });
+      map.addLayer({ id: "rp-dot", type: "circle", source: "rp", filter: ["==", ["get", "w"], 1], paint: {
+        "circle-radius": ["interpolate", ["linear"], ["get", "n"], 0, 3, 10, 5, 30, 8] as never,
+        "circle-color": WET, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1 } });
       map.on("click", "gh-fill", (e) => {
         const p = e.features?.[0]?.properties as PriceProps | undefined;
         if (p) onSelect(p);
@@ -72,7 +75,13 @@ export default function PriceMap({ fc, points, selected, onSelect, label }:
       map.on("mouseleave", "gh-fill", () => { map.getCanvas().style.cursor = ""; });
     });
     return () => { map.remove(); mapRef.current = null; };
-  }, [fc, points, onSelect]);
+  }, [fc, points, onSelect]);   // eslint-disable-line react-hooks/exhaustive-deps -- showDry đổi bằng setLayoutProperty bên dưới
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    whenStyleReady(map, () => { if (map.getLayer("rp-dry")) map.setLayoutProperty("rp-dry", "visibility", showDry ? "visible" : "none"); });
+  }, [showDry]);
 
   useEffect(() => {
     const map = mapRef.current;

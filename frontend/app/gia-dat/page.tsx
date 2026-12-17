@@ -30,6 +30,7 @@ export default function PriceMapPage() {
   const [sel, setSel] = useState<PriceProps | null>(null);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
+  const [showDry, setShowDry] = useState(false);
 
   useEffect(() => {
     fetch("/data/gia-huyen.json").then((r) => r.json()).then(setD).catch((e) => setErr((e as Error).message));
@@ -66,7 +67,7 @@ export default function PriceMapPage() {
           <>
             <div className="fm-grid">
               <section>
-                <PriceMap fc={d} points={pts} selected={sel?.k ?? null} onSelect={onSelect}
+                <PriceMap fc={d} points={pts} selected={sel?.k ?? null} onSelect={onSelect} showDry={showDry}
                           label={t(`Bản đồ giá rao đất trung vị của ${d.n_priced} huyện và ${d.n_radar_points} điểm đo nước radar`,
                                    `Map of median land asking prices in ${d.n_priced} districts and ${d.n_radar_points} radar water points`)} />
                 <p className="pd-legend">
@@ -76,8 +77,9 @@ export default function PriceMapPage() {
                 </p>
                 <p className="pd-legend">
                   <span><i className="pd-dot" style={{ background: WET }} aria-hidden="true" />{t(`radar đã thấy nước (${d.n_radar_wet} điểm)`, `radar saw water (${d.n_radar_wet} points)`)}</span>
-                  <span><i className="pd-dot gm-dry" aria-hidden="true" />{t(`đã đo, không thấy nước (${d.n_radar_points - d.n_radar_wet} điểm)`, `measured, no water (${d.n_radar_points - d.n_radar_wet} points)`)}</span>
                   <span>{t("chấm to = nhiều đợt nước", "bigger dot = more water events")}</span>
+                  <label className="gm-toggle"><input type="checkbox" checked={showDry} onChange={(e) => setShowDry(e.target.checked)} />
+                    <i className="pd-dot gm-dry" aria-hidden="true" />{t(`hiện cả điểm đã đo mà không thấy nước (${d.n_radar_points - d.n_radar_wet})`, `also show measured points with no water (${d.n_radar_points - d.n_radar_wet})`)}</label>
                 </p>
               </section>
               <section>

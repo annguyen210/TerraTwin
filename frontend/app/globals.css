@@ -5997,6 +5997,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 
 /* ---- v1.31.0 · Bản đồ giá rao × ngập /gia-dat (đợt G6) ---- */
 .pd-dot.gm-dry { background: #fff; box-shadow: inset 0 0 0 1px #333; }
+.gm-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
 .gm-table tr.on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .gm-link { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
 .gm-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
