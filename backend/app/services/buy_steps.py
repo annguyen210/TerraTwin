@@ -45,6 +45,13 @@ STEPS: list[tuple[str, str, str, str, str, tuple[str, ...], frozenset[str] | Non
     ("xem_mua_lu", "Hỏi hàng xóm về mùa lũ, xem lại lịch sử nước radar của thửa", "Ask neighbours about the flood season; review the plot's radar water history",
      "Câu 'không ngập / cao ráo' trong tin trái với số đo radar.", "The listing's 'never floods / high ground' claim contradicts the radar.",
      ("xem_tai_cho",), frozenset({"flood"})),
+    # v1.29.0 (đợt G6): giá/m² trong tin thấp hơn ≥ 90% tin rao cùng cỡ cùng huyện (services/price_ref.py)
+    ("hoi_vi_sao_re", "Hỏi rõ vì sao giá thấp hơn hẳn khu vực, kiểm từng lý do", "Ask why the price is far below the area, and check each reason",
+     "Giá trong tin thấp hơn khoảng 90% tin rao đất cùng cỡ cùng huyện — đất rẻ bất thường thường có lý do (ngập, giấy tờ, quy "
+     "hoạch, lối đi) hoặc là tin “mồi”.",
+     "The listing's price is below about 90% of similar land listings in the district — unusually cheap land usually has a "
+     "reason (flooding, papers, zoning, access) or is a bait listing.",
+     ("xem_tai_cho",), frozenset({"gia_re"})),
     ("dat_coc", "Đặt cọc bằng giấy viết rõ điều kiện hoàn cọc", "Pay a deposit with written refund conditions",
      "Ghi rõ: hoàn cọc nếu tra quy hoạch, thế chấp, tranh chấp có vấn đề hoặc không công chứng được.",
      "Write down: refund if zoning, mortgage or dispute checks fail or notarisation is impossible.",
@@ -67,7 +74,7 @@ STEPS: list[tuple[str, str, str, str, str, tuple[str, ...], frozenset[str] | Non
      ("cong_chung",), None),
 ]
 # bước sinh ra từ rủi ro phải xong trước khi ký công chứng / đặt cọc — thêm cạnh khi bước đó có mặt
-EXTRA_EDGES = [("cho_so", "dat_coc"), ("chuyen_muc_dich", "dat_coc"), ("xem_mua_lu", "dat_coc"),
+EXTRA_EDGES = [("cho_so", "dat_coc"), ("chuyen_muc_dich", "dat_coc"), ("xem_mua_lu", "dat_coc"), ("hoi_vi_sao_re", "dat_coc"),
                ("tach_thua", "cong_chung"), ("giai_chap", "cong_chung"), ("xong_tranh_chap", "dat_coc")]
 HIGH = {"vi_bang", "giay_tay", "chua_so", "gop_von", "tranh_chap"}
 DISPUTE_PHRASES = {"tranh chap", "bi ke bien"}        # còn lại của nhóm the_chap là thế chấp ngân hàng
@@ -101,10 +108,12 @@ def topo_order(nodes: list[str], edges: list[tuple[str, str]], rank: dict[str, i
     return order
 
 
-def plan(risk_ids: set[str], flood_contradicted: bool = False, the_chap_phrases: set[str] | None = None) -> dict:
+def plan(risk_ids: set[str], flood_contradicted: bool = False, the_chap_phrases: set[str] | None = None,
+         price_low: bool = False) -> dict:
     """Danh sách bước theo thứ tự phải làm cho kết quả kiểm tin này. Nhóm "the_chap" của listing_risk gộp cả thế chấp ngân hàng lẫn
-    tranh chấp / kê biên — `the_chap_phrases` (cụm đã khớp) tách hai việc; không có thì coi là thế chấp ngân hàng."""
-    flags = set(risk_ids) | ({"flood"} if flood_contradicted else set())
+    tranh chấp / kê biên — `the_chap_phrases` (cụm đã khớp) tách hai việc; không có thì coi là thế chấp ngân hàng.
+    `price_low`: giá trong tin thấp bất thường so với khu vực (price_ref "very_low") → thêm bước hỏi vì sao rẻ."""
+    flags = set(risk_ids) | ({"flood"} if flood_contradicted else set()) | ({"gia_re"} if price_low else set())
     if "the_chap" in flags:
         ph = set(the_chap_phrases or ())
         if not ph or ph - DISPUTE_PHRASES:
@@ -115,7 +124,7 @@ def plan(risk_ids: set[str], flood_contradicted: bool = False, the_chap_phrases:
     ids = [s[0] for s in chosen]
     edges = [(a, s[0]) for s in chosen for a in s[5]] + [(a, b) for a, b in EXTRA_EDGES]
     # bước do rủi ro mức cao sinh ra được ưu tiên khi cùng sẵn sàng; còn lại giữ thứ tự khai báo
-    rank = {s[0]: (i - 100 if s[6] is not None and s[6] & (flags & (HIGH | {"flood"})) else i) for i, s in enumerate(chosen)}
+    rank = {s[0]: (i - 100 if s[6] is not None and s[6] & (flags & (HIGH | {"flood", "gia_re"})) else i) for i, s in enumerate(chosen)}
     order = topo_order(ids, edges, rank)
     by = {s[0]: s for s in chosen}
     steps = []

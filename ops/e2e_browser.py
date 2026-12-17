@@ -610,6 +610,10 @@ with sync_playwright() as p:
         pg.locator(".lc .wh-sum").wait_for(timeout=10_000)
         assert pg.locator(".lc-cached").count() == 0, "vẫn hiện bản lưu sẵn dù máy chủ đã trả lời"
         tong = pg.locator(".lc .wh-sum").inner_text()
+        # v1.29.0: tin mẫu ghi "1,9 tỷ" cho 250 m² (7,6 triệu/m²) — khối "Giá này so với khu vực" phải so được với huyện
+        # Cẩm Giàng (bảng tĩnh data/price_reference.json, không gọi dịch vụ ngoài → chạy cả trên CSDL mới tinh)
+        gia = pg.locator(".px .px-msg").inner_text(timeout=10_000)
+        assert "thấp hơn khoảng" in gia and "Cẩm Giàng" in gia, gia
         err = pg.locator(".lc .bat-err").count()
         pg.wait_for_timeout(500)
         con_thong_bao = pg.locator(".tt-wake").count()
@@ -624,7 +628,7 @@ with sync_playwright() as p:
             assert "2 mâu thuẫn · 2 khớp · 1 không đủ dữ liệu" in tong, tong
         else:
             assert re.search(r"\d+ mâu thuẫn · \d+ khớp · \d+ không đủ dữ liệu", tong), tong
-        return f"hỏng {hong['n']} lần rồi thông · {tong}" + (" · bản lưu sẵn hiện trước" if luu_san else "")
+        return f"hỏng {hong['n']} lần rồi thông · {tong} · giá: {gia[:60]}" + (" · bản lưu sẵn hiện trước" if luu_san else "")
     wake_then_check()
 
     @step("Trang đầu → 'Xem ngay' (thửa mẫu Tuệ Tĩnh): không lớp phủ nào chặn bấm, lịch sử nước TỰ đọc (không phải bấm nút)")

@@ -3,6 +3,30 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.29.0] — 2026-12-17
+
+Đợt G6 "chỉ TerraTwin có" — bản 1/3.
+
+### Thêm
+- **"Giá này so với khu vực"** trong ô kiểm tin rao: máy đọc giá + diện tích trong chữ tin ("2,5 tỷ", "2 tỷ 5", "850 triệu",
+  "18 tr/m²", "120 m²", "5x20", "2,2 ha"…; bỏ qua giá thuê "/tháng"; không đoán "sào/công"), in ra đúng cụm đã đọc, đổi ra
+  giá/m² rồi đặt trên dải phân bố GIÁ RAO đất cùng cỡ (lô ≤ 1.000 m² / đất > 1.000 m²) ở cùng huyện — thấp hơn/cao hơn khoảng
+  bao nhiêu % tin, trung vị, dải 10–90% và 25–75%. Giá thấp bất thường được **nối với chính các dấu hiệu của tin đó** (radar bác
+  câu "không ngập / cao ráo", rủi ro giấy tờ mức cao, quy hoạch / đất nông nghiệp) — trang rao bán cho xem giá, TerraTwin cho
+  xem giá cạnh lý do nó có thể rẻ.
+- Các bước mua an toàn: giá thấp hơn ~90% tin cùng khu vực → thêm bước "Hỏi rõ vì sao giá thấp hơn hẳn khu vực, kiểm từng lý do"
+  trước khi đặt cọc.
+- Trang thửa, thẻ "Đất & địa hình": **"Giá rao đất quanh đây"** — trung vị + khoảng giữa theo cỡ đất, số tin, huyện (`GET /api/price/at`).
+- Bảng `backend/data/price_reference.json` (85 KB) dựng bằng `ops/price_reference.py` từ 3 shard đã ghim của bộ công khai
+  tinixai/vietnam-real-estates (CC BY-NC 4.0): 153.291 tin đất sau lọc + bỏ trùng, 353 huyện (ranh 2020) + 60 tỉnh; nhóm < 20 tin
+  thì lên cấp tỉnh. Quy tắc làm sạch ghi trong đầu tệp script.
+- Tin mẫu trang đầu thêm giá "1,9 tỷ" (250 m² → 7,6 triệu/m², thấp hơn khoảng 95% tin cùng cỡ ở Cẩm Giàng); khoá đệm `/c/tin-mau`
+  đổi sang `tin-mau-v4-price`. E2E kiểm khối giá ra "thấp hơn khoảng … Cẩm Giàng".
+
+### Giới hạn (ghi rõ trên giao diện)
+- Giá RAO (người bán đặt) trên tin 6–9/2025 — không phải giá giao dịch, không phải bảng giá Nhà nước; giá có thể đã đổi.
+- Giấy phép nguồn là phi thương mại: dùng được khi TerraTwin miễn phí (`TERRATWIN_BILLING` tắt); trước khi thu tiền phải thay nguồn.
+
 ## [1.28.4] — 2026-12-17
 
 ### Sửa

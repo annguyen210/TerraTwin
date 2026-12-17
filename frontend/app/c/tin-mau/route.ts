@@ -28,8 +28,10 @@ const compute = unstable_cache(async (lang: string) => {
   // v1.27.0 (rà mã PR #106): khoá đệm giữ qua các lần triển khai → đổi khoá khi dạng kết quả đổi, và không lưu kết quả của máy
   // chủ bản cũ (thiếu khối giấy tờ / các bước mua an toàn) — nếu không, lúc máy chủ ngủ người dùng chỉ thấy bản cũ thiếu khối mới.
   if (!j.paper || !j.buy_steps) throw new Error("máy chủ chưa lên bản có khối giấy tờ + các bước — không lưu");
+  // v1.29.0: tin mẫu có giá → máy chủ bản mới trả khối "price"; bản cũ thì không lưu (khoá đệm đổi theo)
+  if (!j.price) throw new Error("máy chủ chưa lên bản có khối giá — không lưu");
   return { ...j, fingerprint: null, cached_at: new Date().toISOString() };
-}, ["tin-mau-v3-buy-steps"], { revalidate: 3600, tags: ["tin-mau"] });
+}, ["tin-mau-v4-price"], { revalidate: 3600, tags: ["tin-mau"] });
 
 export async function GET(req: Request) {
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "vi";

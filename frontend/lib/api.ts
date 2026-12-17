@@ -3232,9 +3232,23 @@ export type PaperRisks = { items: PaperRisk[]; clean_claims: string[]; denied_cl
 // v1.27.0 (đợt G4): các bước mua đất an toàn — sắp xếp tô-pô theo dấu hiệu của tin (services/buy_steps.py)
 export type BuyStep = { n: number; id: string; text: string; why: string; added: boolean; after: string[] };
 export type BuySteps = { steps: BuyStep[]; added: number; note: string };
+// v1.29.0 (đợt G6): giá trong tin so với giá rao đất cùng cỡ cùng huyện — backend services/price_ref.py
+export type PriceRead = { price_vnd: number | null; price_said: string | null; area_m2: number | null; area_said: string | null;
+  ppm2: number | null; ppm2_said: string | null };
+export type PriceCompare = { available: boolean; verdict: "very_low" | "low" | "typical" | "high" | "very_high" | "unread" | "no_data";
+  read: PriceRead; message: string; advice?: string; note?: string; assumed_note?: string | null; linked?: string[];
+  ppm2?: number; percentile?: number; band?: "nho" | "lon"; band_label?: string; level?: "district" | "province"; place?: string;
+  n?: number; q?: number[]; quantiles?: number[]; median_text?: string; ppm2_text?: string; period?: string; source?: string };
+export type PriceBand = { band: "nho" | "lon"; label: string; level: "district" | "province"; place: string; n: number;
+  p25: number; p50: number; p75: number; median: string; range: string };
+export type PriceAt = { available: boolean; bands?: PriceBand[]; period?: string; source?: string; note?: string; message?: string };
+export function priceAt(lat: number, lon: number) {
+  return getJson<PriceAt>(`/api/price/at?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tra được giá tham chiếu");
+}
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
   fingerprint?: ListingFingerprint;
   paper?: PaperRisks;
+  price?: PriceCompare;
   buy_steps?: BuySteps;
   zoning?: ZoningPortal | null;
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };

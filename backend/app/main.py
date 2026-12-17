@@ -1174,6 +1174,16 @@ def place_at(lat: float, lon: float) -> dict:
     return place.reverse(lat, lon)
 
 
+@app.get("/api/price/at")
+def price_at(lat: float, lon: float) -> dict:
+    """v1.29.0 — giá RAO đất tham chiếu ở huyện chứa toạ độ (trung vị + khoảng giữa, theo cỡ đất) từ 153 291 tin đất thật
+    6–9/2025 (services/price_ref.py). Bảng tĩnh trong kho — không gọi dịch vụ ngoài."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5):
+        raise HTTPException(422, "Ngoài phạm vi Việt Nam.")
+    from app.services import price_ref
+    return price_ref.at(lat, lon)
+
+
 @app.get("/api/model")
 def model_card() -> dict:
     """Thẻ mô hình đã huấn luyện — công bố cả chỗ nó KHÔNG thắng.

@@ -11,7 +11,7 @@
 export const DEMO_PLOT = { lat: 20.9716, lon: 106.2834, label: "Ruộng xã Tuệ Tĩnh, Hải Phòng — bão Yagi 9/2024" };
 
 export const DEMO_LISTING =
-  "Bán lô đất 250m2 thổ cư 100%, sổ đỏ chính chủ. Đất cao ráo, không bao giờ ngập, mặt bằng bằng phẳng, gần sông mát mẻ. Giá thương lượng.";
+  "Bán lô đất 250m2 thổ cư 100%, sổ đỏ chính chủ. Đất cao ráo, không bao giờ ngập, mặt bằng bằng phẳng, gần sông mát mẻ. Giá chỉ 1,9 tỷ.";
 
 export function isDemoListing(text: string): boolean {
   return text.trim() === DEMO_LISTING;

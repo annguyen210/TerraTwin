@@ -5962,6 +5962,33 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .pr-clean { font-size: var(--fs-sm); padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); }
 .pr-clean p { margin: 0 0 4px; }
 
+/* ---- v1.29.0 · Giá này so với khu vực (đợt G6) ---- */
+.px-read, .px-advice { margin: 0; font-size: var(--fs-sm); }
+.px-msg { margin: 0; font-size: var(--fs-sm); padding: 8px 10px; border-radius: var(--r-md); border-left: 4px solid var(--line); background: color-mix(in srgb, var(--text) 4%, transparent); }
+.px-msg-bad { border-left-color: var(--bad); }
+.px-msg-warn { border-left-color: var(--warn); }
+.px-msg-ok { border-left-color: var(--ok); }
+.px-strip { display: grid; gap: 4px; padding: 6px 12px 0; }
+.px-track { position: relative; height: 14px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.px-outer, .px-mid { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.px-outer { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.px-mid { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.px-median { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); }
+.px-dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--text); }
+.px-bad { background: var(--bad); } .px-warn { background: var(--warn); } .px-ok { background: var(--ok); } .px-na { background: var(--dim); }
+.px-axis { position: relative; height: 18px; font-size: var(--fs-xs); color: var(--dim); }
+.px-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.px-axis span:first-child { transform: none; }
+.px-axis span:last-child { transform: translateX(-100%); }
+.px-legend { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-xs); color: var(--dim); }
+.px-k { display: inline-block; width: 18px; height: 8px; margin-right: 4px; border-radius: 999px; vertical-align: middle; }
+.px-k-outer { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.px-k-mid { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.px-k-dot { width: 10px; height: 10px; }
+.px-why { margin: 0; padding-left: 18px; }
+.px-ref .pp-cell small { display: block; color: var(--dim); font-size: var(--fs-xs); }
+@media (max-width: 520px) { .px-axis span:nth-child(2) { display: none; } }
+
 /* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
 .bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }
