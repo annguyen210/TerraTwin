@@ -3,6 +3,12 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.28.3] — 2026-12-17
+
+### Sửa
+- Cặp số chung một đơn vị "125.7/125.2 mm" (thẻ mô hình mưa cực đoan ở `/mo-hinh`) nay đổi đủ cả hai số: "125,7/125,2 mm" —
+  máy chủ (`textfix.vi_text`) và giao diện (`viStr`). Kiểm Chrome 17/12 sau bản sửa khẩn: `/mo-hinh` 26 thẻ, không lỗi console.
+
 ## [1.28.2] — 2026-12-16
 
 ### Sửa khẩn

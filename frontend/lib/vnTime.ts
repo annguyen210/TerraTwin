@@ -17,6 +17,8 @@ export function dmy(iso: string | null | undefined, en = false): string {
 export function viStr(s: string): string {
   if (typeof s !== "string") return s;     // v1.28.2: dữ liệu máy chủ đôi khi là số — không làm sập trang (sự cố /mo-hinh 16/12)
   return s
+    // cặp "125.7/125.2 mm" (v1.28.3, kiểm Chrome 17/12 trên /mo-hinh): đơn vị chỉ đứng sau số thứ hai
+    .replace(/(?<![\w.,/])(-?\d+)\.(\d+)\/(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2/$3,$4")
     .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2")
     .replace(/(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])/g, (_m, y, mo, d) => `${Number(d)}/${Number(mo)}/${y}`);
 }

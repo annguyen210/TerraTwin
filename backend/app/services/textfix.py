@@ -20,6 +20,8 @@ _UNITS = r"(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)"          # "lần": "g�
 _DEC_UNIT = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?" + _UNITS + r"(?!\w))")
 # vế đầu của khoảng "1580.2–1700.4 mm" / "5.1–7.3%": đơn vị chỉ đứng sau vế cuối
 _DEC_RANGE = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?[–-]\s?[+-]?\d+(?:[.,]\d+)?\s?" + _UNITS + r"(?!\w))")
+# cặp "125.7/125.2 mm" (v1.28.3): đơn vị chỉ đứng sau số thứ hai
+_DEC_PAIR = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)/(-?\d+)\.(\d+)(?=\s?" + _UNITS + r"(?!\w))")
 _KEYWORD = re.compile(r"\b(NDVI|NDMI|NDWI|EVI|AUC|chỉ số|mô hình:)(\s[^;:.\n]{0,60}?\d\.\d[^;:\n]{0,40})")
 _DEC = re.compile(r"(?<![\w.,/])(-?\d+)\.(\d+)(?![\w.])")
 _ISO_DAY = re.compile(r"(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])")
@@ -29,6 +31,7 @@ def vi_text(s: str | None) -> str | None:
     """Số & ngày kiểu Việt trong MỘT câu hiển thị (xem đầu tệp). Gọi lại trên câu đã đổi không đổi thêm gì."""
     if not s:
         return s
+    s = _DEC_PAIR.sub(r"\1,\2/\3,\4", s)
     s = _DEC_RANGE.sub(r"\1,\2", s)
     s = _DEC_UNIT.sub(r"\1,\2", s)
     s = _KEYWORD.sub(lambda m: m.group(1) + _DEC.sub(r"\1,\2", m.group(2)), s)
