@@ -242,6 +242,24 @@ with sync_playwright() as p:
         return f"{n} bài, bấm ra tóm tắt + bài gốc"
     flood_map_page()
 
+    @step("Bản đồ giá rao × ngập (/gia-dat): bảng 25 huyện, tìm 'Cẩm Giàng' ra 1 dòng, bấm ra thẻ + liên kết hồ sơ thửa")
+    def price_map_page():
+        # v1.31.0 (17/12/2026): dữ liệu tĩnh /data/gia-huyen.json — không phụ thuộc máy chủ API
+        page.goto(WEB + "/gia-dat", wait_until="domcontentloaded", timeout=120_000)
+        page.locator(".gm-table tbody tr").first.wait_for(timeout=60_000)
+        n = page.locator(".gm-table tbody tr").count()
+        assert n == 25, n
+        assert "Có gì đó trục trặc" not in page.inner_text("body")
+        page.get_by_label("Tìm huyện / tỉnh").fill("Cẩm Giàng")
+        page.wait_for_timeout(300)
+        assert page.locator(".gm-table tbody tr").count() == 1
+        page.locator(".gm-link").first.click()
+        card = page.locator(".fm-card")
+        card.wait_for(timeout=10_000)
+        assert "Cẩm Giàng" in card.inner_text() and card.locator("a[href^='/plot/']").count() == 1
+        return f"{n} dòng · Cẩm Giàng: {card.locator('p').nth(1).inner_text()[:70]}"
+    price_map_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)
@@ -610,6 +628,14 @@ with sync_playwright() as p:
         pg.locator(".lc .wh-sum").wait_for(timeout=10_000)
         assert pg.locator(".lc-cached").count() == 0, "vẫn hiện bản lưu sẵn dù máy chủ đã trả lời"
         tong = pg.locator(".lc .wh-sum").inner_text()
+        # v1.29.0: tin mẫu ghi "1,9 tỷ" cho 250 m² (7,6 triệu/m²) — khối "Giá này so với khu vực" phải so được với huyện
+        # Cẩm Giàng (bảng tĩnh data/price_reference.json, không gọi dịch vụ ngoài → chạy cả trên CSDL mới tinh)
+        gia = pg.locator(".px .px-msg").inner_text(timeout=10_000)
+        assert "thấp hơn khoảng" in gia and "Cẩm Giàng" in gia, gia
+        # v1.30.0: câu nên hỏi người bán (có câu về giá rẻ) + nút gửi kết quả dạng ảnh
+        so_cau = pg.locator(".sq-list li").count()
+        assert so_cau >= 3 and "Vì sao giá thấp" in pg.locator(".sq-list").inner_text(), so_cau
+        assert pg.get_by_role("button", name=re.compile("Gửi kết quả")).count() == 1
         err = pg.locator(".lc .bat-err").count()
         pg.wait_for_timeout(500)
         con_thong_bao = pg.locator(".tt-wake").count()
@@ -624,7 +650,7 @@ with sync_playwright() as p:
             assert "2 mâu thuẫn · 2 khớp · 1 không đủ dữ liệu" in tong, tong
         else:
             assert re.search(r"\d+ mâu thuẫn · \d+ khớp · \d+ không đủ dữ liệu", tong), tong
-        return f"hỏng {hong['n']} lần rồi thông · {tong}" + (" · bản lưu sẵn hiện trước" if luu_san else "")
+        return f"hỏng {hong['n']} lần rồi thông · {tong} · giá: {gia[:60]}" + (" · bản lưu sẵn hiện trước" if luu_san else "")
     wake_then_check()
 
     @step("Trang đầu → 'Xem ngay' (thửa mẫu Tuệ Tĩnh): không lớp phủ nào chặn bấm, lịch sử nước TỰ đọc (không phải bấm nút)")

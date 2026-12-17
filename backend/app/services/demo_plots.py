@@ -29,7 +29,7 @@ DEMO_PLOTS: list[tuple[float, float, str]] = [
 # Tin mẫu của trang đầu — GIỐNG HỆT frontend/lib/demo.ts DEMO_LISTING (tests/test_listing_check.py kiểm hai bản khớp).
 # TerraTwin tự soạn, không phải tin rao thật: không được lẫn vào kho dấu vân tay tin rao (services/listing_print.py).
 DEMO_LISTING = ("Bán lô đất 250m2 thổ cư 100%, sổ đỏ chính chủ. Đất cao ráo, không bao giờ ngập, mặt bằng bằng phẳng, "
-                "gần sông mát mẻ. Giá thương lượng.")
+                "gần sông mát mẻ. Giá chỉ 1,9 tỷ.")    # v1.29.0: có giá để khối "Giá này so với khu vực" có cái so
 
 # Vườn mẫu EUDR (nút "Thử ngay với vườn cà phê mẫu" ở /eudr, frontend app/eudr/page.tsx SAMPLE_GARDEN): hình vuông ~1 ha quanh
 # điểm cà phê mẫu Lâm Hà. Ranh MINH HOẠ, không phải ranh thật của một hộ → KHÔNG được phát hành vào sổ công khai.

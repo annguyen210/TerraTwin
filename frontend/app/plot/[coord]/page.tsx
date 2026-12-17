@@ -28,6 +28,7 @@ import { recall, remember } from "@/lib/lastKnown";
 import { vnDayTime } from "@/lib/vnTime";
 import SimilarPlaces from "@/components/SimilarPlaces";
 import Climate2050 from "@/components/Climate2050";
+import { PriceRef } from "@/components/PriceCheck";
 import PlotDashboard, { type PlotTab } from "@/components/PlotDashboard";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -179,6 +180,7 @@ export default function PlotPassportPage() {
                 </section>
               )}
               {!pp && !err && <p className="doc-note">{t("Đang dựng phần địa hình của thửa…", "Building the terrain record…")}</p>}
+              <PriceRef lat={lat} lon={lon} />
             </div>
 
             <div role="tabpanel" id="panel-giong" aria-labelledby="tab-giong" hidden={tab !== "giong"}>

@@ -529,13 +529,32 @@ def check(text: str, lat: float, lon: float) -> dict:
     if any(r["type"] == "residential" and r["verdict"] == "insufficient" for r in rows) or             any(i["id"] in ("quy_hoach", "nong_nghiep", "gop_von") for i in paper["items"]):
         from app.services import zoning_portals
         zoning = zoning_portals.for_point(lat, lon)
+    flood_bad = any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows)
+    # v1.29.0 (đợt G6): giá/m² trong tin so với giá rao đất cùng cỡ cùng huyện (services/price_ref.py); giá thấp thì nối với
+    # chính những dấu hiệu vừa tìm ở tin này — lý do đất có thể rẻ
+    from app.services import price_ref
+    price = price_ref.compare(text, lat, lon)
+    if price.get("verdict") in ("very_low", "low"):
+        why = []
+        if flood_bad:
+            why.append(tr("radar bác câu “không ngập / cao ráo” của tin", "the radar contradicts the listing's “no flooding / high ground”"))
+        hi = [i["label"] for i in paper["items"] if i.get("severity") == "high"]
+        if hi:
+            why.append(tr("rủi ro giấy tờ mức cao: ", "high paperwork risk: ") + ", ".join(hi[:3]))
+        if any(i["id"] in ("quy_hoach", "nong_nghiep") for i in paper["items"]):
+            why.append(tr("tin nhắc quy hoạch / đất nông nghiệp", "the listing mentions zoning / farmland"))
+        price["linked"] = why
     # v1.27.0 (đợt G4): các bước mua đất an toàn, xếp tô-pô theo dấu hiệu vừa tìm (services/buy_steps.py)
     from app.services import buy_steps
-    steps = buy_steps.plan({i["id"] for i in paper["items"]},
-                           flood_contradicted=any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows),
-                           the_chap_phrases={ph for i in paper["items"] if i["id"] == "the_chap" for ph in i["phrases"]})
+    steps = buy_steps.plan({i["id"] for i in paper["items"]}, flood_contradicted=flood_bad,
+                           the_chap_phrases={ph for i in paper["items"] if i["id"] == "the_chap" for ph in i["phrases"]},
+                           price_low=price.get("verdict") == "very_low")
+    # v1.30.0 (đợt G6): câu nên hỏi người bán — mỗi câu từ một dấu hiệu của chính tin này (services/seller_questions.py)
+    from app.services import seller_questions
+    questions = seller_questions.build(rows, paper, price)
     return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
-            "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper,
+            "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper, "price": price,
+            "questions": questions,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
                        "Compared against measured data, in neutral wording — not a legal finding about the seller. "
