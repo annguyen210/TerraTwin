@@ -549,8 +549,12 @@ def check(text: str, lat: float, lon: float) -> dict:
     steps = buy_steps.plan({i["id"] for i in paper["items"]}, flood_contradicted=flood_bad,
                            the_chap_phrases={ph for i in paper["items"] if i["id"] == "the_chap" for ph in i["phrases"]},
                            price_low=price.get("verdict") == "very_low")
+    # v1.30.0 (đợt G6): câu nên hỏi người bán — mỗi câu từ một dấu hiệu của chính tin này (services/seller_questions.py)
+    from app.services import seller_questions
+    questions = seller_questions.build(rows, paper, price)
     return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
             "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper, "price": price,
+            "questions": questions,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
                        "Compared against measured data, in neutral wording — not a legal finding about the seller. "

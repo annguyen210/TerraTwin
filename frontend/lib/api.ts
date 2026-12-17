@@ -3245,10 +3245,13 @@ export type PriceAt = { available: boolean; bands?: PriceBand[]; period?: string
 export function priceAt(lat: number, lon: number) {
   return getJson<PriceAt>(`/api/price/at?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tra được giá tham chiếu");
 }
+// v1.30.0 (đợt G6): câu nên hỏi người bán — backend services/seller_questions.py
+export type SellerQuestions = { questions: { q: string; why: string }[]; text: string; note: string };
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
   fingerprint?: ListingFingerprint;
   paper?: PaperRisks;
   price?: PriceCompare;
+  questions?: SellerQuestions;
   buy_steps?: BuySteps;
   zoning?: ZoningPortal | null;
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };

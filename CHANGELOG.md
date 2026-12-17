@@ -3,6 +3,21 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.30.0] — 2026-12-17
+
+Đợt G6 "chỉ TerraTwin có" — bản 2/3.
+
+### Thêm
+- **"Câu nên hỏi người bán"** trong kết quả kiểm tin rao: tối đa 8 câu, mỗi câu sinh từ MỘT dấu hiệu của chính tin đó — lệch vị
+  trí (hỏi số tờ, số thửa), radar bác câu "không ngập" (lần nước lên gần nhất, tới đâu, mấy ngày rút), giá thấp bất thường (vì
+  sao rẻ), từng nhóm rủi ro giấy tờ (vi bằng, giấy tay, chưa có sổ, góp vốn, sổ chung, đất nông nghiệp, lộ giới, thế chấp ↔
+  tranh chấp tách riêng, giục cọc) — cộng hai câu nền ai mua đất cũng nên hỏi (sổ gốc + số tờ/số thửa; lối đi). Kèm "vì sao hỏi"
+  và nút chép cả danh sách (`services/seller_questions.py`).
+- **"Gửi kết quả cho người thân (ảnh)"**: dựng một ảnh 1080×1350 ngay trên máy (câu đầu, số câu khớp/mâu thuẫn, giá so với khu
+  vực, 3 câu hỏi đầu, liên kết trang thửa) rồi mở bảng chia sẻ của điện thoại (Zalo, Messenger…); máy tính thì tải ảnh + chép
+  liên kết. Chữ tin rao không gửi lên đâu; tin mẫu in rõ "TIN MẪU … không phải tin rao thật" trên ảnh.
+- E2E: tin mẫu phải ra ≥ 3 câu hỏi (có câu về giá) và có nút gửi kết quả.
+
 ## [1.29.0] — 2026-12-17
 
 Đợt G6 "chỉ TerraTwin có" — bản 1/3.

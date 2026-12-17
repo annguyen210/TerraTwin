@@ -614,6 +614,10 @@ with sync_playwright() as p:
         # Cẩm Giàng (bảng tĩnh data/price_reference.json, không gọi dịch vụ ngoài → chạy cả trên CSDL mới tinh)
         gia = pg.locator(".px .px-msg").inner_text(timeout=10_000)
         assert "thấp hơn khoảng" in gia and "Cẩm Giàng" in gia, gia
+        # v1.30.0: câu nên hỏi người bán (có câu về giá rẻ) + nút gửi kết quả dạng ảnh
+        so_cau = pg.locator(".sq-list li").count()
+        assert so_cau >= 3 and "Vì sao giá thấp" in pg.locator(".sq-list").inner_text(), so_cau
+        assert pg.get_by_role("button", name=re.compile("Gửi kết quả")).count() == 1
         err = pg.locator(".lc .bat-err").count()
         pg.wait_for_timeout(500)
         con_thong_bao = pg.locator(".tt-wake").count()

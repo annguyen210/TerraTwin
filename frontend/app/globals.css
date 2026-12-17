@@ -5989,6 +5989,12 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .px-ref .pp-cell small { display: block; color: var(--dim); font-size: var(--fs-xs); }
 @media (max-width: 520px) { .px-axis span:nth-child(2) { display: none; } }
 
+/* ---- v1.30.0 · Câu nên hỏi người bán + gửi kết quả (đợt G6) ---- */
+.sq-list { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: var(--fs-sm); }
+.sq-list li p { margin: 2px 0 0; color: var(--dim); }
+.sq-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.sq-share .bat-btn { display: inline-flex; align-items: center; gap: 6px; }
+
 /* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
 .bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }

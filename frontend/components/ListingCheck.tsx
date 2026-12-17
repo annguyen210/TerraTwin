@@ -11,6 +11,7 @@ import { FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
 import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { PriceBlock } from "@/components/PriceCheck";
+import { SellerQuestionsBlock, ShareResult } from "@/components/SellerQuestions";
 
 // Đổi tab trong thẻ thửa (Kiểm chứng → Hồ sơ → Kiểm chứng) dựng lại thẻ này từ đầu: chữ đã dán và kết quả mất trắng —
 // đúng lúc kịch bản demo quay lại tab Kiểm chứng. Giữ theo thửa trong BỘ NHỚ TRANG (tải lại trang là hết; không lưu đâu cả).
@@ -184,6 +185,8 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
         </>
       ))}
       {r?.price && <PriceBlock p={r.price} />}
+      {r?.questions && <SellerQuestionsBlock s={r.questions} />}
+      {r && (r.claims.length > 0 || r.price?.available) && <ShareResult r={r} lat={lat} lon={lon} demo={isDemoListing(text)} />}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
                                    zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}
       {r?.buy_steps && <BuyStepsBlock s={r.buy_steps} />}
