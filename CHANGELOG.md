@@ -3,6 +3,12 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.28.4] — 2026-12-17
+
+### Sửa
+- Dạng "2/69.6 mm" (số nguyên trước dấu /, số thập phân sau) trong bảng lượt mưa của thẻ mô hình ở `/mo-hinh` → "2/69,6 mm" (máy
+  chủ + giao diện). Kiểm Chrome 17/12 sau 1.28.3: "(125,7/125,2 mm)" đã đúng, mở hết mục thu gọn còn sót dạng này.
+
 ## [1.28.3] — 2026-12-17
 
 ### Sửa

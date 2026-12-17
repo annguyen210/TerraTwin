@@ -23,6 +23,7 @@ from app.services.textfix import vi_if, vi_text
      "Bê tông hoá 55,3% trong bán kính 1 km — cùng trận mưa 71,4 mm, nước chảy tràn 41 mm (gấp 2,1 lần)"),
     # kiểm Chrome 17/12/2026 (/mo-hinh): cặp số dùng chung một đơn vị
     ("19/9/2024=extreme (125.7/125.2 mm)", "19/9/2024=extreme (125,7/125,2 mm)"),
+    ("23/3/2024 out (2/69.6 mm); 26/5/2021 out (47.5/69.6 mm)", "23/3/2024 out (2/69,6 mm); 26/5/2021 out (47,5/69,6 mm)"),
 ])
 def test_doi_so_va_ngay_kieu_viet(src, want):
     assert vi_text(src) == want

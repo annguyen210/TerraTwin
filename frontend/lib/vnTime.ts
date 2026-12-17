@@ -19,6 +19,8 @@ export function viStr(s: string): string {
   return s
     // cặp "125.7/125.2 mm" (v1.28.3, kiểm Chrome 17/12 trên /mo-hinh): đơn vị chỉ đứng sau số thứ hai
     .replace(/(?<![\w.,/])(-?\d+)\.(\d+)\/(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2/$3,$4")
+    // "2/69.6 mm" (v1.28.4): số nguyên trước dấu /, số thập phân sau
+    .replace(/(?<=(?<![\w.,/])\d+\/)(\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2")
     .replace(/(?<![\w.,/])(-?\d+)\.(\d+)(?=\s?(?:mm|km|ha|dB|°C|°|%|m|ngày|giờ|lần)(?![\p{L}\d]))/gu, "$1,$2")
     .replace(/(?<![\w/-])(\d{4})-(\d{2})-(\d{2})(?![\w-])/g, (_m, y, mo, d) => `${Number(d)}/${Number(mo)}/${y}`);
 }
