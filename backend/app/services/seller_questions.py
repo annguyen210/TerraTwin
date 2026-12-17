@@ -73,23 +73,24 @@ def build(rows: list[dict], paper: dict | None, price: dict | None) -> dict:
             i["id"] == "nong_nghiep" for i in (paper or {}).get("items") or ()):
         qs.append((4, tr(*PAPER_Q["nong_nghiep"]), tr("Vệ tinh không đọc được loại đất ghi trên sổ.",
                                                       "Satellites can't read the land type written on the certificate.")))
-    # hai câu nền — ai mua đất cũng nên hỏi
-    qs.append((5, tr("Cho tôi xem sổ gốc và giấy tờ tuỳ thân người đứng tên; số tờ bản đồ, số thửa là bao nhiêu?",
-                     "May I see the original certificate and the owner's ID? What are the map sheet and parcel numbers?"),
-               tr("Có số tờ, số thửa thì tự hỏi được văn phòng đăng ký đất đai về thế chấp, tranh chấp, quy hoạch.",
-                  "With the sheet and parcel numbers you can ask the registration office about mortgages, disputes and zoning.")))
-    qs.append((6, tr("Đất có lối đi riêng ra đường công cộng không, rộng bao nhiêu mét?",
-                     "Does the plot have its own access to a public road, and how wide is it?"),
-               tr("Lối đi chung / nhờ đất người khác là nguồn tranh chấp hay gặp và ảnh hưởng giá.",
-                  "Shared or borrowed access is a common source of disputes and affects the price.")))
+    # hai câu nền — ai mua đất cũng nên hỏi; LUÔN có mặt ở cuối (rà mã PR #112: trước đây bị cắt khi tin có nhiều dấu hiệu)
+    base = [(tr("Cho tôi xem sổ gốc và giấy tờ tuỳ thân người đứng tên; số tờ bản đồ, số thửa là bao nhiêu?",
+                "May I see the original certificate and the owner's ID? What are the map sheet and parcel numbers?"),
+             tr("Có số tờ, số thửa thì tự hỏi được văn phòng đăng ký đất đai về thế chấp, tranh chấp, quy hoạch.",
+                "With the sheet and parcel numbers you can ask the registration office about mortgages, disputes and zoning.")),
+            (tr("Đất có lối đi riêng ra đường công cộng không, rộng bao nhiêu mét?",
+                "Does the plot have its own access to a public road, and how wide is it?"),
+             tr("Lối đi chung / nhờ đất người khác là nguồn tranh chấp hay gặp và ảnh hưởng giá.",
+                "Shared or borrowed access is a common source of disputes and affects the price."))]
     seen, out = set(), []
     for _p, q, why in sorted(qs, key=lambda x: x[0]):
         if q in seen:
             continue
         seen.add(q)
         out.append({"q": q, "why": why})
-        if len(out) >= MAX_Q:
+        if len(out) >= MAX_Q - len(base):
             break
+    out += [{"q": q, "why": why} for q, why in base]
     text = "\n".join(f"{n}. {x['q']}" for n, x in enumerate(out, 1))
     return {"questions": out, "text": text,
             "note": tr("Mỗi câu hỏi sinh từ một dấu hiệu của chính tin này (hai câu cuối ai mua đất cũng nên hỏi). Câu hỏi trung tính — "

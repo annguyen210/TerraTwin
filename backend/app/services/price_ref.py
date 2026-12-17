@@ -32,7 +32,7 @@ _PPM2 = re.compile(_NUM + r"\s*(tỷ|tỉ|ty|triệu|trieu|tr|củ|cu|nghìn|ng�
                    r"(?:m2|m²|m\s*vuông|mét\s*vuông|met\s*vuong|mét|met|m)" + _W, re.I)
 # "2 tỷ", "2,5 tỷ", "2 tỷ 5" (= 2,5 tỷ), "2 tỷ 500" / "2 tỷ 500 triệu" (= 2,5 tỷ); số đuôi không được là diện tích/kích thước
 _TY = re.compile(_NUM + r"\s*(?:tỷ|tỉ|ty)" + _W +
-                 r"(?:\s*(\d{1,3})(?!\d)(?!\s*(?:m2|m²|m\b|ha\b|x|×|km|%|mét|met|tầng|phòng))(?:\s*" + _TRIEU + _W + r")?)?", re.I)
+                 r"(?:\s*(\d{1,3})(?!\d)(?!\s*(?:m2|m²|m\b|ha\b|x|×|km|%|mét|met|tầng|phòng))(?:\s*(" + _TRIEU + r")" + _W + r")?)?", re.I)
 _TR = re.compile(_NUM + r"\s*" + _TRIEU + _W, re.I)
 _VND = re.compile(r"(\d{1,3}(?:[.,]\d{3}){2,})\s*(?:đ|đồng|dong|vnd|vnđ)" + _W, re.I)
 _M2 = re.compile(r"(?<![/\d.,])" + _NUM + r"\s*(?:m2|m²|m\s*vuông|mét\s*vuông|met\s*vuong)" + _W, re.I)
@@ -61,8 +61,10 @@ def _total(x: re.Match, kind: str) -> float:
     if kind == "ty":
         v = _num(x.group(1), thousands_ok=False) * 1e9
         tail = x.group(2)
-        if tail:                                               # "2 tỷ 5" → +500 triệu; "2 tỷ 50" / "2 tỷ 500" → +50 / +500 triệu
-            v += float(tail) * (1e8 if len(tail) == 1 else 1e6)
+        # "2 tỷ 5" → +500 triệu; "2 tỷ 50" / "2 tỷ 500" → +50 / +500 triệu; có chữ "triệu" thì luôn là triệu:
+        # "2 tỷ 5 triệu" = 2,005 tỷ (rà mã PR #112)
+        if tail:
+            v += float(tail) * (1e8 if len(tail) == 1 and not x.group(3) else 1e6)
         return v
     return _num(x.group(1), thousands_ok=True) * (1e6 if kind == "tr" else 1)
 
@@ -71,7 +73,8 @@ def parse(text: str) -> dict:
     """{price_vnd, price_said, area_m2, area_said, ppm2, ppm2_said} — None khi không đọc được. Chỉ đọc 5 000 ký tự đầu."""
     t = (text or "")[:5000]
     out: dict = {"price_vnd": None, "price_said": None, "area_m2": None, "area_said": None, "ppm2": None, "ppm2_said": None}
-    m = _PPM2.search(t)
+    # giá thuê theo m² ("5tr/m2/tháng") không phải giá bán (rà mã PR #112) — lấy cụm giá/m² đầu tiên KHÔNG phải giá thuê
+    m = next((x for x in _PPM2.finditer(t) if not _RENT.match(t[x.end():x.end() + 12])), None)
     if m:
         unit = _UNIT[m.group(2).lower()]
         v = _num(m.group(1), thousands_ok=unit < 1e9) * unit

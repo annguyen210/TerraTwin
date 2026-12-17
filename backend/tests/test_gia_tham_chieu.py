@@ -26,6 +26,10 @@ def _vi():
     ("đất 1,250 tỷ 90m2", 1.25e9, 90, 1.25e9 / 90),                             # trước "tỷ" dấu phẩy là thập phân
     ("3 tỷ 120m2 đường 5m", 3e9, 120, 2.5e7),                                    # "120" là diện tích, không phải "3 tỷ 120 triệu"
     ("không bao giờ ngập lụt chỉ 5tr/m2", None, None, 5e6),
+    # rà mã PR #112: có chữ "triệu" thì số đuôi là triệu — 2 tỷ 5 triệu = 2,005 tỷ, không phải 2,5 tỷ
+    ("giá 2 tỷ 5 triệu, 100m2", 2.005e9, 100, 2.005e7),
+    # rà mã PR #112: giá thuê theo m² không phải giá bán — bỏ qua, lấy cụm bán phía sau
+    ("cho thuê 5tr/m2/tháng hoặc bán 30tr/m2, lô 100m2", None, 100, 3e7),
 ])
 def test_doc_gia_va_dien_tich(text, price, area, ppm2):
     r = price_ref.parse(text)

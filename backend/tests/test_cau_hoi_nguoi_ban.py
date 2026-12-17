@@ -27,6 +27,15 @@ def test_moi_dau_hieu_ra_mot_cau_hoi_dung_thu_tu():
     assert s["text"].startswith("1. ") and "\n2. " in s["text"]
 
 
+def test_nhieu_dau_hieu_van_giu_hai_cau_nen():
+    # rà mã PR #112: tin có ≥ 7 dấu hiệu từng làm mất hai câu nền ở cuối
+    ids = ["vi_bang", "giay_tay", "chua_so", "gop_von", "so_chung", "nong_nghiep", "quy_hoach", "ep_coc"]
+    paper = {"items": [{"id": i, "severity": "high", "why": i} for i in ids]}
+    qs = [x["q"] for x in seller_questions.build([], paper, {"verdict": "very_low", "message": "m"})["questions"]]
+    assert len(qs) == seller_questions.MAX_Q
+    assert "sổ gốc" in qs[-2] and "lối đi" in qs[-1]
+
+
 def test_tin_khong_dau_hieu_chi_hai_cau_nen():
     s = seller_questions.build([_row("flat", "consistent")], {"items": []}, {"verdict": "typical"})
     assert len(s["questions"]) == 2 and "sổ gốc" in s["questions"][0]["q"] and "lối đi" in s["questions"][1]["q"]

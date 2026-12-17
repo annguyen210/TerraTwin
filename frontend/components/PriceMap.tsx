@@ -89,5 +89,7 @@ export default function PriceMap({ fc, points, selected, onSelect, label, showDr
     whenStyleReady(map, () => { if (map.getLayer("gh-sel")) map.setFilter("gh-sel", ["==", ["get", "k"], selected ?? ""]); });
   }, [selected]);
 
-  return <div ref={box} className="fm-map" role="img" aria-label={label} />;
+  // role="region" như AnalogMap / FieldMap: trong khung có nút phóng to/thu nhỏ bấm được (rà mã PR #112); bảng bên dưới là
+  // bản đọc được không cần bản đồ
+  return <div ref={box} className="fm-map" role="region" aria-label={label} />;
 }
