@@ -1,0 +1,25 @@
+{
+  "name": "listing_crf_v1",
+  "registered": "2026-12-20",
+  "purpose": "Đọc tin rao đất thành thẻ thông tin (diện tích, mặt tiền, chiều sâu, đường trước đất, giá, hướng) bằng CRF chuỗi (python-crfsuite), để (a) kiểm tin tự mâu thuẫn (ngang × sâu ≠ diện tích…), (b) đọc giá đúng hơn luật khi tin có nhiều con số tiền.",
+  "data": {
+    "source": "tinixai/vietnam-real-estates (CC BY-NC 4.0) — 3 shard ghim SHA-256 ở ops/listing_gate_hf.py",
+    "filter": "property_type_name = 'Đất', mô tả không rỗng, bỏ trùng theo SHA-256 mô tả",
+    "split": "SHA-256(mô tả) đổi ra số nguyên mod 10: 0 = tập KIỂM, 1–9 = tập HỌC (không trùng tin giữa hai tập)",
+    "train_sample": 40000,
+    "test_sample": 5000,
+    "seed": 20261220
+  },
+  "weak_labels": "Không gán tay. Nhãn lấy từ CỘT CÓ CẤU TRÚC của chính tin (area, frontage_width, house_depth, road_width, price, house_direction): một con số trong chữ tin được gắn nhãn trường X khi giá trị của nó (hoặc cả cụm tiền tỷ/triệu với PRICE) bằng cột X (sai lệch ≤ 0,5%). Số khớp với 2 trường khác nhau cùng lúc → tin đó bỏ khỏi tập HỌC (mơ hồ). Hướng: các từ chỉ hướng ngay sau chữ 'hướng' khớp cột house_direction.",
+  "metrics": "Trên tập KIỂM, với mỗi trường: chỉ tính các tin có cột trường đó VÀ giá trị đó xuất hiện được trong chữ tin. Đúng = giá trị máy đọc ra bằng cột (≤ 0,5%). Báo: tỉ lệ đúng (trên các tin máy có đọc ra), tỉ lệ đọc được (máy đọc ra / số tin), và tỉ lệ đúng chung (đúng / số tin).",
+  "baseline": "Luật đang chạy trên sản phẩm (services/price_ref.parse) cho DIỆN TÍCH và GIÁ, chấm cùng cách trên cùng tập KIỂM.",
+  "gate": {
+    "AREA": "tỉ lệ đúng chung của CRF ≥ của luật",
+    "PRICE": "tỉ lệ đúng chung của CRF ≥ của luật",
+    "FRONT": "tỉ lệ đúng (trên các tin máy đọc ra) ≥ 0,85",
+    "DEPTH": "tỉ lệ đúng (trên các tin máy đọc ra) ≥ 0,85",
+    "ROAD": "tỉ lệ đúng (trên các tin máy đọc ra) ≥ 0,85",
+    "DIR": "tỉ lệ đúng (trên các tin máy đọc ra) ≥ 0,85",
+    "rule": "Trường nào đạt mới được hiện / dùng trong sản phẩm; trường trượt công bố trên thẻ mô hình và KHÔNG hiện. Chấm MỘT lần; không chỉnh đặc trưng rồi chấm lại trên cùng tập KIỂM."
+  }
+}
