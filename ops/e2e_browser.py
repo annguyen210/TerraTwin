@@ -636,6 +636,10 @@ with sync_playwright() as p:
         so_cau = pg.locator(".sq-list li").count()
         assert so_cau >= 3 and "Vì sao giá thấp" in pg.locator(".sq-list").inner_text(), so_cau
         assert pg.get_by_role("button", name=re.compile("Gửi kết quả")).count() == 1
+        # v1.32.0: thẻ thông tin đọc bằng CRF (diện tích 250 m², giá 1,9 tỷ) + độ "nổ" của lời rao (tin mẫu: trung tính)
+        the = pg.locator(".lf-grid").inner_text(timeout=10_000)
+        assert "250" in the and "1,9" in the, the
+        assert pg.locator(".hy .px-msg").count() == 1
         err = pg.locator(".lc .bat-err").count()
         pg.wait_for_timeout(500)
         con_thong_bao = pg.locator(".tt-wake").count()

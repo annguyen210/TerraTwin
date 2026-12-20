@@ -12,6 +12,7 @@ import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type 
 import { useLang } from "@/lib/i18n";
 import { PriceBlock } from "@/components/PriceCheck";
 import { SellerQuestionsBlock, ShareResult } from "@/components/SellerQuestions";
+import { AlternativesBlock, FieldsBlock, HypeBlock } from "@/components/ListingExtras";
 
 // Đổi tab trong thẻ thửa (Kiểm chứng → Hồ sơ → Kiểm chứng) dựng lại thẻ này từ đầu: chữ đã dán và kết quả mất trắng —
 // đúng lúc kịch bản demo quay lại tab Kiểm chứng. Giữ theo thửa trong BỘ NHỚ TRANG (tải lại trang là hết; không lưu đâu cả).
@@ -184,7 +185,10 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
           </div>
         </>
       ))}
+      {r?.fields && <FieldsBlock f={r.fields} />}
       {r?.price && <PriceBlock p={r.price} />}
+      {r?.alternatives && <AlternativesBlock a={r.alternatives} />}
+      {r?.hype && <HypeBlock h={r.hype} />}
       {r?.questions && <SellerQuestionsBlock s={r.questions} />}
       {r && (r.claims.length > 0 || r.price?.available) && <ShareResult r={r} lat={lat} lon={lon} demo={isDemoListing(text)} />}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}

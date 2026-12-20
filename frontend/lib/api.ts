@@ -3247,11 +3247,21 @@ export function priceAt(lat: number, lon: number) {
 }
 // v1.30.0 (đợt G6): câu nên hỏi người bán — backend services/seller_questions.py
 export type SellerQuestions = { questions: { q: string; why: string }[]; text: string; note: string };
+// v1.32.0 (đợt G7): thẻ thông tin đọc bằng CRF + khu vực thay thế — backend services/listing_fields.py, alternatives.py
+export type ListingFields = { fields: Record<string, { value: number | string; label: string; said: string; by?: string }>;
+  checks: { level: string; text: string }[] };
+export type AltArea = { key: string; district: string; province: string; km: number; median_m: number; n?: number;
+  radar_points: number; radar_wet: number; lat: number; lon: number; text: string };
+export type Alternatives = { available: boolean; items: AltArea[]; here?: string | null; method?: string; note?: string };
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
   fingerprint?: ListingFingerprint;
   paper?: PaperRisks;
   price?: PriceCompare;
   questions?: SellerQuestions;
+  fields?: ListingFields | null;
+  alternatives?: Alternatives | null;
+  hype?: { level: "low" | "mid" | "high"; percentile: number; phrases: string[]; bang: number; caps: number; emoji: number;
+           message: string; note: string; n_corpus?: number } | null;
   buy_steps?: BuySteps;
   zoning?: ZoningPortal | null;
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };

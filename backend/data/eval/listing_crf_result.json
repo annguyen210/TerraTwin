@@ -1,0 +1,117 @@
+{
+ "protocol": "listing_crf_v1",
+ "protocol_commit": "970bdfa",
+ "scored": "2026-12-20",
+ "n_train_used": 39404,
+ "n_train_ambiguous": 596,
+ "n_test": 5000,
+ "label_counts": {
+  "O": 4577096,
+  "AREA": 37590,
+  "FRONT": 26742,
+  "PRICE": 51848,
+  "ROAD": 5335,
+  "DIR": 6642,
+  "DEPTH": 1399
+ },
+ "params": {
+  "c1": 0.1,
+  "c2": 0.01,
+  "max_iterations": 80,
+  "max_tokens": 200
+ },
+ "model_kb": 1953,
+ "fields": {
+  "AREA": {
+   "eligible": 4072,
+   "pred": 3878,
+   "correct": 3694,
+   "rule_pred": 3828,
+   "rule_correct": 3647,
+   "precision": 0.9526,
+   "coverage": 0.9524,
+   "overall": 0.9072,
+   "rule_overall": 0.8956,
+   "rule_precision": 0.9527
+  },
+  "FRONT": {
+   "eligible": 2842,
+   "pred": 2415,
+   "correct": 2329,
+   "rule_pred": 0,
+   "rule_correct": 0,
+   "precision": 0.9644,
+   "coverage": 0.8498,
+   "overall": 0.8195
+  },
+  "DEPTH": {
+   "eligible": 168,
+   "pred": 80,
+   "correct": 78,
+   "rule_pred": 0,
+   "rule_correct": 0,
+   "precision": 0.975,
+   "coverage": 0.4762,
+   "overall": 0.4643
+  },
+  "ROAD": {
+   "eligible": 648,
+   "pred": 23,
+   "correct": 20,
+   "rule_pred": 0,
+   "rule_correct": 0,
+   "precision": 0.8696,
+   "coverage": 0.0355,
+   "overall": 0.0309
+  },
+  "PRICE": {
+   "eligible": 2743,
+   "pred": 2615,
+   "correct": 2585,
+   "rule_pred": 2553,
+   "rule_correct": 2447,
+   "precision": 0.9885,
+   "coverage": 0.9533,
+   "overall": 0.9424,
+   "rule_overall": 0.8921,
+   "rule_precision": 0.9585
+  },
+  "DIR": {
+   "eligible": 541,
+   "pred": 512,
+   "correct": 396,
+   "rule_pred": 0,
+   "rule_correct": 0,
+   "precision": 0.7734,
+   "coverage": 0.9464,
+   "overall": 0.732
+  }
+ },
+ "gate": {
+  "AREA": {
+   "passed": true,
+   "why": "đúng chung CRF 0.907 vs luật 0.896"
+  },
+  "FRONT": {
+   "passed": true,
+   "why": "đúng trên tin đọc ra 0.9644 (ngưỡng 0,85)"
+  },
+  "DEPTH": {
+   "passed": true,
+   "why": "đúng trên tin đọc ra 0.975 (ngưỡng 0,85)"
+  },
+  "ROAD": {
+   "passed": true,
+   "why": "đúng trên tin đọc ra 0.8696 (ngưỡng 0,85)"
+  },
+  "PRICE": {
+   "passed": true,
+   "why": "đúng chung CRF 0.942 vs luật 0.892"
+  },
+  "DIR": {
+   "passed": false,
+   "why": "đúng trên tin đọc ra 0.7734 (ngưỡng 0,85)"
+  }
+ },
+ "note": "Nhãn yếu từ cột có cấu trúc của chính tin (không gán tay); chấm một lần trên tập KIỂM tách theo SHA-256."
+}

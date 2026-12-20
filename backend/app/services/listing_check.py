@@ -532,8 +532,9 @@ def check(text: str, lat: float, lon: float) -> dict:
     flood_bad = any(r["type"] in ("no_flood", "high_ground") and r["verdict"] == "contradicted" for r in rows)
     # v1.29.0 (đợt G6): giá/m² trong tin so với giá rao đất cùng cỡ cùng huyện (services/price_ref.py); giá thấp thì nối với
     # chính những dấu hiệu vừa tìm ở tin này — lý do đất có thể rẻ
-    from app.services import price_ref
-    price = price_ref.compare(text, lat, lon)
+    from app.services import alternatives, listing_fields, listing_hype, price_ref
+    fields = listing_fields.read(text)                       # v1.32.0: CRF — giá/diện tích đọc đúng hơn luật
+    price = price_ref.compare(text, lat, lon, fields)
     if price.get("verdict") in ("very_low", "low"):
         why = []
         if flood_bad:
@@ -552,9 +553,13 @@ def check(text: str, lat: float, lon: float) -> dict:
     # v1.30.0 (đợt G6): câu nên hỏi người bán — mỗi câu từ một dấu hiệu của chính tin này (services/seller_questions.py)
     from app.services import seller_questions
     questions = seller_questions.build(rows, paper, price)
+    # v1.32.0 (đợt G7): thẻ thông tin đọc bằng CRF (chỉ trường đã đạt ngưỡng) + tin tự mâu thuẫn; khu vực thay thế khi có rủi ro
+    hype = listing_hype.assess(text)
+    alt = (alternatives.suggest(lat, lon, price.get("ppm2"), plot_wet=flood_bad or None)
+           if flood_bad or price.get("verdict") == "very_low" else None)
     return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
             "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper, "price": price,
-            "questions": questions,
+            "questions": questions, "fields": fields, "alternatives": alt, "hype": hype,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
                        "Compared against measured data, in neutral wording — not a legal finding about the seller. "

@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 OUT = ROOT / "frontend" / "public" / "data" / "gia-huyen.json"
+BACK = ROOT / "backend" / "data" / "district_profile.json"
 TOL_DEG = 0.01            # ~1 km — đủ để tô màu cả nước
 NDIG = 3
 
@@ -80,6 +81,11 @@ def main() -> None:
         "type": "FeatureCollection", "features": feats,
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # v1.32.0: hồ sơ gọn từng huyện cho máy chủ (gợi ý khu vực thay thế — services/alternatives.py): không hình học
+    prof = {f["properties"]["k"]: {k: f["properties"][k] for k in ("d", "p", "cy", "cx", "rp", "rw", "rn", "m", "lo", "hi", "n")
+                                   if k in f["properties"]} for f in feats}
+    BACK.write_text(json.dumps({"source": "ops/price_map.py", "national_median": national, "districts": prof},
+                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(feats)} huyện, {len(rows)} có giá, trung vị cả nước {national} triệu/m², {len(hi_wet)} huyện giá ≥ trung vị mà radar "
           f"thấy nước → {OUT} ({OUT.stat().st_size // 1024} KB)")
 

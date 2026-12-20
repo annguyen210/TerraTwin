@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-16",
+ "updated": "2026-12-20",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 204,
-  "no": 156,
+  "used": 207,
+  "no": 153,
   "plan": 8
  },
  "items": [
@@ -2551,12 +2551,8 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "NLP Nền tảng",
    "item": "CRF",
-   "status": "no",
-   "note": "Trích câu khẳng định trong tin rao bằng quy tắc có kiểm định (nhãn người); chưa đủ nhãn để học NER.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 2.000 tin rao do người độc lập gán nhãn (hiện 42) — huấn luyện bộ trích thực thể, chỉ bật nếu F1 hơn quy tắc đang chạy (0,88)."
-   }
+   "status": "used",
+   "note": "Đọc tin rao thành thẻ thông tin (v1.32.0, 20/12/2026): backend/app/services/listing_fields.py (python-crfsuite, CRF chuỗi tuyến tính) — gán nhãn từng từ diện tích / mặt tiền / chiều sâu / đường / giá / hướng, bắt tin tự mâu thuẫn (ngang × sâu ≠ diện tích), giá đọc bằng CRF đưa vào bộ so giá khu vực. Học 39 404 tin đất thật với NHÃN YẾU từ cột có cấu trúc của chính tin (ops/listing_crf.py); giao thức đăng ký trước backend/data/eval/listing_crf_protocol.json (970bdfa), chấm một lần trên 5 000 tin kiểm: giá 0,942 vs luật 0,892, diện tích 0,907 vs 0,896, mặt tiền 0,964, chiều sâu 0,975, đường 0,870 (chỉ đọc ra 3,5%) — ĐẠT; hướng 0,773 — TRƯỢT, không hiện. Bài kiểm tests/test_dot_g7.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -2571,12 +2567,8 @@
    "section": "3. Xử lý Ngôn ngữ Tự nhiên & AI Tạo sinh (NLP & GenAI)",
    "category": "NLP Nền tảng",
    "item": "Sentiment Analysis",
-   "status": "no",
-   "note": "Phiếu góp ý còn rất ít; chưa có gì để phân tích cảm xúc.",
-   "roadmap": {
-    "kind": "data",
-    "when": "Khi có ≥ 500 phiếu góp ý chữ tự do từ các đợt thí điểm."
-   }
+   "status": "used",
+   "note": "Độ 'nổ' của lời rao (v1.32.0, 20/12/2026): backend/app/services/listing_hype.py — phân tích cảm xúc theo TỪ ĐIỂN (kiểu VADER): cụm cường điệu, cụm giục, dấu chấm than, chữ in hoa, biểu tượng / 100 từ, đặt vào phân bố 59 965 tin đất thật (backend/data/eval/hype_lexicon.json, ops/hype_lexicon.py). Không có nhãn người → chỉ báo phân vị, không gọi là đúng/sai, không kết luận gian dối. Bài kiểm tests/test_dot_g7.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -3239,12 +3231,8 @@
    "section": "4. Học tăng cường & Hệ thống Gợi ý (RL & RecSys)",
    "category": "Recommendation Systems",
    "item": "Content-Based Filtering",
-   "status": "no",
-   "note": "TerraTwin không gợi ý nội dung để giữ chân người dùng; nó trả lời về MỘT thửa cụ thể.",
-   "roadmap": {
-    "kind": "never",
-    "when": "Không làm hệ gợi ý để giữ chân người dùng — đi ngược mục đích trả lời sự thật về MỘT thửa. Nhu cầu 'tìm thửa giống thửa này' đã có 'gen đất' (so khoảng cách đặc trưng)."
-   }
+   "status": "used",
+   "note": "Khu vực thay thế cùng tầm giá, ít thấy nước hơn (v1.32.0, 20/12/2026): backend/app/services/alternatives.py — mỗi huyện là vectơ nội dung (giá rao trung vị thang log, tỉ lệ điểm radar Sentinel-1 đã thấy nước, khoảng cách), gợi ý ≤ 3 huyện trong 45 km, giá ±35%, ít nước hơn thửa đang xem; KHÔNG dựa vào hành vi người dùng khác. Hiện khi kiểm tin rao có radar bác 'không ngập' hoặc giá rẻ bất thường. Dữ liệu backend/data/district_profile.json (ops/price_map.py). Bài kiểm tests/test_dot_g7.py."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -3947,8 +3935,8 @@
  "roadmap_counts": {
   "replaced": 32,
   "scale": 74,
-  "data": 34,
-  "never": 16
+  "data": 32,
+  "never": 15
  },
  "legend_roadmap": {
   "scale": "Cần khi quy mô lớn lên — điều kiện ghi rõ",

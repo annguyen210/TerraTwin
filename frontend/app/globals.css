@@ -6004,6 +6004,16 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .px-more { margin: 0; font-size: var(--fs-sm); }
 .px-more a { font-weight: 600; color: var(--accent); }
 
+/* ---- v1.32.0 · Thẻ thông tin tin rao (CRF) + khu vực thay thế (đợt G7) ---- */
+.lf-grid { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.lf-grid div { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); min-width: 0; }
+.lf-grid dt { font-size: var(--fs-xs); color: var(--dim); }
+.lf-grid dd { margin: 2px 0; font-weight: 700; }
+.lf-by { font-style: italic; }
+.lf-grid small { display: block; color: var(--dim); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.alt-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: var(--fs-sm); }
+.alt-list a { font-weight: 600; color: var(--accent); white-space: nowrap; }
+
 /* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
 .bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }

@@ -1432,4 +1432,53 @@ def cards() -> list[dict]:
                           "Not soil moisture; not in signed dossier content; does not replace field measurement. No detail below 10 m."),
             "code": f"{REPO}/backend/app/services/s2_sharpen.py",
         })
+
+    # v1.32.0 (đợt G7) — CRF đọc tin rao thành thẻ thông tin; giao thức đăng ký trước listing_crf_protocol.json (970bdfa)
+    crf = _load("eval", "listing_crf_result.json")
+    if crf:
+        fl, gt = crf.get("fields") or {}, crf.get("gate") or {}
+        names = {"AREA": ("Diện tích", "Area"), "PRICE": ("Giá", "Price"), "FRONT": ("Mặt tiền", "Frontage"),
+                 "DEPTH": ("Chiều sâu", "Depth"), "ROAD": ("Đường trước đất", "Road in front"), "DIR": ("Hướng", "Facing")}
+        mets = []
+        for k in ("PRICE", "AREA", "FRONT", "DEPTH", "ROAD", "DIR"):
+            s = fl.get(k) or {}
+            if k in ("PRICE", "AREA"):
+                val = f"{s.get('overall')} vs {s.get('rule_overall')}"
+                thr = tr("CRF ≥ luật (đúng chung)", "CRF ≥ rules (overall correct)")
+            else:
+                val = f"{s.get('precision')} · {tr('đọc ra', 'read')} {s.get('coverage')}"
+                thr = "≥ 0,85"
+            mets.append({"label": tr(f"{names[k][0]} — {s.get('eligible')} tin kiểm", f"{names[k][1]} — {s.get('eligible')} test listings"),
+                         "value": val, "threshold": thr, "passed": (gt.get(k) or {}).get("passed")})
+        passed = [names[k][0] for k in names if (gt.get(k) or {}).get("passed")]
+        failed = [names[k][0] for k in names if gt.get(k) and not gt[k].get("passed")]
+        out.append({
+            "id": "listing_crf", "kind": tr("học máy (CRF chuỗi)", "machine learning (linear-chain CRF)"),
+            "name": tr("Đọc tin rao thành thẻ thông tin (CRF)", "Reading a listing into a fact card (CRF)"),
+            "status": "active" if passed else "failed",
+            "status_label": tr(f"đạt {len(passed)}/{len(gt)} trường · đang chạy cho: {', '.join(passed)}"
+                               + (f" · trượt, không hiện: {', '.join(failed)}" if failed else ""),
+                               f"{len(passed)}/{len(gt)} fields passed · live for the passing fields"
+                               + (f" · failed, hidden: {len(failed)}" if failed else "")),
+            "task": tr("Gán nhãn từng từ trong tin rao (diện tích, mặt tiền, chiều sâu, đường, giá, hướng) → thẻ thông tin + bắt tin tự "
+                       "mâu thuẫn (ngang × sâu ≠ diện tích); giá đọc bằng CRF đưa vào bộ so giá khu vực.",
+                       "Tag each word of a listing (area, frontage, depth, road, price, facing) → a fact card + catch self-contradicting "
+                       "listings (width × depth ≠ area); the CRF-read price feeds the area price comparison."),
+            "data": tr(f"{crf.get('n_train_used')} tin đất thật học (bỏ {crf.get('n_train_ambiguous')} tin mơ hồ), {crf.get('n_test')} tin kiểm — "
+                       "tinixai/vietnam-real-estates (CC BY-NC 4.0). NHÃN YẾU từ cột có cấu trúc của chính tin, không gán tay.",
+                       f"{crf.get('n_train_used')} real land listings for training ({crf.get('n_train_ambiguous')} ambiguous dropped), "
+                       f"{crf.get('n_test')} for testing — tinixai/vietnam-real-estates (CC BY-NC 4.0). WEAK labels from the listings' "
+                       "own structured columns, not hand-labelled."),
+            "split": tr("Tách theo SHA-256 mô tả (mod 10 = 0 là tập kiểm); giao thức + ngưỡng commit 970bdfa TRƯỚC khi học; chấm một lần.",
+                        "Split by SHA-256 of the text (mod 10 = 0 is the test set); protocol + thresholds committed in 970bdfa BEFORE "
+                        "training; scored once."),
+            "metrics": mets,
+            "limits": tr("Nhãn yếu: tin ghi số khác cột (hoặc cột sai) thành nhãn nhiễu. Đường trước đất chỉ đọc ra ~3,5% tin (đạt ngưỡng "
+                         "chính xác nhưng hiếm khi lên tiếng). Hướng trượt (77%) → không hiện. Tin không phải tiếng Việt / viết tắt lạ đọc kém.",
+                         "Weak labels: listings whose numbers differ from their columns (or wrong columns) add noise. Road width is read "
+                         "for only ~3.5% of listings (precise but rarely speaks). Facing failed (77%) → hidden. Odd abbreviations read poorly."),
+            "not_for": tr("Không thay đọc sổ đỏ; diện tích/giá trong tin là lời người bán, không phải số đo.",
+                          "Not a substitute for reading the certificate; area/price in a listing are the seller's words, not measurements."),
+            "code": f"{REPO}/backend/app/services/listing_fields.py",
+        })
     return out

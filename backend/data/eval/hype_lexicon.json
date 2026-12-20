@@ -1,0 +1,104 @@
+{
+ "n": 59965,
+ "quantiles": [
+  [
+   0,
+   0.0
+  ],
+  [
+   5,
+   0.0
+  ],
+  [
+   10,
+   0.0
+  ],
+  [
+   25,
+   0.0
+  ],
+  [
+   50,
+   1.402
+  ],
+  [
+   60,
+   1.818
+  ],
+  [
+   75,
+   2.685
+  ],
+  [
+   90,
+   4.805
+  ],
+  [
+   95,
+   7.143
+  ],
+  [
+   99,
+   12.618
+  ],
+  [
+   100,
+   40.625
+  ]
+ ],
+ "seed": 20261220,
+ "phrase_pct": {
+  "sieu pham": 2.24,
+  "cuc hiem": 1.47,
+  "cuc ky hiem": 0.25,
+  "hiem co": 2.42,
+  "duy nhat": 2.25,
+  "re nhat": 1.81,
+  "gia soc": 0.08,
+  "gia tot nhat": 2.2,
+  "gia hoi": 0.08,
+  "khong the bo lo": 0.91,
+  "co hoi vang": 1.36,
+  "vi tri vang": 2.87,
+  "dat vang": 1.98,
+  "hang hot": 0.08,
+  "sieu hot": 0.6,
+  "sieu re": 0.37,
+  "sieu dep": 3.31,
+  "sinh loi": 4.77,
+  "loi nhuan cao": 0.13,
+  "lai ngay": 0.13,
+  "x2": 0.39,
+  "x3": 0.28,
+  "tang gia": 7.25,
+  "len gia": 0.08,
+  "an tam dau tu": 0.13,
+  "dau tu sinh loi": 6.67,
+  "chac chan": 0.51,
+  "dam bao": 7.07,
+  "cam ket": 2.08,
+  "tuyet dep": 1.0,
+  "dep nhat": 1.81,
+  "dinh cao": 0.32,
+  "dang cap": 1.23,
+  "vip": 1.64,
+  "sieu vip": 0.31,
+  "chot nhanh": 0.85,
+  "chot ngay": 0.24,
+  "nhanh tay": 3.84,
+  "so luong co han": 0.34,
+  "chi con": 0.79,
+  "ban gap": 3.7,
+  "can ban gap": 3.45,
+  "ngop": 0.97,
+  "cat lo": 0.35,
+  "ha gia": 0.27,
+  "giam soc": 0.05,
+  "coc ngay": 0.06,
+  "lien he ngay": 20.98,
+  "goi ngay": 2.56,
+  "khong lien he se tiec": 0.0
+ },
+ "source": "tinixai/vietnam-real-estates (CC BY-NC 4.0) — 3 shard ghim ở ops/listing_gate_hf.py; tin 'Đất' bỏ trùng",
+ "script": "ops/hype_lexicon.py"
+}

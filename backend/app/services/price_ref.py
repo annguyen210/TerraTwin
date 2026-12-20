@@ -219,9 +219,19 @@ _ADVICE = {
 }
 
 
-def compare(text: str, lat: float, lon: float) -> dict:
-    """Khối "Giá này so với khu vực" cho ô kiểm tin rao."""
+def compare(text: str, lat: float, lon: float, fields: dict | None = None) -> dict:
+    """Khối "Giá này so với khu vực" cho ô kiểm tin rao. `fields`: thẻ CRF (services/listing_fields.read) — CRF đọc GIÁ đúng hơn
+    luật trên tập kiểm (0,942 vs 0,892, data/eval/listing_crf_result.json) nên dùng giá + diện tích CRF khi có; tin ghi thẳng
+    giá theo m² ("18 tr/m²") thì vẫn theo luật vì CRF chỉ học GIÁ TỔNG."""
     r = parse(text)
+    f = (fields or {}).get("fields") or {}
+    if not r["ppm2_said"] and (f.get("PRICE") or f.get("AREA")):
+        if isinstance((f.get("PRICE") or {}).get("value"), (int, float)):
+            r.update(price_vnd=float(f["PRICE"]["value"]), price_said=f["PRICE"]["said"])
+        if isinstance((f.get("AREA") or {}).get("value"), (int, float)):
+            r.update(area_m2=float(f["AREA"]["value"]), area_said=f["AREA"]["said"])
+        r["ppm2"] = r["price_vnd"] / r["area_m2"] if r["price_vnd"] and r["area_m2"] else None
+        r["reader"] = "crf"
     meta = table().get("meta", {})
     base = {"read": r, "period": meta.get("period"), "source": meta.get("source")}
     if r["ppm2"] is None:

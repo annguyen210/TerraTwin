@@ -39,3 +39,7 @@ Pillow==13.0.0
 
 # AlphaEarth (services/aef.py): giải nén khối con GeoZarr (zstd) — nhẹ, không kéo GDAL.
 zstandard>=0.23,<1
+
+# v1.32.0 (đợt G7): CRF đọc tin rao thành thẻ thông tin (services/listing_fields.py) — có bánh xe cho Linux/Windows,
+# không có thì sản phẩm vẫn chạy bằng luật (listing_fields.read trả None).
+python-crfsuite==0.9.12

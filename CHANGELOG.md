@@ -3,6 +3,26 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.32.0] — 2026-12-20
+
+Đợt G7 của file full upgrade — 3 mục "chưa dùng" thành tính năng thật (bản đồ công nghệ 207 đang dùng / 153 chưa dùng).
+
+### Thêm
+- **"Máy đọc tin thành thẻ thông tin" (CRF)**: mô hình CRF chuỗi (python-crfsuite, 1,9 MB) gán nhãn từng từ trong tin rao —
+  diện tích, mặt tiền, chiều sâu, đường trước đất, giá, hướng — rồi **bắt tin tự mâu thuẫn** ("ngang 5 m × dài 20 m = 100 m²
+  nhưng ghi 120 m² — lệch 20 m²"). Học 39.404 tin đất thật với nhãn YẾU từ cột có cấu trúc của chính tin (không gán tay);
+  giao thức + ngưỡng đăng ký trước (`listing_crf_protocol.json`, commit 970bdfa) rồi mới học; chấm MỘT lần trên 5.000 tin kiểm:
+  giá **0,942 vs luật 0,892**, diện tích 0,907 vs 0,896, mặt tiền 0,964, chiều sâu 0,975, đường 0,870 (chỉ đọc ra 3,5%) — ĐẠT;
+  hướng 0,773 — TRƯỢT, không hiện. Bộ so giá khu vực nay dùng giá/diện tích CRF đọc (đọc đúng "Hạ giá 500tr … giá 2tỷ950tr"
+  là 2,95 tỷ — luật cũ đọc nhầm 500 triệu). Thẻ mô hình mới ở `/mo-hinh`. Chiều sâu thiếu thì luật phụ đọc "A x B" / "dài N m"
+  (ghi rõ "(luật)" trên thẻ).
+- **"Khu vực thay thế cùng tầm giá, ít thấy nước hơn"** (gợi ý theo nội dung): khi radar bác câu "không ngập" hoặc giá rẻ bất
+  thường, gợi ý ≤ 3 huyện trong 45 km, giá rao trung vị ±35%, tỉ lệ điểm radar thấy nước thấp hơn — kèm nút mở hồ sơ thửa ở đó.
+  Không dựa vào hành vi người dùng khác. Ghi rõ: điểm radar thưa, "0 điểm thấy nước" không có nghĩa cả huyện không bao giờ ngập.
+- **"Lời rao 'nổ' tới đâu"** (phân tích cảm xúc theo từ điển): cụm cường điệu, cụm giục, dấu chấm than, chữ in hoa, biểu tượng
+  / 100 từ, đặt vào phân bố 59.965 tin đất thật — "nổ hơn khoảng X% tin". Không phải bằng chứng gian dối ("thổ cư 100%" không tính).
+- E2E: tin mẫu phải có thẻ thông tin (250 m², 1,9 tỷ) và khối độ "nổ".
+
 ## [1.31.1] — 2026-12-20
 
 ### Sửa (vận hành)

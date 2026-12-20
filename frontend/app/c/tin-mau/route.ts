@@ -30,8 +30,10 @@ const compute = unstable_cache(async (lang: string) => {
   if (!j.paper || !j.buy_steps) throw new Error("máy chủ chưa lên bản có khối giấy tờ + các bước — không lưu");
   // v1.29.0: tin mẫu có giá → máy chủ bản mới trả khối "price"; bản cũ thì không lưu (khoá đệm đổi theo)
   if (!j.price) throw new Error("máy chủ chưa lên bản có khối giá — không lưu");
+  // v1.32.0: thẻ thông tin CRF + độ "nổ" — bản lưu sẵn phải có cả hai, nếu không lúc máy chủ ngủ người xem thiếu khối mới
+  if (!("hype" in j) || !("fields" in j)) throw new Error("máy chủ chưa lên bản có thẻ thông tin — không lưu");
   return { ...j, fingerprint: null, cached_at: new Date().toISOString() };
-}, ["tin-mau-v4-price"], { revalidate: 3600, tags: ["tin-mau"] });
+}, ["tin-mau-v5-crf"], { revalidate: 3600, tags: ["tin-mau"] });
 
 export async function GET(req: Request) {
   const lang = new URL(req.url).searchParams.get("lang") === "en" ? "en" : "vi";
