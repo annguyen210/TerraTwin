@@ -33,6 +33,14 @@ def test_so_kieu_viet():
     assert LF.num_values("2.500.000") == (2500000.0,)
 
 
+def test_gia_tri_dien_tich_ha_va_hang_nghin():
+    # rà mã PR #114: "2 ha" → 20 000 m²; "1.200 m²" → 1 200
+    assert LF._span_value(["vườn", "2", "ha"], [1], "AREA") == 20_000
+    assert LF._span_value(["lô", "1.200", "m²"], [1], "AREA") == 1200
+    assert LF._span_value(["lô", "63,3", "m²"], [1], "AREA") == 63.3
+    assert LF._span_value(["ngang", "1.5", "m"], [1], "FRONT") == 1.5
+
+
 def test_tin_tu_mau_thuan_ngang_nhan_sau():
     c = LF.consistency({"AREA": {"value": 120.0}, "FRONT": {"value": 5.0}, "DEPTH": {"value": 20.0}})
     assert c and "lệch 20 m²" in c[0]["text"]

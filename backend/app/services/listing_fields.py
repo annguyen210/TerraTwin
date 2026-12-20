@@ -112,9 +112,15 @@ def _span_value(tokens: list[str], idx: list[int], field: str) -> float | str | 
         return " ".join(t.capitalize() for t in toks if fold(t) in _DIRS) or None
     if field == "PRICE":
         return price_of(toks)
+    after = fold(tokens[run[-1] + 1]) if run[-1] + 1 < len(tokens) else ""
     for t in toks:
         vals = num_values(t)
         if vals:
+            # rà mã PR #114: diện tích "2 ha" = 20 000 m²; "1.200 m²" = 1 200 (không phải 1,2) — cùng cách hiểu với nhãn yếu khi học
+            if field == "AREA" and after == "ha":
+                return vals[0] * 10_000
+            if field == "AREA" and len(vals) > 1:
+                return vals[-1]
             return vals[0]
     return None
 
