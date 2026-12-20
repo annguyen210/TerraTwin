@@ -47,7 +47,15 @@ echo "[backup] pg_dump → $RAW"
 # shellcheck source=pg-redact.sh
 . "$(cd "$(dirname "$0")" && pwd)/pg-redact.sh"
 ERR="$(mktemp)"
-pg_dump "$URL" --no-owner --no-privileges 2>"$ERR" | gzip -9 > "$RAW" || {
+# 20/12/2026 — Neon hết 5 GB truyền dữ liệu/tháng LẦN 2 (lần 1: 16/11): mỗi lần sao lưu kéo CẢ bảng nhớ đệm kv_cache ra khỏi
+# Neon (bản nén 44 MB/lần, hằng ngày). kv_cache chỉ là nhớ đệm dựng lại được (radar, hồ sơ, thời tiết) → chỉ sao lưu CẤU TRÚC,
+# bỏ DỮ LIỆU. Khôi phục xong thì nhớ đệm tự đầy lại khi có người xem. Danh sách đổi được bằng TERRATWIN_BACKUP_EXCLUDE_DATA
+# (cách nhau bằng dấu cách; để rỗng = sao lưu đủ mọi bảng). ops/restore-drill.sh đọc cùng biến này khi đối chiếu.
+EXCLUDE_DATA="${TERRATWIN_BACKUP_EXCLUDE_DATA-kv_cache}"
+EXTRA=()
+for t in $EXCLUDE_DATA; do EXTRA+=("--exclude-table-data=public.$t"); done
+[ -n "$EXCLUDE_DATA" ] && echo "[backup] chỉ sao lưu cấu trúc (không dữ liệu) của: $EXCLUDE_DATA"
+pg_dump "$URL" --no-owner --no-privileges ${EXTRA[@]+"${EXTRA[@]}"} 2>"$ERR" | gzip -9 > "$RAW" || {
   echo "[backup] LỖI pg_dump (đã lọc dữ liệu):"; pg_err_redacted "$ERR"
   rm -f "$ERR" "$RAW"; exit 1; }
 rm -f "$ERR"

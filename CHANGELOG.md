@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.31.1] — 2026-12-20
+
+### Sửa (vận hành)
+- **Neon hết 5 GB truyền dữ liệu/tháng lần 2** (sao lưu 19/12 21:46 UTC: "Your account or project has exceeded the quota" →
+  API không kết nối được CSDL). Gốc: sao lưu hằng ngày kéo NGUYÊN bảng nhớ đệm `kv_cache` ra khỏi Neon (bản nén 44 MB/lần).
+  `ops/backup.sh` nay chỉ sao lưu cấu trúc của bảng nhớ đệm (`TERRATWIN_BACKUP_EXCLUDE_DATA`, mặc định `kv_cache`; nhớ đệm
+  tự đầy lại khi có người xem); diễn tập khôi phục đòi bảng đó có mặt và rỗng; `backup.yml` ghi 8 bảng lớn nhất mỗi lượt.
+  CI (`ops/ci-test-backup.sh`) thêm ca nhớ đệm có dữ liệu. `ops/RESTORE.md` mục 7 ghi lần 2.
+
 ## [1.31.0] — 2026-12-17
 
 Đợt G6 "chỉ TerraTwin có" — bản 3/3.

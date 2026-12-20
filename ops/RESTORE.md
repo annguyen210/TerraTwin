@@ -195,6 +195,13 @@ Cách 0 đồng nếu cần chạy lại ngay mà chưa sang tháng: tạo dự 
 phục bản sao lưu gần nhất vào đó theo mục 2, rồi đổi `TERRATWIN_DATABASE_URL` trên Render và secret
 `TERRATWIN_NEON_URL` trên GitHub. Dự án cũ đang bị chặn nên KHÔNG chép thẳng từ nó được.
 
+**Lần 2 (20/12/2026, dự án `sweet-haze`):** sao lưu 19/12 21:46 UTC đỏ với `ERROR: Your account or project has exceeded
+the quota`; API kẹt "SERVICE WAKING UP". Bản sao lưu tốt cuối: `terratwin-20261218-223201.sql.gz.gpg` (41 bảng, 73.972
+hàng), nén 44 MB — sao lưu HẰNG NGÀY kéo nguyên bảng nhớ đệm ra khỏi Neon nên riêng việc này đã ngốn phần lớn 5 GB/tháng.
+Vá gốc: `ops/backup.sh` chỉ sao lưu CẤU TRÚC của `kv_cache` (biến `TERRATWIN_BACKUP_EXCLUDE_DATA`, mặc định `kv_cache`;
+nhớ đệm tự đầy lại sau khôi phục), diễn tập đòi bảng đó có mặt và rỗng; `backup.yml` ghi 8 bảng lớn nhất mỗi lượt để
+thấy ngay bảng nào phình. Khôi phục: như trên (dự án Neon mới + `restore-new-db.yml`).
+
 ## 8. Render không tự triển khai dù CI xanh (18/11/2026)
 
 `render.yaml` đặt `autoDeployTrigger: checksPass` cho cả api và web: Render chỉ tự triển khai khi MỌI check trên commit

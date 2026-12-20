@@ -30,6 +30,8 @@ SQL
 psql "$SRC" -X -q -v ON_ERROR_STOP=1 <<'SQL'
 CREATE TABLE ci_live (id serial PRIMARY KEY, v text);
 INSERT INTO ci_live (v) SELECT 'dòng ' || g FROM generate_series(1, 30) g;
+-- 20/12/2026: nhớ đệm có dữ liệu — sao lưu chỉ được giữ CẤU TRÚC kv_cache (không kéo dữ liệu ra khỏi Neon)
+INSERT INTO kv_cache (key, value, expires_at) SELECT 'ci:' || g, repeat('x', 500), now() + interval '1 day' FROM generate_series(1, 5) g;
 SQL
 
 pass=0; failn=0
@@ -55,6 +57,9 @@ n=$(psql "$D1" -X -At -c "SELECT count(*) FROM ci_live")
 tables_src=$(psql "$SRC" -X -At -c "SELECT count(*) FROM pg_tables WHERE schemaname='public'")
 tables_dst=$(psql "$D1" -X -At -c "SELECT count(*) FROM pg_tables WHERE schemaname='public'")
 [ "$tables_src" = "$tables_dst" ] && ok "đủ $tables_dst bảng" || bad "bảng: gốc $tables_src, khôi phục $tables_dst"
+kv=$(psql "$D1" -X -At -c "SELECT count(*) FROM kv_cache")
+[ "$kv" = "0" ] && ok "kv_cache: có bảng, 0 hàng (chỉ sao lưu cấu trúc nhớ đệm)" || bad "kv_cache khôi phục = $kv (lẽ ra 0)"
+grep -q "chỉ sao lưu cấu trúc" /tmp/b1.log && ok "backup.sh báo rõ bảng chỉ sao lưu cấu trúc" || bad "backup.sh không báo bảng bỏ dữ liệu"
 
 echo "── Ca 2: KHÔNG có số đếm trước, gốc đã khác bản dump → phải LỆCH"
 if TERRATWIN_DATABASE_URL="$SRC" TERRATWIN_SCRATCH_URL="$D2" TERRATWIN_BACKUP_DIR="$BK" \

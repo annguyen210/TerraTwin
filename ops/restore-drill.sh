@@ -71,7 +71,9 @@ BEFORE="${TERRATWIN_DRILL_BEFORE:-$TMP/after.tsv}"
 test -s "$TMP/after.tsv" || { echo "[drill] ❌ CSDL gốc không có bảng nào — không có gì để đối chiếu."; exit 1; }
 
 # So khớp (ops/restore-drill-compare.awk): mỗi bảng ở gốc phải có trong bản khôi phục, số hàng nằm giữa trước/sau.
-if awk -F'\t' -v B="$BEFORE" -v R="$TMP/restored.tsv" -f "$(dirname "$0")/restore-drill-compare.awk" "$TMP/after.tsv"; then
+# Bảng chỉ sao lưu cấu trúc (backup.sh, mặc định kv_cache — nhớ đệm): phải CÓ trong bản khôi phục và RỖNG.
+if awk -F'\t' -v B="$BEFORE" -v R="$TMP/restored.tsv" -v X="${TERRATWIN_BACKUP_EXCLUDE_DATA-kv_cache}" \
+       -f "$(dirname "$0")/restore-drill-compare.awk" "$TMP/after.tsv"; then
   echo "[drill] ✅ KHỚP — bản sao lưu khôi phục được, đủ mọi bảng."
   # 7/11/2026: tóm tắt cho backup.yml báo nhịp về API (/admin → Sao lưu): "số bảng<TAB>tổng số hàng<TAB>tên bản" — chỉ con số.
   if [ -n "${TERRATWIN_DRILL_SUMMARY:-}" ]; then
