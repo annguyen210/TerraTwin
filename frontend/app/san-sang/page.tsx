@@ -98,7 +98,7 @@ export default function ReadyPackPage() {
             <button className="bat-btn ghost" onClick={useGps} disabled={!!busy}><LocateFixed size={15} aria-hidden="true" className="ui-ic" /> {busy === "gps" ? t("Đang lấy vị trí…", "Locating…") : t("Dùng vị trí của tôi", "Use my location")}</button>
             <button className="bat-btn" onClick={download} disabled={!!busy || !online || !lat || !lon}><Download size={15} aria-hidden="true" className="ui-ic" /> {busy === "pack" ? t("Đang tải gói… (máy chủ có thể cần ~45 giây để thức)", "Saving… (the server may need ~45 s to wake)") : t("Tải gói về máy", "Save pack to this phone")}</button>
           </div>
-          {err && <p className="bat-err">{err}</p>}
+          {err && <p className="bat-err" role="alert">{err}</p>}
           <p className="ws-hint">{t("Lưu tối đa 3 nơi (nhà, rẫy, nhà người thân). Tải lại khi có sóng để cập nhật phần nguy cơ.", "Up to 3 places (home, field, relatives). Re-save when online to refresh the risk part.")}</p>
           <p className="ws-hint">{t("Nhà không có điện thoại thông minh (người già, hộ nghèo): tải gói rồi bấm “In phiếu dán tường” — trưởng thôn in một tờ A4 dán trong nhà, không cần điện thoại, không cần sóng.",
                                     "Households without a smartphone (elderly, poor households): save the pack, then “Print wall sheet” — the village head prints one A4 sheet to hang at home; no phone, no signal needed.")}</p>

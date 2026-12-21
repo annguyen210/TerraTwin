@@ -159,6 +159,12 @@ export default function PlotDraw({ initial, onChange }: {
     if (!("geolocation" in navigator)) { setGpsErr(t("Thiết bị không có GPS.", "This device has no GPS.")); return; }
     setPts([]); setAcc([]); setMode("walk");
     watch.current = navigator.geolocation.watchPosition((pos) => {
+      // rà mã PR #115: điểm GPS đoán theo mạng ra nước ngoài thì dừng đi bộ, không bay bản đồ, không ghi điểm ranh
+      if (!inVietnam(pos.coords.latitude, pos.coords.longitude)) {
+        setGpsErr(outsideMessage(pos.coords.latitude, pos.coords.longitude, "gps"));
+        stopWalk(); setMode("idle");
+        return;
+      }
       const a = pos.coords.accuracy;
       setLastAcc(a);
       const p: Pt = [Number(pos.coords.longitude.toFixed(7)), Number(pos.coords.latitude.toFixed(7))];
@@ -223,7 +229,7 @@ export default function PlotDraw({ initial, onChange }: {
       </p>
       {restored && pts.length > 0 && <p className="doc-note">{t("Đã khôi phục bản nháp ranh lưu trên máy này (lưu tự động, kể cả khi mất sóng). Bấm “Xoá” để làm lại.",
         "Restored the boundary draft saved on this device (saved automatically, even offline). Press “Clear” to start over.")}</p>}
-      {gpsErr && <p className="bat-err">{gpsErr}</p>}
+      {gpsErr && <p className="bat-err" role="alert">{gpsErr}</p>}
     </div>
   );
 }

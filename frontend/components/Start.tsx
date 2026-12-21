@@ -234,7 +234,8 @@ export default function Start({
         <small>{t("Chính xác nhất nếu bạn đang đứng trên thửa đất",
                    "Most accurate if you're standing on the plot")}</small>
       </button>
-      {geoErr && <p className="start-warn">{geoErr}</p>}
+      {/* rà mã PR #115: role="alert" để trình đọc màn hình đọc lý do TRƯỚC khi con trỏ được đưa vào ô tên xã */}
+      {geoErr && <p className="start-warn" role="alert">{geoErr}</p>}
 
       <div className="start-or"><span>{t("hoặc", "or")}</span></div>
 
