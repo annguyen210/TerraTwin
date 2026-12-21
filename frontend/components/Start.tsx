@@ -70,6 +70,7 @@ export default function Start({
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoErr, setGeoErr] = useState<string | null>(null);
+  const qRef = useRef<HTMLInputElement>(null);
   const [coordStr, setCoordStr] = useState("");
   const [coordErr, setCoordErr] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,6 +187,9 @@ export default function Start({
         // thì nói rõ để người dùng kéo bản đồ cho đúng thửa trước khi tin kết quả.
         if (!inVietnam(la, lo)) {
           setGeoErr(outsideMessage(la, lo, "gps"));
+          // 21/12/2026: người dùng ở trường học tại Việt Nam, trình duyệt đoán ra Colorado (mạng/VPN) — đừng bỏ họ đứng đó:
+          // đưa ngay con trỏ vào ô gõ tên xã để đi tiếp bằng một thao tác
+          window.setTimeout(() => { qRef.current?.focus(); qRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50);
           return;
         }
         const km = accuracy ? accuracy / 1000 : 0;
@@ -235,6 +239,7 @@ export default function Start({
       <div className="start-or"><span>{t("hoặc", "or")}</span></div>
 
       <input
+        ref={qRef}
         className="start-q"
         placeholder={t("Gõ tên xã, huyện… vd. Ba Tri — hoặc dán link Google Maps, nội dung tin đăng",
                        "Type a commune/district… e.g. Ba Tri — or paste a Google Maps link or listing text")}

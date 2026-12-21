@@ -14,6 +14,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Footprints, LocateFixed, PenLine, RotateCcw, Square, Trash2 } from "lucide-react";
 import type { GeoGeometry } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { inVietnam, outsideMessage } from "@/lib/geo";
 
 type Pt = [number, number];
 const MIN_STEP_M = 3;
@@ -173,8 +174,16 @@ export default function PlotDraw({ initial, onChange }: {
   }
 
   function locate() {
-    navigator.geolocation?.getCurrentPosition((pos) =>
-      mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 17 }),
+    navigator.geolocation?.getCurrentPosition((pos) => {
+      // 21/12/2026: máy tính đoán vị trí theo mạng có thể ra nước khác (người dùng ở Việt Nam, trình duyệt báo Colorado) —
+      // không bay bản đồ sang nước ngoài mà không nói gì
+      if (!inVietnam(pos.coords.latitude, pos.coords.longitude)) {
+        setGpsErr(outsideMessage(pos.coords.latitude, pos.coords.longitude, "gps"));
+        return;
+      }
+      setGpsErr(null);
+      mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 17 });
+    },
     () => setGpsErr(t("Không lấy được vị trí.", "Could not get your location.")), { enableHighAccuracy: true, timeout: 15000 });
   }
 

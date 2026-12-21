@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.32.1] — 2026-12-21
+
+### Sửa (người dùng báo)
+- Người dùng ở trường học tại Việt Nam bấm "Dùng vị trí của tôi" → trình duyệt báo 40.0496, −105.0337 (Colorado, Mỹ): máy tính
+  không có GPS đoán vị trí theo mạng/VPN. Câu báo nay nói rõ "dù có thể bạn đang ở Việt Nam", lệch "tới hàng nghìn km", nhắc tắt
+  VPN; trang đầu tự đưa con trỏ vào ô gõ tên xã để đi tiếp bằng một thao tác.
+- Hai chỗ khác dùng vị trí trình duyệt mà chưa kiểm khung Việt Nam: nút định vị khi vẽ ranh vườn (bản đồ bay sang nước ngoài
+  không báo gì) và `/san-sang` (điền toạ độ nước ngoài vào ô) — nay báo cùng câu, không bay / không điền.
+
 ## [1.32.0] — 2026-12-20
 
 Đợt G7 của file full upgrade — 3 mục "chưa dùng" thành tính năng thật (bản đồ công nghệ 207 đang dùng / 153 chưa dùng).

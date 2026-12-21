@@ -18,6 +18,7 @@ import { getReadyPack, getToken, type ReadyPack } from "@/lib/api";
 import { parseVillage, VILLAGE_MAX, type VillageRow } from "@/lib/village";
 import { loadPacks, removePack, savePack, type SavedPack } from "@/lib/readyPack";
 import { useLang } from "@/lib/i18n";
+import { inVietnam, outsideMessage } from "@/lib/geo";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 
 export default function ReadyPackPage() {
@@ -44,7 +45,12 @@ export default function ReadyPackPage() {
     if (!navigator.geolocation) { setErr(t("Điện thoại này không cho lấy vị trí.", "This device cannot provide a location.")); return; }
     setBusy("gps");
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLat(p.coords.latitude.toFixed(5)); setLon(p.coords.longitude.toFixed(5)); setBusy(""); },
+      (p) => {
+        setBusy("");
+        // 21/12/2026: vị trí đoán theo mạng có thể ra nước khác — không điền toạ độ ngoài Việt Nam vào ô
+        if (!inVietnam(p.coords.latitude, p.coords.longitude)) { setErr(outsideMessage(p.coords.latitude, p.coords.longitude, "gps")); return; }
+        setLat(p.coords.latitude.toFixed(5)); setLon(p.coords.longitude.toFixed(5));
+      },
       () => { setErr(t("Không lấy được vị trí — bật định vị rồi thử lại, hoặc gõ toạ độ.", "Could not get the location — turn on location or type coordinates.")); setBusy(""); },
       { enableHighAccuracy: true, timeout: 20000 });
   }

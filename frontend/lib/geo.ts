@@ -147,10 +147,10 @@ export function outsideMessage(lat: number, lon: number, source: "gps" | "other"
   const en = isEn();
   if (source === "gps") {
     return en
-      ? `Your browser reports ${at} — outside Viet Nam. Computers without GPS GUESS the location from the network (Wi-Fi, IP, VPN, school/office network) and can be hundreds of km off. `
-        + `Type a commune, paste coordinates from Google Maps, or open TerraTwin on a phone with GPS.`
-      : `Trình duyệt báo bạn đang ở ${at} — ngoài Việt Nam. Máy tính không có GPS thường ĐOÁN vị trí theo mạng (Wi-Fi, IP, VPN, mạng trường/công ty) nên có thể lệch hàng trăm km. `
-        + `Hãy gõ tên xã, dán toạ độ từ Google Maps, hoặc mở TerraTwin trên điện thoại có GPS.`;
+      ? `Your browser reports ${at} — outside Viet Nam, even though you may be in Viet Nam. Computers without GPS GUESS the location from the network (Wi-Fi, IP, VPN, school/office network) and can be thousands of km off. `
+        + `Type your commune, paste coordinates from Google Maps, or open TerraTwin on a phone with GPS. Using a VPN? Turn it off and try again.`
+      : `Trình duyệt báo bạn đang ở ${at} — ngoài Việt Nam, dù có thể bạn đang ở Việt Nam. Máy tính không có GPS thường ĐOÁN vị trí theo mạng (Wi-Fi, IP, VPN, mạng trường/công ty) nên có thể lệch tới hàng nghìn km. `
+        + `Gõ tên xã, dán toạ độ từ Google Maps, hoặc mở TerraTwin trên điện thoại có GPS. Đang bật VPN thì tắt đi rồi thử lại.`;
   }
   return en
     ? `Coordinates ${at} are outside Viet Nam (latitude 7.5–24, longitude 101.5–115). Check the latitude/longitude order.`
