@@ -6014,6 +6014,20 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .alt-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .alt-list a { font-weight: 600; color: var(--accent); white-space: nowrap; }
 
+/* ---- v1.33.1 · Thanh đầu trang trên điện thoại (kiểm 21/12: khổ 390 px, tài khoản quản trị → tràn ngang 103 px, nút tài
+   khoản bị đẩy ra ngoài màn hình ở MỌI trang). Màn hẹp: chỉ giữ biểu tượng logo, bỏ nhãn vai trò (vẫn có trong menu tài
+   khoản), thu khoảng cách và nút ngôn ngữ. ---- */
+@media (max-width: 480px) {
+  .tt-brand b { display: none; }
+  .tt-actions { gap: 6px; min-width: 0; }
+  .tt-actions .acct-role { display: none; }
+  .lang-toggle button { padding: 5px 8px; }
+  .tt-top-in { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .tt-theme { display: none; }
+}
+
 /* ---- v1.33.0 · So sánh tin rao /so-sanh-tin ---- */
 .sst-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
 .sst-slot { display: grid; gap: 8px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); min-width: 0; }

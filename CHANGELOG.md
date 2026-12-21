@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.33.1] — 2026-12-21
+
+### Sửa (kiểm checklist trong Chrome, tài khoản quản trị)
+- Khổ điện thoại 390 px: thanh đầu trang (nút Quản trị, tìm, giao diện, VI/EN, tài khoản + nhãn "Quản trị") rộng ~490 px →
+  MỌI trang tràn ngang 103 px, nút tài khoản bị đẩy ra ngoài màn hình. Màn ≤ 480 px nay chỉ giữ biểu tượng logo, ẩn nhãn vai trò
+  ở thanh đầu (vẫn có trong menu tài khoản), thu khoảng cách và nút ngôn ngữ; ≤ 360 px ẩn nút đổi giao diện.
+
 ## [1.33.0] — 2026-12-21
 
 ### Thêm
