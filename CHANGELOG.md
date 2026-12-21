@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.33.0] — 2026-12-21
+
+### Thêm
+- **Trang `/so-sanh-tin` — "So sánh tin rao"**: người mua phân vân giữa 2–3 mảnh dán từng tin kèm vị trí (toạ độ / link Google
+  Maps, hoặc toạ độ có sẵn trong chữ tin); TerraTwin kiểm từng tin bằng đúng bộ kiểm tin rao rồi đặt cạnh nhau trên một bảng:
+  giá so với khu vực, câu trái với số đo, câu vệ tinh chưa kiểm được, rủi ro giấy tờ mức cao, tin tự mâu thuẫn, độ "nổ", số
+  bước phải thêm khi mua — ô kém hơn tô nhạt. Đếm **dấu hiệu rủi ro** từng tin và nói tin nào ít nhất (kèm "ít dấu hiệu chưa
+  phải bảo đảm"). Tin cần lịch sử nước radar có nút đọc (~2 phút) rồi so lại. Chữ tin không lưu.
+- Lối vào: thẻ trang đầu, bảng lệnh, sơ đồ trang, dòng "Đang phân vân với tin khác?" dưới kết quả kiểm tin rao.
+- E2E cục bộ: 2 tin thử → bảng 2 cột (không chạy trên production — kiểm tin ghi dấu vân tay).
+
 ## [1.32.1] — 2026-12-21
 
 ### Sửa (người dùng báo)

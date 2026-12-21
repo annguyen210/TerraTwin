@@ -6014,6 +6014,14 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .alt-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .alt-list a { font-weight: 600; color: var(--accent); white-space: nowrap; }
 
+/* ---- v1.33.0 · So sánh tin rao /so-sanh-tin ---- */
+.sst-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.sst-slot { display: grid; gap: 8px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); min-width: 0; }
+.sst-head { display: flex; align-items: center; justify-content: space-between; }
+.sst-slot textarea { width: 100%; }
+.sst-plot { font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
+.cmp-cell.sst-bad { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+
 /* ---- v1.27.0 · Các bước mua an toàn (đợt G4) ---- */
 .bs-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }

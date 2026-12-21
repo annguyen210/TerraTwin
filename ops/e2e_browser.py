@@ -260,6 +260,25 @@ with sync_playwright() as p:
         return f"{n} dòng · Cẩm Giàng: {card.locator('p').nth(1).inner_text()[:70]}"
     price_map_page()
 
+    @step("So sánh tin rao (/so-sanh-tin): 2 tin + toạ độ → bảng 2 cột, đếm dấu hiệu rủi ro")
+    def compare_listings_page():
+        # v1.33.0 (21/12/2026): hai tin tự soạn trên thửa mẫu (không lưu chữ tin); tin A giá rẻ bất thường, tin B bình thường
+        page.goto(WEB + "/so-sanh-tin", wait_until="domcontentloaded", timeout=120_000)
+        boxes, locs = page.locator(".sst-slot textarea"), page.locator(".sst-slot input")
+        boxes.nth(0).fill("TIN THỬ E2E. Bán lô đất 250m2 thổ cư, không bao giờ ngập. Giá chỉ 1,9 tỷ.")
+        locs.nth(0).fill("20.9716, 106.2834")
+        boxes.nth(1).fill("TIN THỬ E2E. Bán đất 120m2 sổ đỏ chính chủ, đường bê tông 4m. Giá 2,3 tỷ.")
+        locs.nth(1).fill("20.9716, 106.2834")
+        page.get_by_role("button", name="So sánh các tin").click()
+        page.locator(".cmp-table .cmp-headrow").wait_for(timeout=120_000)
+        cols = page.locator(".cmp-table .cmp-headrow .cmp-col").count()
+        assert cols == 2, cols
+        msg = page.locator(".px-msg").first.inner_text()
+        assert "dấu hiệu" in msg, msg
+        return f"{cols} cột · {msg[:80]}"
+    if not READONLY:          # kiểm tin GHI dấu vân tay tin (listing_print) — không gửi tin thử lên production
+        compare_listings_page()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

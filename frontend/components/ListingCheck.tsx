@@ -5,6 +5,7 @@
  * số đo của thửa: Khớp / Mâu thuẫn / Không đủ dữ liệu. Chỉ nhận chữ người dùng tự dán; không lưu nội dung.
  */
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
 import { FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
@@ -191,6 +192,7 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       {r?.hype && <HypeBlock h={r.hype} />}
       {r?.questions && <SellerQuestionsBlock s={r.questions} />}
       {r && (r.claims.length > 0 || r.price?.available) && <ShareResult r={r} lat={lat} lon={lon} demo={isDemoListing(text)} />}
+      {r && <p className="px-more"><Link href="/so-sanh-tin">{t("Đang phân vân với tin khác? So sánh 2–3 tin cạnh nhau →", "Torn between listings? Compare 2–3 side by side →")}</Link></p>}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
                                    zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}
       {r?.buy_steps && <BuyStepsBlock s={r.buy_steps} />}
