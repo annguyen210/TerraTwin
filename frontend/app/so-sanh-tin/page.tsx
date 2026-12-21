@@ -15,9 +15,9 @@ import { listingCheck, waterPoll, waterStart, type ListingCheckResult } from "@/
 import { findCoordInText, inVietnam, outsideMessage, parseCoord } from "@/lib/geo";
 import { useLang } from "@/lib/i18n";
 
-type Slot = { text: string; loc: string; r: ListingCheckResult | null; busy: string | null; err: string | null; at: { lat: number; lon: number } | null };
-const EMPTY: Slot = { text: "", loc: "", r: null, busy: null, err: null, at: null };
-const NAMES = ["A", "B", "C"];
+type Slot = { id: number; name: string; text: string; loc: string; r: ListingCheckResult | null; busy: string | null; err: string | null; at: { lat: number; lon: number } | null };
+// rà mã PR #116: mỗi ô có id + tên CỐ ĐỊNH — kết quả trả về muộn ghi theo id, xoá ô khác không làm lệch
+const mk = (id: number, name: string): Slot => ({ id, name, text: "", loc: "", r: null, busy: null, err: null, at: null });
 
 /** Dấu hiệu rủi ro của MỘT tin — đếm minh bạch, mỗi loại tối đa theo số thật tìm thấy. */
 function flags(r: ListingCheckResult): number {
@@ -30,8 +30,8 @@ function flags(r: ListingCheckResult): number {
 
 export default function CompareListingsPage() {
   const { t } = useLang();
-  const [slots, setSlots] = useState<Slot[]>([{ ...EMPTY }, { ...EMPTY }]);
-  const set = (i: number, p: Partial<Slot>) => setSlots((s) => s.map((x, k) => (k === i ? { ...x, ...p } : x)));
+  const [slots, setSlots] = useState<Slot[]>([mk(0, "A"), mk(1, "B")]);
+  const set = (id: number, p: Partial<Slot>) => setSlots((s) => s.map((x) => (x.id === id ? { ...x, ...p } : x)));
 
   function where(s: Slot): { lat: number; lon: number } | string {
     const c = s.loc.trim() ? parseCoord(s.loc) : findCoordInText(s.text);
@@ -40,7 +40,8 @@ export default function CompareListingsPage() {
     return { lat: c.lat, lon: c.lon };
   }
 
-  async function checkOne(i: number, s: Slot) {
+  async function checkOne(s: Slot) {
+    const i = s.id;
     const w = where(s);
     if (typeof w === "string") { set(i, { err: w, r: null }); return; }
     set(i, { busy: t("Đang đối chiếu…", "Checking…"), err: null, at: w });
@@ -48,8 +49,8 @@ export default function CompareListingsPage() {
     catch (e) { set(i, { err: (e as Error).message, busy: null }); }
   }
 
-  async function readWater(i: number) {
-    const s = slots[i];
+  async function readWater(s: Slot) {
+    const i = s.id;
     if (!s.at) return;
     set(i, { busy: t("Đang đọc ảnh radar…", "Reading radar…") });
     try {
@@ -67,8 +68,8 @@ export default function CompareListingsPage() {
   }
 
   const ready = slots.filter((s) => s.text.trim().length >= 10);
-  const done = slots.map((s, i) => ({ s, i })).filter((x) => x.s.r);
-  const scored = done.map((x) => ({ i: x.i, n: flags(x.s.r!) }));
+  const done = slots.filter((s) => s.r).map((s) => ({ s, i: s.id }));
+  const scored = done.map((x) => ({ name: x.s.name, n: flags(x.s.r!) }));
   const min = scored.length ? Math.min(...scored.map((x) => x.n)) : 0;
   const best = scored.filter((x) => x.n === min);
 
@@ -105,30 +106,33 @@ export default function CompareListingsPage() {
                                    "Paste 2–3 listings, each with a location (coordinates or a Google Maps link). TerraTwin checks each one against radar measurements, area asking prices and paperwork signs — then counts each listing's risk signs on one table. Listing text is not stored.")}</p>
 
         <div className="sst-grid">
-          {slots.map((s, i) => (
-            <section key={i} className="sst-slot" aria-label={t(`Tin ${NAMES[i]}`, `Listing ${NAMES[i]}`)}>
-              <div className="sst-head"><b>{t(`Tin ${NAMES[i]}`, `Listing ${NAMES[i]}`)}</b>
-                {slots.length > 2 && <button type="button" className="cmp-x" aria-label={t(`Bỏ tin ${NAMES[i]}`, `Remove listing ${NAMES[i]}`)}
-                  onClick={() => setSlots((x) => x.filter((_, k) => k !== i))}><X size={14} aria-hidden="true" /></button>}</div>
+          {slots.map((s) => (
+            <section key={s.id} className="sst-slot" aria-label={t(`Tin ${s.name}`, `Listing ${s.name}`)}>
+              <div className="sst-head"><b>{t(`Tin ${s.name}`, `Listing ${s.name}`)}</b>
+                {/* rà mã PR #116: không xoá ô đang đối chiếu; nút riêng (không dùng .cmp-x định vị tuyệt đối) */}
+                {slots.length > 2 && <button type="button" className="sst-x" disabled={!!s.busy} aria-label={t(`Bỏ tin ${s.name}`, `Remove listing ${s.name}`)}
+                  onClick={() => setSlots((x) => x.filter((y) => y.id !== s.id))}><X size={14} aria-hidden="true" /></button>}</div>
               <label className="pk-field">{t("Nội dung tin rao", "Listing text")}
-                <textarea rows={5} maxLength={5000} value={s.text} onChange={(e) => set(i, { text: e.target.value, r: null })} /></label>
+                <textarea rows={5} maxLength={5000} value={s.text} aria-label={t(`Nội dung tin ${s.name}`, `Listing ${s.name} text`)}
+                          onChange={(e) => set(s.id, { text: e.target.value, r: null, at: null })} /></label>
               <label className="pk-field">{t("Vị trí mảnh đất (toạ độ hoặc link Google Maps)", "Plot location (coordinates or Google Maps link)")}
-                <input className="bat-input" value={s.loc} placeholder="16.5918, 107.5048" onChange={(e) => set(i, { loc: e.target.value, r: null })} /></label>
+                <input className="bat-input" value={s.loc} placeholder="16.5918, 107.5048" aria-label={t(`Vị trí mảnh đất của tin ${s.name}`, `Plot location for listing ${s.name}`)}
+                       onChange={(e) => set(s.id, { loc: e.target.value, r: null, at: null })} /></label>
               {s.busy && <p className="ws-hint" role="status">{s.busy}</p>}
               {s.err && <p className="bat-err" role="alert">{s.err}</p>}
               {s.r?.headline && <p className={`lc-head lc-head-${s.r.headline.level}`}>{s.r.headline.text}</p>}
               {s.r?.needs_water && !s.busy && (
-                <button type="button" className="bat-btn ghost" onClick={() => readWater(i)}>
+                <button type="button" className="bat-btn ghost" onClick={() => readWater(s)}>
                   {t("Đọc lịch sử nước radar (~2 phút) rồi so lại", "Read the radar water history (~2 min) and re-check")}</button>)}
               {s.at && <Link className="sst-plot" href={`/plot/${s.at.lat},${s.at.lon}`}>{t("Mở hồ sơ thửa này →", "Open this plot's record →")}</Link>}
             </section>
           ))}
         </div>
         <div className="gn-actions">
-          {slots.length < 3 && <button type="button" className="bat-btn ghost" onClick={() => setSlots((x) => [...x, { ...EMPTY }])}>
+          {slots.length < 3 && <button type="button" className="bat-btn ghost" onClick={() => setSlots((x) => [...x, mk(Math.max(...x.map((y) => y.id)) + 1, ["A", "B", "C"].find((n) => !x.some((y) => y.name === n)) ?? "C")])}>
             <Plus size={15} aria-hidden="true" /> {t("Thêm tin thứ ba", "Add a third listing")}</button>}
           <button type="button" className="bat-btn" disabled={ready.length < 2 || slots.some((s) => s.busy)}
-                  onClick={() => slots.forEach((s, i) => { if (s.text.trim().length >= 10) checkOne(i, s); })}>
+                  onClick={() => slots.forEach((s) => { if (s.text.trim().length >= 10) checkOne(s); })}>
             {t("So sánh các tin", "Compare the listings")}</button>
         </div>
 
@@ -137,13 +141,13 @@ export default function CompareListingsPage() {
             <p className="px-msg px-msg-ok" role="status">
               {best.length === done.length
                 ? t(`Các tin có cùng số dấu hiệu rủi ro (${min}) — xem từng dòng bên dưới để chọn.`, `All listings have the same number of risk signs (${min}) — read the rows below to choose.`)
-                : t(`Tin ít dấu hiệu rủi ro nhất: ${best.map((b) => NAMES[b.i]).join(", ")} (${min} dấu hiệu). Ít dấu hiệu chưa phải bảo đảm — vẫn xem sổ gốc và hỏi người bán.`,
-                    `Fewest risk signs: ${best.map((b) => NAMES[b.i]).join(", ")} (${min}). Fewer signs is not a guarantee — still check the certificate and ask the seller.`)}</p>
+                : t(`Tin ít dấu hiệu rủi ro nhất: ${best.map((b) => b.name).join(", ")} (${min} dấu hiệu). Ít dấu hiệu chưa phải bảo đảm — vẫn xem sổ gốc và hỏi người bán.`,
+                    `Fewest risk signs: ${best.map((b) => b.name).join(", ")} (${min}). Fewer signs is not a guarantee — still check the certificate and ask the seller.`)}</p>
             <div className="cmp-table" role="table" aria-label={t("Bảng so sánh tin rao", "Listing comparison table")}
                  style={{ ["--n" as string]: String(done.length) }}>
               <div className="cmp-row cmp-headrow" role="row">
                 <div className="cmp-label" role="columnheader">{t("Tiêu chí", "Criterion")}</div>
-                {done.map((d) => <div key={d.i} className="cmp-col" role="columnheader"><b>{t(`Tin ${NAMES[d.i]}`, `Listing ${NAMES[d.i]}`)}</b>
+                {done.map((d) => <div key={d.i} className="cmp-col" role="columnheader"><b>{t(`Tin ${d.s.name}`, `Listing ${d.s.name}`)}</b>
                   <small>{t(`${flags(d.s.r!)} dấu hiệu rủi ro`, `${flags(d.s.r!)} risk signs`)}</small></div>)}
               </div>
               {rows.map((row) => {
@@ -154,7 +158,7 @@ export default function CompareListingsPage() {
                     <div className="cmp-label" role="rowheader">{row.label}</div>
                     {cells.map((c, k) => (
                       <div key={k} role="cell" className={`cmp-cell${c.bad > lo ? " sst-bad" : ""}`}>
-                        <small className="cmp-colname">{t(`Tin ${NAMES[done[k].i]}`, `Listing ${NAMES[done[k].i]}`)}</small>
+                        <small className="cmp-colname">{t(`Tin ${done[k].s.name}`, `Listing ${done[k].s.name}`)}</small>
                         <span>{c.text}</span>
                       </div>))}
                   </div>
