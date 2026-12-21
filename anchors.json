@@ -1,8 +1,18 @@
 {
  "schema": "terratwin.anchors/1",
- "updated": "2026-11-24T06:58:24Z",
+ "updated": "2026-12-21T20:16:52Z",
  "how_to_verify": "ots verify sth/<n>.txt.ots (hoặc tải cả hai tệp lên https://opentimestamps.org); python ops/verify_dossier.py <mã hồ sơ> kiểm luôn hồ sơ nằm trong gốc cây đã neo.",
  "anchors": [
+  {
+   "tree_size": 11,
+   "submitted_at": "2026-12-21T20:16:50Z",
+   "status": "pending",
+   "root_hash": "36cf219d7f26fb2e6bb4223cc2cb0efcca38abc0b12a878c71c20e418571976f",
+   "sth_timestamp": "2026-12-21T15:02:10Z",
+   "file": "sth/11.txt",
+   "ots": "sth/11.txt.ots",
+   "digest_sha256": "c72545d2d7bf9a215f3a560b0d5e20489ac60ff9a1e523c5a1f2ebc521a0fd81"
+  },
   {
    "tree_size": 6,
    "submitted_at": "2026-10-09T15:53:52Z",
