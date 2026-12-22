@@ -1,17 +1,21 @@
 {
  "schema": "terratwin.anchors/1",
- "updated": "2026-12-21T20:16:52Z",
+ "updated": "2026-12-22T03:57:52Z",
  "how_to_verify": "ots verify sth/<n>.txt.ots (hoặc tải cả hai tệp lên https://opentimestamps.org); python ops/verify_dossier.py <mã hồ sơ> kiểm luôn hồ sơ nằm trong gốc cây đã neo.",
  "anchors": [
   {
    "tree_size": 11,
    "submitted_at": "2026-12-21T20:16:50Z",
-   "status": "pending",
+   "status": "confirmed",
    "root_hash": "36cf219d7f26fb2e6bb4223cc2cb0efcca38abc0b12a878c71c20e418571976f",
    "sth_timestamp": "2026-12-21T15:02:10Z",
    "file": "sth/11.txt",
    "ots": "sth/11.txt.ots",
-   "digest_sha256": "c72545d2d7bf9a215f3a560b0d5e20489ac60ff9a1e523c5a1f2ebc521a0fd81"
+   "digest_sha256": "c72545d2d7bf9a215f3a560b0d5e20489ac60ff9a1e523c5a1f2ebc521a0fd81",
+   "bitcoin_height": 981106,
+   "bitcoin_time": "2026-12-21T21:48:21Z",
+   "explorer": "https://blockstream.info/api",
+   "confirmed_checked_at": "2026-12-22T03:57:52Z"
   },
   {
    "tree_size": 6,
