@@ -168,7 +168,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pip-audit
-      - run: pip-audit -r backend/requirements.txt --progress-spinner off
+      # Bỏ qua ĐÚNG MỘT mã (23/12/2026, chủ dự án đồng ý): CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 — Pillow ≤ 13.0.0 sập
+      # (SIGFPE) khi ImageMath chia/chia lấy dư INT32_MIN cho -1 trên ảnh chế độ "I". TerraTwin KHÔNG gọi ImageMath (khoá bằng
+      # backend/tests/test_khong_dung_imagemath.py); bản vá 13.1.0 chưa lên PyPI. GỠ --ignore-vuln khi nâng Pillow ≥ 13.1.0.
+      - run: pip-audit -r backend/requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
