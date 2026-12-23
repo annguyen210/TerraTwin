@@ -54,18 +54,28 @@ def box(lat: float, lon: float) -> list[float]:
     return [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
 
 
-def best(bb: list[float]) -> dict:
+def candidates(bb: list[float]) -> list[dict]:
+    """Cảnh ít mây nhất trước. bbox STAC chỉ là hình chữ nhật bao vùng dữ liệu — cảnh ở mép dải chụp có bbox phủ khung mà dữ
+    liệu thật không phủ (rà mã PR #118) → lọc thô bằng bbox, rồi main() còn kiểm điểm đen trên chính ảnh trả về."""
     items = mpc.search(bb, *WINDOW, max_cloud=20.0, limit=60) or []
-    # Cảnh phải phủ trọn khung (ảnh cắt mép đen trông như lỗi).
     full = [it for it in items if _covers(it, bb)]
     if not full:
         raise SystemExit(f"không có cảnh quang mây phủ trọn khung {bb}")
-    return min(full, key=lambda it: float(it["properties"].get("eo:cloud_cover") or 100))
+    return sorted(full, key=lambda it: float(it["properties"].get("eo:cloud_cover") or 100))
 
 
 def _covers(it: dict, bb: list[float]) -> bool:
     b = it.get("bbox") or []
     return len(b) == 4 and b[0] <= bb[0] and b[1] <= bb[1] and b[2] >= bb[2] and b[3] >= bb[3]
+
+
+def black_share(img: Image.Image) -> float:
+    """Tỉ lệ điểm ảnh đen tuyền (nodata=0 ở lớp màu thật) — mép cảnh không có dữ liệu."""
+    px = list(img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata())
+    return sum(1 for p in px if p == (0, 0, 0)) / max(1, len(px))
+
+
+MAX_BLACK = 0.002   # > 0,2 % điểm đen tuyền = có mảng không dữ liệu → thử cảnh kế tiếp
 
 
 def fetch(item: dict, bb: list[float], layer: str) -> Image.Image:
@@ -83,7 +93,12 @@ def main() -> None:
     meta: dict[str, dict] = {}
     for name, lat, lon, layer, (vi, en) in SHOTS:
         bb = box(lat, lon)
-        it = best(bb)
+        for it in candidates(bb)[:6]:
+            # kiểm điểm đen trên lớp MÀU THẬT (NDVI tô màu nên nodata không ra đen) rồi mới lấy lớp cần dùng
+            if black_share(fetch(it, bb, "true")) <= MAX_BLACK:
+                break
+        else:
+            raise SystemExit(f"{name}: 6 cảnh ít mây nhất đều có mảng không dữ liệu")
         img = fetch(it, bb, layer)
         path = OUT / f"{name}.webp"
         img.save(path, "WEBP", quality=78, method=6)

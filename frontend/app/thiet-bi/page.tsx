@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Cpu, Download, Radio, ShieldCheck, Trash2 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import {
-  BASE, fetchMe, getToken, iotDevices, iotExport, iotReadings, iotRegister, iotRevoke,
+  BASE, fetchMeRetry, getToken, iotDevices, iotExport, iotReadings, iotRegister, iotRevoke,
   type AuthUser, type IotDevice, type IotSeries,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -55,7 +55,8 @@ export default function DevicesPage() {
   const refresh = useCallback(async () => { setDevs((await iotDevices()).devices); }, []);
   useEffect(() => {
     if (!getToken()) { setChecking(false); return; }
-    fetchMe().then((u) => { setUser(u); refresh().catch((e) => setErr(e.message)); }).catch(() => setUser(null))
+    // fetchMeRetry: máy chủ đang thức dậy (hỏng một lần) không bị hiểu là "chưa đăng nhập"; 401 thật thì dừng ngay.
+    fetchMeRetry().then((u) => { setUser(u); refresh().catch((e) => setErr(e.message)); }).catch(() => setUser(null))
       .finally(() => setChecking(false));
   }, [refresh]);
 

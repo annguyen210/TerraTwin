@@ -14,7 +14,7 @@ import GuestPreview, { AuthWait } from "@/components/GuestPreview";
 import AppShell from "@/components/AppShell";
 import BizTabs from "@/components/BizTabs";
 import {
-  fetchMe, getToken, lotCertify, lotCreate, lotDelete, lotDownload, lotFromSet, lotGet, lotUpdate, lotsList,
+  fetchMeRetry, getToken, lotCertify, lotCreate, lotDelete, lotDownload, lotFromSet, lotGet, lotUpdate, lotsList,
   type AuthUser, type Lot, type LotDelivery,
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -52,7 +52,8 @@ export default function LotsPage() {
 
   useEffect(() => {
     if (!getToken()) { setChecking(false); return; }
-    fetchMe().then((u) => { setUser(u); refresh().catch(() => {}); }).catch(() => setUser(null))
+    // fetchMeRetry: máy chủ đang thức dậy (hỏng một lần) không bị hiểu là "chưa đăng nhập"; 401 thật thì dừng ngay.
+    fetchMeRetry().then((u) => { setUser(u); refresh().catch(() => {}); }).catch(() => setUser(null))
       .finally(() => setChecking(false));
     const setId = new URLSearchParams(window.location.search).get("set");
     if (setId) lotFromSet(setId).then((r) => {

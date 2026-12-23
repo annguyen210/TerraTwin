@@ -29,7 +29,7 @@ export default function TapIndex() {
       </p>
       <Link href="/" style={{
         marginTop: 6, padding: "10px 20px", borderRadius: 6, fontWeight: 600,
-        background: "var(--pine, #1f5137)", color: "#fff", textDecoration: "none",
+        background: "var(--accent, #1f5137)", color: "var(--on-accent, #fff)", textDecoration: "none",
       }}>
         {t("← Về trang đầu", "← Back home")}
       </Link>

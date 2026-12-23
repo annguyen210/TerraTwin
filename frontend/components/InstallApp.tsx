@@ -23,6 +23,19 @@ function shownThisSession(): boolean {
   try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch { return false; }
 }
 
+// Sự kiện cài của Chrome và mốc mở trang giữ ở CẤP MÔ-ĐUN, không trong component: AppShell dựng lại InstallApp ở mỗi trang,
+// Chrome chỉ bắn beforeinstallprompt MỘT lần mỗi lần tải trang — giữ trong component thì người chuyển trang trước 20 giây
+// mất sự kiện và không bao giờ thấy lời mời (rà mã PR #118). 20 giây tính từ lúc mở web, không đếm lại mỗi trang.
+let savedEvt: BIPEvent | null = null;
+const T0 = typeof window !== "undefined" ? Date.now() : 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    savedEvt = e as BIPEvent;
+    window.dispatchEvent(new Event("tt-install-ready"));
+  });
+}
+
 function dismissedRecently(): boolean {
   try { const v = Number(localStorage.getItem(KEY) || 0); return Date.now() - v < QUIET_MS; } catch { return false; }
 }
@@ -43,19 +56,22 @@ export default function InstallApp() {
     const show = () => {
       if (timer) return;
       timer = setTimeout(() => {
+        if (shownThisSession()) return;
         try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* chế độ riêng tư */ }
+        if (savedEvt) setEvt(savedEvt);
         setOpen(true);
-      }, DELAY_MS);
+      }, Math.max(0, DELAY_MS - (Date.now() - T0)));
     };
-    const onPrompt = (e: Event) => { e.preventDefault(); setEvt(e as BIPEvent); show(); };
-    window.addEventListener("beforeinstallprompt", onPrompt);
+    const onReady = () => show();
+    window.addEventListener("tt-install-ready", onReady);
+    if (savedEvt) show();                            // sự kiện đã bắn ở trang trước
     const ua = navigator.userAgent;
     const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
     if (isIos && safari) { setIos(true); show(); }   // để người dùng nhìn trang trước
-    const onInstalled = () => setOpen(false);
+    const onInstalled = () => { savedEvt = null; setOpen(false); };
     window.addEventListener("appinstalled", onInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); if (timer) clearTimeout(timer); };
+    return () => { window.removeEventListener("tt-install-ready", onReady); window.removeEventListener("appinstalled", onInstalled); if (timer) clearTimeout(timer); };
   }, []);
 
   function dismiss() {
@@ -67,7 +83,7 @@ export default function InstallApp() {
     if (!evt) return;
     await evt.prompt();
     const r = await evt.userChoice.catch(() => null);
-    setEvt(null);
+    setEvt(null); savedEvt = null;                   // sự kiện chỉ prompt() được một lần
     if (r?.outcome === "accepted") setOpen(false); else dismiss();
   }
 

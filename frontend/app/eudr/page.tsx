@@ -121,53 +121,65 @@ function OnePlot() {
   // Bản đồ (nạp chậm, sau cú bấm) lúc dựng báo "chưa có ranh" TRƯỚC khi nạp ranh vừa đưa vào → lần báo đó không được xoá
   // ranh + kết quả sàng lọc đã có (đo 6/12/2026: kết quả vườn mẫu về rồi bị xoá ngay).
   const pendingInitial = useRef(false);
+  // Thế hệ ranh: tăng mỗi khi ranh đổi (vẽ, vườn mẫu, tải tệp). Kết quả sàng lọc / phát hành về muộn của ranh cũ thì bỏ —
+  // không thì đổi ranh giữa lúc đang kiểm sẽ hiện kết quả của vườn trước cạnh ranh mới (rà mã PR #118).
+  const gen = useRef(0);
+  const uploadSeq = useRef(0);
   const onDraw = useCallback(({ geometry, gpsAccuracy }: { geometry: GeoGeometry | null; gpsAccuracy: number | null }) => {
     if (!geometry && pendingInitial.current) return;
     // Bản đồ báo lại ĐÚNG ranh đang có (vd vườn mẫu) → giữ kết quả sàng lọc; chỉ ranh MỚI mới xoá kết quả.
     if (geometry && geomRef.current && sameRing(geometry, geomRef.current)) { pendingInitial.current = false; setGpsAcc(gpsAccuracy); return; }
     pendingInitial.current = false;
+    gen.current++;
     setGeom(geometry); setGpsAcc(gpsAccuracy); setRes(null); setIssued(null);
     if (geometry && !sameRing(geometry, SAMPLE_GARDEN)) setIsSample(false);
   }, []);
 
   async function trySample() {
     pendingInitial.current = true; geomRef.current = SAMPLE_GARDEN;
+    const g = ++gen.current;
     setIsSample(true); setInitial(SAMPLE_GARDEN); setGeom(SAMPLE_GARDEN); setGpsAcc(null); setIssued(null); setCommodity("coffee");
     setRef(t("Vườn mẫu Lâm Hà (ranh minh hoạ)", "Lâm Hà sample plot (illustrative boundary)"));
     setBusy("screen"); setErr(null); setRes(null);
-    try { setRes(await eudrScreen({ geometry: SAMPLE_GARDEN, ref: "sample-lam-ha", producer: "", gps_accuracy_m: null })); }
-    catch (e) { setErr((e as Error).message); } finally { setBusy(""); }
+    try { const r = await eudrScreen({ geometry: SAMPLE_GARDEN, ref: "sample-lam-ha", producer: "", gps_accuracy_m: null }); if (g === gen.current) setRes(r); }
+    catch (e) { if (g === gen.current) setErr((e as Error).message); } finally { setBusy(""); }
   }
 
   async function importFile(f: File | undefined) {
     if (!f) return;
     setErr(null);
+    const seq = ++uploadSeq.current;
     try {
       const v = await eudrValidate(await readFile(f), f.name);
+      if (seq !== uploadSeq.current) return;          // đã chọn tệp khác trong lúc kiểm tệp này
       const p = v.plots.find((x) => x.geometry && x.kind === "polygon") ?? v.plots[0];
       if (!p?.geometry) throw new Error(v.file_errors[0]?.message ?? t("Tệp không có ranh thửa nào đọc được.", "No readable boundary in the file."));
       if (p.geometry.type !== "Polygon") throw new Error(t("Mục này nhận một đa giác (Polygon). Tệp nhiều thửa hoặc điểm: dùng tab \"Cả lô\".",
         "This tab takes one Polygon. Files with many plots or points: use the \"Whole set\" tab."));
       // Đặt luôn geom: bản đồ nằm trong WhenVisible (chưa mở thì PlotDraw chưa gắn, không gọi onChange) → trước đây
       // tải tệp xong nút "Kiểm chuẩn EU" vẫn khoá tới khi bấm "Mở bản đồ". Ranh đã qua eudrValidate nên dùng được ngay.
-      pendingInitial.current = true; geomRef.current = p.geometry;
+      pendingInitial.current = true; geomRef.current = p.geometry; gen.current++;
       setInitial(p.geometry); setGeom(p.geometry); setGpsAcc(null); setRes(null); setIssued(null); setIsSample(false);
       if (p.ref && !p.ref.startsWith("#")) setRef(p.ref);
       if (p.producer) setProducer(p.producer);
-    } catch (e) { setErr((e as Error).message); }
+    } catch (e) { if (seq === uploadSeq.current) setErr((e as Error).message); }
   }
 
   const input = () => ({ geometry: geom!, ref, producer, gps_accuracy_m: gpsAcc });
 
   async function screen() {
     setBusy("screen"); setErr(null);
-    try { setRes(await eudrScreen(input())); } catch (e) { setErr((e as Error).message); } finally { setBusy(""); }
+    const g = gen.current;
+    try { const r = await eudrScreen(input()); if (g === gen.current) setRes(r); }
+    catch (e) { if (g === gen.current) setErr((e as Error).message); } finally { setBusy(""); }
   }
   async function issue() {
     setBusy("issue"); setErr(null);
+    const g = gen.current;
     try {
-      setIssued(await eudrIssueDossier({ ...input(), commodity, hide_producer: hideProducer, land_document: landDoc }));
-    } catch (e) { setErr((e as Error).message); } finally { setBusy(""); }
+      const r = await eudrIssueDossier({ ...input(), commodity, hide_producer: hideProducer, land_document: landDoc });
+      if (g === gen.current) setIssued(r);
+    } catch (e) { if (g === gen.current) setErr((e as Error).message); } finally { setBusy(""); }
   }
   async function exportGeo() {
     setBusy("export"); setErr(null);
