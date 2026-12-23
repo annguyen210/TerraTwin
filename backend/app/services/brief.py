@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.db import Alert, Plot, User
@@ -24,9 +24,11 @@ def compose(db: Session, user: User) -> tuple[str, str] | None:
         select(Plot.id).where(Plot.user_id == user.id)).scalars().all()
     if not n_plots:
         return None
+    # Thửa đã TẮT gửi cảnh báo (sổ tay thửa, 23/12/2026) không được đếm vào bản tin đẩy ra điện thoại.
     unread = db.execute(
-        select(Alert.id).where(Alert.user_id == user.id, Alert.retro == 0,
-                               Alert.acknowledged == 0)).scalars().all()
+        select(Alert.id).outerjoin(Plot, Plot.id == Alert.plot_id)
+        .where(Alert.user_id == user.id, Alert.retro == 0, Alert.acknowledged == 0,
+               or_(Alert.plot_id.is_(None), Plot.alerts_on.is_(None), Plot.alerts_on != 0))).scalars().all()
     ngay = datetime.now(timezone.utc).strftime("%d/%m")
     title = f"☀️ TerraTwin — bản tin sáng {ngay}"
     changed = _journal_lines(db, user)
@@ -51,7 +53,8 @@ def _journal_lines(db: Session, user: User, limit: int = 3) -> list[str]:
     fast = os.environ.get("TERRATWIN_BRIEF_JOURNAL_EXT", "1") == "0"
     since = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=24)
     out = []
-    for p in db.execute(select(Plot).where(Plot.user_id == user.id).order_by(Plot.id).limit(limit)).scalars():
+    for p in db.execute(select(Plot).where(Plot.user_id == user.id, or_(Plot.alerts_on.is_(None), Plot.alerts_on != 0))
+                        .order_by(Plot.id).limit(limit)).scalars():
         try:
             j = plot_journal.journal(db, user.id, p, since=since, fast=fast)
         except Exception:  # noqa: BLE001 — bản tin vẫn đi dù một nguồn hỏng

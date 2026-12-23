@@ -338,7 +338,8 @@ details.tm-group .tm-table { margin: 0; }
   background: var(--card); color: var(--dim); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
 .st-bell.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 
-/* Báo cáo mua đất (/bao-cao?…&mua=1, components/BuyReportSection.tsx, 23/12/2026) */
+/* Báo cáo mua đất (/bao-cao?…&mua=1, components/BuyReportSection.tsx, 23/12/2026) — giấy báo cáo luôn nền trắng: giữ đỏ đậm cả ở giao diện tối */
+.br-sec { --bad: #b3261e; --ok: #1f7a4d; }
 .br-sec h3 { margin: 14px 0 6px; font-size: var(--fs-base); }
 .br-head { margin: 6px 0; padding: 8px 12px; border-radius: var(--r-sm); font-weight: 600; border: 1px solid var(--line); }
 .br-head.br-bad { border-color: var(--bad); color: var(--bad); }

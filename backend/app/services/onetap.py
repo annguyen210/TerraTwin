@@ -41,7 +41,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth import _ALGO, _SECRET
@@ -245,20 +245,23 @@ def _contribution(module_id: str, plot: Plot, db: Session) -> dict:
             "remaining": remaining, "enough": remaining == 0, "message": msg}
 
 
-def pending_questions(db: Session, user_id: int, limit: int = 5) -> list[dict]:
+def pending_questions(db: Session, user_id: int, limit: int = 5, skip_muted: bool = False) -> list[dict]:
     """Câu hỏi đang chờ người này trả lời — để hiện trong app, không chỉ trong
-    tin nhắn. Người không bật thông báo vẫn phải có đường đóng vòng lặp."""
+    tin nhắn. Người không bật thông báo vẫn phải có đường đóng vòng lặp.
+
+    skip_muted: bỏ câu về thửa người dùng đã TẮT gửi cảnh báo (sổ tay thửa, 23/12/2026) — dùng khi hỏi qua kênh ngoài;
+    trong app vẫn hỏi đủ."""
     from app.services import active
     from app.services.verify import SETTLE_DAYS
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     # Lấy DƯ ứng viên để còn xếp hạng, không chỉ cắt theo thời gian.
-    rows = db.execute(
-        select(Alert).where(
-            Alert.user_id == user_id, Alert.retro == 0,
-            Alert.verify_source != "user",
-            Alert.created_at <= now - timedelta(days=SETTLE_DAYS))
-        .order_by(Alert.created_at.desc()).limit(max(1, limit) * 6)
-    ).scalars().all()
+    q = select(Alert).where(
+        Alert.user_id == user_id, Alert.retro == 0,
+        Alert.verify_source != "user",
+        Alert.created_at <= now - timedelta(days=SETTLE_DAYS))
+    if skip_muted:
+        q = q.outerjoin(Plot, Plot.id == Alert.plot_id).where(or_(Alert.plot_id.is_(None), Plot.alerts_on.is_(None), Plot.alerts_on != 0))
+    rows = db.execute(q.order_by(Alert.created_at.desc()).limit(max(1, limit) * 6)).scalars().all()
 
     # A12 — hỏi câu ĐÁNG HỎI NHẤT chứ không phải mới nhất: xếp theo học chủ động
     # (phân vân + đói dữ liệu vùng + bất đồng tầng). Số lần được hỏi là tài

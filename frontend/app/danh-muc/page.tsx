@@ -53,12 +53,15 @@ export default function DashboardPage() {
   const [q, setQ] = useState("");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [bellErr, setBellErr] = useState<string | null>(null);
-  useEffect(() => { if (authed) fetchMeRetry().then(setUser).catch(() => setUser(null)); }, [authed]);
+  const [bellBusy, setBellBusy] = useState<Set<number>>(() => new Set());
   async function toggleBell(id: number, on: boolean) {
+    if (bellBusy.has(id)) return;                                 // một lượt lưu mỗi thửa — chạm nhanh không đảo thứ tự (rà mã PR #119)
+    setBellBusy((s) => new Set(s).add(id));
     setBellErr(null);
     const flip = (v: boolean) => setD((x) => x && { ...x, plots: x.plots.map((p) => (p.id === id ? { ...p, alerts_on: v } : p)) });
     flip(on);                                                     // đổi ngay trên màn hình, lỗi thì trả lại
     try { await setPlotAlerts(id, on); } catch (e) { flip(!on); setBellErr((e as Error).message); }
+    finally { setBellBusy((s) => { const n = new Set(s); n.delete(id); return n; }); }
   }
   const [printedAt, setPrintedAt] = useState(() => new Date());
   useEffect(() => {
@@ -79,7 +82,8 @@ export default function DashboardPage() {
       const ok = !!getToken();
       setAuthed(ok);
       setD(null);
-      if (ok) load();
+      setUser(null);                       // đổi tài khoản: không giữ trạng thái xác minh / đồng ý của tài khoản cũ (rà mã PR #119)
+      if (ok) { load(); fetchMeRetry().then(setUser).catch(() => setUser(null)); }
     };
     sync();
     window.addEventListener("tt-auth", sync);
@@ -236,6 +240,7 @@ export default function DashboardPage() {
                       <td>{p.location_code ? p.location_code.replace(/(\d{4})(?=\d)/g, "$1 ") : "—"}</td>
                       <td>
                         <button type="button" className={`st-bell${p.alerts_on === false ? "" : " on"}`} aria-pressed={p.alerts_on !== false}
+                                disabled={bellBusy.has(p.id)}
                                 aria-label={t(`Gửi cảnh báo của ${p.name}`, `Send alerts for ${p.name}`)} onClick={() => toggleBell(p.id, p.alerts_on === false)}>
                           {p.alerts_on === false ? <BellOff size={15} aria-hidden="true" /> : <Bell size={15} aria-hidden="true" />}
                           {p.alerts_on === false ? t("Đã tắt", "Muted") : t("Đang gửi", "On")}
@@ -255,7 +260,8 @@ export default function DashboardPage() {
               {user && user.consent_alerts === false && (
                 <p className="doc-note">{t("Bạn đang tắt \"nhận cảnh báo\" trong Tài khoản — bật lại để các kênh dưới đây nhận tin.",
                   "You turned off \"receive alerts\" in Account — turn it back on for these channels to get messages.")}</p>)}
-              <ChannelsPanel user={user} />
+              {/* dựng khi ĐÃ có người dùng (khoá theo id): bảng đọc trạng thái đồng ý lúc dựng — dựng với null thì công tắc sai */}
+              {user ? <ChannelsPanel key={user.id} user={user} /> : <p className="doc-note">{t("Đang tải tài khoản…", "Loading account…")}</p>}
             </details>
             <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link></p>
             <RiskNetwork />

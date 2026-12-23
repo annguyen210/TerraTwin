@@ -18,7 +18,7 @@ import { AlternativesBlock, FieldsBlock, HypeBlock } from "@/components/ListingE
 
 // Đổi tab trong thẻ thửa (Kiểm chứng → Hồ sơ → Kiểm chứng) dựng lại thẻ này từ đầu: chữ đã dán và kết quả mất trắng —
 // đúng lúc kịch bản demo quay lại tab Kiểm chứng. Giữ theo thửa trong BỘ NHỚ TRANG (tải lại trang là hết; không lưu đâu cả).
-const memo = new Map<string, { text: string; r: ListingCheckResult | null }>();
+const memo = new Map<string, { text: string; r: ListingCheckResult | null; checked?: string }>();
 
 const V: Record<string, { cls: string; vi: string; en: string }> = {
   consistent: { cls: "lc-ok", vi: "Khớp", en: "Consistent" },
@@ -31,10 +31,12 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
   const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
   const [text, setText] = useState(() => memo.get(key)?.text ?? "");
   const [r, setR] = useState<ListingCheckResult | null>(() => memo.get(key)?.r ?? null);
+  // Chữ tin ĐÃ KIỂM (rà mã PR #119): báo cáo mua đất in chữ này cạnh kết luận — sửa ô sau khi kiểm thì phải kiểm lại mới in.
+  const [checked, setChecked] = useState<string>(() => memo.get(key)?.checked ?? "");
   // Chọn thửa KHÁC khi đang ở tab này: giữ chữ tin (vẫn là tin đó), bỏ kết quả (nó đo cho thửa cũ).
   const [shownKey, setShownKey] = useState(key);
   if (shownKey !== key) { setShownKey(key); setR(null); }
-  useEffect(() => { memo.set(key, { text, r }); }, [key, text, r]);
+  useEffect(() => { memo.set(key, { text, r, checked }); }, [key, text, r, checked]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [issuing, setIssuing] = useState(false);
@@ -62,7 +64,8 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
         if (s.state === "error") throw new Error(s.message || t("Đọc radar lỗi.", "Radar read failed."));
       }
       setWater(null);
-      setR(await listingCheck(text, lat, lon));
+      const sent = text;
+      setR(await listingCheck(sent, lat, lon)); setChecked(sent);
     } catch (e) { setWater(null); setErr((e as Error).message); }
   }
 
@@ -78,12 +81,13 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
   async function run() {
     setBusy(true); setErr(null); setCachedAt(null);
     let live = false;
+    const sent = text;
     if (isDemoListing(text) && key === `${DEMO_PLOT.lat.toFixed(5)},${DEMO_PLOT.lon.toFixed(5)}`) {
       fetch(`/c/tin-mau?lang=${lang}`).then((x) => (x.ok ? x.json() : null))
-        .then((c: (ListingCheckResult & { cached_at: string }) | null) => { if (c && !live) { setR(c); setCachedAt(c.cached_at); } })
+        .then((c: (ListingCheckResult & { cached_at: string }) | null) => { if (c && !live) { setR(c); setChecked(sent); setCachedAt(c.cached_at); } })
         .catch(() => { /* không có bản lưu sẵn: chờ máy chủ như thường */ });
     }
-    try { const x = await listingCheck(text, lat, lon); live = true; setR(x); setCachedAt(null); clearListingDraft(); setFromStart(false); }
+    try { const x = await listingCheck(sent, lat, lon); live = true; setR(x); setChecked(sent); setCachedAt(null); clearListingDraft(); setFromStart(false); }
     catch (e) { live = true; setErr((e as Error).message); } finally { setBusy(false); }
   }
   const cachedLabel = (() => {
@@ -193,12 +197,14 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       {r?.hype && <HypeBlock h={r.hype} />}
       {r?.questions && <SellerQuestionsBlock s={r.questions} />}
       {r && (r.claims.length > 0 || r.price?.available) && <ShareResult r={r} lat={lat} lon={lon} demo={isDemoListing(text)} />}
-      {r && (r.claims.length > 0 || r.price?.available) && (
+      {r && checked && (r.claims.length > 0 || r.price?.available || (r.questions?.questions.length ?? 0) > 0
+              || (r.buy_steps?.steps.length ?? 0) > 0 || (r.paper?.items.length ?? 0) > 0) && (
         // Báo cáo mua đất một chạm (23/12/2026): in kết quả này kèm báo cáo thẩm định thửa — cầm đi xem đất, hỏi người bán tại chỗ
         <p className="px-more">
-          <button type="button" className="bat-btn" onClick={() => {
-            if (saveBuyReport({ lat, lon, text, r, at: new Date().toISOString() })) window.location.href = `/bao-cao?lat=${lat}&lon=${lon}&mua=1`;
+          <button type="button" className="bat-btn" disabled={text.trim() !== checked.trim()} onClick={() => {
+            if (saveBuyReport({ lat, lon, text: checked, r, at: new Date().toISOString() })) window.location.href = `/bao-cao?lat=${lat}&lon=${lon}&mua=1`;
           }}><FileDown size={15} aria-hidden="true" className="ui-ic" /> {t("In báo cáo mua đất (PDF) — kèm câu hỏi người bán", "Print a buyer's report (PDF) — with seller questions")}</button>
+          {text.trim() !== checked.trim() && <small> {t("Bạn đã sửa chữ tin sau khi kiểm — bấm kiểm lại rồi mới in.", "You edited the listing after checking — check again before printing.")}</small>}
         </p>
       )}
       {r && <p className="px-more"><Link href="/so-sanh-tin">{t("Đang phân vân với tin khác? So sánh 2–3 tin cạnh nhau →", "Torn between listings? Compare 2–3 side by side →")}</Link></p>}

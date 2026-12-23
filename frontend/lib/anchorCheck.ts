@@ -76,10 +76,17 @@ export async function checkAnchor(doc: DossierFile, server: ServerAnchor, t: T, 
   const otsUrl = entry.ots ? `${TLOG_RAW}/${entry.ots}` : undefined;
 
   // 1 — tệp đầu cây trên GitHub: băm lại phải ra đúng mã băm đã gửi neo, và ghi đúng gốc cây
-  let sth = "";
-  try { const r = await fetchFn(sthUrl); if (r.ok) sth = await r.text(); } catch { /* xử lý ở dưới */ }
+  let sth: string | null = null;
+  try { const r = await fetchFn(sthUrl); if (r.ok) sth = await r.text(); } catch { /* sth = null: không đọc được */ }
+  // Không đọc được tệp hoặc mục lục không ghi mã băm đã neo → CHƯA KIỂM ĐƯỢC, không phải "bị sửa" (rà mã PR #119)
+  if (sth === null || !entry.digest_sha256) {
+    lines.push({ id: "anchor-info", ok: null, label: sth === null
+      ? t("Không tải được tệp đầu cây trên GitHub — kiểm lại khi có mạng.", "Could not download the tree-head file from GitHub — retry when online.")
+      : t("Mục lục neo không ghi mã băm đã gửi neo — chưa đối chiếu được tệp đầu cây.", "The anchor index lists no anchored digest — the tree-head file cannot be compared.") });
+    return { state: "unavailable", lines, entry, sthUrl, otsUrl };
+  }
   const [, size, root] = sth.split("|");
-  const digestOk = !!sth && (!entry.digest_sha256 || (await v.sha256Hex(sth)) === entry.digest_sha256);
+  const digestOk = (await v.sha256Hex(sth)) === entry.digest_sha256;
   const sthOk = digestOk && Number(size) === server.tree_size && root === entry.root_hash;
   lines.push({ id: "anchor-gh", ok: sthOk, label: sthOk
     ? t(`Gốc cây ${server.tree_size} hồ sơ lấy từ GitHub (không qua máy chủ TerraTwin); tệp đầu cây băm lại khớp mã băm đã neo`,
@@ -97,10 +104,12 @@ export async function checkAnchor(doc: DossierFile, server: ServerAnchor, t: T, 
   if (!inc) return { state: "bad", lines, entry, sthUrl, otsUrl };
 
   // 3 — khối Bitcoin (theo mục lục trên GitHub; tệp .ots kiểm độc lập ở opentimestamps.org)
+  // Số khối lấy từ MỤC LỤC trên GitHub — trình duyệt chưa tự kiểm bằng chứng .ots với chuỗi Bitcoin (rà mã PR #119), nên câu
+  // nói rõ "theo mục lục" và chỉ đường kiểm độc lập; không khẳng định thay cho phép kiểm đó.
   if (entry.status === "confirmed" && entry.bitcoin_height) {
     lines.push({ id: "anchor-btc-info", ok: null, label: t(
-      `Gốc này nằm trong khối Bitcoin #${entry.bitcoin_height.toLocaleString("vi-VN")}${entry.bitcoin_time ? ` (${new Date(entry.bitcoin_time).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })})` : ""} — từ đó không ai, kể cả TerraTwin, lùi ngày hồ sơ này được. Muốn tự kiểm khối: tải hai tệp bên dưới lên opentimestamps.org.`,
-      `This root is in Bitcoin block #${entry.bitcoin_height}${entry.bitcoin_time ? ` (${new Date(entry.bitcoin_time).toUTCString()})` : ""} — from then on nobody, TerraTwin included, can backdate this dossier. To check the block yourself, upload the two files below to opentimestamps.org.`) });
+      `Theo mục lục neo trên GitHub, gốc này đã vào khối Bitcoin #${entry.bitcoin_height.toLocaleString("vi-VN")}${entry.bitcoin_time ? ` (${new Date(entry.bitcoin_time).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })})` : ""}. Phần khối Bitcoin trình duyệt chưa tự kiểm — tải hai tệp bên dưới lên opentimestamps.org để kiểm độc lập; khớp thì từ khối đó không ai, kể cả TerraTwin, lùi ngày hồ sơ này được.`,
+      `According to the anchor index on GitHub, this root went into Bitcoin block #${entry.bitcoin_height}${entry.bitcoin_time ? ` (${new Date(entry.bitcoin_time).toUTCString()})` : ""}. Your browser has not checked the Bitcoin part itself — upload the two files below to opentimestamps.org to verify independently; if they match, nobody, TerraTwin included, can backdate this dossier past that block.`) });
     return { state: "confirmed", lines, entry, sthUrl, otsUrl };
   }
   lines.push({ id: "anchor-btc-info", ok: null, label: t("Gốc đã gửi lên OpenTimestamps, đang chờ Bitcoin xác nhận (thường vài giờ).",

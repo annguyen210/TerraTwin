@@ -2737,6 +2737,11 @@ export async function issueDossier(lat: number, lon: number, areaHa?: number | n
   return d;
 }
 
+/** Chỉ dấu neo Bitcoin + đường kiểm toán của một hồ sơ (cho /kiem) — không đếm là một lượt xem hồ sơ. */
+export function getDossierAnchor(id: string) {
+  return getJson<{ id: string; seq: number; anchor: DossierAnchor | null }>(`/api/dossier/${encodeURIComponent(id)}/anchor`, "Không đọc được dấu neo");
+}
+
 export function getDossier(id: string, token?: string | null, asOwner = false) {
   // asOwner: cán bộ HTX in thẻ cho hộ của mình — không được tính là "bên khác kiểm".
   const self = asOwner || (typeof window !== "undefined" && isMyDossier(id)) ? "&self=1" : "";

@@ -60,4 +60,19 @@ assert.equal(r.state, "not_yet");
 r = await checkAnchor(doc, server, t, gh(sth, { status: "pending", bitcoin_height: null }));
 assert.equal(r.state, "pending");
 
-console.log("OK — dấu neo Bitcoin: gốc từ GitHub + đường Merkle trong trình duyệt; sửa GitHub, đường sai, hồ sơ khác, thiếu lần neo đều trượt.");
+// 7 — mạng hỏng khi tải tệp đầu cây → "chưa kiểm được", KHÔNG báo là bị sửa (rà mã PR #119)
+const ghNoSth = async (url) => (url.endsWith("sth/3.txt") ? { ok: false, text: async () => "" } : gh(sth)(url));
+r = await checkAnchor(doc, server, t, ghNoSth);
+assert.equal(r.state, "unavailable");
+assert.ok(!r.lines.some((l) => l.ok === false));
+
+// 8 — mục lục không ghi mã băm đã neo → không được báo "băm lại khớp"
+r = await checkAnchor(doc, server, t, gh(sth, { digest_sha256: undefined }));
+assert.equal(r.state, "unavailable");
+assert.ok(!r.lines.some((l) => l.ok === true));
+
+// 9 — câu về khối Bitcoin nói rõ là THEO MỤC LỤC, chưa tự kiểm .ots
+r = await checkAnchor(doc, server, t, gh(sth));
+assert.match(r.lines.find((l) => l.id === "anchor-btc-info").label, /Theo mục lục/);
+
+console.log("OK — dấu neo Bitcoin: gốc từ GitHub + đường Merkle trong trình duyệt; sửa GitHub, đường sai, hồ sơ khác, thiếu lần neo đều trượt; mạng hỏng / thiếu mã băm = chưa kiểm được.");

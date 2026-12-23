@@ -391,6 +391,9 @@ class Alert(Base):
     recommendation: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
     acknowledged: Mapped[int] = mapped_column(Integer, default=0)
+    # Sổ tay thửa (23/12/2026): 1 = tạo lúc thửa đang TẮT gửi cảnh báo (lưu trong app, không gửi ra ngoài). Chống trùng của thửa
+    # đang BẬT bỏ qua các bản này — bật lại giữa lúc nguy hiểm thì cảnh báo còn hiệu lực được gửi ngay, không phải chờ hết cửa sổ.
+    muted: Mapped[int] = mapped_column(Integer, default=0)
 
     # ---- SỔ ĐIỂM TỰ CHẤM (services/verify.py) ----
     #
@@ -1102,6 +1105,7 @@ _ADDED_COLUMNS = [
     ("plots", "location_code", "VARCHAR(12) DEFAULT ''"),
     # Sổ tay thửa (23/12/2026) — bật/tắt gửi cảnh báo theo từng thửa; thửa cũ = bật (giữ hành vi cũ).
     ("plots", "alerts_on", "INTEGER DEFAULT 1"),
+    ("alerts", "muted", "INTEGER DEFAULT 0"),
 ]
 
 

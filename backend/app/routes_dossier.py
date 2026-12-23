@@ -192,6 +192,19 @@ def get_dossier(dossier_id: str, request: Request, lang: str = "vi", d: str | No
     return out
 
 
+@router.get("/api/dossier/{dossier_id}/anchor")
+def get_dossier_anchor(dossier_id: str, db: Session = Depends(get_session)) -> dict:
+    """CHỈ trạng thái neo Bitcoin + đường kiểm toán (23/12/2026) — cho /kiem kiểm độc lập. KHÔNG đếm là một lượt xem hồ sơ
+    (dossier_checks): người kiểm tệp ở /kiem chưa mở trang hồ sơ, và đây là đường chỉ đọc mã băm, không có nội dung hồ sơ."""
+    row = db.get(Dossier, dossier_id)
+    if row is None:
+        raise HTTPException(404, "Không có hồ sơ nào mang mã này.")
+    try:
+        return {"id": row.id, "seq": row.seq, "anchor": anchor.for_seq(db, row.seq)}
+    except (ValueError, IndexError, KeyError, TypeError):
+        return {"id": row.id, "seq": row.seq, "anchor": None}
+
+
 @router.get("/api/dossier/{dossier_id}/snapshot")
 def dossier_snapshot(dossier_id: str, db: Session = Depends(get_session)) -> dict:
     """CHỈ PHẦN ĐÓNG BĂNG (5/12/2026) — cho bộ đệm của trang web (Vercel): người mua quét QR lúc máy chủ miễn phí đang ngủ

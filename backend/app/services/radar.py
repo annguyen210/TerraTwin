@@ -141,11 +141,14 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
         alert_current.record_sweep(p, result.alerts)
         fsrc = _forecast_source(p.lat, p.lon) if result.alerts else None
         plot_new: list[Alert] = []
+        plot_on = getattr(p, "alerts_on", 1) != 0
+        # Thửa đang BẬT: chống trùng chỉ tính bản đã thực sự được phép gửi (muted == 0) — bản tạo lúc thửa còn tắt không chặn.
+        sent_only = (Alert.muted == 0,) if plot_on else ()
         for m in result.alerts:            # scan.alerts đã lọc chỉ dữ liệu thật
             recent = db.execute(
                 select(Alert.risk_level).where(
                     Alert.user_id == user_id, Alert.plot_id == p.id,
-                    Alert.module_id == m.id, Alert.created_at >= since)
+                    Alert.module_id == m.id, Alert.created_at >= since, *sent_only)
             ).scalars().all()
             # Đã báo trong cửa sổ ở mức BẰNG hoặc CAO HƠN → không báo lại.
             # Chỉ mức TĂNG mới đáng một tin mới trước khi hết cửa sổ.
@@ -158,7 +161,7 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
             same = None if terrascore.threat_kind(m.id) in ("weather", "forecast") else db.execute(
                 select(Alert.id).where(
                     Alert.user_id == user_id, Alert.plot_id == p.id, Alert.module_id == m.id,
-                    Alert.headline == head, Alert.created_at >= same_since).limit(1)
+                    Alert.headline == head, Alert.created_at >= same_since, *sent_only).limit(1)
             ).first()
             if same is not None:
                 continue
@@ -166,7 +169,7 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
                       risk_level=m.risk_level,
                       headline=head,
                       recommendation=m.recommendation, forecast_source=fsrc,
-                      p_calibrated=_p_cal(m))
+                      p_calibrated=_p_cal(m), muted=0 if plot_on else 1)
             db.add(a)
             created.append(a)
             plot_new.append(a)
@@ -174,7 +177,7 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
         # GỬI NGAY khi quét xong TỪNG thửa (18/10/2026) — trước đây gom tới cuối lượt quét mọi thửa: người có 5 thửa
         # chờ ~3–4 phút cho cảnh báo của thửa đầu. Đo local: 1 thửa, quét 42,3 s → tin ntfy tới ngay sau đó.
         # Sổ tay thửa (23/12/2026): thửa người dùng TẮT "nhận cảnh báo" → cảnh báo vẫn lưu (hiện trong app), không gửi ra ngoài.
-        if plot_new and getattr(p, "alerts_on", 1) != 0:
+        if plot_new and plot_on:
             _deliver(db, user_id, channels, plot_new, delivery)
     if on_progress:
         on_progress(len(plots), len(plots), "")
@@ -239,7 +242,7 @@ def _ask_one(user_id: int, channels: list, db: Session) -> dict:
         return {"asked": 0, "reason": tr("người dùng chưa nối kênh nhận tin nào",
                                          "user hasn't connected any notification channel")}
     try:
-        pend = onetap.pending_questions(db, user_id, limit=1)
+        pend = onetap.pending_questions(db, user_id, limit=1, skip_muted=True)   # gửi ra ngoài: bỏ thửa đã tắt
         if not pend:
             return {"asked": 0, "reason": tr("không có câu hỏi nào tới hạn",
                                              "no question is due")}

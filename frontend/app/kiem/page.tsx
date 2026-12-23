@@ -6,12 +6,12 @@
  * TerraTwin còn sống. Đây là thứ cho nhà nhập khẩu EU, ngân hàng, kiểm toán viên.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bot, Bitcoin, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PageImage from "@/components/PageImage";
-import { BASE, getDossier } from "@/lib/api";
+import { BASE, getDossierAnchor } from "@/lib/api";
 import { checkAnchor, type AnchorResult } from "@/lib/anchorCheck";
 import { useLang } from "@/lib/i18n";
 import { didKeyToB64, leafHash, sha256Hex, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
@@ -29,12 +29,16 @@ export default function OfflineVerify() {
   // Dấu neo Bitcoin kiểm độc lập (cần mạng): gốc lấy từ GitHub, đường Merkle kiểm trong trình duyệt (lib/anchorCheck.ts)
   const [lastDoc, setLastDoc] = useState<DossierFile | null>(null);
   const [anchorRes, setAnchorRes] = useState<AnchorResult | "busy" | null>(null);
+  const anchorRun = useRef(0);          // tệp mới / lượt mới → kết quả về muộn của lượt cũ bị bỏ (rà mã PR #119)
   async function runAnchor(d: DossierFile) {
+    const run = ++anchorRun.current;
     setAnchorRes("busy");
     try {
-      const srv = await getDossier(d.id);
-      setAnchorRes(await checkAnchor(d, srv.anchor, t, { leafHash, sha256Hex, verifyInclusion }));
+      const srv = await getDossierAnchor(d.id);
+      const out = await checkAnchor(d, srv.anchor, t, { leafHash, sha256Hex, verifyInclusion });
+      if (run === anchorRun.current) setAnchorRes(out);
     } catch {
+      if (run !== anchorRun.current) return;
       setAnchorRes({ state: "unavailable", lines: [{ id: "anchor-info", ok: null,
         label: t("Không hỏi được máy chủ TerraTwin (mất mạng hoặc máy chủ đang thức dậy) — bấm kiểm lại sau ít phút.",
                  "Could not reach TerraTwin's server (offline or waking up) — retry in a minute.") }] });
@@ -59,7 +63,7 @@ export default function OfflineVerify() {
   }
 
   async function onFile(f: File | undefined) {
-    setErr(null); setRes(null); setAnchorRes(null); setLastDoc(null);
+    setErr(null); setRes(null); setAnchorRes(null); setLastDoc(null); anchorRun.current++;
     if (!f) return;
     let doc: Record<string, unknown>;
     try { doc = JSON.parse(await f.text()); } catch { setErr(t("Tệp không phải JSON hợp lệ.", "The file is not valid JSON.")); return; }
@@ -92,10 +96,11 @@ export default function OfflineVerify() {
     }
     if (doc.proof && doc.facts) {
       const d = doc as unknown as DossierFile;
-      setLastDoc(d);
       const lines = await verifyDossierOffline(d, t, knownKeys());
-      // Mục sổ toàn vẹn (seq + entry_hash đáng tin) mới kiểm tiếp được dấu neo; có mạng thì tự kiểm, mất mạng để nút bấm.
-      if (lines.find((l) => l.id === "entry")?.ok && typeof navigator !== "undefined" && navigator.onLine) void runAnchor(d);
+      // Dấu neo chỉ có nghĩa khi MỌI phép kiểm offline đạt (nội dung khớp mã băm, mục sổ, chữ ký, khoá của TerraTwin) — neo chứng
+      // minh entry_hash có từ trước, mà entry_hash chỉ phủ nội dung khi dòng "nội dung" đạt (rà mã PR #119). Không tự gọi máy
+      // chủ: trang hứa kiểm offline — người dùng bấm nút mới hỏi (và máy chủ không đếm là một lượt xem hồ sơ).
+      if (lines.every((l) => l.ok === true || l.id.endsWith("-info"))) setLastDoc(d);
       const facts = d.facts as { kind?: string; plot?: { ref?: string }; lot?: { ref?: string } };
       if (facts.kind === "lot_certificate") setCert(d);
       setRes({ kind: "dossier", lines,

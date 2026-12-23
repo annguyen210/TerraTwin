@@ -59,3 +59,38 @@ def test_ra_soat_khong_gui_thua_da_tat_nhung_van_luu_canh_bao(monkeypatch):
         assert db.get(User, uid) is not None and db.get(Plot, off["id"]).alerts_on == 0
     assert sorted(stored) == sorted([on["id"], off["id"]])        # cả hai thửa đều có cảnh báo lưu trong app
     assert sent == [on["id"]]                                     # chỉ thửa bật được gửi ra ngoài
+
+
+def test_bat_lai_giua_luc_nguy_hiem_thi_gui_ngay(monkeypatch):
+    """Rà mã PR #119: cảnh báo lưu lúc thửa còn TẮT không được chặn chống trùng khi thửa BẬT lại — gửi ngay ở lượt sau."""
+    from app.db import SessionLocal
+    from app.main import app
+    from app.services import radar, scan as scan_svc
+
+    c = TestClient(app)
+    h = _login(c)
+    p = c.post("/api/plots", json={"name": "Lúc tắt", "location": {"lat": 10.51, "lon": 105.41}}, headers=h).json()
+    c.patch(f"/api/plots/{p['id']}/alerts", json={"on": False}, headers=h)
+    uid = c.get("/api/auth/me", headers=h).json()["id"]
+    alert = SimpleNamespace(id="flood", risk_level="danger", headline="mưa lớn 3 ngày tới", recommendation="kê cao đồ đạc")
+    monkeypatch.setattr(scan_svc, "scan", lambda loc, include_heavy=False: SimpleNamespace(
+        terrascore=SimpleNamespace(score=None, grade=None), alerts=[alert]))
+    sent: list[int] = []
+    monkeypatch.setattr(radar, "_deliver", lambda db, user_id, channels, alerts, acc: sent.extend(a.plot_id for a in alerts))
+    monkeypatch.setattr(radar, "_forecast_source", lambda la, lo: None)
+    with SessionLocal() as db:
+        radar.sweep_user(uid, db)
+    assert sent == []                                             # đang tắt: không gửi
+    c.patch(f"/api/plots/{p['id']}/alerts", json={"on": True}, headers=h)
+    with SessionLocal() as db:
+        radar.sweep_user(uid, db)
+    assert sent == [p["id"]]                                      # bật lại: gửi ngay, không chờ hết cửa sổ chống trùng
+    with SessionLocal() as db:
+        radar.sweep_user(uid, db)
+    assert sent == [p["id"]]                                      # lượt sau cùng mức: chống trùng như cũ
+
+
+def test_duong_neo_khong_dem_luot_xem():
+    from app.main import app
+    c = TestClient(app)
+    assert c.get("/api/dossier/khongcoma0000/anchor").status_code == 404
