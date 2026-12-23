@@ -1,0 +1,54 @@
+{
+ "eudr-lam-ha": {
+  "src": "/img/eudr-lam-ha.webp",
+  "w": 1200,
+  "h": 440,
+  "layer": "true",
+  "date": "2026-03-27",
+  "scene": "S2B_MSIL2A_20260327T030539_R075_T48PZU_20260327T065032",
+  "cloud_scene_pct": 0.3,
+  "lat": 11.7536,
+  "lon": 108.219,
+  "place_vi": "Vườn cà phê Lâm Hà, Lâm Đồng — quanh vườn mẫu EUDR",
+  "place_en": "Lâm Hà coffee farms, Lâm Đồng — around the EUDR sample plot"
+ },
+ "kiem-tue-tinh": {
+  "src": "/img/kiem-tue-tinh.webp",
+  "w": 1200,
+  "h": 440,
+  "layer": "true",
+  "date": "2026-01-07",
+  "scene": "S2C_MSIL2A_20260107T033131_R018_T48QXJ_20260107T070613",
+  "cloud_scene_pct": 0.0,
+  "lat": 20.9716,
+  "lon": 106.2834,
+  "place_vi": "Ruộng xã Tuệ Tĩnh, Hải Phòng — thửa demo bão Yagi",
+  "place_en": "Tuệ Tĩnh fields, Hải Phòng — the Typhoon Yagi demo plot"
+ },
+ "danh-muc-dong-anh": {
+  "src": "/img/danh-muc-dong-anh.webp",
+  "w": 1200,
+  "h": 440,
+  "layer": "true",
+  "date": "2026-04-12",
+  "scene": "S2B_MSIL2A_20260412T032539_R018_T48QWJ_20260412T071438",
+  "cloud_scene_pct": 3.5,
+  "lat": 21.1405,
+  "lon": 105.8468,
+  "place_vi": "Ruộng ven đô Đông Anh, Hà Nội",
+  "place_en": "Đông Anh peri-urban fields, Hanoi"
+ },
+ "mo-hinh-ndvi-lam-ha": {
+  "src": "/img/mo-hinh-ndvi-lam-ha.webp",
+  "w": 1200,
+  "h": 440,
+  "layer": "ndvi",
+  "date": "2026-03-27",
+  "scene": "S2B_MSIL2A_20260327T030539_R075_T48PZU_20260327T065032",
+  "cloud_scene_pct": 0.3,
+  "lat": 11.7536,
+  "lon": 108.219,
+  "place_vi": "Chỉ số sức sống cây (NDVI) — Lâm Hà, Lâm Đồng",
+  "place_en": "Vegetation vigour (NDVI) — Lâm Hà, Lâm Đồng"
+ }
+}

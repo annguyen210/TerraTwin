@@ -42,3 +42,15 @@ export default function GuestPreview({ why, steps, gets, extra }: {
     </section>
   );
 }
+
+/** Khung chờ lúc còn đang hỏi máy chủ "đã đăng nhập chưa" (23/12/2026). Trước đây trang vẽ ngay phần mời khách ("Tạo tài khoản
+ *  miễn phí") rồi 1–2 giây sau mới đổi sang giao diện người đã đăng nhập — người dùng thấy chớp, tưởng bị đăng xuất. */
+export function AuthWait() {
+  const { t } = useLang();
+  return (
+    <div className="pg-wait" role="status" aria-live="polite">
+      <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
+      <small>{t("Đang kiểm tài khoản…", "Checking your account…")}</small>
+    </div>
+  );
+}

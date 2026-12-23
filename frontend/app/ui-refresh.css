@@ -254,3 +254,74 @@ details.tm-group .tm-table { margin: 0; }
   color: var(--text); font-weight: 600; border-radius: var(--r-sm); }
 .bat-conc td small { display: block; color: var(--dim); }
 @media print { .bat-conc-flag { border-left-color: #000; background: none; } }
+
+/* ── P0 giao diện (23/12/2026): thẻ có chiều sâu, ảnh vệ tinh đầu trang, thanh mục lục dính, thẻ tóm tắt, sơ đồ kiến trúc ── */
+/* Thẻ nổi (kết quả, hồ sơ, biểu mẫu, thẻ mô hình, ô số liệu) — trước đây box-shadow: none, trông phẳng. Viền giữ var(--line). */
+:root { --card-lift: 0 1px 2px rgba(0, 0, 0, .28), 0 6px 18px rgba(0, 0, 0, .22); }
+:root[data-theme="light"] { --card-lift: 0 1px 2px rgba(22, 32, 42, .06), 0 4px 16px rgba(22, 32, 42, .06); }
+.bat-card, .mc-card, .sys-kpis > div, .sys-flow > div, .sc, .lp3-stats > div, .pg-sum { box-shadow: var(--card-lift); }
+
+/* Ảnh vệ tinh đầu trang (components/PageImage.tsx) */
+.pg-img { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #10161c;
+  box-shadow: var(--card-lift); }
+.pg-img img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 440; object-fit: cover; }
+.pg-img figcaption { padding: 7px 12px; font-size: var(--fs-xs); line-height: 1.45; color: var(--dim); background: var(--panel);
+  border-top: 1px solid var(--line); }
+.pg-img figcaption b { color: var(--text); font-weight: 600; }
+@media (max-width: 480px) { .pg-img img { aspect-ratio: 16 / 9; } }
+
+/* Thanh mục lục dính trong trang dài (/mo-hinh, /he-thong) — nằm ngay dưới thanh đầu trang */
+.pg-nav { position: sticky; top: calc(var(--tt-top-h) + env(safe-area-inset-top, 0px)); z-index: 30; display: flex; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; padding: 8px 0; margin: 0 0 4px; background: var(--bg);
+  border-bottom: 1px solid var(--line); }
+.pg-nav::-webkit-scrollbar { display: none; }
+.pg-nav a { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card);
+  color: var(--text); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pg-nav a:hover, .pg-nav a:focus-visible { border-color: var(--accent); color: var(--accent); }
+.mc-wrap [id], .bat-wrap [id] { scroll-margin-top: calc(var(--tt-top-h) + 64px); }
+
+/* Thẻ tóm tắt số liệu đầu trang */
+.pg-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 14px 18px; border-radius: var(--r-lg);
+  border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%), var(--panel); }
+.pg-sum > div { display: grid; gap: 2px; min-width: 88px; }
+.pg-sum b { font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.pg-sum span { font-size: var(--fs-sm); color: var(--dim); }
+.pg-sum .ok b { color: var(--ok); } .pg-sum .mid b { color: var(--warn); } .pg-sum .bad b { color: var(--bad); }
+.pg-sum p { flex: 1 1 260px; margin: 0; font-size: var(--fs-sm); color: var(--dim); line-height: 1.5; }
+
+/* Phần kỹ thuật thu gọn (mặc định đóng) */
+.pg-more { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); padding: 0 16px; }
+.pg-more > summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: var(--text); list-style-position: inside; }
+.pg-more[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.pg-more[open] { padding-bottom: 14px; }
+
+/* Sơ đồ kiến trúc (/he-thong) — ba cột Nguồn → Máy chủ → Người dùng, xếp dọc trên điện thoại */
+.arch { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr; gap: 10px; align-items: stretch; margin: 8px 0 24px; }
+.arch-col { display: grid; gap: 8px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--panel); box-shadow: var(--card-lift); }
+.arch-col h3 { margin: 0 0 2px; font-size: var(--fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.arch-box { display: grid; gap: 2px; padding: 9px 11px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--card); }
+.arch-box b { font-size: var(--fs-sm); color: var(--text); display: flex; align-items: center; gap: 6px; }
+.arch-box small { font-size: var(--fs-xs); color: var(--dim); line-height: 1.4; }
+.arch-box.core { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.arch-arrow { align-self: center; color: var(--dim); font-size: 22px; line-height: 1; }
+@media (max-width: 820px) {
+  .arch { grid-template-columns: 1fr; }
+  .arch-arrow { justify-self: center; transform: rotate(90deg); }
+}
+
+/* Khung chờ kiểm đăng nhập (components/GuestPreview.tsx AuthWait) */
+.pg-wait { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+.pg-wait > span { height: 14px; border-radius: 7px; background: var(--line); animation: pg-pulse 1.2s ease-in-out infinite; }
+.pg-wait > span:nth-child(1) { width: 46%; height: 18px; } .pg-wait > span:nth-child(2) { width: 88%; } .pg-wait > span:nth-child(3) { width: 72%; }
+.pg-wait small { color: var(--dim); font-size: var(--fs-xs); }
+@keyframes pg-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .pg-wait > span { animation: none; } }
+
+/* Khung chờ bản đồ (lib/maplibre.ts trackReady) — hiện tới khi ô ảnh đầu tiên vẽ xong */
+.tt-map-wait { background: linear-gradient(100deg, var(--card) 30%, var(--line) 50%, var(--card) 70%) 0 0 / 300% 100%;
+  animation: tt-map-shimmer 1.4s linear infinite; }
+.tt-map-wait::after { content: attr(data-wait); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+  padding: 6px 12px; border-radius: 999px; background: rgba(11, 18, 24, .72); color: #fff; font-size: var(--fs-sm); pointer-events: none; }
+@keyframes tt-map-shimmer { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { .tt-map-wait { animation: none; } }

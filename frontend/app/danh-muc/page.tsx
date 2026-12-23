@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Download, LayoutGrid, Printer } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { getPlotsDashboard, getToken, type PlotsDashboard } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { MapPlot } from "@/components/PortfolioMap";
@@ -94,6 +95,7 @@ export default function DashboardPage() {
       <main className="mc-wrap pd-wrap">
         <p className="dos-eyebrow">{t("BẢNG ĐIỀU KHIỂN DANH MỤC · NGÂN HÀNG · BẢO HIỂM · HỢP TÁC XÃ", "PORTFOLIO DASHBOARD · BANKS · INSURERS · CO-OPS")}</p>
         <h1><LayoutGrid size={24} aria-hidden="true" className="ui-ic" /> {t("Toàn cảnh mọi thửa của bạn", "Your whole portfolio at a glance")}</h1>
+        <PageImage name="danh-muc-dong-anh" />
         {authed === false && (
           <p className="doc-lede">{t("Đăng nhập để xem bảng điều khiển của các thửa bạn đã lưu. Mỗi tổ chức thấy danh mục của riêng mình.",
                                      "Sign in to see the dashboard of your saved plots. Each organisation sees only its own portfolio.")}</p>

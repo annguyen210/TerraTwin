@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bot, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { BASE } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { didKeyToB64, leafHash, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
@@ -125,6 +126,7 @@ export default function OfflineVerify() {
             "Thả tệp hồ sơ (.json tải từ trang hồ sơ) hoặc bằng chứng thuộc lô hàng. Trình duyệt tự băm SHA-256, kiểm chữ ký Ed25519 và đường kiểm toán Merkle. Tệp không rời khỏi máy bạn; tắt mạng vẫn kiểm được.",
             "Drop a dossier file (.json downloaded from a dossier page) or a lot inclusion proof. Your browser hashes with SHA-256 and checks the Ed25519 signature and Merkle audit path. The file never leaves your device; it works offline.")}</p>
         </div>
+        <PageImage name="kiem-tue-tinh" />
         <section className="bat-card">
           {/* 30/11/2026 — nút chọn tệp gốc của trình duyệt hiện "Choose File / No file chosen" bằng tiếng Anh giữa giao diện tiếng
               Việt. Ô gốc ẩn đi (vẫn bấm/Tab tới được), nút tự vẽ + tự nhận kéo thả (trước đây kéo thả chỉ chạy nhờ ô gốc). */}

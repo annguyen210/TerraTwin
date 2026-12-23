@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Download, Package, Trash2 } from "lucide-react";
-import GuestPreview from "@/components/GuestPreview";
+import GuestPreview, { AuthWait } from "@/components/GuestPreview";
 import AppShell from "@/components/AppShell";
 import BizTabs from "@/components/BizTabs";
 import {
@@ -35,6 +35,8 @@ function parseRows(text: string): Row[] {
 export default function LotsPage() {
   const { t } = useLang();
   const [user, setUser] = useState<AuthUser | null>(null);
+  // Chưa biết đã đăng nhập chưa → khung chờ, không vẽ phần mời khách rồi chớp sang.
+  const [checking, setChecking] = useState(true);
   const [lots, setLots] = useState<Lot[]>([]);
   const [cur, setCur] = useState<Lot | null>(null);
   const [ref, setRef] = useState("");
@@ -49,8 +51,9 @@ export default function LotsPage() {
   const refresh = useCallback(async () => { const r = await lotsList(); setLots(r.lots); }, []);
 
   useEffect(() => {
-    if (!getToken()) return;
-    fetchMe().then((u) => { setUser(u); refresh().catch(() => {}); }).catch(() => setUser(null));
+    if (!getToken()) { setChecking(false); return; }
+    fetchMe().then((u) => { setUser(u); refresh().catch(() => {}); }).catch(() => setUser(null))
+      .finally(() => setChecking(false));
     const setId = new URLSearchParams(window.location.search).get("set");
     if (setId) lotFromSet(setId).then((r) => {
       setRef(r.ref); setCommodity(r.commodity || "coffee"); setOperator(r.operator || "");
@@ -95,7 +98,7 @@ export default function LotsPage() {
             "Mỗi đợt nhập là một mã hồ sơ vườn và số kg. TerraTwin chặn vườn chưa đạt sàng lọc và vườn khai vượt năng suất trần (cộng dồn mọi lô cùng vụ, kể cả của doanh nghiệp khác — một vườn bán cho hai nơi vẫn chỉ có một sức sản xuất), rồi phát hành chứng thư lô hàng ký số và tờ khai DDS nháp.",
             "Each delivery is a plot dossier ID and a quantity in kg. TerraTwin blocks plots that didn't pass screening and plots declared above the yield cap (summed across every lot in the season, including other companies' — a plot sold twice still has one capacity), then issues a signed lot certificate and a draft DDS.")}</p>
         </div>
-        {!user ? (
+        {checking ? <AuthWait /> : !user ? (
           <GuestPreview
             why={{ vi: "Cần tài khoản (miễn phí) vì danh sách nhà cung cấp là bí mật kinh doanh — chỉ bạn xem được.",
                    en: "An account (free) is needed because the supplier list is a trade secret — visible only to you." }}
@@ -113,7 +116,7 @@ export default function LotsPage() {
             extra={<Link className="bat-btn ghost" href="/eudr">{t("Chưa có hồ sơ vườn? Làm ở Hồ sơ EUDR", "No plot dossier yet? Make one in EUDR dossier")}</Link>}
           />
         ) : null}
-        {!user && <HowLotsWork />}
+        {!checking && !user && <HowLotsWork />}
         {!user ? null : (
           <>
             <section className="bat-card">

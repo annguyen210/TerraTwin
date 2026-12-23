@@ -332,8 +332,13 @@ export default function Answer({
       .finally(() => setDeepLoading(false));
   }
 
+  // Chỉ báo lên cha khi KẾT QUẢ đổi (không phải khi cha truyền hàm mới): cha đặt state trong onRisk/onTerra, nếu hàm
+  // của cha không ổn định thì mỗi lần vẽ lại sẽ báo lại → vòng lặp "Maximum update depth exceeded".
+  const sentRisk = useRef<unknown>(null);
+  const sentTerra = useRef<unknown>(null);
   useEffect(() => {
-    if (!d || !onRisk) return;
+    if (!d || !onRisk || sentRisk.current === d) return;
+    sentRisk.current = d;
     const co = d.alerts.some((a) => a.risk_level === "danger")
       ? "danger"
       : d.alerts.some((a) => a.risk_level === "warning")
@@ -344,7 +349,9 @@ export default function Answer({
 
   useEffect(() => {
     // region đi kèm TerraScore — thẻ thửa dựa vào nó để ẩn điểm và khoá "Phát hành hồ sơ" ở điểm không phục vụ.
-    if (d?.terrascore && onTerra) onTerra(d.region ? { ...d.terrascore, region: d.region } : d.terrascore);
+    if (!d?.terrascore || !onTerra || sentTerra.current === d) return;
+    sentTerra.current = d;
+    onTerra(d.region ? { ...d.terrascore, region: d.region } : d.terrascore);
   }, [d, onTerra]);
 
   if (busy) {

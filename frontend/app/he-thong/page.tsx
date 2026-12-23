@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Activity, Boxes, Cpu, Database, FileCheck2, FlaskConical, Network, Satellite, ShieldCheck, Workflow } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import ArchDiagram from "@/components/ArchDiagram";
 import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, type AiModelCards, type HealthStatus,
          type ModuleInfo, type SystemInventory, type TechMap } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -86,7 +87,16 @@ export default function SystemPage() {
             {health?.database ? ` · ${t("CSDL", "DB")} ${health.database.kind}${health.database.provider ? ` (${health.database.provider})` : ""}` : ""}</p>
         )}
 
-        <section className="sys-kpis" aria-label={t("Chỉ số chính", "Key figures")}>
+        <nav className="pg-nav" aria-label={t("Mục trong trang", "On this page")}>
+          <a href="#so-lieu">{t("Số liệu", "Figures")}</a>
+          <a href="#kien-truc">{t("Kiến trúc", "Architecture")}</a>
+          <a href="#luong">{t("Luồng dữ liệu", "Data flow")}</a>
+          <a href="#mo-hinh-ai">{t("Mô hình AI", "AI models")}</a>
+          <a href="#van-hanh">{t("Vận hành", "Operations")}</a>
+          <a href="#ky-thuat">{t("Chi tiết kỹ thuật", "Technical detail")}</a>
+        </nav>
+
+        <section id="so-lieu" className="sys-kpis" aria-label={t("Chỉ số chính", "Key figures")}>
           <div><Network size={20} aria-hidden="true" /><b>{n(inv?.api.endpoints)}</b><span>{t(`đường API · ${n(inv?.api.groups)} nhóm`, `API endpoints · ${n(inv?.api.groups)} groups`)}</span></div>
           <div><Boxes size={20} aria-hidden="true" /><b>{n(mods?.length)}</b><span>{t("mô-đun hiểm hoạ & cơ hội", "hazard & opportunity modules")}</span></div>
           <div><FlaskConical size={20} aria-hidden="true" /><b>{n(cards?.cards.length)}</b><span>{cards
@@ -102,7 +112,10 @@ export default function SystemPage() {
           <div><Database size={20} aria-hidden="true" /><b>{n(inv?.records.flood_reports)}</b><span>{t("bài báo trong sổ lũ công khai", "articles in the public flood log")}</span></div>
         </section>
 
-        <h2>{t("Dữ liệu đi qua hệ thống thế nào", "How data flows through the system")}</h2>
+        <h2 id="kien-truc">{t("Kiến trúc: từ vệ tinh tới điện thoại của bạn", "Architecture: from satellite to your phone")}</h2>
+        <ArchDiagram endpoints={inv ? n(inv.api.endpoints) : undefined} modules={mods ? n(mods.length) : undefined} />
+
+        <h2 id="luong">{t("Dữ liệu đi qua hệ thống thế nào", "How data flows through the system")}</h2>
         <div className="sys-flow" role="list">
           <div role="listitem"><h3>{t("1. Nguồn đo", "1. Measured sources")}</h3>
             <p>{t(`${sources.length} nguồn: radar Sentinel-1, ảnh Sentinel-2, mưa ERA5, độ cao DEM, bản đồ rừng EU, lớp phủ ESA…`, `${sources.length} sources: Sentinel-1 radar, Sentinel-2, ERA5 rain, DEM, EU forest maps, ESA land cover…`)}</p></div>
@@ -119,7 +132,7 @@ export default function SystemPage() {
         </div>
 
         <div className="sys-grid">
-          <section>
+          <section id="mo-hinh-ai">
             <h2>{t("Mô hình AI và kết quả kiểm định", "AI models and validation results")}</h2>
             <ul className="sys-list">
               {(cards?.cards ?? []).map((c) => {
@@ -129,28 +142,7 @@ export default function SystemPage() {
             </ul>
             <p className="doc-note"><Link href="/mo-hinh">{t("Xem thẻ mô hình đầy đủ: dữ liệu, ngưỡng, số đo →", "Full model cards: data, thresholds, metrics →")}</Link></p>
           </section>
-          <section>
-            <h2>{t("Nguồn dữ liệu và mô-đun dùng nó", "Data sources and the modules using them")}</h2>
-            <ul className="sys-list">
-              {sources.slice(0, 24).map(([s, ms]) => (
-                <li key={s}><b>{s}</b><small>{t(`${ms.length} mô-đun: `, `${ms.length} module(s): `)}{ms.slice(0, 4).join(", ")}{ms.length > 4 ? "…" : ""}</small></li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <div className="sys-grid">
-          <section>
-            <h2>{t("Đường API theo nhóm", "API endpoints by group")}</h2>
-            <ul className="sys-bars">
-              {(inv?.api.top_groups ?? []).map(([g, k]) => (
-                <li key={g}><span className="sys-bar-name">/{g === "mcp" ? "mcp" : `api/${g}`}</span>
-                  <span className="sys-bar"><span style={{ width: `${Math.max(4, (100 * k) / maxGroup)}%` }} /></span><b>{k}</b></li>
-              ))}
-            </ul>
-            <p className="doc-note"><Link href="/nha-phat-trien">{t("Tài liệu API, OGC, MCP cho nhà phát triển →", "API, OGC and MCP docs for developers →")}</Link></p>
-          </section>
-          <section>
+          <section id="van-hanh">
             <h2>{t("Vận hành lúc này", "Operations right now")}</h2>
             {health ? (
               <table className="mc-table sys-ops"><tbody>
@@ -171,6 +163,32 @@ export default function SystemPage() {
               {" · "}<Link href="/kham-pha">{t("Bản đồ tương đồng đất →", "Land similarity map →")}</Link></p>
           </section>
         </div>
+
+        {/* Chi tiết kỹ thuật thu gọn mặc định — người xem phổ thông không phải cuộn qua danh sách nguồn và đường API */}
+        <details id="ky-thuat" className="pg-more">
+          <summary>{t(`Chi tiết kỹ thuật: ${sources.length} nguồn dữ liệu theo mô-đun · ${n(inv?.api.endpoints)} đường API theo nhóm`,
+                      `Technical detail: ${sources.length} data sources by module · ${n(inv?.api.endpoints)} API endpoints by group`)}</summary>
+          <div className="sys-grid">
+          <section>
+            <h2>{t("Nguồn dữ liệu và mô-đun dùng nó", "Data sources and the modules using them")}</h2>
+            <ul className="sys-list">
+              {sources.slice(0, 24).map(([s, ms]) => (
+                <li key={s}><b>{s}</b><small>{t(`${ms.length} mô-đun: `, `${ms.length} module(s): `)}{ms.slice(0, 4).join(", ")}{ms.length > 4 ? "…" : ""}</small></li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2>{t("Đường API theo nhóm", "API endpoints by group")}</h2>
+            <ul className="sys-bars">
+              {(inv?.api.top_groups ?? []).map(([g, k]) => (
+                <li key={g}><span className="sys-bar-name">/{g === "mcp" ? "mcp" : `api/${g}`}</span>
+                  <span className="sys-bar"><span style={{ width: `${Math.max(4, (100 * k) / maxGroup)}%` }} /></span><b>{k}</b></li>
+              ))}
+            </ul>
+            <p className="doc-note"><Link href="/nha-phat-trien">{t("Tài liệu API, OGC, MCP cho nhà phát triển →", "API, OGC and MCP docs for developers →")}</Link></p>
+          </section>
+          </div>
+        </details>
       </main>
     </AppShell>
   );

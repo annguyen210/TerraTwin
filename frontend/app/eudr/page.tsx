@@ -32,6 +32,7 @@ import { dmy } from "@/lib/vnTime";
 
 const PlotDraw = dynamic(() => import("@/components/PlotDraw"), { ssr: false });
 import WhenVisible from "@/components/WhenVisible";
+import PageImage from "@/components/PageImage";
 
 type Tab = "one" | "set" | "overview" | "ask" | "method";
 const COMMODITIES: [string, string, string][] = [
@@ -77,6 +78,7 @@ export default function EudrPage() {
             "Lấy ranh vườn đúng chuẩn tệp của EU, sàng lọc phá rừng sau 31/12/2020 bằng ba bản đồ rừng độc lập và ảnh vệ tinh, rồi phát hành hồ sơ có chữ ký số mà nông hộ giữ và bất kỳ người mua nào cũng tự kiểm được.",
             "Capture the plot boundary in the EU file format, screen for deforestation after 31/12/2020 with three independent forest maps and satellite imagery, then issue a digitally signed dossier the farmer keeps and any buyer can verify.")}</p>
         </div>
+        <PageImage name="eudr-lam-ha" />
         <nav className="eu-tabs" role="tablist">
           {([["one", t("Một vườn", "One plot")], ["set", t("Cả lô (doanh nghiệp, HTX)", "Whole set (exporters, co-ops)")],
              ["overview", t("Tổng quan", "Overview")], ["ask", t("Hỏi đáp EUDR", "EUDR Q&A")], ["method", t("Phương pháp & kiểm định", "Method & validation")]] as [Tab, string][]).map(([k, label]) => (
@@ -146,7 +148,10 @@ function OnePlot() {
       if (!p?.geometry) throw new Error(v.file_errors[0]?.message ?? t("Tệp không có ranh thửa nào đọc được.", "No readable boundary in the file."));
       if (p.geometry.type !== "Polygon") throw new Error(t("Mục này nhận một đa giác (Polygon). Tệp nhiều thửa hoặc điểm: dùng tab \"Cả lô\".",
         "This tab takes one Polygon. Files with many plots or points: use the \"Whole set\" tab."));
-      setInitial(p.geometry);
+      // Đặt luôn geom: bản đồ nằm trong WhenVisible (chưa mở thì PlotDraw chưa gắn, không gọi onChange) → trước đây
+      // tải tệp xong nút "Kiểm chuẩn EU" vẫn khoá tới khi bấm "Mở bản đồ". Ranh đã qua eudrValidate nên dùng được ngay.
+      pendingInitial.current = true; geomRef.current = p.geometry;
+      setInitial(p.geometry); setGeom(p.geometry); setGpsAcc(null); setRes(null); setIssued(null); setIsSample(false);
       if (p.ref && !p.ref.startsWith("#")) setRef(p.ref);
       if (p.producer) setProducer(p.producer);
     } catch (e) { setErr((e as Error).message); }

@@ -272,6 +272,13 @@ export default function Home() {
   // (coord có giá trị) mới rơi xuống bố cục app làm việc bên dưới.
   // Hook phải đứng TRƯỚC mọi lệnh return sớm (E2E #178: đặt sau "if (!coord) return" làm vỡ trang khi mở thửa).
   useEffect(() => { setThreats({}); }, [coord?.lat, coord?.lon]);   // đổi thửa → bỏ mối đe doạ của thửa cũ
+  // Hàm ổn định: viết thẳng trong JSX thì mỗi lần vẽ lại là hàm mới → effect trong Answer chạy lại → setTerra → vẽ lại
+  // → "Maximum update depth exceeded".
+  const onTerra = useCallback((x: TerraScore) => {
+    setTerra(x);
+    setThreats({ other_threats: x.other_threats ?? [], observed_threats: x.observed_threats ?? [], at: x.location });
+  }, []);
+  const onDetail = useCallback(() => { setTab("overview"); setChapter("tools"); }, []);
   if (!coord) {
     return (
       <>
@@ -421,7 +428,7 @@ export default function Home() {
               {serviceable && <PlotPlan lat={coord.lat} lon={coord.lon} area={area} onSelectModule={selectModule} />}
               {serviceable && <h3 className="ev-h">{t("Bằng chứng chi tiết — lưới mũi nhọn", "Detailed evidence — the spearhead grid")}</h3>}
               <Answer lat={coord.lat} lon={coord.lon} area={area} label={placeLabel} modules={modules}
-                      onSelectModule={selectModule} onDetail={() => { setTab("overview"); setChapter("tools"); }} onRisk={setPlotRisk} onTerra={(x) => { setTerra(x); setThreats({ other_threats: x.other_threats ?? [], observed_threats: x.observed_threats ?? [], at: x.location }); }} />
+                      onSelectModule={selectModule} onDetail={onDetail} onRisk={setPlotRisk} onTerra={onTerra} />
             </>
           )}
 

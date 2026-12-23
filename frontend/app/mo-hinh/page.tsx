@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { getModelCards, verdictStats, type AiModelCards, type VerdictStats } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { viStr } from "@/lib/vnTime";
@@ -28,7 +29,7 @@ function RealUserChecks() {
   if (fail) return null;
   const pct = (r: number | null) => (r == null ? t("chưa đủ", "not enough") : `${(r * 100).toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { maximumFractionDigits: 0 })}%`);
   return (
-    <section className="ruc" aria-label={t("Người dùng thật đối chiếu", "Real-user checks")}>
+    <section id="nguoi-dung" className="ruc" aria-label={t("Người dùng thật đối chiếu", "Real-user checks")}>
       <h2>{t("Người dùng thật đối chiếu với thực tế", "Real users check against reality")}</h2>
       <p className="doc-note">{t(`Ở trang mỗi thửa, người ở đó bấm "Đúng / Sai / Không chắc" dưới từng kết luận. Đây là số đếm thật, tách riêng khỏi kiểm định đăng ký trước; tỉ lệ đúng chỉ hiện khi có từ ${s?.min_for_rate ?? 10} câu đúng/sai trở lên.`,
                                  `On each plot page, people who know the place press "Right / Wrong / Not sure" under each conclusion. These are real counts, kept apart from pre-registered validation; the agreement rate shows only from ${s?.min_for_rate ?? 10} right/wrong answers.`)}</p>
@@ -83,10 +84,32 @@ export default function ModelCardsPage() {
                                                       "See the technology map: 413 CS, data and AI items — where used, or why not →")}</a></p>
         {err && <p className="bat-err">{err}</p>}
         {!d && !err && <p className="doc-note">{t("Đang tải…", "Loading…")}</p>}
+        <PageImage name="mo-hinh-ndvi-lam-ha" />
+        {d && (
+          <>
+            <nav className="pg-nav" aria-label={t("Mục trong trang", "On this page")}>
+              <a href="#tom-tat">{t("Tóm tắt", "Summary")}</a>
+              <a href="#nguoi-dung">{t("Người dùng đối chiếu", "Real-user checks")}</a>
+              <a href="#the-mo-hinh" onClick={() => setF("all")}>{t("Mọi thẻ mô hình", "All model cards")}</a>
+              <a href="#the-mo-hinh" onClick={() => setF("ok")}>{t(`✓ Đạt (${counts.ok})`, `✓ Passed (${counts.ok})`)}</a>
+              <a href="#the-mo-hinh" onClick={() => setF("mid")}>{t(`◐ Đang thử (${counts.mid})`, `◐ Trial (${counts.mid})`)}</a>
+              <a href="#the-mo-hinh" onClick={() => setF("bad")}>{t(`✗ Trượt (${counts.bad})`, `✗ Failed (${counts.bad})`)}</a>
+            </nav>
+            {/* Tóm tắt đưa lên đầu: người xem biết ngay bao nhiêu mô hình, bao nhiêu đạt/trượt trước khi đọc từng thẻ */}
+            <section id="tom-tat" className="pg-sum" aria-label={t("Tóm tắt thẻ mô hình", "Model card summary")}>
+              <div><b>{d.cards.length}</b><span>{t("mô hình & quy tắc", "models & rules")}</span></div>
+              <div className="ok"><b>{counts.ok}</b><span>{t("đạt ngưỡng", "passed")}</span></div>
+              <div className="mid"><b>{counts.mid}</b><span>{t("đang thử / chờ", "trial / pending")}</span></div>
+              <div className="bad"><b>{counts.bad}</b><span>{t("trượt — vẫn công bố", "failed — still published")}</span></div>
+              <p>{t("Mỗi thẻ: ngưỡng ghi trước khi chấm, kết quả trên tập giữ riêng, giới hạn đã biết. Bảng số chi tiết nằm trong nút \"Xem bảng số\" của từng thẻ.",
+                    "Each card: threshold fixed before scoring, result on a held-out set, known limits. Detailed tables sit behind each card's \"Metrics\" button.")}</p>
+            </section>
+          </>
+        )}
         <RealUserChecks />
 
         {d && (
-          <div className="tm-filter mc-filter" role="group" aria-label={t("Lọc thẻ mô hình", "Filter model cards")}>
+          <div id="the-mo-hinh" className="tm-filter mc-filter" role="group" aria-label={t("Lọc thẻ mô hình", "Filter model cards")}>
             {([["all", t(`Tất cả (${d.cards.length})`, `All (${d.cards.length})`)],
                ["ok", t(`✓ Đạt ngưỡng (${counts.ok})`, `✓ Passed (${counts.ok})`)],
                ["mid", t(`◐ Đang thử / chờ (${counts.mid})`, `◐ Trial / pending (${counts.mid})`)],

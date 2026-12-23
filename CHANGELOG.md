@@ -3,6 +3,31 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.34.0] — 2026-12-23
+
+### Sửa (spec P0 của chủ dự án)
+- Trang thửa: "Maximum update depth exceeded" — `onTerra` viết thẳng trong JSX nên mỗi lần vẽ lại là hàm mới → effect trong
+  Answer báo lại → `setTerra` → vẽ lại. `app/page.tsx` dùng `useCallback`; `Answer.tsx` chỉ báo lên khi KẾT QUẢ đổi (ref nhớ
+  kết quả đã báo), dù cha truyền hàm mới.
+- /eudr: tải tệp ranh (GeoJSON, KML) xong nút "Kiểm chuẩn EU" vẫn khoá tới khi bấm "Mở bản đồ" (bản đồ nằm trong
+  WhenVisible, chưa gắn thì không gọi onChange). Nay đặt ranh ngay sau khi máy chủ kiểm tệp hợp lệ.
+- /tap (không mã) trả 404 → trang giải thích link một chạm chưa đủ + nút về trang đầu.
+- Tiêu đề tab /bao-cao ("Báo cáo thẩm định danh mục") và /san-sang ("Gói sẵn sàng thiên tai") rơi về tiêu đề trang chủ vì trang
+  là "use client" → thêm layout.tsx xuất metadata.
+- /thiet-bi, /lo: chớp "Tạo tài khoản miễn phí" 1–2 giây trước khi nhận đăng nhập → khung chờ "Đang kiểm tài khoản…".
+- Bản đồ trắng vài giây lúc mở → khung chờ nhấp nháy + "Đang tải bản đồ…" tới khi vẽ xong lần đầu (mọi bản đồ gọi trackReady;
+  quá 15 giây cũng gỡ).
+- Thẻ "Cài TerraTwin" bật ngay khi mở trang, che nội dung, ở mọi trang → chờ 20 giây, mỗi phiên mời một lần (bấm ✕ vẫn im 30 ngày).
+
+### Thêm
+- Ảnh vệ tinh Sentinel-2 THẬT đầu trang /kiem (Tuệ Tĩnh), /eudr (vườn cà phê Lâm Hà), /danh-muc (Đông Anh), /mo-hinh (NDVI Lâm
+  Hà) — ops/page_images.py lấy cảnh ít mây nhất mùa khô 12/2025–4/2026 qua Planetary Computer; chú thích ghi nơi, ngày chụp, %
+  mây, nguồn (đọc từ lib/page-images.json, không gõ tay). Không dùng ảnh AI hay ảnh kho.
+- /he-thong: sơ đồ kiến trúc Nguồn đo → Máy chủ → Người dùng (chỉ thành phần đang chạy thật), thanh mục lục dính, "Chi tiết kỹ
+  thuật" (nguồn theo mô-đun, đường API theo nhóm) thu gọn mặc định.
+- /mo-hinh: thẻ tóm tắt "N mô hình · đạt · đang thử · trượt" ở đầu trang, thanh mục lục dính có lối tắt lọc Đạt/Đang thử/Trượt.
+- Thẻ nổi (kết quả, biểu mẫu, thẻ mô hình, ô số liệu) có bóng nhẹ thay vì phẳng — giao diện sáng và tối mỗi bên một mức bóng.
+
 ## [1.33.1] — 2026-12-21
 
 ### Sửa (kiểm checklist trong Chrome, tài khoản quản trị)

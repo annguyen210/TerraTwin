@@ -14,6 +14,14 @@ type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ out
 
 const KEY = "tt-install-dismissed";
 const QUIET_MS = 30 * 24 * 3600 * 1000;
+// 23/12/2026 — ảnh chụp 28 trang của chủ dự án: thẻ "Cài TerraTwin" bật lên NGAY khi mở trang và che phần đầu nội dung, ở mọi
+// trang chưa bấm ✕. Nay: chờ người dùng xem trang 20 giây rồi mới mời, và mỗi phiên (tab) chỉ mời MỘT lần.
+const SESSION_KEY = "tt-install-shown";
+const DELAY_MS = 20_000;
+
+function shownThisSession(): boolean {
+  try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch { return false; }
+}
 
 function dismissedRecently(): boolean {
   try { const v = Number(localStorage.getItem(KEY) || 0); return Date.now() - v < QUIET_MS; } catch { return false; }
@@ -30,14 +38,21 @@ export default function InstallApp() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (standalone() || window.self !== window.top || dismissedRecently()) return;
-    const onPrompt = (e: Event) => { e.preventDefault(); setEvt(e as BIPEvent); setOpen(true); };
+    if (standalone() || window.self !== window.top || dismissedRecently() || shownThisSession()) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* chế độ riêng tư */ }
+        setOpen(true);
+      }, DELAY_MS);
+    };
+    const onPrompt = (e: Event) => { e.preventDefault(); setEvt(e as BIPEvent); show(); };
     window.addEventListener("beforeinstallprompt", onPrompt);
     const ua = navigator.userAgent;
     const isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    if (isIos && safari) { setIos(true); timer = setTimeout(() => setOpen(true), 6000); }   // để người dùng nhìn trang trước
+    if (isIos && safari) { setIos(true); show(); }   // để người dùng nhìn trang trước
     const onInstalled = () => setOpen(false);
     window.addEventListener("appinstalled", onInstalled);
     return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); if (timer) clearTimeout(timer); };

@@ -5,7 +5,7 @@
  * đăng ký ở đây; mọi số đo mang chữ ký kiểm được, kể cả máy chủ cũng không giả được.
  * Thiết bị giả lập (demo) luôn mang nhãn — không bao giờ lẫn với số đo thật.
  */
-import GuestPreview from "@/components/GuestPreview";
+import GuestPreview, { AuthWait } from "@/components/GuestPreview";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Cpu, Download, Radio, ShieldCheck, Trash2 } from "lucide-react";
 import AppShell from "@/components/AppShell";
@@ -42,6 +42,8 @@ function Spark({ data, k, label, unit }: { data: IotSeries["series"]; k: string;
 export default function DevicesPage() {
   const { t } = useLang();
   const [user, setUser] = useState<AuthUser | null>(null);
+  // Chưa biết đã đăng nhập chưa → khung chờ, không vẽ phần mời khách rồi chớp sang (kiểm Chrome 21/12/2026).
+  const [checking, setChecking] = useState(true);
   const [devs, setDevs] = useState<IotDevice[]>([]);
   const [sel, setSel] = useState<IotSeries | null>(null);
   const [name, setName] = useState("");
@@ -52,8 +54,9 @@ export default function DevicesPage() {
 
   const refresh = useCallback(async () => { setDevs((await iotDevices()).devices); }, []);
   useEffect(() => {
-    if (!getToken()) return;
-    fetchMe().then((u) => { setUser(u); refresh().catch((e) => setErr(e.message)); }).catch(() => setUser(null));
+    if (!getToken()) { setChecking(false); return; }
+    fetchMe().then((u) => { setUser(u); refresh().catch((e) => setErr(e.message)); }).catch(() => setUser(null))
+      .finally(() => setChecking(false));
   }, [refresh]);
 
   async function add() {
@@ -94,7 +97,7 @@ export default function DevicesPage() {
         </div>
 
         {err && <p className="bat-err">{err}</p>}
-        {!user ? (
+        {checking ? <AuthWait /> : !user ? (
           // 6/12/2026 (chủ dự án: "sơ sài" — khách chỉ thấy một dòng "Đăng nhập"): nói rõ thiết bị làm gì, làm ra sao, nhận được gì.
           <GuestPreview
             why={{ vi: "Cần tài khoản (miễn phí) để đăng ký khoá thiết bị — số đo thuộc thửa của bạn, chỉ bạn quản lý.",
