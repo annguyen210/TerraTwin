@@ -264,7 +264,7 @@ details.tm-group .tm-table { margin: 0; }
 /* Ảnh vệ tinh đầu trang (components/PageImage.tsx) */
 .pg-img { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #10161c;
   box-shadow: var(--card-lift); }
-.pg-img img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 440; object-fit: cover; }
+.pg-img img { display: block; width: 100%; height: auto; aspect-ratio: 36 / 10; object-fit: cover; }   /* màn rộng ~260 px cao — ảnh không lấn nội dung */
 .pg-img figcaption { padding: 7px 12px; font-size: var(--fs-xs); line-height: 1.45; color: var(--dim); background: var(--panel);
   border-top: 1px solid var(--line); }
 .pg-img figcaption b { color: var(--text); font-weight: 600; }

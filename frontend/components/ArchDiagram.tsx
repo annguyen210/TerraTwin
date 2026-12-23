@@ -27,8 +27,11 @@ export default function ArchDiagram({ endpoints, modules }: { endpoints?: string
       <section className="arch-col">
         <h3>{t("2 · Máy chủ TerraTwin", "2 · TerraTwin server")}</h3>
         <div className="arch-box core"><b><Server size={15} aria-hidden="true" /> FastAPI · Render</b>
-          <small>{t(`${modules ?? "—"} mô-đun hiểm hoạ chạy song song, ${endpoints ?? "—"} đường API, hàng đợi việc bền`,
-                    `${modules ?? "—"} hazard modules in parallel, ${endpoints ?? "—"} API endpoints, durable job queue`)}</small></div>
+          {/* Số đếm lúc mở trang; chưa về (máy chủ đang thức) thì bỏ con số chứ không in "—" */}
+          <small>{modules && endpoints
+            ? t(`${modules} mô-đun hiểm hoạ chạy song song, ${endpoints} đường API, hàng đợi việc bền`,
+                `${modules} hazard modules in parallel, ${endpoints} API endpoints, durable job queue`)
+            : t("Mô-đun hiểm hoạ chạy song song, API công khai, hàng đợi việc bền", "Hazard modules in parallel, public API, durable job queue")}</small></div>
         <div className="arch-box"><b><Database size={15} aria-hidden="true" /> PostgreSQL · Neon</b>
           <small>{t("Thửa, lịch sử nước, sổ hồ sơ, bộ nhớ đệm — sao lưu mỗi đêm, khôi phục thử tự động", "Plots, water histories, dossier log, cache — nightly backup, automatic restore drill")}</small></div>
         <div className="arch-box"><b><FileSignature size={15} aria-hidden="true" /> {t("Ký số + sổ Merkle", "Signing + Merkle log")}</b>
