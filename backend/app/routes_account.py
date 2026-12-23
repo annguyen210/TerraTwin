@@ -105,7 +105,12 @@ class PlotOut(BaseModel):
     grade: str | None
     scored_at: datetime | None = None
     location_code: str = ""
+    alerts_on: bool = True
     created_at: datetime
+
+
+class PlotAlertsIn(BaseModel):
+    on: bool
 
 
 class ApiKeyOut(BaseModel):
@@ -148,7 +153,9 @@ def _now_utc() -> datetime:
 def _plot_out(p: Plot) -> PlotOut:
     return PlotOut(id=p.id, name=p.name, lat=p.lat, lon=p.lon, area_ha=p.area_ha,
                    score=p.score, grade=p.grade, scored_at=p.scored_at,
-                   location_code=getattr(p, "location_code", "") or "", created_at=p.created_at)
+                   location_code=getattr(p, "location_code", "") or "",
+                   alerts_on=getattr(p, "alerts_on", 1) != 0,      # None (hàng cũ trước khi có cột) = bật
+                   created_at=p.created_at)
 
 
 def _location_code(raw: str | None) -> str:
@@ -795,6 +802,19 @@ def set_plot_location_code(plot_id: int, body: PlotCodeIn, user: User = Depends(
     if p is None or p.user_id != user.id:
         raise HTTPException(404, "Không tìm thấy thửa đất.")
     p.location_code = _location_code(body.location_code)
+    db.commit()
+    return _plot_out(p)
+
+
+@router.patch("/api/plots/{plot_id}/alerts", response_model=PlotOut)
+def set_plot_alerts(plot_id: int, body: PlotAlertsIn, user: User = Depends(auth.current_user),
+                    db: Session = Depends(get_session)) -> PlotOut:
+    """Bật / tắt gửi cảnh báo của MỘT thửa ra kênh ngoài (sổ tay thửa, 23/12/2026). Tắt không xoá cảnh báo: thửa vẫn được rà
+    soát, cảnh báo vẫn lưu và hiện trong app."""
+    p = db.get(Plot, plot_id)
+    if p is None or p.user_id != user.id:
+        raise HTTPException(404, "Không tìm thấy thửa đất.")
+    p.alerts_on = 1 if body.on else 0
     db.commit()
     return _plot_out(p)
 

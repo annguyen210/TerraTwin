@@ -3,6 +3,24 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.35.0] — 2026-12-23
+
+### Thêm (theo KE_HOACH_NANG_CAP.md — mục làm ngay được, nền backend đã có)
+- **Sổ tay thửa đất** (/danh-muc): khối "Hôm nay cần lo" (thửa nguy hiểm/cảnh báo xếp trước, kèm lý do, bấm là mở thửa),
+  đếm thửa ổn / chưa rà soát / đã tắt cảnh báo; bảng từng thửa có lọc (Cần lo / Ổn / Chưa rà soát) + tìm theo tên; kênh nhận
+  cảnh báo (email, Zalo, ntfy, SMS, webhook) đặt ngay trong trang — trước chỉ có trong Workspace ở trang thửa. Không thêm "điểm
+  tổng hợp gộp pháp lý + giá": từng thửa chưa có dữ liệu đó, chỉ dùng TerraScore đã đo.
+- **Bật/tắt cảnh báo theo từng thửa**: cột `plots.alerts_on` (mặc định bật), `PATCH /api/plots/{id}/alerts`. Thửa tắt vẫn được rà
+  soát, cảnh báo vẫn lưu và hiện trong app — chỉ không gửi ra email/Zalo/Telegram/ntfy/Web Push.
+- **/kiem — dấu neo Bitcoin kiểm độc lập**: sau khi tệp hồ sơ qua kiểm offline, trình duyệt lấy mục lục neo + tệp đầu cây THẲNG
+  từ nhánh `transparency-log` trên GitHub (không qua máy chủ TerraTwin), băm lại tệp đầu cây so với mã băm đã neo, kiểm đường
+  Merkle từ `entry_hash` của tệp tới gốc đó, rồi hiện số khối Bitcoin + hai tệp để tự kiểm ở opentimestamps.org. CSP mở đúng
+  `raw.githubusercontent.com`.
+- **Báo cáo mua đất một chạm**: nút "In báo cáo mua đất (PDF)" dưới kết quả kiểm tin rao → /bao-cao?…&mua=1 in thêm phần "Lời rao
+  của người bán, đối chiếu với số đo" (từng câu khớp/mâu thuẫn + bằng chứng, giá so với khu vực, rủi ro giấy tờ, câu hỏi người
+  bán có ô đánh dấu, các bước mua an toàn) trước các mục thẩm định. Kết quả chuyển qua sessionStorage (không qua URL — chữ tin
+  có thể kèm số điện thoại; không kiểm lại — không đếm thêm một lần kiểm tin).
+
 ## [1.34.0] — 2026-12-23
 
 ### Sửa (spec P0 của chủ dự án)

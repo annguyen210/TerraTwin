@@ -64,6 +64,7 @@ def build(db: Session, user) -> dict:
             "score": p.score, "grade": p.grade, "scored_at": sa.isoformat() if sa else None,
             "stale": bool(sa and (now - sa).days >= STALE_DAYS),
             "level": lvl, "headline": head, "location_code": getattr(p, "location_code", "") or "",
+            "alerts_on": getattr(p, "alerts_on", 1) != 0,      # None (hàng cũ trước khi có cột) = bật
             "water": {"cached": w.get("cached", False), "available": w.get("available"), "n_events": w.get("n_events"),
                       "n_in": w.get("n_in"), "n_out": w.get("n_out"), "last_event": w.get("last_event"),
                       # năm của CẢ đầu và cuối đợt — đợt vắt qua năm mới không mất năm sau (rà mã PR #80)

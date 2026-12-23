@@ -8,6 +8,8 @@
  * Báo cáo KHÔNG ký số (bản ký số = Hồ sơ đất số); mã vân tay SHA-256 để đối chiếu bản in với bản trên web.
  */
 import { useEffect, useState } from "react";
+import BuyReportSection from "@/components/BuyReportSection";
+import { takeBuyReport, type BuyReport } from "@/lib/buyReport";
 import Link from "next/link";
 import { FileDown, MapPinned, FileSignature } from "lucide-react";
 import AppShell from "@/components/AppShell";
@@ -18,12 +20,12 @@ import { dmy } from "@/lib/vnTime";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 import batchSample from "@/data/batch_sample.json";
 
-type Mode = { kind: "plot"; lat: number; lon: number } | { kind: "batch"; id: string } | { kind: "sample" } | { kind: "none" };
+type Mode = { kind: "plot"; lat: number; lon: number; buy: boolean } | { kind: "batch"; id: string } | { kind: "sample" } | { kind: "none" };
 
 function readMode(): Mode {
   const q = new URLSearchParams(window.location.search);
   const lat = Number(q.get("lat")), lon = Number(q.get("lon"));
-  if (q.get("lat") && q.get("lon") && Number.isFinite(lat) && Number.isFinite(lon)) return { kind: "plot", lat, lon };
+  if (q.get("lat") && q.get("lon") && Number.isFinite(lat) && Number.isFinite(lon)) return { kind: "plot", lat, lon, buy: q.get("mua") === "1" };
   if (q.get("batch")) return { kind: "batch", id: q.get("batch")! };
   if (q.get("mau")) return { kind: "sample" };
   return { kind: "none" };
@@ -40,8 +42,14 @@ export default function ReportPage() {
   const [plot, setPlot] = useState<PlotReport | null>(null);
   const [port, setPort] = useState<{ title: string; at: string; s: BatchSummary; rows: BatchRow[]; sample: boolean } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // Báo cáo mua đất (?mua=1): kết quả kiểm tin rao chuyển từ trang thửa qua sessionStorage (lib/buyReport.ts)
+  const [buy, setBuy] = useState<BuyReport | null>(null);
 
-  useEffect(() => { setMode(readMode()); }, []);
+  useEffect(() => {
+    const m = readMode();
+    setMode(m);
+    if (m.kind === "plot" && m.buy) setBuy(takeBuyReport(m.lat, m.lon));
+  }, []);
   useEffect(() => {
     if (!mode) return;
     setErr(null); setPlot(null); setPort(null);
@@ -84,7 +92,11 @@ export default function ReportPage() {
                                        "Building the report — radar, terrain, land cover, ten years of hazards… (a new plot can take 1–2 minutes)")}</p>
           )}
           {plot && !plot.available && <p className="bat-err">{plot.message}</p>}
-          {plot?.available && <PlotDoc r={plot} />}
+          {mode?.kind === "plot" && mode.buy && !buy && (
+            <p className="doc-note">{t("Không thấy kết quả kiểm tin rao trong phiên này (mở báo cáo từ tab khác hoặc đã đóng trang) — báo cáo dưới đây chỉ có phần thẩm định thửa. Kiểm lại tin ở trang thửa rồi bấm \"In báo cáo mua đất\".",
+                                       "No listing check found in this session (opened in another tab or the page was closed) — the report below has the plot appraisal only. Re-check the listing on the plot page, then press \"Print a buyer's report\".")}</p>
+          )}
+          {plot?.available && <PlotDoc r={plot} buy={buy} />}
           {port && <PortfolioDoc p={port} />}
         </main>
       </div>
@@ -92,7 +104,7 @@ export default function ReportPage() {
   );
 }
 
-function PlotDoc({ r }: { r: PlotReport }) {
+function PlotDoc({ r, buy }: { r: PlotReport; buy: BuyReport | null }) {
   const { t, lang } = useLang();
   const a = r.appraisal, lv = levelOf(a.risk_level);
   // salinity_zone: None = NGOÀI vùng mặn (như trang So sánh), không phải "không lấy được".
@@ -111,7 +123,8 @@ function PlotDoc({ r }: { r: PlotReport }) {
     <article className="dos-paper rp-paper">
       <div className="dos-head">
         <div>
-          <p className="dos-eyebrow">{t("BÁO CÁO THẨM ĐỊNH THỬA ĐẤT · TERRATWIN", "PLOT APPRAISAL REPORT · TERRATWIN")}</p>
+          <p className="dos-eyebrow">{buy ? t("BÁO CÁO MUA ĐẤT · TERRATWIN", "BUYER'S LAND REPORT · TERRATWIN")
+                                          : t("BÁO CÁO THẨM ĐỊNH THỬA ĐẤT · TERRATWIN", "PLOT APPRAISAL REPORT · TERRATWIN")}</p>
           <h1>{place ? place : <>{t("Thửa", "Plot")} {r.lat.toFixed(5)}, {r.lon.toFixed(5)}</>}</h1>
           {place && <p className="dos-meta">{t("Toạ độ", "Coordinates")} {r.lat.toFixed(5)}, {r.lon.toFixed(5)} · {t("tên nơi gần nhất theo OpenStreetMap", "nearest place name, OpenStreetMap")}</p>}
           <p className="dos-meta">{t("Lập lúc", "Generated")} {when(r.generated_at, lang)} · {t("Mã vân tay", "Fingerprint")} <code>{r.fingerprint.slice(0, 16)}</code></p>
@@ -123,6 +136,8 @@ function PlotDoc({ r }: { r: PlotReport }) {
           </figure>
         )}
       </div>
+
+      {buy && <BuyReportSection b={buy} />}
 
       <section>
         <h2>{t("1 · Tóm tắt", "1 · Summary")}</h2>

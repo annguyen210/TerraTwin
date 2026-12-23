@@ -173,7 +173,8 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
         db.commit()
         # GỬI NGAY khi quét xong TỪNG thửa (18/10/2026) — trước đây gom tới cuối lượt quét mọi thửa: người có 5 thửa
         # chờ ~3–4 phút cho cảnh báo của thửa đầu. Đo local: 1 thửa, quét 42,3 s → tin ntfy tới ngay sau đó.
-        if plot_new:
+        # Sổ tay thửa (23/12/2026): thửa người dùng TẮT "nhận cảnh báo" → cảnh báo vẫn lưu (hiện trong app), không gửi ra ngoài.
+        if plot_new and getattr(p, "alerts_on", 1) != 0:
             _deliver(db, user_id, channels, plot_new, delivery)
     if on_progress:
         on_progress(len(plots), len(plots), "")

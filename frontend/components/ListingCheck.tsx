@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
-import { FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
+import { FileDown, FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
+import { saveBuyReport } from "@/lib/buyReport";
 import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { PriceBlock } from "@/components/PriceCheck";
@@ -192,6 +193,14 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       {r?.hype && <HypeBlock h={r.hype} />}
       {r?.questions && <SellerQuestionsBlock s={r.questions} />}
       {r && (r.claims.length > 0 || r.price?.available) && <ShareResult r={r} lat={lat} lon={lon} demo={isDemoListing(text)} />}
+      {r && (r.claims.length > 0 || r.price?.available) && (
+        // Báo cáo mua đất một chạm (23/12/2026): in kết quả này kèm báo cáo thẩm định thửa — cầm đi xem đất, hỏi người bán tại chỗ
+        <p className="px-more">
+          <button type="button" className="bat-btn" onClick={() => {
+            if (saveBuyReport({ lat, lon, text, r, at: new Date().toISOString() })) window.location.href = `/bao-cao?lat=${lat}&lon=${lon}&mua=1`;
+          }}><FileDown size={15} aria-hidden="true" className="ui-ic" /> {t("In báo cáo mua đất (PDF) — kèm câu hỏi người bán", "Print a buyer's report (PDF) — with seller questions")}</button>
+        </p>
+      )}
       {r && <p className="px-more"><Link href="/so-sanh-tin">{t("Đang phân vân với tin khác? So sánh 2–3 tin cạnh nhau →", "Torn between listings? Compare 2–3 side by side →")}</Link></p>}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
                                    zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}

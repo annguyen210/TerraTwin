@@ -53,11 +53,14 @@ const CSP = [
   //   · planetarycomputer.microsoft.com: ảnh vệ tinh Sentinel-2 /api/imagery trả về.
   //   · s3.amazonaws.com (elevation-tiles-prod): tile độ cao Terrain Tiles cho địa hình 3D và mô phỏng nước dâng
   //     (nâng cấp 24/11/2026) — MapLibre tải bằng fetch như tile ảnh nền.
+  //   · raw.githubusercontent.com: /kiem đọc mục lục neo Bitcoin + tệp đầu cây trên nhánh transparency-log công khai (23/12/2026)
+  //     — chính là điểm của phép kiểm: gốc cây lấy từ GitHub, KHÔNG qua máy chủ TerraTwin. Chỉ đọc, GitHub trả CORS *.
   // Phòng dữ liệu /du-lieu (DuckDB-WASM + phần mở rộng parquet/json) tự host ở /duckdb/ → chỉ cần 'self', không thêm host.
   // Mọi nguồn khác (Open-Meteo, NASA, Overpass, LLM…) là fetch phía SERVER, không
   // qua trình duyệt nên không cần ở đây.
   ["connect-src 'self'", API_ORIGIN, "https://server.arcgisonline.com",
-   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com", "https://accounts.google.com/gsi/"].filter(Boolean).join(" "),
+   "https://planetarycomputer.microsoft.com", "https://s3.amazonaws.com", "https://accounts.google.com/gsi/",
+   "https://raw.githubusercontent.com"].filter(Boolean).join(" "),
   "worker-src 'self' blob:",
   "frame-ancestors 'self'",
   "base-uri 'self'",

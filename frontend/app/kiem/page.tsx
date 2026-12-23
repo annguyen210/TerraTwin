@@ -8,12 +8,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bot, FileCheck2, ShieldCheck, Upload } from "lucide-react";
+import { Bot, Bitcoin, FileCheck2, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PageImage from "@/components/PageImage";
-import { BASE } from "@/lib/api";
+import { BASE, getDossier } from "@/lib/api";
+import { checkAnchor, type AnchorResult } from "@/lib/anchorCheck";
 import { useLang } from "@/lib/i18n";
-import { didKeyToB64, leafHash, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
+import { didKeyToB64, leafHash, sha256Hex, verifyDossierOffline, verifyInclusion, verifyVc, type CheckLine, type DossierFile } from "@/lib/verify";
 import { knownKeys, refreshKeys } from "@/lib/trustedKeys";
 
 type Result = { kind: "dossier" | "lot_proof"; title: string; lines: CheckLine[]; summary?: string };
@@ -25,6 +26,20 @@ export default function OfflineVerify() {
   const [res, setRes] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [cert, setCert] = useState<DossierFile | null>(null);
+  // Dấu neo Bitcoin kiểm độc lập (cần mạng): gốc lấy từ GitHub, đường Merkle kiểm trong trình duyệt (lib/anchorCheck.ts)
+  const [lastDoc, setLastDoc] = useState<DossierFile | null>(null);
+  const [anchorRes, setAnchorRes] = useState<AnchorResult | "busy" | null>(null);
+  async function runAnchor(d: DossierFile) {
+    setAnchorRes("busy");
+    try {
+      const srv = await getDossier(d.id);
+      setAnchorRes(await checkAnchor(d, srv.anchor, t, { leafHash, sha256Hex, verifyInclusion }));
+    } catch {
+      setAnchorRes({ state: "unavailable", lines: [{ id: "anchor-info", ok: null,
+        label: t("Không hỏi được máy chủ TerraTwin (mất mạng hoặc máy chủ đang thức dậy) — bấm kiểm lại sau ít phút.",
+                 "Could not reach TerraTwin's server (offline or waking up) — retry in a minute.") }] });
+    }
+  }
   // Kiểm A–Z 24/11/2026: trang đầu hứa "Kiểm một hồ sơ — mã, QR hoặc tệp JSON" mà trang này chỉ nhận tệp. Dán mã hoặc
   // đường link (kể cả link đọc từ QR bằng camera điện thoại) → mở trang hồ sơ, giữ nguyên phần sau dấu # nếu có.
   const [code, setCode] = useState("");
@@ -44,7 +59,7 @@ export default function OfflineVerify() {
   }
 
   async function onFile(f: File | undefined) {
-    setErr(null); setRes(null);
+    setErr(null); setRes(null); setAnchorRes(null); setLastDoc(null);
     if (!f) return;
     let doc: Record<string, unknown>;
     try { doc = JSON.parse(await f.text()); } catch { setErr(t("Tệp không phải JSON hợp lệ.", "The file is not valid JSON.")); return; }
@@ -77,7 +92,10 @@ export default function OfflineVerify() {
     }
     if (doc.proof && doc.facts) {
       const d = doc as unknown as DossierFile;
+      setLastDoc(d);
       const lines = await verifyDossierOffline(d, t, knownKeys());
+      // Mục sổ toàn vẹn (seq + entry_hash đáng tin) mới kiểm tiếp được dấu neo; có mạng thì tự kiểm, mất mạng để nút bấm.
+      if (lines.find((l) => l.id === "entry")?.ok && typeof navigator !== "undefined" && navigator.onLine) void runAnchor(d);
       const facts = d.facts as { kind?: string; plot?: { ref?: string }; lot?: { ref?: string } };
       if (facts.kind === "lot_certificate") setCert(d);
       setRes({ kind: "dossier", lines,
@@ -163,6 +181,29 @@ export default function OfflineVerify() {
                   "Every check passed, entirely in your browser. One step to do when online: compare the key ID with TerraTwin's public key list.")
               : t("Có phép kiểm không đạt hoặc chưa kiểm được — đừng dựa vào nội dung khi chưa làm rõ.",
                   "Some checks failed or could not run — don't rely on the content until resolved.")}</p>
+          </section>
+        )}
+        {res?.kind === "dossier" && lastDoc && (
+          <section className="bat-card kv-anchor" aria-live="polite">
+            <h2><Bitcoin size={18} aria-hidden="true" className="ui-ic" /> {t("Dấu thời gian Bitcoin — kiểm độc lập", "Bitcoin timestamp — independent check")}</h2>
+            <p className="doc-note">{t("Chứng minh hồ sơ đã tồn tại trước một khối Bitcoin: không ai, kể cả TerraTwin, lùi ngày được. Gốc cây lấy thẳng từ GitHub, đường Merkle kiểm trong trình duyệt — không phải tin máy chủ TerraTwin. Cần mạng.",
+              "Proves the dossier existed before a Bitcoin block: nobody, TerraTwin included, can backdate it. The root comes straight from GitHub and the Merkle path is checked in your browser — no need to trust TerraTwin's server. Needs a connection.")}</p>
+            {anchorRes === "busy" ? <p className="doc-note" role="status">{t("Đang đối chiếu với GitHub…", "Checking against GitHub…")}</p>
+              : anchorRes ? (
+                <>
+                  <ul className="eu-checks">
+                    {anchorRes.lines.map((l) => <li key={l.id} className={l.id.endsWith("-info") ? "info" : l.ok === true ? "ok" : l.ok === false ? "bad" : "unk"}>{l.id.endsWith("-info") ? "→" : l.ok === true ? "✓" : l.ok === false ? "✗" : "?"} {l.label}</li>)}
+                  </ul>
+                  {anchorRes.sthUrl && (
+                    <p className="eu-src">
+                      <a href={anchorRes.sthUrl} target="_blank" rel="noreferrer">{t("tệp đầu cây (.txt)", "tree-head file (.txt)")}</a>
+                      {anchorRes.otsUrl && <> · <a href={anchorRes.otsUrl} target="_blank" rel="noreferrer">{t("bằng chứng OpenTimestamps (.ots)", "OpenTimestamps proof (.ots)")}</a></>}
+                      {" · "}<a href="https://opentimestamps.org" target="_blank" rel="noreferrer">{t("tự kiểm khối Bitcoin tại opentimestamps.org", "check the Bitcoin block yourself at opentimestamps.org")}</a>
+                    </p>
+                  )}
+                  {anchorRes.state === "unavailable" && <button type="button" className="bat-btn ghost" onClick={() => runAnchor(lastDoc)}>{t("Kiểm lại", "Retry")}</button>}
+                </>
+              ) : <button type="button" className="bat-btn" onClick={() => runAnchor(lastDoc)}>{t("Kiểm dấu neo Bitcoin", "Check the Bitcoin anchor")}</button>}
           </section>
         )}
         <section className="bat-card">

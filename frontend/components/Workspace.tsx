@@ -241,7 +241,7 @@ function DataPanel({ user }: { user: AuthUser | null }) {
 
 /* ------------------------------------------------------------------ U01 */
 
-function ChannelsPanel({ user }: { user: AuthUser | null }) {
+export function ChannelsPanel({ user }: { user: AuthUser | null }) {
   const { t, lang } = useLang();
   const [rows, setRows] = useState<ChannelRow[]>([]);
   const [kind, setKind] = useState<"webhook" | "email" | "ntfy" | "sms">("email");

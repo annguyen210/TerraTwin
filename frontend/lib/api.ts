@@ -466,6 +466,8 @@ export type ServerPlot = {
   name: string;
   /** Mã định danh địa điểm 12 chữ số (Nghị định 326/2026) do người dùng khai — "" nếu chưa khai. */
   location_code?: string;
+  /** Sổ tay thửa (23/12/2026): false = không gửi cảnh báo của thửa này ra kênh ngoài (vẫn lưu trong app). */
+  alerts_on?: boolean;
   lat: number;
   lon: number;
   area_ha: number | null;
@@ -616,6 +618,11 @@ export function savePlot(
 /** Đổi tên một thửa đã lưu (chỉ tên — không đụng điểm, hạng, giờ chấm). */
 export function renamePlot(id: number, name: string) {
   return authed<ServerPlot>(`/api/plots/${id}/name`, { method: "PATCH", body: JSON.stringify({ name }) }, "Không đổi được tên thửa");
+}
+
+/** Bật / tắt gửi cảnh báo của một thửa ra kênh ngoài (sổ tay thửa, 23/12/2026). */
+export function setPlotAlerts(id: number, on: boolean) {
+  return authed<ServerPlot>(`/api/plots/${id}/alerts`, { method: "PATCH", body: JSON.stringify({ on }) }, "Không đổi được cài đặt cảnh báo");
 }
 
 /** Khai / sửa / xoá ("") mã định danh địa điểm 12 chữ số của một thửa đã lưu. */
@@ -2145,7 +2152,7 @@ export type PortfolioOverview = {
 /** Bảng điều khiển danh mục (/danh-muc, 9/12/2026) — mở tức thì từ dữ liệu đã có, không quét lại. */
 export type DashboardPlot = { id: number; name: string; lat: number; lon: number; area_ha: number | null; score: number | null;
   grade: string | null; scored_at: string | null; stale: boolean; level: "danger" | "warning" | "safe" | "unknown" | string;
-  headline: string | null; location_code: string;
+  headline: string | null; location_code: string; alerts_on?: boolean;
   water: { cached: boolean; available?: boolean; n_events?: number | null; n_in?: number | null; n_out?: number | null;
            last_event?: string | null; years: string[]; p_year?: number | null;
            blind?: { kind: "urban" | "canopy"; pct: number } | null } };

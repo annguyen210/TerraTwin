@@ -9,10 +9,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Download, LayoutGrid, Printer } from "lucide-react";
+import { Bell, BellOff, Download, LayoutGrid, Printer } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PageImage from "@/components/PageImage";
-import { getPlotsDashboard, getToken, type PlotsDashboard } from "@/lib/api";
+import { fetchMeRetry, getPlotsDashboard, getToken, setPlotAlerts, type AuthUser, type PlotsDashboard } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { MapPlot } from "@/components/PortfolioMap";
 import RiceBoard from "@/components/RiceBoard";
@@ -20,6 +20,10 @@ import MonthBoard from "@/components/MonthBoard";
 import RiskNetwork from "@/components/RiskNetwork";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
+// Bảng kênh cảnh báo vốn chỉ nằm trong Workspace ở trang thửa (khó tìm) — sổ tay đưa ra đây, tải khi mở mục.
+const ChannelsPanel = dynamic(() => import("@/components/Workspace").then((m) => m.ChannelsPanel), { ssr: false });
+
+type Filter = "all" | "care" | "ok" | "unknown";
 
 const LV: Record<string, { vi: string; en: string; cls: string }> = {
   danger: { vi: "Nguy hiểm", en: "Danger", cls: "pd-danger" }, warning: { vi: "Cảnh báo", en: "Warning", cls: "pd-warning" },
@@ -44,6 +48,18 @@ export default function DashboardPage() {
   const [d, setD] = useState<PlotsDashboard | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
+  // Sổ tay thửa (23/12/2026): lọc + tìm trong bảng, bật/tắt cảnh báo từng thửa, kênh nhận cảnh báo
+  const [filter, setFilter] = useState<Filter>("all");
+  const [q, setQ] = useState("");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [bellErr, setBellErr] = useState<string | null>(null);
+  useEffect(() => { if (authed) fetchMeRetry().then(setUser).catch(() => setUser(null)); }, [authed]);
+  async function toggleBell(id: number, on: boolean) {
+    setBellErr(null);
+    const flip = (v: boolean) => setD((x) => x && { ...x, plots: x.plots.map((p) => (p.id === id ? { ...p, alerts_on: v } : p)) });
+    flip(on);                                                     // đổi ngay trên màn hình, lỗi thì trả lại
+    try { await setPlotAlerts(id, on); } catch (e) { flip(!on); setBellErr((e as Error).message); }
+  }
   const [printedAt, setPrintedAt] = useState(() => new Date());
   useEffect(() => {
     // giờ in = lúc thật sự in (kể cả Ctrl+P), không phải lúc trang vẽ lần đầu (rà mã PR #81)
@@ -76,12 +92,21 @@ export default function DashboardPage() {
   const openPlot = useCallback((p: MapPlot) => { window.location.href = `/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`; }, []);
   const fmt = (v: number | null | undefined, unit = "") => (v == null ? "—" : `${v.toLocaleString(lang === "en" ? "en-GB" : "vi-VN")}${unit}`);
   const maxYear = Math.max(1, ...(d?.flood_years ?? []).map((y) => y.plots));
+  const care = useMemo(() => (d?.plots ?? []).filter((p) => p.level === "danger" || p.level === "warning")
+    .sort((a, b) => (a.level === "danger" ? 0 : 1) - (b.level === "danger" ? 0 : 1)), [d]);
+  const muted = (d?.plots ?? []).filter((p) => p.alerts_on === false).length;
+  const shown = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    return (d?.plots ?? []).filter((p) => (filter === "all" || (filter === "care" ? p.level === "danger" || p.level === "warning"
+      : filter === "ok" ? p.level === "safe" : p.level === "unknown")) && (!k || p.name.toLowerCase().includes(k)));
+  }, [d, filter, q]);
 
   function exportCsv() {
     if (!d) return;
-    const head = ["ten", "lat", "lon", "dien_tich_ha", "muc_canh_bao", "diem", "hang", "gio_cham", "dot_nuoc_radar", "nam_co_nuoc", "ma_dinh_danh"];
+    const head = ["ten", "lat", "lon", "dien_tich_ha", "muc_canh_bao", "diem", "hang", "gio_cham", "dot_nuoc_radar", "nam_co_nuoc", "ma_dinh_danh", "gui_canh_bao"];
     const lines = d.plots.map((p) => [p.name, p.lat, p.lon, p.area_ha, p.level, p.score, p.grade, p.scored_at, p.water.n_events ?? "",
-      p.water.years.join(" "), p.location_code ? p.location_code.replace(/(\d{4})(?=\d)/g, "$1 ") : ""].map(csvCell).join(","));
+      p.water.years.join(" "), p.location_code ? p.location_code.replace(/(\d{4})(?=\d)/g, "$1 ") : "",
+      p.alerts_on === false ? "tat" : "bat"].map(csvCell).join(","));
     const blob = new Blob(["﻿" + [head.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -93,7 +118,7 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <main className="mc-wrap pd-wrap">
-        <p className="dos-eyebrow">{t("BẢNG ĐIỀU KHIỂN DANH MỤC · NGÂN HÀNG · BẢO HIỂM · HỢP TÁC XÃ", "PORTFOLIO DASHBOARD · BANKS · INSURERS · CO-OPS")}</p>
+        <p className="dos-eyebrow">{t("SỔ TAY THỬA ĐẤT · NÔNG HỘ · NGÂN HÀNG · BẢO HIỂM · HỢP TÁC XÃ", "PLOT NOTEBOOK · FARMERS · BANKS · INSURERS · CO-OPS")}</p>
         <h1><LayoutGrid size={24} aria-hidden="true" className="ui-ic" /> {t("Toàn cảnh mọi thửa của bạn", "Your whole portfolio at a glance")}</h1>
         <PageImage name="danh-muc-dong-anh" />
         {authed === false && (
@@ -111,6 +136,30 @@ export default function DashboardPage() {
               <span>{t("In lúc", "Printed")} {printedAt.toLocaleString(lang === "en" ? "en-GB" : "vi-VN")} · {t(`${d.kpis.plots} thửa`, `${d.kpis.plots} plots`)} · terratwin-web.vercel.app/danh-muc</span>
             </div>
             <p className="doc-lede pd-head">{d.headline}</p>
+            {/* HÔM NAY CẦN LO (sổ tay thửa, 23/12/2026) — mở trang 10 giây biết thửa nào cần lo, thửa nào ổn. Mức lấy từ lượt rà
+                soát nền gần nhất (cùng nguồn với cột "Mức" bên dưới), không quét lại. */}
+            <section className="pg-sum st-today" aria-label={t("Hôm nay cần lo", "Needs attention today")}>
+              <div className={care.length ? "bad" : "ok"}><b>{care.length}</b><span>{t("thửa cần lo", "plots need attention")}</span></div>
+              <div className="ok"><b>{d.levels.safe}</b><span>{t("thửa ổn", "plots fine")}</span></div>
+              <div className="mid"><b>{d.levels.unknown}</b><span>{t("chưa rà soát", "not reviewed")}</span></div>
+              <div><b>{muted}</b><span>{t("thửa đã tắt gửi cảnh báo", "plots with alerts muted")}</span></div>
+              <p>{care.length
+                ? t("Thửa nguy hiểm xếp trước. Bấm tên thửa để xem bằng chứng và việc nên làm.", "Danger first. Tap a plot for the evidence and what to do.")
+                : t("Không thửa nào đang có cảnh báo theo lượt rà soát gần nhất.", "No plot has an alert in the latest review.")}</p>
+            </section>
+            {care.length > 0 && (
+              <ul className="st-care">
+                {care.slice(0, 8).map((p) => (
+                  <li key={p.id}>
+                    <span className={`pd-badge ${LV[p.level]?.cls ?? "pd-unknown"}`}>{t(LV[p.level]?.vi ?? p.level, LV[p.level]?.en ?? p.level)}</span>
+                    <Link href={`/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}>{p.name}</Link>
+                    {p.alerts_on === false && <small className="st-muted"><BellOff size={13} aria-hidden="true" /> {t("đã tắt gửi cảnh báo", "alerts muted")}</small>}
+                    {p.headline && <small>{p.headline}</small>}
+                  </li>))}
+                {care.length > 8 && <li><button type="button" className="bat-btn ghost" onClick={() => { setFilter("care"); document.getElementById("tung-thua")?.scrollIntoView(); }}>
+                  {t(`Xem cả ${care.length} thửa cần lo →`, `See all ${care.length} →`)}</button></li>}
+              </ul>
+            )}
             <section className="sys-kpis" aria-label={t("Chỉ số danh mục", "Portfolio figures")}>
               <div><b>{fmt(d.kpis.plots)}</b><span>{t("thửa trong danh mục", "plots in portfolio")}{d.kpis.area_ha ? ` · ${fmt(d.kpis.area_ha)} ha` : ""}</span></div>
               <div><b>{fmt(d.kpis.at_risk_pct, "%")}</b><span>{t(`đang có cảnh báo (${d.kpis.at_risk} thửa)`, `with an alert (${d.kpis.at_risk} plots)`)}</span></div>
@@ -157,29 +206,57 @@ export default function DashboardPage() {
 
             <section>
               <div className="pd-tablehead">
-                <h2>{t("Từng thửa", "Each plot")}</h2>
+                <h2 id="tung-thua">{t("Từng thửa", "Each plot")}</h2>
                 <span className="pd-actions">
                   <button className="bat-btn ghost" onClick={exportCsv}><Download size={15} aria-hidden="true" className="ui-ic" /> {t("Xuất CSV", "Export CSV")}</button>
                   <button className="bat-btn ghost" onClick={() => { setPrintedAt(new Date()); window.setTimeout(() => window.print(), 50); }}><Printer size={15} aria-hidden="true" className="ui-ic" /> {t("In / lưu PDF", "Print / save PDF")}</button>
                   <button className="bat-btn ghost" onClick={load}>{t("Tải lại", "Reload")}</button>
                 </span>
               </div>
+              <div className="tm-filter st-filter" role="group" aria-label={t("Lọc thửa", "Filter plots")}>
+                {([["all", t(`Tất cả (${d.plots.length})`, `All (${d.plots.length})`)], ["care", t(`Cần lo (${care.length})`, `Needs attention (${care.length})`)],
+                   ["ok", t(`Ổn (${d.levels.safe})`, `Fine (${d.levels.safe})`)], ["unknown", t(`Chưa rà soát (${d.levels.unknown})`, `Not reviewed (${d.levels.unknown})`)]] as [Filter, string][]).map(([k, label]) => (
+                  <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>))}
+                <input className="bat-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Tìm tên thửa…", "Search plot name…")}
+                       aria-label={t("Tìm tên thửa", "Search plot name")} />
+              </div>
+              {bellErr && <p className="bat-err">{bellErr}</p>}
+              {shown.length === 0 && <p className="doc-note">{t("Không thửa nào khớp bộ lọc.", "No plot matches the filter.")}</p>}
               <div className="pd-tablewrap">
                 <table className="mc-table pd-table">
                   <thead><tr><th scope="col">{t("Thửa", "Plot")}</th><th scope="col">{t("Mức", "Level")}</th><th scope="col">{t("Điểm · hạng", "Score · grade")}</th>
-                    <th scope="col">{t("Nước radar", "Radar water")}</th><th scope="col">{t("Mã định danh", "Location ID")}</th></tr></thead>
-                  <tbody>{d.plots.map((p) => (
+                    <th scope="col">{t("Nước radar", "Radar water")}</th><th scope="col">{t("Mã định danh", "Location ID")}</th>
+                    <th scope="col">{t("Gửi cảnh báo", "Send alerts")}</th></tr></thead>
+                  <tbody>{shown.map((p) => (
                     <tr key={p.id}>
                       <th scope="row"><Link href={`/plot/${p.lat.toFixed(5)},${p.lon.toFixed(5)}`}>{p.name}</Link><small>{p.lat.toFixed(4)}, {p.lon.toFixed(4)}{p.area_ha ? ` · ${p.area_ha} ha` : ""}</small></th>
                       <td><span className={`pd-badge ${LV[p.level]?.cls ?? "pd-unknown"}`}>{t(LV[p.level]?.vi ?? p.level, LV[p.level]?.en ?? p.level)}</span>{p.headline && <small>{p.headline}</small>}</td>
                       <td>{p.score ?? "—"} · {p.grade ?? "—"}{p.stale && <small>{t("điểm cũ — chờ rà soát nền", "old score — awaiting review")}</small>}</td>
                       <td>{!p.water.cached ? <small>{t("chưa đọc radar", "radar not read")}</small> : p.water.n_events ? waterCell(p.water) : t("chưa thấy đợt nào", "none seen")}</td>
                       <td>{p.location_code ? p.location_code.replace(/(\d{4})(?=\d)/g, "$1 ") : "—"}</td>
+                      <td>
+                        <button type="button" className={`st-bell${p.alerts_on === false ? "" : " on"}`} aria-pressed={p.alerts_on !== false}
+                                aria-label={t(`Gửi cảnh báo của ${p.name}`, `Send alerts for ${p.name}`)} onClick={() => toggleBell(p.id, p.alerts_on === false)}>
+                          {p.alerts_on === false ? <BellOff size={15} aria-hidden="true" /> : <Bell size={15} aria-hidden="true" />}
+                          {p.alerts_on === false ? t("Đã tắt", "Muted") : t("Đang gửi", "On")}
+                        </button>
+                      </td>
                     </tr>))}</tbody>
                 </table>
               </div>
-              <p className="doc-note">{d.notes.level}</p>
+              <p className="doc-note">{d.notes.level} {t("Tắt \"Gửi cảnh báo\" ở một thửa: thửa đó vẫn được rà soát và cảnh báo vẫn hiện ở đây, chỉ không gửi email / Zalo / thông báo điện thoại.",
+                "Muting a plot: it is still reviewed and its alerts still show here — only email / Zalo / phone notifications stop.")}</p>
             </section>
+            <details className="pg-more" id="kenh">
+              <summary>{t("Kênh nhận cảnh báo — email, Zalo, điện thoại", "Alert channels — email, Zalo, phone")}</summary>
+              {user && user.email_verified === false && (
+                <p className="doc-note">{t("Email của bạn chưa xác minh — cảnh báo chưa được gửi ra ngoài tới khi xác minh (xem trang Tài khoản).",
+                  "Your email is not verified — alerts are not sent out until it is (see the Account page).")}</p>)}
+              {user && user.consent_alerts === false && (
+                <p className="doc-note">{t("Bạn đang tắt \"nhận cảnh báo\" trong Tài khoản — bật lại để các kênh dưới đây nhận tin.",
+                  "You turned off \"receive alerts\" in Account — turn it back on for these channels to get messages.")}</p>)}
+              <ChannelsPanel user={user} />
+            </details>
             <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link></p>
             <RiskNetwork />
             <MonthBoard />

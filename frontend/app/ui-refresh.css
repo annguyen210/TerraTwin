@@ -325,3 +325,26 @@ details.tm-group .tm-table { margin: 0; }
   padding: 6px 12px; border-radius: 999px; background: rgba(11, 18, 24, .72); color: #fff; font-size: var(--fs-sm); pointer-events: none; }
 @keyframes tt-map-shimmer { to { background-position: -300% 0; } }
 @media (prefers-reduced-motion: reduce) { .tt-map-wait { animation: none; } }
+
+/* Sổ tay thửa (/danh-muc, 23/12/2026): hôm nay cần lo, lọc, chuông từng thửa */
+.st-care { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.st-care li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--panel); box-shadow: var(--card-lift); }
+.st-care li a { font-weight: 700; }
+.st-care li small { flex: 1 1 100%; color: var(--dim); font-size: var(--fs-sm); line-height: 1.45; }
+.st-care li small.st-muted { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
+.st-filter { margin: 4px 0 10px; }
+.st-bell { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--card); color: var(--dim); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
+.st-bell.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Báo cáo mua đất (/bao-cao?…&mua=1, components/BuyReportSection.tsx, 23/12/2026) */
+.br-sec h3 { margin: 14px 0 6px; font-size: var(--fs-base); }
+.br-head { margin: 6px 0; padding: 8px 12px; border-radius: var(--r-sm); font-weight: 600; border: 1px solid var(--line); }
+.br-head.br-bad { border-color: var(--bad); color: var(--bad); }
+.br-head.br-ok { border-color: var(--ok); color: var(--ok); }
+.br-quote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--line-2); color: var(--dim); font-style: italic; white-space: pre-wrap; }
+.br-v-ok { color: var(--ok); } .br-v-bad { color: var(--bad); } .br-v-unk { color: var(--dim); }
+.br-list { margin: 4px 0; padding-left: 22px; display: grid; gap: 4px; line-height: 1.5; }
+.br-ask .br-box { float: right; font-size: 18px; line-height: 1; }
+@media print { .br-sec { break-inside: auto; } .br-sec table tr { break-inside: avoid; } }

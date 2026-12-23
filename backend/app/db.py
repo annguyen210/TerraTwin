@@ -169,6 +169,9 @@ class Plot(Base):
     alert_state: Mapped[str] = mapped_column(Text, default="")
     # Mã định danh địa điểm 12 chữ số (Nghị định 326/2026/NĐ-CP) do NGƯỜI DÙNG KHAI — services/location_code.py (8/12/2026).
     location_code: Mapped[str] = mapped_column(String(12), default="")
+    # Sổ tay thửa (23/12/2026): 0 = KHÔNG gửi cảnh báo của thửa này ra kênh ngoài (email/Zalo/Telegram/ntfy/Web Push).
+    # Thửa vẫn được rà soát, cảnh báo vẫn lưu và hiện trong app — chỉ thôi làm phiền ở điện thoại/hộp thư.
+    alerts_on: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
     owner: Mapped[User] = relationship(back_populates="plots")
@@ -1097,6 +1100,8 @@ _ADDED_COLUMNS = [
     ("pilot_feedback", "minutes_before", "INTEGER"),
     # Mã định danh địa điểm 12 chữ số — Nghị định 326/2026/NĐ-CP (8/12/2026).
     ("plots", "location_code", "VARCHAR(12) DEFAULT ''"),
+    # Sổ tay thửa (23/12/2026) — bật/tắt gửi cảnh báo theo từng thửa; thửa cũ = bật (giữ hành vi cũ).
+    ("plots", "alerts_on", "INTEGER DEFAULT 1"),
 ]
 
 
