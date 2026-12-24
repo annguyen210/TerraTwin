@@ -42,7 +42,8 @@ SERVER_INFO = {"name": "terratwin", "title": "TerraTwin — sự thật về m�
 INSTRUCTIONS = (
     "TerraTwin đo một thửa đất ở Việt Nam bằng vệ tinh (radar Sentinel-1 từ 2017, độ cao, khoảng cách sông/biển) và phát "
     "hành hồ sơ đất số có chữ ký Ed25519 trong sổ công khai. Dùng get_dossier khi người dùng đưa mã hồ sơ (12 ký tự) hoặc "
-    "link /h/…; check_listing khi họ dán tin rao bán đất kèm toạ độ; water_history khi hỏi thửa từng ngập chưa. Kết quả có "
+    "link /h/…; check_listing khi họ dán tin rao bán đất kèm toạ độ; water_history khi hỏi thửa từng ngập chưa; "
+    "price_reference khi hỏi đất ở đâu đó thường rao bao nhiêu tiền. Kết quả có "
     "sai số và giới hạn ghi trong từng trường — hãy nêu lại giới hạn, đừng nói chắc hơn dữ liệu."
 )
 _RO = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
@@ -83,6 +84,15 @@ TOOLS: list[dict] = [
                     "Chỉ đọc kết quả đã có (cached=false: mở thửa trên terratwin-web.vercel.app để radar đọc).",
      "inputSchema": {"type": "object", "properties": {"lat": _LAT, "lon": _LON}, "required": ["lat", "lon"],
                      "additionalProperties": False},
+     "annotations": {**_RO, "openWorldHint": False}},
+    {"name": "price_reference", "title": "Giá rao đất quanh một điểm",
+     "description": "Giá RAO đất (người bán tự đặt, tin đăng 6–9/2025) quanh một điểm: trung vị và khoảng giữa 25–75% giá/m² của "
+                    "lô ≤ 1.000 m² và đất > 1.000 m² ở huyện (ranh 2020; chưa đủ 20 tin thì cả tỉnh). Có area_m2 thì trả thêm khoảng "
+                    "giá tổng cho thửa cỡ đó. KHÔNG phải định giá hay giá giao dịch thật — nói rõ điều này khi trả lời.",
+     "inputSchema": {"type": "object", "properties": {
+                        "lat": _LAT, "lon": _LON,
+                        "area_m2": {"type": "number", "exclusiveMinimum": 0, "maximum": 10_000_000, "description": "Diện tích thửa (m²), tuỳ chọn"}},
+                     "required": ["lat", "lon"], "additionalProperties": False},
      "annotations": {**_RO, "openWorldHint": False}},
     {"name": "flood_index_backtest", "title": "Thử ngược chỉ số ngập viễn thám (bảo hiểm)",
      "description": "Với một ngưỡng (mức nước phủ thửa 10/25/50%, số lần chụp tối thiểu, tháng bảo hiểm): bao nhiêu năm từ 2017 "
@@ -175,6 +185,14 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
             return {"enabled": False, "note": reqlang.tr("Lịch sử nước radar chưa bật (chưa qua cổng kiểm chứng).",
                                                          "Radar water history is not enabled (verification gate not passed).")}
         return {"enabled": True, **water_history.summary(float(lat), float(lon))}
+    if name == "price_reference":
+        from app.services import price_ref
+        a = args.get("area_m2")
+        if a is None:
+            return price_ref.at(float(lat), float(lon))
+        if type(a) not in (int, float) or not 0 < a <= 10_000_000:
+            raise ToolError(reqlang.tr("area_m2 là số dương ≤ 10.000.000.", "area_m2 must be a positive number ≤ 10,000,000."))
+        return {**price_ref.at(float(lat), float(lon)), "estimate": price_ref.estimate(float(lat), float(lon), float(a))}
     if name in ("rice_calendar", "flood_index_backtest"):
         from app.routes_water import gate
         from app.services import cache_store, flood_index, water_history

@@ -53,7 +53,7 @@ def test_kiem_ke_he_thong_dem_tu_ung_dung_that():
     from app.main import app
     j = TestClient(app).get("/api/system/inventory").json()
     assert j["api"]["endpoints"] >= 250 and j["api"]["groups"] >= 50              # đếm từ OpenAPI, không sót router con
-    assert j["mcp_tools"] == 6 and j["tests_backend"] and j["tests_backend"] > 1000
+    assert j["mcp_tools"] == 7 and j["tests_backend"] and j["tests_backend"] > 1000
     assert set(j["records"]) == {"dossiers", "flood_reports"}            # chỉ số trang hiển thị — không số đếm nội bộ
     from app.version import APP_VERSION
     assert j["version"] == APP_VERSION                                    # phiên bản lúc chạy, không phải bản lưu cũ (v1.21)

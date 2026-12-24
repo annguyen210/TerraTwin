@@ -35,7 +35,7 @@ def test_bat_tay_va_danh_sach_cong_cu(env):  # noqa: F811
     assert _rpc(c, "ping").json()["result"] == {}
     tools = _rpc(c, "tools/list").json()["result"]["tools"]
     assert {t["name"] for t in tools} == {"get_dossier", "verify_dossier_document", "check_listing", "water_history",
-                                          "rice_calendar", "flood_index_backtest"}
+                                          "rice_calendar", "flood_index_backtest", "price_reference"}
     assert all(t["annotations"]["readOnlyHint"] and t["inputSchema"]["type"] == "object" for t in tools)
 
 
@@ -149,3 +149,24 @@ def test_mcp_chi_so_tu_choi_true_lam_so(env, monkeypatch):  # noqa: F811
     assert _tool(c, "flood_index_backtest", {**a, "min_scenes": True})["isError"]
     assert _tool(c, "flood_index_backtest", {**a, "exclude_crop_starts": "false"})["isError"]
     assert not _tool(c, "flood_index_backtest", {**a, "exclude_crop_starts": False}).get("isError")
+
+
+def test_gia_rao_khu_vuc_qua_mcp(env):  # noqa: F811
+    """24/12/2026: công cụ price_reference — giá RAO (không phải định giá); có diện tích thì kèm khoảng giá tổng đúng nhóm cỡ."""
+    c, _ = env
+    r = _tool(c, "price_reference", {"lat": 20.9716, "lon": 106.2834})
+    d = json.loads(r["content"][0]["text"]) if "content" in r else r
+    assert d["available"] and {b["band"] for b in d["bands"]} <= {"nho", "lon"} and "RAO" in d["note"]
+    r = _tool(c, "price_reference", {"lat": 20.9716, "lon": 106.2834, "area_m2": 250})
+    e = (json.loads(r["content"][0]["text"]) if "content" in r else r)["estimate"]
+    assert e["band"] == "nho" and e["low_vnd"] <= e["median_vnd"] <= e["high_vnd"] and "RAO" in e["text"]
+    assert _rpc(c, "tools/call", {"name": "price_reference", "arguments": {"lat": 20.97, "lon": 106.28, "area_m2": -5}}).json()["result"]["isError"]
+
+
+def test_uoc_gia_rao_chon_dung_nhom_co():
+    from app.services import price_ref
+    small = price_ref.estimate(20.9716, 106.2834, 250)
+    big = price_ref.estimate(20.9716, 106.2834, 5000)
+    assert small["band"] == "nho" and big["band"] in ("lon", "nho")
+    assert big["same_band"] == (big["band"] == "lon")             # thiếu nhóm "lớn" thì nói rõ đang dùng nhóm khác
+    assert abs(small["median_vnd"] / 250 - price_ref.at(20.9716, 106.2834)["bands"][0]["p50"]) < 1

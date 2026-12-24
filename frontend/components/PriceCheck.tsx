@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Tags } from "lucide-react";
-import { priceAt, type PriceAt, type PriceCompare } from "@/lib/api";
+import { priceAt, type PriceAt, type PriceBand, type PriceCompare } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 const TONE: Record<string, string> = { very_low: "bad", low: "warn", typical: "ok", high: "warn", very_high: "bad" };
@@ -81,6 +81,38 @@ export function PriceBlock({ p }: { p: PriceCompare }) {
   );
 }
 
+/** Tổng tiền kiểu Việt: "2,4 tỷ", "850 triệu" (cùng quy tắc price_ref.total ở backend). */
+function moneyTotal(v: number, en: boolean): string {
+  if (v >= 1e9) { const s = (v / 1e9).toFixed(1).replace(/\.0$/, ""); return en ? `${s} billion VND` : `${s.replace(".", ",")} tỷ`; }
+  return en ? `${Math.round(v / 1e6)} million VND` : `${Math.round(v / 1e6)} triệu`;
+}
+
+/** Ô tính (24/12/2026, KE_HOACH 2.2e): nhập diện tích → khoảng giá RAO thường gặp cho thửa cỡ đó ở huyện. Chọn đúng nhóm cỡ
+ *  (≤ / > 1.000 m², như backend price_ref.estimate); thiếu nhóm thì dùng nhóm còn lại và nói rõ. KHÔNG phải định giá. */
+function AreaEstimate({ bands }: { bands: PriceBand[] }) {
+  const { t, lang } = useLang();
+  const [raw, setRaw] = useState("");
+  const area = Number(raw.replace(/\./g, "").replace(",", "."));
+  const ok = Number.isFinite(area) && area > 0 && area <= 10_000_000;
+  const want = area <= 1000 ? "nho" : "lon";
+  const b = bands.find((x) => x.band === want) ?? bands[0];
+  const en = lang === "en";
+  return (
+    <div className="px-est">
+      <label>{t("Thửa bạn định mua rộng bao nhiêu m²?", "How many m² is the plot you are looking at?")}
+        <input className="bat-input" inputMode="decimal" value={raw} onChange={(e) => setRaw(e.target.value)} placeholder={t("vd 250", "e.g. 250")}
+               aria-describedby="px-est-out" />
+      </label>
+      <p id="px-est-out" aria-live="polite">{ok && b ? (
+        <>{t(`Đất ${area.toLocaleString("vi-VN")} m² ở đây thường được RAO khoảng `, `${area.toLocaleString("en-GB")} m² here is usually ADVERTISED at about `)}
+          <b>{moneyTotal(b.p25 * area, en)} – {moneyTotal(b.p75 * area, en)}</b>{t(` (trung vị ${moneyTotal(b.p50 * area, en)})`, ` (median ${moneyTotal(b.p50 * area, en)})`)}
+          {b.band !== want && <small> · {t(`chưa đủ tin cỡ này, tạm dùng giá/m² của ${b.label}`, `not enough listings of this size, using ${b.label}`)}</small>}
+          <small> · {t("giá người bán tự đặt, chưa mặc cả — không phải định giá", "sellers' asking prices before haggling — not a valuation")}</small></>
+      ) : raw ? t("Nhập số m² lớn hơn 0.", "Enter a number of m² above 0.") : null}</p>
+    </div>
+  );
+}
+
 export function PriceRef({ lat, lon }: { lat: number; lon: number }) {
   const { t } = useLang();
   const [d, setD] = useState<PriceAt | null>(null);
@@ -108,6 +140,7 @@ export function PriceRef({ lat, lon }: { lat: number; lon: number }) {
               </div>
             ))}
           </div>
+          <AreaEstimate bands={d.bands!} />
           <p className="doc-note">{t("Có tin rao cụ thể? Dán vào thẻ “Kiểm tin rao” — TerraTwin đọc giá trong tin và đặt cạnh dải giá này, cùng lịch sử ngập và rủi ro giấy tờ.",
                                      "Have a specific listing? Paste it into the “Check a listing” tab — TerraTwin reads its price and places it on this range, next to the flood history and paperwork risks.")}</p>
           <p className="px-more"><Link href="/gia-dat">{t("Xem bản đồ giá rao × ngập cả nước →", "See the nationwide price × flooding map →")}</Link></p>

@@ -210,7 +210,7 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
       {r && <p className="px-more"><Link href="/so-sanh-tin">{t("Đang phân vân với tin khác? So sánh 2–3 tin cạnh nhau →", "Torn between listings? Compare 2–3 side by side →")}</Link></p>}
       {r?.paper && <PaperRiskBlock p={r.paper} zoning={r.zoning ?? null}
                                    zoningShown={!!r.zoning && r.claims.some((c) => c.type === "residential" && c.verdict === "insufficient")} />}
-      {r?.buy_steps && <BuyStepsBlock s={r.buy_steps} />}
+      {r?.buy_steps && <BuyStepsBlock s={r.buy_steps} store={`tt-buy-done:${key}`} />}
     </section>
   );
 }
@@ -281,20 +281,43 @@ function PaperRiskBlock({ p, zoning, zoningShown }: { p: PaperRisks; zoning: Zon
 
 /** v1.27.0 (đợt G4): các bước mua đất an toàn — thứ tự là sắp xếp tô-pô (Kahn) ở máy chủ; bước gắn nhãn "thêm" sinh ra từ dấu hiệu
  *  của chính tin này (giải chấp, tách thửa, chờ có sổ, xem lại mùa lũ…). */
-function BuyStepsBlock({ s }: { s: BuySteps }) {
+function BuyStepsBlock({ s, store }: { s: BuySteps; store: string }) {
   const { t } = useLang();
+  // Đánh dấu bước đã làm (24/12/2026, KE_HOACH 2.2d) — nhớ trên máy này theo từng thửa (localStorage), không gửi đi đâu.
+  const [done, setDone] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    try { setDone(new Set(JSON.parse(localStorage.getItem(store) || "[]") as string[])); } catch { setDone(new Set()); }
+  }, [store]);
+  function flip(id: string) {
+    setDone((cur) => {
+      const n = new Set(cur);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      try { localStorage.setItem(store, JSON.stringify([...n])); } catch { /* chế độ riêng tư */ }
+      return n;
+    });
+  }
+  const nDone = s.steps.filter((x) => done.has(x.id)).length;
   return (
     <section className="pr bs" aria-labelledby="bs-h">
       <h3 id="bs-h"><ListOrdered size={18} aria-hidden /> {t("Các bước mua an toàn — theo đúng thứ tự", "Safe buying steps — in order")}</h3>
       {s.added > 0 && <p className="pr-sum">{t(`${s.added} bước được thêm vì dấu hiệu trong tin này.`, `${s.added} step(s) added because of signs in this listing.`)}</p>}
+      <p className="bs-progress" aria-live="polite">
+        <span className="bs-bar" aria-hidden="true"><span style={{ width: `${(100 * nDone) / Math.max(1, s.steps.length)}%` }} /></span>
+        {t(`Đã làm ${nDone}/${s.steps.length} bước`, `${nDone}/${s.steps.length} steps done`)}
+      </p>
       <ol className="bs-list">
         {s.steps.map((x) => (
-          <li key={x.id} className={x.added ? "bs-added" : undefined}>
-            <b>{x.text}</b>{x.added && <span className="bs-tag">{t("thêm vì tin này", "added for this listing")}</span>}
+          <li key={x.id} className={`${x.added ? "bs-added" : ""}${done.has(x.id) ? " bs-done" : ""}`.trim() || undefined}>
+            <label className="bs-check">
+              <input type="checkbox" checked={done.has(x.id)} onChange={() => flip(x.id)} />
+              <b>{x.text}</b>
+            </label>
+            {x.added && <span className="bs-tag">{t("thêm vì tin này", "added for this listing")}</span>}
             <p>{x.why}</p>
           </li>
         ))}
       </ol>
+      <p className="eu-src">{t("Dấu đã làm chỉ lưu trên máy này.", "Ticks are saved on this device only.")}</p>
       <p className="eu-src">{s.note}</p>
     </section>
   );

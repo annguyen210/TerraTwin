@@ -181,6 +181,33 @@ def _count(n: int) -> str:
     return f"{n:,}" if cur_lang() == "en" else f"{n:,}".replace(",", ".")
 
 
+def total(v: float) -> str:
+    """Tổng tiền: '2,4 tỷ', '850 triệu' (en: '2.4 billion VND')."""
+    en = cur_lang() == "en"
+    if v >= 1e9:
+        s = f"{v / 1e9:.1f}".rstrip("0").rstrip(".")
+        return (s if en else s.replace(".", ",")) + tr(" tỷ", " billion VND")
+    return f"{v / 1e6:.0f}" + tr(" triệu", " million VND")
+
+
+def estimate(lat: float, lon: float, area_m2: float) -> dict:
+    """Khoảng giá RAO cho một thửa có diện tích `area_m2` (24/12/2026): giá/m² của nhóm cỡ đúng (≤ / > 1.000 m²) ở huyện
+    × diện tích. Trung vị + khoảng giữa (25–75%). KHÔNG phải định giá: giá rao do người bán tự đặt, chưa trừ mặc cả."""
+    ref = at(lat, lon)
+    if not ref.get("available"):
+        return ref
+    small_max = table().get("meta", {}).get("small_max_m2", 1000)
+    want = "nho" if area_m2 <= small_max else "lon"
+    bands = {b["band"]: b for b in ref["bands"]}
+    b = bands.get(want) or next(iter(bands.values()))
+    lo, mid, hi = b["p25"] * area_m2, b["p50"] * area_m2, b["p75"] * area_m2
+    return {"available": True, "area_m2": area_m2, "band": b["band"], "band_label": b["label"], "same_band": b["band"] == want,
+            "level": b["level"], "place": b["place"], "n": b["n"], "low_vnd": round(lo), "median_vnd": round(mid), "high_vnd": round(hi),
+            "text": tr(f"Đất {f'{area_m2:,.0f}'.replace(',', '.')} m² ở đây thường được RAO khoảng {total(lo)} – {total(hi)} (trung vị {total(mid)})",
+                       f"{area_m2:,.0f} m² of land here is usually ADVERTISED at about {total(lo)} – {total(hi)} (median {total(mid)})"),
+            "period": ref.get("period"), "source": ref.get("source"), "note": ref.get("note")}
+
+
 def at(lat: float, lon: float) -> dict:
     """Thẻ "giá rao đất quanh đây" cho trang thửa: trung vị + khoảng giữa (25–75%) của từng cỡ đất."""
     a = area(lat, lon)

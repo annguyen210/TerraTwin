@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.36.0] — 2026-12-24
+
+### Thêm (nốt các mục làm được ngay trong KE_HOACH_NANG_CAP.md)
+- **Khoảng giá rao cho thửa** (thẻ "Giá rao đất quanh đây"): nhập diện tích → "Đất 250 m² ở đây thường được RAO khoảng 3,4 tỷ –
+  7,2 tỷ (trung vị 4,6 tỷ)" — giá/m² của đúng nhóm cỡ (≤ / > 1.000 m²) ở huyện × diện tích; thiếu nhóm thì nói rõ. Ghi thẳng: giá
+  người bán tự đặt, chưa mặc cả — không phải định giá. Backend `price_ref.estimate()` + `price_ref.total()`.
+- **Các bước mua an toàn đánh dấu được**: ô đánh dấu từng bước + thanh "Đã làm 3/8 bước", nhớ trên máy theo từng thửa
+  (localStorage, không gửi đi).
+- **Máy chủ MCP thêm công cụ thứ 7 `price_reference`**: trợ lý AI bên ngoài (Claude, ChatGPT…) tra giá rao đất quanh một điểm,
+  kèm khoảng giá tổng khi có diện tích; mô tả công cụ bắt trợ lý nói rõ đây không phải định giá.
+
+### Không làm (đã nói rõ với chủ dự án)
+- Chẩn đoán bệnh cây bằng ảnh: mô hình đọc ảnh đang TẮT (Groq vision) và chưa có bộ ảnh lá có nhãn để kiểm định — bật lên mà
+  không chấm được là đoán bệnh không kiểm chứng.
+- Chia gói trả phí / bật thu tiền / hạn mức theo gói: giai đoạn thử nghiệm không thu tiền.
+- Điểm uy tín người bán, mô phỏng 2050, dự báo giá, đồ thị quan hệ đất, học liên kết: cần dữ liệu thật chưa có.
+
 ## [1.35.2] — 2026-12-24
 
 ### Sửa
