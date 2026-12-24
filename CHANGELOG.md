@@ -3,6 +3,12 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.36.1] — 2026-12-24
+
+### Giao diện (chủ dự án chỉnh)
+- /danh-muc khi chưa đăng nhập: khung giới thiệu (vì sao cần tài khoản, 3 bước, nhận được gì) thay cho một dòng chữ.
+- Bóng thẻ (`--card-lift`) thêm cho thẻ ở trang đầu (`.rg-card`, `.tt-card`, `.lp4-cap`).
+
 ## [1.36.0] — 2026-12-24
 
 ### Thêm (nốt các mục làm được ngay trong KE_HOACH_NANG_CAP.md)

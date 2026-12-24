@@ -259,7 +259,8 @@ details.tm-group .tm-table { margin: 0; }
 /* Thẻ nổi (kết quả, hồ sơ, biểu mẫu, thẻ mô hình, ô số liệu) — trước đây box-shadow: none, trông phẳng. Viền giữ var(--line). */
 :root { --card-lift: 0 1px 2px rgba(0, 0, 0, .28), 0 6px 18px rgba(0, 0, 0, .22); }
 :root[data-theme="light"] { --card-lift: 0 1px 2px rgba(22, 32, 42, .06), 0 4px 16px rgba(22, 32, 42, .06); }
-.bat-card, .mc-card, .sys-kpis > div, .sys-flow > div, .sc, .lp3-stats > div, .pg-sum { box-shadow: var(--card-lift); }
+.bat-card, .mc-card, .sys-kpis > div, .sys-flow > div, .sc, .lp3-stats > div, .pg-sum,
+.rg-card, .tt-card, .lp4-cap { box-shadow: var(--card-lift); }
 
 /* Ảnh vệ tinh đầu trang (components/PageImage.tsx) */
 .pg-img { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #10161c;

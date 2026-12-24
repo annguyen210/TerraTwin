@@ -18,6 +18,7 @@ import type { MapPlot } from "@/components/PortfolioMap";
 import RiceBoard from "@/components/RiceBoard";
 import MonthBoard from "@/components/MonthBoard";
 import RiskNetwork from "@/components/RiskNetwork";
+import GuestPreview from "@/components/GuestPreview";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 // Bảng kênh cảnh báo vốn chỉ nằm trong Workspace ở trang thửa (khó tìm) — sổ tay đưa ra đây, tải khi mở mục.
@@ -126,8 +127,26 @@ export default function DashboardPage() {
         <h1><LayoutGrid size={24} aria-hidden="true" className="ui-ic" /> {t("Toàn cảnh mọi thửa của bạn", "Your whole portfolio at a glance")}</h1>
         <PageImage name="danh-muc-dong-anh" />
         {authed === false && (
-          <p className="doc-lede">{t("Đăng nhập để xem bảng điều khiển của các thửa bạn đã lưu. Mỗi tổ chức thấy danh mục của riêng mình.",
-                                     "Sign in to see the dashboard of your saved plots. Each organisation sees only its own portfolio.")}</p>
+          <>
+            <p className="doc-lede">{t("Đăng nhập để xem bảng điều khiển của các thửa bạn đã lưu. Mỗi tổ chức thấy danh mục của riêng mình.",
+                                       "Sign in to see the dashboard of your saved plots. Each organisation sees only its own portfolio.")}</p>
+            <GuestPreview
+              why={{ vi: "Danh mục là của riêng bạn — mỗi tài khoản chỉ thấy thửa mình đã lưu.",
+                     en: "Your portfolio is private — each account sees only the plots it saved." }}
+              steps={[
+                { vi: "Đăng nhập (miễn phí) rồi bấm Lưu thửa trên bản đồ — thửa vào danh mục ngay; mở lịch sử nước radar một lần để có cột “Nước radar”.",
+                  en: "Sign in (free), then press Save on a plot — it joins the portfolio at once; open its radar water history once for the “Radar water” column." },
+                { vi: "Trang này tự tổng hợp: bản đồ tô theo cảnh báo, chỉ số chính, năm nào nhiều thửa cùng có nước, cụm thửa gần nhau.",
+                  en: "This page aggregates it all: a map coloured by alert level, key figures, the wettest year, clusters of nearby plots." },
+                { vi: "Bật cảnh báo từng thửa, xuất CSV hoặc in báo cáo PDF cho ngân hàng / hợp tác xã.",
+                  en: "Toggle alerts per plot, export CSV or print a PDF report for a bank or co-op." },
+              ]}
+              gets={[
+                { vi: "Mở trang 10 giây biết thửa nào cần lo, thửa nào ổn", en: "See in 10 seconds which plots need attention" },
+                { vi: "Cảnh báo chủ động qua email, Zalo, điện thoại", en: "Proactive alerts via email, Zalo, phone" },
+              ]}
+            />
+          </>
         )}
         {err && <p className="bat-err">{err}</p>}
         {authed && !d && !err && <p className="ws-hint">{t("Đang tải… (máy chủ có thể cần ~45 giây để thức)", "Loading… (the server may need ~45 s to wake)")}</p>}
