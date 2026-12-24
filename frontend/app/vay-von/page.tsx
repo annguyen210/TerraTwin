@@ -36,12 +36,23 @@ export default function LoanPage() {
   const { t } = useLang();
   const [done, setDone] = useState<Set<string>>(() => new Set());
   const [plots, setPlots] = useState<ServerPlot[] | null>(null);
+  const [plotsErr, setPlotsErr] = useState<string | null>(null);
   const [authed, setAuthed] = useState<boolean | null>(null);
   useEffect(() => {
     try { setDone(new Set(JSON.parse(localStorage.getItem(STORE) || "[]") as string[])); } catch { /* chế độ riêng tư */ }
-    const ok = !!getToken();
-    setAuthed(ok);
-    if (ok) listPlots().then(setPlots).catch(() => setPlots([]));
+    // Đăng nhập / đăng xuất / đổi tài khoản ngay trong trang (setToken phát "tt-auth") → bỏ thửa của phiên cũ, nạp theo phiên mới
+    // (rà mã PR #124 — cùng cách /danh-muc). Lỗi tải KHÔNG hiện thành "chưa lưu thửa nào".
+    let run = 0;
+    const sync = () => {
+      const me = ++run;
+      const ok = !!getToken();
+      setAuthed(ok); setPlots(null); setPlotsErr(null);
+      if (ok) listPlots().then((x) => { if (me === run) setPlots(x); }).catch((e) => { if (me === run) setPlotsErr((e as Error).message); });
+    };
+    sync();
+    window.addEventListener("tt-auth", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("tt-auth", sync); window.removeEventListener("storage", sync); };
   }, []);
   function flip(id: string) {
     setDone((cur) => {
@@ -94,7 +105,8 @@ export default function LoanPage() {
           {authed === false && (
             <p className="doc-note">{t("Đăng nhập để chọn thửa đã lưu — hoặc ", "Sign in to pick a saved plot — or ")}<Link href="/">{t("chọn thửa trên bản đồ", "pick a plot on the map")}</Link>.</p>
           )}
-          {authed && plots === null && <p className="doc-note">{t("Đang tải thửa đã lưu…", "Loading saved plots…")}</p>}
+          {plotsErr && <p className="bat-err">{plotsErr}</p>}
+          {authed && plots === null && !plotsErr && <p className="doc-note">{t("Đang tải thửa đã lưu…", "Loading saved plots…")}</p>}
           {plots && plots.length === 0 && <p className="doc-note">{t("Chưa lưu thửa nào — ", "No saved plot yet — ")}<Link href="/">{t("mở thửa trên bản đồ rồi bấm Lưu", "open a plot on the map and press Save")}</Link>.</p>}
           {plots && plots.length > 0 && (
             <ul className="vv-plots">
@@ -102,8 +114,10 @@ export default function LoanPage() {
                 <li key={p.id}>
                   <b>{p.name}</b>
                   <span className="vv-acts">
-                    <Link className="bat-btn" href={`/bao-cao?lat=${p.lat}&lon=${p.lon}`}>{t("Báo cáo thẩm định (PDF)", "Appraisal report (PDF)")}</Link>
-                    <Link className="bat-btn ghost" href={`/plot/${coord(p)}`}>{t("Mở thửa — phát hành hồ sơ ký số", "Open plot — issue a signed dossier")}</Link>
+                    <Link className="bat-btn" href={`/bao-cao?lat=${p.lat}&lon=${p.lon}`}
+                          aria-label={t(`Báo cáo thẩm định (PDF) — ${p.name}`, `Appraisal report (PDF) — ${p.name}`)}>{t("Báo cáo thẩm định (PDF)", "Appraisal report (PDF)")}</Link>
+                    <Link className="bat-btn ghost" href={`/plot/${coord(p)}`}
+                          aria-label={t(`Mở thửa ${p.name} — phát hành hồ sơ ký số`, `Open plot ${p.name} — issue a signed dossier`)}>{t("Mở thửa — phát hành hồ sơ ký số", "Open plot — issue a signed dossier")}</Link>
                   </span>
                 </li>
               ))}

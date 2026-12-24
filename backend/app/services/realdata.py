@@ -489,6 +489,10 @@ def weather_7d(lat: float, lon: float):
                     "precip": precip[i] if i < len(precip) and precip[i] is not None else 0.0,
                     "et0": et0[i] if i < len(et0) and et0[i] is not None else 0.0,
                     "tmax": tmax[i] if i < len(tmax) and tmax[i] is not None else 0.0,
+                    # Ô nào nguồn KHÔNG có số (đã điền 0.0 ở trên cho các mô-đun cũ) — việc đồng 7 ngày (field_week) không được
+                    # hiểu "thiếu" là "khô" (rà mã PR #124).
+                    "missing": [k for k, col in (("precip", precip), ("et0", et0), ("tmax", tmax))
+                                if not (i < len(col) and col[i] is not None)],
                     # Ghi ĐÚNG nguồn mưa đã dùng: có cột theo từng mô hình → mưa là tổ hợp best_match + AIFS.
                     "source": "open-meteo" if "precipitation_sum" in dd else "open-meteo-blend",
                 }
@@ -631,6 +635,7 @@ def _metno_rows(lat: float, lon: float):
             "et0": round(_hargreaves_et0(tmin, tmax, tmean, lat, doy), 2),
             "tmax": round(tmax, 1),
             "source": "metno",
+            "missing": [] if info["has_precip"] else ["precip"],
         })
 
     # Cùng tiêu chí với weather_7d(): cần đủ mẫu để không phải 'khô giả'.

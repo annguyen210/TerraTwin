@@ -21,6 +21,22 @@ def test_quy_tac_phun_bon_gat_tuoi():
     assert any("TRƯỚC ngày đó" in s for s in r["summary"])                   # mưa ≥ 50 mm trong 3 ngày → nhắc gặt trước
     assert "CHƯA xét gió" in r["note"] and r["rules"]["spray_rain_mm"] == 5.0
     assert r["days"][0]["label"].startswith("Thứ 5")      # 24/12/2026 là thứ Năm
+    # Ngày cuối: hôm sau ngoài dự báo → KHÔNG được coi là khô (rà mã PR #124)
+    assert r["days"][-1]["spray"] == "unknown" and r["days"][-1]["fertilize"] == "unknown"
+    assert r["days"][-1]["irrigate"] is None and r["days"][-2]["irrigate"] is None   # cửa sổ 3 ngày bị cụt → không kết luận
+
+
+def test_o_thieu_khong_phai_bang_0():
+    from app.services import field_week as fw
+    rows = _rows([(0, 6, 30)] * 7)
+    rows[1]["missing"] = ["precip"]                       # nguồn không có mưa ngày 2 (realdata điền 0.0)
+    rows[3]["missing"] = ["et0"]
+    r = fw.plan(rows)
+    assert r["days"][0]["spray"] == "unknown" and r["days"][1]["spray"] == "unknown"
+    assert r["days"][1]["precip_mm"] is None
+    assert r["days"][2]["irrigate"] is None               # cửa sổ có ô et0 thiếu
+    short = fw.plan(_rows([(0, 3, 30)] * 5))
+    assert short["n_days"] == 5 and any("chỉ có 5 ngày" in s for s in short["summary"])
 
 
 def test_thieu_du_bao_thi_noi_ro():
@@ -34,5 +50,5 @@ def test_duong_api(monkeypatch):
     monkeypatch.setattr(realdata, "weather_7d", lambda la, lo: _rows([(0, 3, 30)] * 7))
     c = TestClient(app)
     j = c.get("/api/field-week?lat=20.9716&lon=106.2834").json()
-    assert j["available"] and len(j["days"]) == 7 and all(x["spray"] == "ok" for x in j["days"])
+    assert j["available"] and len(j["days"]) == 7 and all(x["spray"] == "ok" for x in j["days"][:-1])
     assert c.get("/api/field-week?lat=1&lon=106").status_code == 422

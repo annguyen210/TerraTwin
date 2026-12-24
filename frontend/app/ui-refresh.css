@@ -378,3 +378,5 @@ details.tm-group .tm-table { margin: 0; }
 .vv-plots li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
 .vv-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.fw-unk { color: var(--dim); }
+.fw-why { flex: 1 1 100%; color: var(--dim); font-size: var(--fs-xs); line-height: 1.4; }

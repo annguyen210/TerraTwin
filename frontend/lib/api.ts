@@ -621,10 +621,11 @@ export function renamePlot(id: number, name: string) {
 }
 
 // Việc đồng 7 ngày tới (24/12/2026) — backend services/field_week.py
-export type FieldWeekDay = { date: string; label: string; precip_mm: number; tmax_c: number | null;
-  spray: "ok" | "avoid" | "cool"; spray_why: string; fertilize: "ok" | "avoid"; fertilize_why: string; irrigate: boolean };
-export type FieldWeek = { available: boolean; message?: string; days: FieldWeekDay[]; summary: string[]; note: string; source?: string;
-  rules?: Record<string, number> };
+export type FieldWeekDay = { date: string; label: string; precip_mm: number | null; tmax_c: number | null;
+  spray: "ok" | "avoid" | "cool" | "unknown"; spray_why: string; fertilize: "ok" | "avoid" | "unknown"; fertilize_why: string;
+  irrigate: boolean | null };
+export type FieldWeek = { available: boolean; message?: string; n_days?: number; days: FieldWeekDay[]; summary: string[]; note: string;
+  source?: string; rules?: { spray_rain_mm: number; hot_c: number; fertilize_rain_2d_mm: number; harvest_rain_mm: number; irrigate_balance_mm: number } };
 export function getFieldWeek(lat: number, lon: number) {
   return getJson<FieldWeek>(`/api/field-week?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được việc đồng 7 ngày");
 }
