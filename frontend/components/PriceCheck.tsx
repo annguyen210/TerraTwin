@@ -92,10 +92,11 @@ function moneyTotal(v: number, en: boolean): string {
 function AreaEstimate({ bands }: { bands: PriceBand[] }) {
   const { t, lang } = useLang();
   const [raw, setRaw] = useState("");
-  const area = Number(raw.replace(/\./g, "").replace(",", "."));
-  const ok = Number.isFinite(area) && area > 0 && area <= 10_000_000;
+  // Đọc số theo ngôn ngữ đang dùng (rà mã PR #122): vi "1.000,5" (chấm nghìn, phẩy thập phân), en "1,000.5" (ngược lại)
+  const area = Number(lang === "en" ? raw.replace(/,/g, "") : raw.replace(/\./g, "").replace(",", "."));
+  const ok = Number.isFinite(area) && area >= 10 && area <= 10_000_000;     // dữ liệu giá bỏ tin dưới 10 m²
   const want = area <= 1000 ? "nho" : "lon";
-  const b = bands.find((x) => x.band === want) ?? bands[0];
+  const b = bands.find((x) => x.band === want);         // thiếu nhóm cỡ đúng → không ước (giá/m² cỡ khác chênh quá nhiều)
   const en = lang === "en";
   return (
     <div className="px-est">
@@ -103,12 +104,14 @@ function AreaEstimate({ bands }: { bands: PriceBand[] }) {
         <input className="bat-input" inputMode="decimal" value={raw} onChange={(e) => setRaw(e.target.value)} placeholder={t("vd 250", "e.g. 250")}
                aria-describedby="px-est-out" />
       </label>
-      <p id="px-est-out" aria-live="polite">{ok && b ? (
+      <p id="px-est-out" aria-live="polite">{ok && !b ? t(
+        `Chưa đủ tin rao ${want === "lon" ? "đất > 1.000 m²" : "lô ≤ 1.000 m²"} ở khu vực này để ước — giá/m² của cỡ đất khác chênh nhiều nên không dùng thay.`,
+        `Not enough listings for ${want === "lon" ? "land > 1,000 m²" : "plots ≤ 1,000 m²"} here to estimate — other sizes' per-m² prices differ too much.`)
+        : ok && b ? (
         <>{t(`Đất ${area.toLocaleString("vi-VN")} m² ở đây thường được RAO khoảng `, `${area.toLocaleString("en-GB")} m² here is usually ADVERTISED at about `)}
           <b>{moneyTotal(b.p25 * area, en)} – {moneyTotal(b.p75 * area, en)}</b>{t(` (trung vị ${moneyTotal(b.p50 * area, en)})`, ` (median ${moneyTotal(b.p50 * area, en)})`)}
-          {b.band !== want && <small> · {t(`chưa đủ tin cỡ này, tạm dùng giá/m² của ${b.label}`, `not enough listings of this size, using ${b.label}`)}</small>}
           <small> · {t("giá người bán tự đặt, chưa mặc cả — không phải định giá", "sellers' asking prices before haggling — not a valuation")}</small></>
-      ) : raw ? t("Nhập số m² lớn hơn 0.", "Enter a number of m² above 0.") : null}</p>
+      ) : raw ? t("Nhập diện tích từ 10 m² (vd 250 hoặc 1.200).", "Enter an area of at least 10 m² (e.g. 250 or 1,200).") : null}</p>
     </div>
   );
 }

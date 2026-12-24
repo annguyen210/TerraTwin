@@ -91,7 +91,7 @@ TOOLS: list[dict] = [
                     "giá tổng cho thửa cỡ đó. KHÔNG phải định giá hay giá giao dịch thật — nói rõ điều này khi trả lời.",
      "inputSchema": {"type": "object", "properties": {
                         "lat": _LAT, "lon": _LON,
-                        "area_m2": {"type": "number", "exclusiveMinimum": 0, "maximum": 10_000_000, "description": "Diện tích thửa (m²), tuỳ chọn"}},
+                        "area_m2": {"type": "number", "minimum": 10, "maximum": 10_000_000, "description": "Diện tích thửa (m²), tuỳ chọn, từ 10 m²"}},
                      "required": ["lat", "lon"], "additionalProperties": False},
      "annotations": {**_RO, "openWorldHint": False}},
     {"name": "flood_index_backtest", "title": "Thử ngược chỉ số ngập viễn thám (bảo hiểm)",
@@ -190,8 +190,8 @@ def _call(name: str, args: dict, request: Request, db: Session) -> dict:
         a = args.get("area_m2")
         if a is None:
             return price_ref.at(float(lat), float(lon))
-        if type(a) not in (int, float) or not 0 < a <= 10_000_000:
-            raise ToolError(reqlang.tr("area_m2 là số dương ≤ 10.000.000.", "area_m2 must be a positive number ≤ 10,000,000."))
+        if type(a) not in (int, float) or not 10 <= a <= 10_000_000:
+            raise ToolError(reqlang.tr("area_m2 là số 10–10.000.000 (m²).", "area_m2 must be a number 10–10,000,000 (m²)."))
         return {**price_ref.at(float(lat), float(lon)), "estimate": price_ref.estimate(float(lat), float(lon), float(a))}
     if name in ("rice_calendar", "flood_index_backtest"):
         from app.routes_water import gate

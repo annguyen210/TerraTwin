@@ -190,18 +190,29 @@ def total(v: float) -> str:
     return f"{v / 1e6:.0f}" + tr(" triệu", " million VND")
 
 
+MIN_AREA_M2 = 10      # ops/price_reference.py bỏ tin dưới 10 m² (rà mã PR #122: diện tích nhỏ hơn ra "0 triệu – 0 triệu")
+
+
 def estimate(lat: float, lon: float, area_m2: float) -> dict:
     """Khoảng giá RAO cho một thửa có diện tích `area_m2` (24/12/2026): giá/m² của nhóm cỡ đúng (≤ / > 1.000 m²) ở huyện
     × diện tích. Trung vị + khoảng giữa (25–75%). KHÔNG phải định giá: giá rao do người bán tự đặt, chưa trừ mặc cả."""
+    if area_m2 < MIN_AREA_M2:
+        return {"available": False, "message": tr(f"Diện tích phải từ {MIN_AREA_M2} m² — bộ dữ liệu giá bỏ tin dưới mức này.",
+                                                  f"Area must be at least {MIN_AREA_M2} m² — the price data drops listings below that.")}
     ref = at(lat, lon)
     if not ref.get("available"):
         return ref
     small_max = table().get("meta", {}).get("small_max_m2", 1000)
     want = "nho" if area_m2 <= small_max else "lon"
     bands = {b["band"]: b for b in ref["bands"]}
-    b = bands.get(want) or next(iter(bands.values()))
+    b = bands.get(want)
+    if b is None:
+        # Thiếu nhóm cỡ đúng → KHÔNG đưa con số (rà mã PR #122): giá/m² lô nhỏ × 5.000 m² ra "68–144 tỷ" — sai xa dù có ghi chú.
+        return {"available": False, "band": want, "message": tr(
+            f"Chưa đủ tin rao {BAND_LABEL[want][0]} ở khu vực này để ước — giá/m² của cỡ đất khác chênh nhiều nên không dùng thay.",
+            f"Not enough listings for {BAND_LABEL[want][1]} here to estimate — the per-m² price of other sizes differs too much to substitute.")}
     lo, mid, hi = b["p25"] * area_m2, b["p50"] * area_m2, b["p75"] * area_m2
-    return {"available": True, "area_m2": area_m2, "band": b["band"], "band_label": b["label"], "same_band": b["band"] == want,
+    return {"available": True, "area_m2": area_m2, "band": b["band"], "band_label": b["label"],
             "level": b["level"], "place": b["place"], "n": b["n"], "low_vnd": round(lo), "median_vnd": round(mid), "high_vnd": round(hi),
             "text": tr(f"Đất {f'{area_m2:,.0f}'.replace(',', '.')} m² ở đây thường được RAO khoảng {total(lo)} – {total(hi)} (trung vị {total(mid)})",
                        f"{area_m2:,.0f} m² of land here is usually ADVERTISED at about {total(lo)} – {total(hi)} (median {total(mid)})"),

@@ -161,12 +161,15 @@ def test_gia_rao_khu_vuc_qua_mcp(env):  # noqa: F811
     e = (json.loads(r["content"][0]["text"]) if "content" in r else r)["estimate"]
     assert e["band"] == "nho" and e["low_vnd"] <= e["median_vnd"] <= e["high_vnd"] and "RAO" in e["text"]
     assert _rpc(c, "tools/call", {"name": "price_reference", "arguments": {"lat": 20.97, "lon": 106.28, "area_m2": -5}}).json()["result"]["isError"]
+    assert _rpc(c, "tools/call", {"name": "price_reference", "arguments": {"lat": 20.97, "lon": 106.28, "area_m2": 0.5}}).json()["result"]["isError"]
 
 
 def test_uoc_gia_rao_chon_dung_nhom_co():
     from app.services import price_ref
     small = price_ref.estimate(20.9716, 106.2834, 250)
     big = price_ref.estimate(20.9716, 106.2834, 5000)
-    assert small["band"] == "nho" and big["band"] in ("lon", "nho")
-    assert big["same_band"] == (big["band"] == "lon")             # thiếu nhóm "lớn" thì nói rõ đang dùng nhóm khác
+    assert small["band"] == "nho"
+    # Tuệ Tĩnh chỉ có nhóm lô nhỏ: thửa 5.000 m² KHÔNG được ra con số lấy giá/m² lô nhỏ (rà mã PR #122) — nói rõ thiếu dữ liệu
+    assert (big["available"] and big["band"] == "lon") or (not big["available"] and "Chưa đủ" in big["message"])
+    assert not price_ref.estimate(20.9716, 106.2834, 5)["available"]   # dưới 10 m²: dữ liệu không có, không ra "0 triệu"
     assert abs(small["median_vnd"] / 250 - price_ref.at(20.9716, 106.2834)["bands"][0]["p50"]) < 1

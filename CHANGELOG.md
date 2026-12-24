@@ -8,7 +8,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 ### Thêm (nốt các mục làm được ngay trong KE_HOACH_NANG_CAP.md)
 - **Khoảng giá rao cho thửa** (thẻ "Giá rao đất quanh đây"): nhập diện tích → "Đất 250 m² ở đây thường được RAO khoảng 3,4 tỷ –
   7,2 tỷ (trung vị 4,6 tỷ)" — giá/m² của đúng nhóm cỡ (≤ / > 1.000 m²) ở huyện × diện tích; thiếu nhóm thì nói rõ. Ghi thẳng: giá
-  người bán tự đặt, chưa mặc cả — không phải định giá. Backend `price_ref.estimate()` + `price_ref.total()`.
+  người bán tự đặt, chưa mặc cả — không phải định giá. Khu vực thiếu tin đúng nhóm cỡ thì nói rõ, KHÔNG lấy giá/m² cỡ khác
+  thay (lô nhỏ × 5.000 m² từng ra "68–144 tỷ"). Từ 10 m²; số đọc theo ngôn ngữ (vi "1.200", en "1,200"). `price_ref.estimate()`.
 - **Các bước mua an toàn đánh dấu được**: ô đánh dấu từng bước + thanh "Đã làm 3/8 bước", nhớ trên máy theo từng thửa
   (localStorage, không gửi đi).
 - **Máy chủ MCP thêm công cụ thứ 7 `price_reference`**: trợ lý AI bên ngoài (Claude, ChatGPT…) tra giá rao đất quanh một điểm,
