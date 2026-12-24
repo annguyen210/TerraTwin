@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.35.2] — 2026-12-24
+
+### Sửa
+- Kiểm Chrome trang thật 1.35.1: tiêu đề tab /bao-cao một thửa VẪN ghi "danh mục" — đặt `document.title` lúc trang vừa gắn thì
+  Next ghi đè bằng tiêu đề layout ngay sau đó. Nay đặt khi báo cáo đã về ("Báo cáo thẩm định thửa" / "Báo cáo mua đất" /
+  "Báo cáo thẩm định danh mục"); tiêu đề mặc định của layout đổi thành "Báo cáo thẩm định" (đúng cho cả hai loại).
+
 ## [1.35.1] — 2026-12-24
 
 ### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.35.0)

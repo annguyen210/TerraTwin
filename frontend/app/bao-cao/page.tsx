@@ -49,11 +49,15 @@ export default function ReportPage() {
     setMode(m);
     if (m.kind === "plot" && m.buy) setBuy(takeBuyReport(m.lat, m.lon));
   }, []);
-  // Tiêu đề tab = tên tệp khi "Lưu thành PDF" — layout ghi "danh mục", sai cho báo cáo một thửa / báo cáo mua đất (kiểm Chrome 24/12)
+  // Tiêu đề tab = tên tệp khi "Lưu thành PDF" (kiểm Chrome 24/12/2026). Đặt lại KHI BÁO CÁO ĐÃ VỀ: đặt lúc trang vừa gắn thì
+  // Next ghi đè bằng tiêu đề của layout ngay sau đó (đo trên trang thật 1.35.1: vẫn hiện tiêu đề layout).
   useEffect(() => {
-    if (mode?.kind !== "plot") return;
-    document.title = `${buy ? t("Báo cáo mua đất", "Buyer's land report") : t("Báo cáo thẩm định thửa", "Plot appraisal report")} · TerraTwin`;
-  }, [mode, buy, t]);
+    if (mode?.kind === "plot" && plot) {
+      document.title = `${buy ? t("Báo cáo mua đất", "Buyer's land report") : t("Báo cáo thẩm định thửa", "Plot appraisal report")} · TerraTwin`;
+    } else if (port) {
+      document.title = `${t("Báo cáo thẩm định danh mục", "Portfolio appraisal report")} · TerraTwin`;
+    }
+  }, [mode, buy, plot, port, t]);
   useEffect(() => {
     if (!mode) return;
     setErr(null); setPlot(null); setPort(null);

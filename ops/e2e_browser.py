@@ -142,7 +142,7 @@ with sync_playwright() as p:
         assert n == 8, n
         assert page.get_by_role("button", name="Tải PDF / In báo cáo").count() == 1
         # 23/12/2026 (v1.34): trang "use client" không xuất metadata → tiêu đề tab từng là tiêu đề trang chủ.
-        assert page.title().startswith("Báo cáo thẩm định danh mục"), page.title()
+        assert page.title().startswith("Báo cáo thẩm định"), page.title()   # v1.35.2: "… danh mục" đặt khi báo cáo về
         return f"{n} thửa · nút in có · tiêu đề riêng"
     report_sample()
 
