@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.0] — 2026-12-24
+
+### Thêm (theo NGUOI_DUNG_MUON_GI.md — nhu cầu nông hộ còn thiếu)
+- **Việc đồng 7 ngày tới** (Kế hoạch thửa, `GET /api/field-week`, services/field_week.py): mỗi ngày phun thuốc được / đừng
+  phun / chỉ sáng sớm, bón phân được / đừng bón, có nên tưới; tóm tắt "gặt TRƯỚC ngày mưa ≥ 50 mm", "ngày phun được". Dự báo 7
+  ngày THẬT của đúng thửa; ngưỡng công khai (mưa ≥ 5 mm hôm đó/hôm sau → không phun; ≥ 35 °C → chỉ sáng sớm; 2 ngày ≥ 20 mm → không
+  bón; mưa − ET0 3 ngày < −12 mm → tưới). Nguồn không có gió → câu nói rõ "chưa xét gió".
+- **Hồ sơ vay vốn thế chấp đất** (/vay-von): 5 giấy tờ ngân hàng thường hỏi kèm căn cứ (Luật Đất đai 2024, Nghị định 99/2022/NĐ-CP),
+  đánh dấu đã chuẩn bị; chọn thửa đã lưu → báo cáo thẩm định PDF / phát hành hồ sơ ký số. Nói thẳng: bằng chứng BỔ SUNG, không
+  thay sổ đỏ hay thẩm định giá của ngân hàng. Lối vào từ sổ tay thửa và trang báo cáo.
+
+### Chưa làm (lý do)
+- Tự động canh biến động mặt đất (lấn chiếm, xây trái phép) cho mọi thửa đã lưu: mô hình U-Net (`/api/landchange`) đã có và
+  chạy theo yêu cầu; chạy nền cho mọi thửa trên máy chủ miễn phí 512 MB dễ hết bộ nhớ — cần một tác vụ GitHub Actions riêng.
+- Bot Zalo OA: cần chủ dự án đăng ký Zalo Official Account. Chẩn đoán bệnh cây: cần bộ ảnh có nhãn + kiểm định trước khi bật.
+
 ## [1.36.1] — 2026-12-24
 
 ### Giao diện (chủ dự án chỉnh)

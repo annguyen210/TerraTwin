@@ -363,3 +363,18 @@ details.tm-group .tm-table { margin: 0; }
 .bs-check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
 .bs-check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
 .bs-list li.bs-done b { text-decoration: line-through; color: var(--dim); }
+
+/* Việc đồng 7 ngày (components/FieldWeek.tsx, 24/12/2026) */
+.fw-sum { margin: 4px 0 10px; padding-left: 20px; display: grid; gap: 4px; line-height: 1.5; }
+.fw-grid { display: grid; gap: 6px; }
+.fw-day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+.fw-day > b { min-width: 112px; font-size: var(--fs-sm); }
+.fw-rain { min-width: 110px; font-size: var(--fs-sm); color: var(--dim); }
+.fw-tag { padding: 2px 9px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; border: 1px solid currentColor; }
+.fw-ok { color: var(--ok); } .fw-bad { color: var(--bad); } .fw-mid { color: var(--warn); }
+
+/* Hồ sơ vay vốn (/vay-von, 24/12/2026) */
+.vv-plots { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.vv-plots li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+.vv-acts { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -43,6 +43,7 @@ import {
 } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import ModuleIcon from "@/components/ModuleIcon";
+import FieldWeek from "@/components/FieldWeek";
 
 type T = (vi: string, en: string) => string;
 
@@ -477,6 +478,9 @@ export default function PlotPlan({
           <p className="plan-note">{sw.headline}</p>
         </section>
       )}
+
+      {/* 2b. VIỆC ĐỒNG 7 NGÀY (24/12/2026) — phun / bón / gặt / tưới theo dự báo của đúng thửa */}
+      <FieldWeek lat={lat} lon={lon} />
 
       {/* 3. GIÁ TRỊ ĐANG CHỊU RỦI RO */}
       {value && (

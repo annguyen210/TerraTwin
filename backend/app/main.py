@@ -915,6 +915,18 @@ def plan_endpoint(location: Location, crop: str | None = None, lang: str = "vi")
     return out
 
 
+@app.get("/api/field-week")
+def field_week_endpoint(lat: float = Query(ge=8.0, le=24.0), lon: float = Query(ge=102.0, le=110.0), lang: str = "vi") -> dict:
+    """VIỆC ĐỒNG 7 NGÀY TỚI (24/12/2026) — phun thuốc / bón phân / gặt / tưới theo dự báo 7 ngày THẬT của thửa
+    (services/field_week.py, ngưỡng ghi trong kết quả). Chỉ đọc."""
+    from app.services import field_week, realdata
+    reqlang.set_lang(lang)
+    reg = region.classify(lat, lon)
+    if not reg["serviceable"]:
+        return {"available": False, "message": reg.get("note") or reqlang.tr("Ngoài phạm vi phục vụ.", "Out of service area.")}
+    return field_week.plan(realdata.weather_7d(lat, lon))
+
+
 @app.post("/api/whatif/{module_id}", response_model=WhatIfResult)
 def whatif_endpoint(module_id: str, location: Location) -> WhatIfResult:
     """Parallel Futures: mô phỏng nhiều kịch bản thời tiết cho 1 module hiểm họa."""

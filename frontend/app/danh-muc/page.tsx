@@ -282,7 +282,8 @@ export default function DashboardPage() {
               {/* dựng khi ĐÃ có người dùng (khoá theo id): bảng đọc trạng thái đồng ý lúc dựng — dựng với null thì công tắc sai */}
               {user ? <ChannelsPanel key={user.id} user={user} /> : <p className="doc-note">{t("Đang tải tài khoản…", "Loading account…")}</p>}
             </details>
-            <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link></p>
+            <p className="pd-actions"><Link className="bat-btn ghost" href="/thuc-dia">{t("Lập kế hoạch đi thực địa cho danh mục →", "Plan a field campaign for this portfolio →")}</Link>
+              <Link className="bat-btn ghost" href="/vay-von">{t("Cần vay vốn? Chuẩn bị hồ sơ thế chấp →", "Need a loan? Prepare a mortgage file →")}</Link></p>
             <RiskNetwork />
             <MonthBoard />
             <RiceBoard />

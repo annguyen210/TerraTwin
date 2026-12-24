@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/ban-do-lu`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/gia-dat`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/so-sanh-tin`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE}/vay-von`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/mo-hinh`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

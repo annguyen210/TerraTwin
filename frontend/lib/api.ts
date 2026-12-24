@@ -620,6 +620,15 @@ export function renamePlot(id: number, name: string) {
   return authed<ServerPlot>(`/api/plots/${id}/name`, { method: "PATCH", body: JSON.stringify({ name }) }, "Không đổi được tên thửa");
 }
 
+// Việc đồng 7 ngày tới (24/12/2026) — backend services/field_week.py
+export type FieldWeekDay = { date: string; label: string; precip_mm: number; tmax_c: number | null;
+  spray: "ok" | "avoid" | "cool"; spray_why: string; fertilize: "ok" | "avoid"; fertilize_why: string; irrigate: boolean };
+export type FieldWeek = { available: boolean; message?: string; days: FieldWeekDay[]; summary: string[]; note: string; source?: string;
+  rules?: Record<string, number> };
+export function getFieldWeek(lat: number, lon: number) {
+  return getJson<FieldWeek>(`/api/field-week?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được việc đồng 7 ngày");
+}
+
 /** Bật / tắt gửi cảnh báo của một thửa ra kênh ngoài (sổ tay thửa, 23/12/2026). */
 export function setPlotAlerts(id: number, on: boolean) {
   return authed<ServerPlot>(`/api/plots/${id}/alerts`, { method: "PATCH", body: JSON.stringify({ on }) }, "Không đổi được cài đặt cảnh báo");

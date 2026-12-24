@@ -87,6 +87,7 @@ export default function ReportPage() {
                 <MapPinned size={15} aria-hidden="true" className="ui-ic" /> {t("Mở thửa trên bản đồ", "Open the plot on the map")}</Link>
               <Link prefetch={false} className="bat-btn ghost" href={`/plot/${mode.lat.toFixed(5)},${mode.lon.toFixed(5)}`}>
                 <FileSignature size={15} aria-hidden="true" className="ui-ic" /> {t("Phát hành bản ký số (Hồ sơ đất số)", "Issue a signed version (Land Dossier)")}</Link>
+              <Link prefetch={false} className="bat-btn ghost" href="/vay-von">{t("Dùng để vay vốn? Giấy tờ cần chuẩn bị →", "For a loan? Papers to prepare →")}</Link>
             </>}
           </div>
           {err && <p className="bat-err">{err}</p>}

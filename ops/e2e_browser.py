@@ -153,6 +153,16 @@ with sync_playwright() as p:
         return "có câu giải thích + nút về trang đầu"
     tap_index()
 
+    @step("/vay-von: giấy tờ thế chấp + căn cứ luật, nói rõ TerraTwin không thay sổ đỏ / thẩm định ngân hàng")
+    def loan_page():
+        page.goto(WEB + "/vay-von", wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_role("heading", name="Hồ sơ vay vốn thế chấp đất").wait_for(timeout=60_000)
+        assert page.title().startswith("Hồ sơ vay vốn thế chấp đất"), page.title()
+        assert page.get_by_text("Nghị định 99/2022").count() >= 1
+        assert page.get_by_text("không thay giấy chứng nhận quyền sử dụng đất").count() == 1
+        return "5 giấy tờ + căn cứ + câu giới hạn"
+    loan_page()
+
     @step("Gói sẵn sàng thiên tai (/san-sang): có ô vị trí, nút tải gói, nói rõ giới hạn khi mất sóng")
     def ready_pack_page():
         # 6/12/2026: gói dùng khi mất sóng (app/san-sang, public/offline.html). Chỉ mở trang — không tải gói (chỉ đọc).
