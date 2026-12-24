@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.35.1] — 2026-12-24
+
+### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.35.0)
+- Báo cáo in "Lập lúc lúc 18:09 23 tháng 12, 2026" (và "Kiểm lúc lúc …" ở phần lời rao): `toLocaleString("vi-VN")` tự chèn
+  chữ "lúc". Nay `vnStamp()` (lib/vnTime.ts) in "18:09 ngày 23/12/2026" theo giờ Việt Nam.
+- Tiêu đề tab /bao-cao cho một thửa ghi "Báo cáo thẩm định danh mục" — cũng là tên tệp khi lưu PDF. Nay "Báo cáo thẩm định thửa"
+  hoặc "Báo cáo mua đất" theo đúng loại.
+
 ## [1.35.0] — 2026-12-23
 
 ### Thêm (theo KE_HOACH_NANG_CAP.md — mục làm ngay được, nền backend đã có)

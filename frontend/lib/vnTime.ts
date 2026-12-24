@@ -26,6 +26,17 @@ export function viStr(s: string): string {
 }
 
 /** Thời điểm ISO (UTC "…Z") → "dd/mm HH:MM" theo giờ Việt Nam. */
+/** "18:09 ngày 23/12/2026" (vi) / "23 December 2026 at 18:09" (en), theo giờ Việt Nam. Kiểm Chrome 24/12/2026: báo cáo in
+ *  "Lập lúc lúc 18:09 23 tháng 12, 2026" — toLocaleString("vi-VN", dateStyle+timeStyle) tự chèn chữ "lúc". */
+export function vnStamp(iso: string, en = false): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  if (en) return d.toLocaleString("en-GB", { timeZone: VN, dateStyle: "long", timeStyle: "short" });
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: VN, day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.hour}:${p.minute} ngày ${Number(p.day)}/${Number(p.month)}/${p.year}`;
+}
+
 export function vnDayTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

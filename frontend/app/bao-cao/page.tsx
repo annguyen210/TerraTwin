@@ -16,7 +16,7 @@ import AppShell from "@/components/AppShell";
 import { ResultView, sortRows } from "@/components/BatchResult";
 import { getBatch, getPlotReport, placeAt, type BatchRow, type BatchSummary, type PlotReport } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { dmy } from "@/lib/vnTime";
+import { dmy, vnStamp } from "@/lib/vnTime";
 import { badgeBg, levelOf } from "@/lib/riskScale";
 import batchSample from "@/data/batch_sample.json";
 
@@ -32,8 +32,7 @@ function readMode(): Mode {
 }
 
 function when(iso: string, lang: string) {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { dateStyle: "long", timeStyle: "short" });
+  return vnStamp(iso, lang === "en");
 }
 
 export default function ReportPage() {
@@ -50,6 +49,11 @@ export default function ReportPage() {
     setMode(m);
     if (m.kind === "plot" && m.buy) setBuy(takeBuyReport(m.lat, m.lon));
   }, []);
+  // Tiêu đề tab = tên tệp khi "Lưu thành PDF" — layout ghi "danh mục", sai cho báo cáo một thửa / báo cáo mua đất (kiểm Chrome 24/12)
+  useEffect(() => {
+    if (mode?.kind !== "plot") return;
+    document.title = `${buy ? t("Báo cáo mua đất", "Buyer's land report") : t("Báo cáo thẩm định thửa", "Plot appraisal report")} · TerraTwin`;
+  }, [mode, buy, t]);
   useEffect(() => {
     if (!mode) return;
     setErr(null); setPlot(null); setPort(null);

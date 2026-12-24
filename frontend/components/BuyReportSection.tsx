@@ -6,6 +6,7 @@
  */
 import type { BuyReport } from "@/lib/buyReport";
 import { useLang } from "@/lib/i18n";
+import { vnStamp } from "@/lib/vnTime";
 
 const VERDICT: Record<string, [string, string, string]> = {
   consistent: ["Khớp số đo", "Consistent", "ok"],
@@ -16,7 +17,7 @@ const VERDICT: Record<string, [string, string, string]> = {
 export default function BuyReportSection({ b }: { b: BuyReport }) {
   const { t, lang } = useLang();
   const r = b.r;
-  const at = new Date(b.at).toLocaleString(lang === "en" ? "en-GB" : "vi-VN", { dateStyle: "long", timeStyle: "short" });
+  const at = vnStamp(b.at, lang === "en");
   return (
     <section className="br-sec">
       <h2>{t("A · Lời rao của người bán, đối chiếu với số đo", "A · The seller's claims, checked against measurements")}</h2>
