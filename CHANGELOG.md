@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.3] — 2026-12-25
+
+### Giao diện (chủ dự án chỉnh) — art direction "trắc địa"
+- Trang đầu: ảnh vệ tinh thành banner có đường đồng mức SVG + 4 chip số liệu chữ đơn cách (9 năm ảnh radar · 60/80 điểm UNOSAT ·
+  153.291 tin rao có giá · 3 bản đồ rừng 2020 bỏ phiếu), chú thích nguồn dưới ảnh.
+- Ô số liệu trang đầu kiểu "đồng hồ đo" (vạch màu nhấn, số đơn cách); dòng mở đầu trang (eyebrow) có vạch ngắn nhận diện ở mọi trang.
+
+### Sửa số trên chip trước khi phát hành
+- "4 bản đồ rừng bỏ phiếu" → 3: sàng lọc EUDR bỏ phiếu bằng ESA WorldCover 2020, ALOS PALSAR 2020, Impact Observatory; JRC
+  GFC2020 chỉ là tham chiếu, không bỏ phiếu (services/eudr_forest.py) — trang đầu cũng ghi "ba bản đồ".
+- "153.291 tin giá thật" → "tin rao có giá": đó là giá RAO người bán tự đặt, không phải giá giao dịch.
+
 ## [1.37.2] — 2026-12-25
 
 ### Giao diện (chủ dự án chỉnh)

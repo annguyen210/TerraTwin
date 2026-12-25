@@ -52,7 +52,6 @@ const ROLES: { icon: LucideIcon; vi: string; en: string; whyVi: string; whyEn: s
 ];
 
 import AppShell from "./AppShell";
-import PageImage from "./PageImage";
 import Scorecard from "./Scorecard";
 import Start from "./Start";
 import { eudrPublicStats, getScorecard, trackEvent, type AuthUser, type ModuleInfo, type Scorecard as SC } from "@/lib/api";
@@ -245,9 +244,29 @@ export default function Landing({
           </div>
         </section>
 
-        {/* 25/12/2026 — dải ảnh vệ tinh THẬT ngay dưới phần đầu: trước đây trang chủ toàn chữ + icon, nhìn "sơ sài".
-            Ảnh do ops/page_images.py lấy từ Sentinel-2 L2A, chú thích ghi nơi/ngày/% mây/nguồn — không ảnh AI. */}
-        <PageImage name="home-tay-nguyen" />
+        {/* 25/12/2026 — dải ảnh vệ tinh THẬT ngay dưới phần đầu. Nâng cấp art direction: ảnh làm nền banner có
+            các chip số liệu mono nổi (số thật đã kiểm chứng trong PROOF / trang), thay vì ảnh + chú thích phẳng —
+            "đồng hồ đo" thay vì "tranh treo". Ảnh do ops/page_images.py lấy từ Sentinel-2 L2A. */}
+        <figure className="lp-herofig" aria-label={t("Ảnh vệ tinh ruộng lúa Đồng bằng sông Cửu Long", "Satellite image of Mekong Delta rice fields")}>
+          <svg className="lp-topo" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="currentColor" strokeWidth="1">
+              <path d="M-40 260 C 120 120, 300 320, 520 170 S 900 60, 1240 190" />
+              <path d="M-40 285 C 140 160, 330 345, 560 200 S 920 90, 1240 215" />
+              <path d="M60 40 C 240 190, 420 30, 640 160 S 1000 280, 1220 120" />
+              <path d="M200 -20 C 360 140, 540 20, 760 140 S 1040 260, 1240 140" />
+              <path d="M-60 120 C 160 260, 380 90, 620 200 S 960 320, 1260 160" />
+            </g>
+          </svg>
+          <img src="/img/home-tay-nguyen.webp" width={1200} height={440} alt={t("Ảnh Sentinel-2 ruộng lúa Đồng bằng sông Cửu Long, tháng 2/2026", "Sentinel-2 image of Mekong Delta rice fields, February 2026")} decoding="async" />
+          <figcaption className="lp-herofig-cap">
+            <span className="lp-hchip"><b>9</b> {t("năm ảnh radar", "years of radar")}</span>
+            <span className="lp-hchip"><b>60/80</b> {t("điểm UNOSAT đúng", "UNOSAT points matched")}</span>
+            <span className="lp-hchip"><b>153.291</b> {t("tin rao có giá", "priced listings")}</span>
+            <span className="lp-hchip"><b>3</b> {t("bản đồ rừng 2020 bỏ phiếu", "2020 forest maps voting")}</span>
+          </figcaption>
+          <p className="lp-herofig-note">{t("Ruộng lúa Đồng bằng sông Cửu Long · Sentinel-2 3/2/2026 · mây cả cảnh 2,1% · Copernicus / Planetary Computer",
+            "Mekong Delta rice fields · Sentinel-2 3/2/2026 · scene cloud 2.1% · Copernicus / Planetary Computer")}</p>
+        </figure>
 
         <section className="lp3-sec rg" aria-labelledby="rg-h">
           <p className="eu-eyebrow">{t("Bắt đầu theo vai trò", "Start by role")}</p>
