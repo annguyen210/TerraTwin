@@ -52,6 +52,7 @@ const ROLES: { icon: LucideIcon; vi: string; en: string; whyVi: string; whyEn: s
 ];
 
 import AppShell from "./AppShell";
+import PageImage from "./PageImage";
 import Scorecard from "./Scorecard";
 import Start from "./Start";
 import { eudrPublicStats, getScorecard, trackEvent, type AuthUser, type ModuleInfo, type Scorecard as SC } from "@/lib/api";
@@ -243,6 +244,10 @@ export default function Landing({
             <Start onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
           </div>
         </section>
+
+        {/* 25/12/2026 — dải ảnh vệ tinh THẬT ngay dưới phần đầu: trước đây trang chủ toàn chữ + icon, nhìn "sơ sài".
+            Ảnh do ops/page_images.py lấy từ Sentinel-2 L2A, chú thích ghi nơi/ngày/% mây/nguồn — không ảnh AI. */}
+        <PageImage name="home-tay-nguyen" />
 
         <section className="lp3-sec rg" aria-labelledby="rg-h">
           <p className="eu-eyebrow">{t("Bắt đầu theo vai trò", "Start by role")}</p>

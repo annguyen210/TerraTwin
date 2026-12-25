@@ -11,6 +11,7 @@ import { DEMO_COMPARE } from "@/lib/demo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { comparePlots, waterPoll, waterStart, waterStatus, type CompareResult, placeAt } from "@/lib/api";
 import WaterTimeline from "@/components/WaterTimeline";
 import { useLang } from "@/lib/i18n";
@@ -148,6 +149,7 @@ export default function ComparePage() {
         <h1>{t("So sánh thửa đất", "Compare plots")}</h1>
         <p className="cmp-lede">{t("Đặt 2–4 thửa cạnh nhau bằng cùng một bộ số đo. Dán toạ độ để thêm thửa.",
                                    "Put 2–4 plots side by side with the same measurements. Paste coordinates to add a plot.")}</p>
+        <PageImage name="so-sanh-da-lat" />
 
         <div className="cmp-add">
           <label className="sr-only" htmlFor="cmp-in">{t("Toạ độ thửa (vĩ độ, kinh độ)", "Plot coordinates (lat, lon)")}</label>

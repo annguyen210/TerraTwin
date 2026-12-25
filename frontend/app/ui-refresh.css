@@ -262,6 +262,20 @@ details.tm-group .tm-table { margin: 0; }
 .bat-card, .mc-card, .sys-kpis > div, .sys-flow > div, .sc, .lp3-stats > div, .pg-sum,
 .rg-card, .tt-card, .lp4-cap { box-shadow: var(--card-lift); }
 
+/* 25/12/2026 — làm giàu thẻ (rà "sơ sài"): icon có màu nhấn, hover nhấc nhẹ + viền thương hiệu,
+   số liệu (.tt-card b / .rg-card) nổi hơn. Chỉ thêm — không đổi bố cục. */
+.rg-card { transition: transform .2s var(--tt-ease), border-color .2s var(--tt-ease), box-shadow .2s var(--tt-ease); }
+.rg-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.rg-card h3 svg { color: var(--accent-2); flex: none; }
+.rg-card a, .rg-link { transition: color .15s; }
+.rg-card a:hover, .rg-link:hover { color: var(--accent-2); }
+.tt-card svg { color: var(--accent-2); }
+.tt-card.lift:hover { box-shadow: var(--card-lift), 0 14px 34px -20px color-mix(in srgb, var(--accent) 55%, transparent); }
+.lp4-cap { transition: transform .22s var(--tt-ease), border-color .22s var(--tt-ease), box-shadow .22s var(--tt-ease); }
+.lp4-cap:hover { transform: translateY(-3px); box-shadow: var(--card-lift), 0 16px 36px -20px color-mix(in srgb, var(--accent) 60%, transparent); }
+.hn-tile svg { color: var(--accent-2); }
+@media (prefers-reduced-motion: reduce) { .rg-card, .lp4-cap { transition: none; } .rg-card:hover, .lp4-cap:hover { transform: none; } }
+
 /* Ảnh vệ tinh đầu trang (components/PageImage.tsx) */
 .pg-img { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #10161c;
   box-shadow: var(--card-lift); }

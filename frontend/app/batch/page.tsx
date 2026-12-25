@@ -10,6 +10,7 @@
 
 import GuestPreview from "@/components/GuestPreview";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import BizTabs from "@/components/BizTabs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -109,6 +110,7 @@ export default function BatchPage() {
         <p className="doc-lede">{t(
           `Dán hoặc tải lên bảng toạ độ nhiều thửa (tối đa ${maxRows} thửa mỗi lần). Mỗi thửa được kiểm loại đất thật (ESA WorldCover), rủi ro hiện tại từ dữ liệu thật và mười năm hiểm hoạ — rồi gộp thành bảng rủi ro cả danh mục.`,
           `Paste or upload a table of plot coordinates (up to ${maxRows} per run). Each plot gets its real land type (ESA WorldCover), current risk from real data and ten years of hazards — then everything is rolled up into a portfolio risk table.`)}</p>
+        <PageImage name="batch-dak-lak" />
 
         {authed === false && (
           <GuestPreview

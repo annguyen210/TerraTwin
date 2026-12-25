@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Tags } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { useLang } from "@/lib/i18n";
 import { BREAKS, NODATA, RAMP, WET, type PriceFC, type PriceProps, type RadarPoint } from "@/components/PriceMap";
 
@@ -61,6 +62,7 @@ export default function PriceMapPage() {
         <h1><Tags size={24} aria-hidden="true" className="ui-ic" /> {t("Giá rao đất ở đâu cao, nơi nào radar thấy nước", "Where land asking prices are high, and where radar saw water")}</h1>
         <p className="cmp-lede">{t("Mỗi huyện tô theo giá rao đất trung vị (lô ≤ 1.000 m²) từ 153.291 tin đất thật; chấm xanh là nơi radar vệ tinh Sentinel-1 đã thấy nước từ 2017 đến 2025. Bấm một huyện để xem số và mở hồ sơ một thửa ở đó.",
                                    "Each district is shaded by the median land asking price (plots ≤ 1,000 m²) from 153,291 real listings; blue dots are where Sentinel-1 satellite radar saw water between 2017 and 2025. Tap a district to see the figures and open a plot record there.")}</p>
+        <PageImage name="gia-dat-can-tho" />
         {err && <p className="bat-err">{err}</p>}
         {!d && !err && <p className="ws-hint">{t("Đang tải bản đồ giá…", "Loading the price map…")}</p>}
         {d && (

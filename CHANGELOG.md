@@ -3,6 +3,19 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.2] — 2026-12-25
+
+### Giao diện (chủ dự án chỉnh)
+- 9 ảnh vệ tinh Sentinel-2 THẬT mới (ops/page_images.py đợt 2): trang đầu, Hôm nay, Lô hàng, Vay vốn, Thẩm định hàng loạt, Giá
+  đất, Bản đồ lũ, So sánh, Thực địa — chú thích ghi nơi, ngày chụp, % mây, nguồn.
+- /thuc-dia khi chưa đăng nhập: khung giới thiệu (GuestPreview) + khung chờ kiểm tài khoản thay cho một dòng chữ.
+- Thẻ trang đầu: biểu tượng màu nhấn, nhấc nhẹ khi rê chuột (tắt khi người dùng chọn giảm chuyển động).
+
+### Sửa chú thích trước khi phát hành
+- Ảnh trang Hôm nay ghi "Vườn trái cây Cai Lậy, Tiền Giang" nhưng toạ độ 10,52°B 105,14°Đ là An Giang (Cai Lậy ~106,1°Đ) và ảnh là
+  ruộng lúa có kênh → "Ruộng lúa An Giang — vùng chuyên canh lúa".
+- Bỏ hai câu khẳng định không có số liệu: "khu vực hay thế chấp vay vốn" (Thuận An), "giá đất biến động" (Cần Thơ).
+
 ## [1.37.1] — 2026-12-24
 
 ### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.37.0)

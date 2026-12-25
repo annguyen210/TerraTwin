@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { getFloodRegistry } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { yearColor, type FloodFeature } from "@/components/FloodRegistryMap";
@@ -52,6 +53,7 @@ export default function FloodMapPage() {
         <h1><Newspaper size={24} aria-hidden="true" className="ui-ic" /> {t("Báo chí ghi ngập ở đâu, khi nào", "Where and when the press reported flooding")}</h1>
         <p className="cmp-lede">{t("Mỗi vùng tô màu là một huyện mà một bài báo đã ghi ngập — TerraTwin đối chiếu với đợt nước radar của từng thửa. Bấm một vùng để đọc tóm tắt và mở bài gốc.",
                                    "Each shaded area is a district a news article reported flooded — TerraTwin cross-checks it with each plot's radar water events. Tap an area to read the summary and open the original.")}</p>
+        <PageImage name="ban-do-lu-hue" />
         {err && <p className="bat-err">{err}</p>}
         {!all && !err && <p className="ws-hint">{t("Đang tải sổ lũ… (máy chủ có thể cần ~45 giây để thức)", "Loading the flood log… (the server may need ~45 s to wake)")}</p>}
         {all && (

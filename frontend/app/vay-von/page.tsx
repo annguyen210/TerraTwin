@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileCheck2, Landmark, MapPinned } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { getToken, listPlots, type ServerPlot } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
@@ -74,6 +75,7 @@ export default function LoanPage() {
             "Ngân hàng cần giấy tờ pháp lý của mảnh đất và cần tin rằng đất đó an toàn. Phần 1 là giấy tờ bạn phải tự chuẩn bị; phần 2 là bằng chứng TerraTwin đo được cho đúng thửa của bạn để kèm theo.",
             "The bank needs the land's legal papers and confidence that the land is safe. Part 1 is paperwork you prepare; part 2 is evidence TerraTwin measured for your exact plot to attach.")}</p>
         </div>
+        <PageImage name="vay-von-thuan-an" />
 
         <section className="bat-card">
           <h2><FileCheck2 size={18} aria-hidden="true" className="ui-ic" /> {t("1 · Giấy tờ ngân hàng thường hỏi", "1 · Papers banks usually ask for")}</h2>

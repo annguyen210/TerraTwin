@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertOctagon, ArrowRight, Bell, BookOpen, CheckCircle2, Columns2, Radio, ClipboardCheck, FileSearch, Footprints, Map as MapIcon, Package, ShieldCheck, Sparkles } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
 import { floodKey, useFloodSummaries } from "@/components/FloodCount";
 import TodayBoard from "@/components/TodayBoard";
 import { getJournalSamples, getToday, listPlots, type PublicJournal, type ServerPlot, type Today } from "@/lib/api";
@@ -107,6 +108,9 @@ export default function TodayPage() {
           </div>
           {d && biz && <div className="hn-rings">{d.deadlines.map((x, i) => <Ring key={x.date} days={x.days} total={i === 0 ? 450 : 630} label={x.who} date={x.date} unit={t("ngày", "days")} />)}</div>}
         </section>
+        {/* 25/12/2026 — trang mở mỗi sáng trước chỉ có chữ + thẻ; thêm một ảnh vệ tinh THẬT của vùng chuyên canh để
+            trang có "mặt" ngay từ đầu (ảnh do ops/page_images.py lấy từ Sentinel-2, chú thích ghi nguồn). */}
+        <PageImage name="hom-nay-ca-lanh" />
 
         {/* v1.19 — bảng điều khiển thay 4 khối nhật ký dài: ô số, bản đồ mọi thửa, cần chú ý, thẻ từng thửa (nhật ký gập) */}
         {plots && plots.length > 0 && <TodayBoard tasks={d?.items.length ?? 0} />}

@@ -44,6 +44,25 @@ SHOTS = [
      ("Ruộng ven đô Đông Anh, Hà Nội", "Đông Anh peri-urban fields, Hanoi")),
     ("mo-hinh-ndvi-lam-ha", 11.7536, 108.2190, "ndvi",
      ("Chỉ số sức sống cây (NDVI) — Lâm Hà, Lâm Đồng", "Vegetation vigour (NDVI) — Lâm Hà, Lâm Đồng")),
+    # ── Đợt 2 (25/12/2026): trang còn trống ảnh — mỗi tấm là một nơi thật gắn chủ đề trang.
+    ("home-tay-nguyen", 10.4000, 105.6400, "true",
+     ("Ruộng lúa Đồng bằng sông Cửu Long — Cao Lãnh, Đồng Tháp", "Mekong Delta rice fields — Cao Lãnh, Đồng Tháp")),
+    ("hom-nay-ca-lanh", 10.5225, 105.1390, "true",
+     ("Ruộng lúa An Giang — vùng chuyên canh lúa", "An Giang rice fields — major rice-growing area")),
+    ("lo-buon-ma-thuot", 12.6800, 108.0400, "true",
+     ("Vùng cà phê Buôn Ma Thuột, Đắk Lắk — vùng nguyên liệu xuất khẩu", "Buôn Ma Thuột coffee region, Đắk Lắk — export growing area")),
+    ("vay-von-thuan-an", 10.9200, 106.7000, "true",
+     ("Đất ven đô Thuận An, Bình Dương", "Thuận An peri-urban land, Bình Dương")),
+    ("batch-dak-lak", 12.6600, 108.0500, "true",
+     ("Đắk Lắk — cao nguyên bazan, vùng sầu riêng & cà phê", "Đắk Lắk — basalt plateau, durian & coffee region")),
+    ("gia-dat-can-tho", 10.0300, 105.7880, "true",
+     ("Cần Thơ — đô thị trung tâm đồng bằng sông Cửu Long", "Cần Thơ — the Mekong Delta's central city")),
+    ("ban-do-lu-hue", 16.4600, 107.5900, "true",
+     ("Đồng bằng ven biển Thừa Thiên Huế — hay ngập lụt", "Coastal Thừa Thiên Huế plain — flood-prone")),
+    ("so-sanh-da-lat", 11.9400, 108.4580, "true",
+     ("Cao nguyên Lâm Đồng quanh Đà Lạt — đất nông nghiệp & nghỉ dưỡng", "Lâm Đồng plateau around Đà Lạt — farmland & resorts")),
+    ("thuc-dia-sa-pa", 22.3400, 103.8400, "true",
+     ("Ruộng bậc thang Sa Pa, Lào Cai — nơi đi thực địa hỏi dân", "Sa Pa terraced fields, Lào Cai — field-verification country")),
 ]
 
 

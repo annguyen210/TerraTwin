@@ -15,6 +15,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Download, Footprints, MapPinned, Route } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import PageImage from "@/components/PageImage";
+import GuestPreview, { AuthWait } from "@/components/GuestPreview";
 import { fieldSync, getToken, planField, type FieldPlan, type FieldSplitFull } from "@/lib/api";
 import { accountOf, applyServer, conflicts, controlKey, emptyOutbox, eventKey, loadBox, record, saveBox, type Outbox } from "@/lib/fieldOutbox";
 import { downloadCsv } from "@/lib/csv";
@@ -230,8 +232,24 @@ export default function FieldPage() {
           <p className="ws-hint">{t("Chọn thửa nên đến hỏi, xếp lộ trình ngắn nhất cho từng đội, rồi ghi câu trả lời ngay tại ruộng — mỗi câu trả lời là một điểm sự thật mặt đất để chấm radar.",
                                     "Pick which plots to visit, get the shortest route per team, then record answers in the field — each answer is a ground-truth point for scoring radar.")}</p>
         </header>
-        {authed === false ? (
-          <section className="bat-card"><p>{t("Đăng nhập và lưu thửa (đã mở lịch sử nước) để lập kế hoạch đi thực địa.", "Sign in and save plots (with water history opened) to plan a field campaign.")} <Link href="/">{t("Về trang đầu →", "Home →")}</Link></p></section>
+        <PageImage name="thuc-dia-sa-pa" />
+        {authed === null ? <AuthWait /> : authed === false ? (
+          <GuestPreview
+            why={{ vi: "Cần tài khoản (miễn phí) vì kế hoạch đi thực địa gắn với các thửa bạn đã lưu — chỉ bạn xem được.",
+                   en: "A free account is needed because the field plan is tied to the plots you saved — visible only to you." }}
+            steps={[
+              { vi: "Lưu các thửa cần kiểm chứng trên bản đồ (mỗi thửa nên đã mở lịch sử nước radar một lần).",
+                en: "Save the plots to verify on the map (open each plot's radar water history once)." },
+              { vi: "Chọn cách lấy mẫu — ước lượng độ chính xác (phân tầng Neyman) hoặc săn lỗi radar (Thompson Sampling) — rồi chia đội.",
+                en: "Pick the sampling method — accuracy estimate (Neyman stratification) or radar-error hunting (Thompson Sampling) — then split into teams." },
+              { vi: "TerraTwin xếp lộ trình ngắn nhất từng đội; tại ruộng ghi câu trả lời ngay cả khi mất sóng — đồng bộ khi có mạng.",
+                en: "TerraTwin routes each team; record answers in the field even offline — they sync when back online." },
+            ]}
+            gets={[
+              { vi: "Mỗi câu trả lời là một điểm sự thật mặt đất để chấm radar — con số độ chính xác không thiên lệch", en: "Every answer is a ground-truth point for scoring radar — an unbiased accuracy figure" },
+              { vi: "Phiếu kiểm có máy trạng thái, hàng đợi ngoại tuyến Lamport + đồng hồ vector, báo xung đột khi hai máy trả lời khác nhau", en: "Stateful checklists, an offline Lamport/vector-clock queue, conflict flags when two devices disagree" },
+            ]}
+          />
         ) : (
           <section className="bat-card">
             <fieldset className="fd-form" disabled={busy}>
