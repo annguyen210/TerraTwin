@@ -290,8 +290,8 @@ details.tm-group .tm-table { margin: 0; }
   margin: 0; pointer-events: none; }
 .lp-hchip { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border-radius: var(--r-md);
   background: rgba(10, 20, 16, .72); border: 1px solid rgba(140, 168, 184, .28); backdrop-filter: blur(6px);
-  color: var(--text); font-size: var(--fs-xs); line-height: 1; }
-.lp-hchip b { font-family: var(--font-mono-stack); font-size: var(--fs-md); font-weight: 700; color: var(--accent-2);
+  color: #e6edf3; font-size: var(--fs-xs); line-height: 1; }   /* lớp phủ trên ảnh: chữ sáng ở CẢ giao diện sáng (--text của giao diện sáng là màu tối → tối trên tối) */
+.lp-hchip b { font-family: var(--font-mono-stack); font-size: var(--fs-md); font-weight: 700; color: #8fd0f5;
   font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .lp-herofig-note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 14px;
   font-size: var(--fs-xs); color: rgba(230, 237, 243, .82); background: linear-gradient(transparent, rgba(8, 14, 11, .88)); }

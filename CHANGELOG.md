@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.4] — 2026-12-25
+
+### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.37.3)
+- Chip số liệu trên banner trang đầu không đọc được ở giao diện sáng: nền chip tối nhưng chữ dùng `--text` (giao diện sáng = màu
+  tối) → tối trên tối; số màu `--accent-2` xanh đậm cũng mờ. Lớp phủ trên ảnh vệ tinh nay cố định chữ sáng (#e6edf3) và số xanh
+  nhạt (#8fd0f5) ở cả hai giao diện.
+
 ## [1.37.3] — 2026-12-25
 
 ### Giao diện (chủ dự án chỉnh) — art direction "trắc địa"
