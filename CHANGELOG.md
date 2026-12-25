@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.1] — 2026-12-24
+
+### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.37.0)
+- Khối "Việc đồng 7 ngày tới" chỉ nằm trong Kế hoạch thửa (trang chính, chương Kế hoạch, hiện sau lượt quét) — trang sổ tay thửa
+  công khai /plot/… (nơi nhiều người vào nhất) không có. Nay đặt đầu tab "Thời tiết, việc đồng & khí hậu" (đổi tên từ "Khí hậu &
+  hiểm hoạ" cho dễ thấy). Đo trên trang thật 1.37.0: /api/field-week thửa Tuệ Tĩnh trả 7 ngày, ngày cuối "chưa rõ" đúng.
+
 ## [1.37.0] — 2026-12-24
 
 ### Thêm (theo NGUOI_DUNG_MUON_GI.md — nhu cầu nông hộ còn thiếu)

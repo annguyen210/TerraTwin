@@ -28,6 +28,7 @@ import { recall, remember } from "@/lib/lastKnown";
 import { vnDayTime } from "@/lib/vnTime";
 import SimilarPlaces from "@/components/SimilarPlaces";
 import Climate2050 from "@/components/Climate2050";
+import FieldWeek from "@/components/FieldWeek";
 import { PriceRef } from "@/components/PriceCheck";
 import PlotDashboard, { type PlotTab } from "@/components/PlotDashboard";
 import { useEffect, useState } from "react";
@@ -113,7 +114,7 @@ export default function PlotPassportPage() {
   const nf = (x: number, d = 1) => x.toLocaleString(lang === "en" ? "en-US" : "vi-VN", { maximumFractionDigits: d });
   const LABEL: Record<PlotTab, [string, string]> = {
     "nuoc": ["Nước", "Water"], "dat": ["Đất & địa hình", "Land & terrain"], "giong": ["Nơi giống", "Similar places"],
-    "khi-hau": ["Khí hậu & hiểm hoạ", "Climate & hazards"], "tin": ["Kiểm tin rao", "Check a listing"], "tin-cay": ["Vì sao tin được", "Why trust it"],
+    "khi-hau": ["Thời tiết, việc đồng & khí hậu", "Weather, field work & climate"], "tin": ["Kiểm tin rao", "Check a listing"], "tin-cay": ["Vì sao tin được", "Why trust it"],
   };
 
   return (
@@ -188,6 +189,8 @@ export default function PlotPassportPage() {
             </div>
 
             <div role="tabpanel" id="panel-khi-hau" aria-labelledby="tab-khi-hau" hidden={tab !== "khi-hau"}>
+              {/* Việc đồng 7 ngày (v1.37.1): trang sổ tay thửa công khai là nơi nhiều người vào nhất — trước chỉ có trong Kế hoạch thửa */}
+              <section className="lc2"><FieldWeek lat={lat} lon={lon} /></section>
               <Climate2050 lat={lat} lon={lon} />
               {!pp && !err && <p className="doc-note">{t("Đang dựng 10 năm hiểm hoạ của thửa…", "Building the 10-year hazard record…")}</p>}
               {ok && hist.length > 0 && (
