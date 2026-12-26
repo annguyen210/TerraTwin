@@ -11,6 +11,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Thẻ hiện lần lượt, rê chuột nổi lên; thẻ đã chọn so sánh có viền sáng. Thanh so sánh nổi trượt lên ở đáy màn hình khi đã chọn thửa
   (4 chấm = tối đa 4, nút Bỏ chọn, "So sánh ngay"). Nhật ký thửa mở ngay trong thẻ.
 
+### Sửa (E2E trên main trượt từ 1.39.0 → Render không triển khai API, API kẹt ở 1.37.3)
+- Trang đầu trên điện thoại 390 px rộng 405 px: khối "Nhìn như vệ tinh nhìn" nở theo hai nút chọn lớp không xuống dòng → tràn ngang,
+  điện thoại giả lập thu nhỏ trang nên nút "nơi có sẵn" không đứng yên để bấm (2 bước E2E trượt). Cho các con của khối co về 0.
+
 ## [1.42.0] — 2026-12-26
 
 ### Giao diện — thẻ thửa ở trang chủ (chủ dự án: "sửa thẻ thửa ở trang chủ cho xịn")

@@ -1074,3 +1074,9 @@ body { background: var(--sky-bot); }
   .pc, .pc-go, .pc-switch, .pc-switch::after, .pc-btn, .pc-dots i { transition: none !important; }
   .pc:hover { transform: none; }
 }
+
+/* E2E main (26/12): trang đầu 390 px rộng 405 px — lưới .ll (khối "Nhìn như vệ tinh nhìn") nở theo bề rộng tối thiểu của hai nút
+   chọn lớp (white-space: nowrap) → tràn ngang, và trên điện thoại giả lập trang bị thu nhỏ nên nút "nơi có sẵn" không đứng yên để bấm.
+   Cho mọi con của .ll co về 0. Render chỉ triển khai API khi MỌI bài kiểm trên main đạt — lỗi này chặn luôn bản API. */
+.ll { grid-template-columns: minmax(0, 1fr); }
+.ll > *, .ll-main > *, .ll-bar > * { min-width: 0; }
