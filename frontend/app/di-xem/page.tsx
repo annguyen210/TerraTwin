@@ -1,0 +1,251 @@
+"use client";
+/**
+ * ĐI XEM ĐẤT — /di-xem?lat=…&lon=… (v1.48.0, luồng 2). Người mua đứng ngoài thực địa:
+ *  · GPS liên tục → khoảng cách + mũi tên tới đúng mảnh đất (la bàn điện thoại xoay mũi tên), "đã tới / gần / còn xa / GPS chưa chắc".
+ *  · Máy chủ (/api/site-brief): đường mặt trời NOAA (mọc/lặn hôm nay, hạ chí, đông chí, nắng chiều), tiện ích gần nhất (OSM),
+ *    địa hình (DEM), nước radar (chỉ bộ đệm).
+ *  · Nhật ký xem đất: ảnh + ghi chú gắn toạ độ lúc chụp, lưu TRONG MÁY (IndexedDB, chạy khi mất sóng), in thành báo cáo.
+ */
+import AppShell from "@/components/AppShell";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Compass, Footprints, MapPin, Navigation, Printer, Sun, Trash2, Waves, Mountain, School, ShoppingBasket, HeartPulse, Route } from "lucide-react";
+import { getSiteBrief, type SiteBrief } from "@/lib/api";
+import { useLang } from "@/lib/i18n";
+import { arrival, bearingDeg, compassName, distanceM } from "@/lib/sphere";
+import { addEntry, deleteEntry, listEntries, type VisitEntry } from "@/lib/visitJournal";
+
+type Fix = { lat: number; lon: number; acc: number; at: number };
+const KIND_ICON = { road: Route, school: School, market: ShoppingBasket, health: HeartPulse } as const;
+
+function fmtDist(m: number, en: boolean) {
+  return m >= 1000 ? `${(m / 1000).toLocaleString(en ? "en-GB" : "vi-VN", { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`;
+}
+
+/** Vòng hướng nắng: tâm = mảnh đất; cung mọc→lặn hôm nay, vạch hạ chí / đông chí, mũi tên nắng chiều 15 giờ. */
+function SunDial({ b }: { b: NonNullable<SiteBrief["sun"]> }) {
+  const { t } = useLang();
+  const p = (az: number, r: number) => {
+    const a = ((az - 90) * Math.PI) / 180;
+    return [100 + r * Math.cos(a), 100 + r * Math.sin(a)];
+  };
+  const arc = (from: number, to: number, r: number) => {
+    const [x1, y1] = p(from, r), [x2, y2] = p(to, r);
+    const sweep = ((to - from + 360) % 360) > 180 ? 1 : 0;
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${sweep} 1 ${x2} ${y2}`;
+  };
+  const day = b.today, jun = b.june, dec = b.december;
+  const [px, py] = p(day.pm_az, 78);
+  return (
+    <svg viewBox="0 0 200 200" className="dx-dial" role="img"
+         aria-label={t(`Mặt trời mọc hướng ${day.rise_az}°, lặn ${day.set_az}°`, `Sun rises at ${day.rise_az}°, sets at ${day.set_az}°`)}>
+      <circle cx="100" cy="100" r="88" className="dx-ring" />
+      <circle cx="100" cy="100" r="60" className="dx-ring faint" />
+      {["B", "Đ", "N", "T"].map((l, i) => {
+        const [x, y] = p(i * 90, 96);
+        return <text key={l} x={x} y={y + 4} className="dx-cd">{t(l, ["N", "E", "S", "W"][i])}</text>;
+      })}
+      <path d={arc(jun.rise_az, jun.set_az, 74)} className="dx-arc jun" />
+      <path d={arc(dec.rise_az, dec.set_az, 66)} className="dx-arc dec" />
+      <path d={arc(day.rise_az, day.set_az, 82)} className="dx-arc day" />
+      <line x1="100" y1="100" x2={px} y2={py} className="dx-pm" />
+      <circle cx={px} cy={py} r="7" className="dx-sun" />
+      <circle cx="100" cy="100" r="5" className="dx-me" />
+    </svg>
+  );
+}
+
+export default function SiteVisitPage() {
+  const { t, lang } = useLang();
+  const en = lang === "en";
+  const [plot, setPlot] = useState<{ lat: number; lon: number } | null>(null);
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [gpsErr, setGpsErr] = useState<string | null>(null);
+  const [heading, setHeading] = useState<number | null>(null);
+  const [brief, setBrief] = useState<SiteBrief | null>(null);
+  const [briefErr, setBriefErr] = useState(false);
+  const [entries, setEntries] = useState<VisitEntry[]>([]);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fileIn = useRef<HTMLInputElement>(null);
+  const key = plot ? `${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}` : "";
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const lat = parseFloat(q.get("lat") ?? ""), lon = parseFloat(q.get("lon") ?? "");
+    if (Number.isFinite(lat) && Number.isFinite(lon)) setPlot({ lat, lon });
+  }, []);
+
+  // GPS liên tục (độ chính xác cao) — chỉ chạy trên trang này.
+  useEffect(() => {
+    if (!plot || !("geolocation" in navigator)) { if (plot) setGpsErr(t("Máy không có GPS.", "This device has no GPS.")); return; }
+    const id = navigator.geolocation.watchPosition(
+      (p) => { setFix({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, at: p.timestamp }); setGpsErr(null); },
+      (e) => setGpsErr(e.code === 1 ? t("Bạn chưa cho phép định vị — bật quyền vị trí cho trang này.", "Location permission denied — allow location for this page.")
+                                    : t("Chưa lấy được vị trí — ra chỗ thoáng trời.", "No position yet — move to open sky.")),
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+    return () => navigator.geolocation.clearWatch(id);
+  }, [plot, t]);
+
+  // La bàn điện thoại (Android: deviceorientationabsolute; iOS: webkitCompassHeading).
+  useEffect(() => {
+    const on = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+      if (typeof e.webkitCompassHeading === "number") setHeading(e.webkitCompassHeading);
+      else if (e.absolute && typeof e.alpha === "number") setHeading((360 - e.alpha) % 360);
+    };
+    window.addEventListener("deviceorientationabsolute", on as EventListener);
+    window.addEventListener("deviceorientation", on as EventListener);
+    return () => { window.removeEventListener("deviceorientationabsolute", on as EventListener); window.removeEventListener("deviceorientation", on as EventListener); };
+  }, []);
+
+  useEffect(() => {
+    if (!plot) return;
+    let live = true;
+    getSiteBrief(plot.lat, plot.lon).then((b) => { if (live) setBrief(b); }).catch(() => { if (live) setBriefErr(true); });
+    return () => { live = false; };
+  }, [plot]);
+
+  const reload = useCallback(() => { if (key) listEntries(key).then(setEntries).catch(() => {}); }, [key]);
+  useEffect(() => { reload(); }, [reload]);
+
+  const nav = useMemo(() => {
+    if (!plot || !fix) return null;
+    const d = distanceM(fix.lat, fix.lon, plot.lat, plot.lon);
+    const brg = bearingDeg(fix.lat, fix.lon, plot.lat, plot.lon);
+    return { d, brg, state: arrival(d, fix.acc) };
+  }, [plot, fix]);
+
+  async function askCompass() {
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    try { await DOE?.requestPermission?.(); } catch { /* iOS từ chối → giữ mũi tên theo hướng Bắc */ }
+  }
+
+  async function savePhoto(f: File | null) {
+    if (!key || !plot) return;
+    setSaving(true);
+    try {
+      await addEntry({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, plot: key, at: Date.now(),
+        lat: fix?.lat ?? null, lon: fix?.lon ?? null, acc: fix?.acc ?? null, distM: nav ? Math.round(nav.d) : null, note: note.trim(), photo: f });
+      setNote("");
+      reload();
+    } finally { setSaving(false); }
+  }
+
+  if (!plot) {
+    return (
+      <AppShell><main className="pd-page dx-page">
+        <h1><Footprints size={24} aria-hidden="true" className="ui-ic" /> {t("Đi xem đất", "Site visit")}</h1>
+        <p className="ws-hint">{t("Mở trang này từ một thửa (nút “Đi xem đất”) để có toạ độ mảnh đất.", "Open this page from a plot (the “Site visit” button) to get the land's coordinates.")}</p>
+        <Link className="bat-btn" href="/">{t("Chọn thửa", "Pick a plot")}</Link>
+      </main></AppShell>
+    );
+  }
+
+  const arrow = nav ? (nav.brg - (heading ?? 0) + 360) % 360 : 0;
+  const stateTxt = !nav ? t("Đang chờ GPS…", "Waiting for GPS…")
+    : nav.state === "here" ? t("Bạn đang đứng tại mảnh đất", "You are on the plot")
+    : nav.state === "near" ? t("Sắp tới — mảnh đất ngay gần đây", "Almost there — the plot is close")
+    : nav.state === "unsure" ? t(`GPS chưa chắc (±${Math.round(fix!.acc)} m) — đứng yên chỗ thoáng vài giây`, `GPS uncertain (±${Math.round(fix!.acc)} m) — stand still in open sky`)
+    : t("Còn cách mảnh đất", "Still away from the plot");
+
+  return (
+    <AppShell>
+      <main className="pd-page dx-page">
+        <header className="pd-head">
+          <p className="eu-eyebrow">{t("Đứng tại mảnh đất", "On site")}</p>
+          <h1><Footprints size={24} aria-hidden="true" className="ui-ic" /> {t("Đi xem đất", "Site visit")}</h1>
+          <p className="ws-hint">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Mở trang thửa", "Open plot page")}</Link></p>
+        </header>
+
+        <section className={`dx-nav ${nav?.state ?? "wait"}`} aria-live="polite">
+          <div className="dx-arrow" style={{ ["--r" as string]: `${arrow}deg` }} aria-hidden="true"><Navigation size={64} strokeWidth={1.6} /></div>
+          <div>
+            <p className="dx-state">{stateTxt}</p>
+            {nav && <p className="dx-dist">{fmtDist(nav.d, en)}</p>}
+            {nav && <p className="dx-sub">{t(`về phía ${compassName(nav.brg)} (${Math.round(nav.brg)}°)`, `to the ${compassName(nav.brg, true)} (${Math.round(nav.brg)}°)`)}
+              {fix && ` · GPS ±${Math.round(fix.acc)} m`}{heading == null && ` · ${t("mũi tên theo hướng Bắc", "arrow relative to north")}`}</p>}
+            {gpsErr && <p className="bat-err" role="alert">{gpsErr}</p>}
+            {heading == null && <button type="button" className="bat-btn ghost dx-compass" onClick={askCompass}><Compass size={15} aria-hidden="true" /> {t("Bật la bàn", "Enable compass")}</button>}
+          </div>
+        </section>
+
+        <div className="dx-grid">
+          <section className="dx-card">
+            <h2><Sun size={17} aria-hidden="true" /> {t("Hướng nắng", "Sun path")}</h2>
+            {brief?.sun ? (
+              <div className="dx-sunwrap">
+                <SunDial b={brief.sun} />
+                <div>
+                  <p className="dx-kv"><span>{t("Hôm nay", "Today")}</span><b>{brief.sun.today.rise} → {brief.sun.today.set}</b></p>
+                  <p className="dx-kv"><span>{t("Hạ chí (21/6)", "June solstice")}</span><b>{brief.sun.june.rise} → {brief.sun.june.set}</b></p>
+                  <p className="dx-kv"><span>{t("Đông chí (21/12)", "December solstice")}</span><b>{brief.sun.december.rise} → {brief.sun.december.set}</b></p>
+                  <p className="dx-legend"><i className="day" />{t("hôm nay", "today")} <i className="jun" />{t("hè", "summer")} <i className="dec" />{t("đông", "winter")} <i className="pm" />{t("nắng 15 giờ", "3 pm sun")}</p>
+                  <p className="dx-txt">{brief.sun.afternoon}</p>
+                  <p className="dx-src">{brief.sun.method}</p>
+                </div>
+              </div>
+            ) : <p className="dx-txt">{briefErr ? t("Chưa tải được.", "Couldn't load.") : t("Đang tính…", "Computing…")}</p>}
+          </section>
+
+          <section className="dx-card">
+            <h2><MapPin size={17} aria-hidden="true" /> {t("Quanh mảnh đất", "Around the plot")}</h2>
+            {brief?.amenities ? (
+              <>
+                <ul className="dx-amen">{brief.amenities.items.map((a) => {
+                  const I = KIND_ICON[a.kind as keyof typeof KIND_ICON] ?? MapPin;
+                  return <li key={a.kind}><I size={16} aria-hidden="true" /><span>{a.label}<small>{a.name}</small></span><b>{a.km != null ? fmtDist(a.km * 1000, en) : "—"}</b></li>;
+                })}</ul>
+                <p className="dx-src">{brief.amenities.note}</p>
+              </>
+            ) : <p className="dx-txt">{brief ? t("OpenStreetMap chưa trả lời — thử lại sau.", "OpenStreetMap didn't answer — try later.") : t("Đang tìm…", "Searching…")}</p>}
+          </section>
+
+          <section className="dx-card">
+            <h2><Waves size={17} aria-hidden="true" /> {t("Nước & địa hình", "Water & terrain")}</h2>
+            {brief?.water && <p className="dx-txt">{brief.water.text}</p>}
+            {brief?.terrain && <p className="dx-txt"><Mountain size={14} aria-hidden="true" /> {brief.terrain.meaning} ({brief.terrain.elevation_m} m)</p>}
+            {!brief && <p className="dx-txt">{t("Đang tải…", "Loading…")}</p>}
+            <p className="dx-ask">{t("Hỏi 2 hộ sát bên: nước lên tới đâu năm lũ lớn nhất? Bao lâu thì rút?", "Ask two neighbours: how high did water reach in the worst flood? How long until it drained?")}</p>
+          </section>
+        </div>
+
+        <section className="dx-card dx-journal">
+          <h2><Camera size={17} aria-hidden="true" /> {t("Nhật ký xem đất", "Visit journal")} <small>{t("lưu trong máy này, kể cả khi mất sóng", "saved on this device, even offline")}</small></h2>
+          <div className="dx-add">
+            <input className="dx-note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)}
+                   placeholder={t("Ghi chú: mốc ranh, đường vào, hàng xóm nói gì…", "Note: boundary markers, access road, what neighbours said…")} />
+            <input ref={fileIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { savePhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+            <button type="button" className="bat-btn" disabled={saving} onClick={() => fileIn.current?.click()}><Camera size={15} aria-hidden="true" /> {t("Chụp ảnh", "Take photo")}</button>
+            <button type="button" className="bat-btn ghost" disabled={saving || !note.trim()} onClick={() => savePhoto(null)}>{t("Lưu ghi chú", "Save note")}</button>
+            {entries.length > 0 && <button type="button" className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> {t("In báo cáo", "Print report")}</button>}
+          </div>
+          {entries.length === 0 ? <p className="dx-txt">{t("Chưa có mục nào. Mỗi ảnh tự ghi giờ, toạ độ và khoảng cách tới mảnh đất lúc chụp.", "No entries yet. Each photo records the time, coordinates and distance to the plot when taken.")}</p> : (
+            <ul className="dx-entries">{entries.map((e) => <Entry key={e.id} e={e} en={en} onDel={() => deleteEntry(e.id).then(reload)} />)}</ul>
+          )}
+        </section>
+      </main>
+    </AppShell>
+  );
+}
+
+function Entry({ e, en, onDel }: { e: VisitEntry; en: boolean; onDel: () => void }) {
+  const { t } = useLang();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!e.photo) return;
+    const u = URL.createObjectURL(e.photo);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [e.photo]);
+  const when = new Date(e.at).toLocaleString(en ? "en-GB" : "vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  return (
+    <li className="dx-entry">
+      {url && <img src={url} alt={e.note || t("Ảnh xem đất", "Site photo")} />}
+      <div>
+        <p className="dx-meta">{when}{e.distM != null && ` · ${t("cách mảnh đất", "from plot")} ${e.distM} m`}{e.lat != null && ` · ${e.lat.toFixed(5)}, ${e.lon!.toFixed(5)} (±${Math.round(e.acc ?? 0)} m)`}</p>
+        {e.note && <p className="dx-txt">{e.note}</p>}
+      </div>
+      <button type="button" className="dx-del" aria-label={t("Xoá mục", "Delete entry")} onClick={onDel}><Trash2 size={15} /></button>
+    </li>
+  );
+}

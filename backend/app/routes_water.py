@@ -45,6 +45,15 @@ def water_status(lang: str = "vi") -> dict:
             "merge_gap_days": water_history.MERGE_GAP_DAYS, "collection": water_history.COLLECTION}}
 
 
+@router.get("/api/site-brief")
+def site_brief(lat: float, lon: float) -> dict:
+    """v1.48.0 — Đi xem đất: đường mặt trời (NOAA), tiện ích gần nhất (OSM), địa hình, nước (chỉ bộ đệm). services/site_visit."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+        raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
+    from app.services import site_visit
+    return site_visit.brief(lat, lon)
+
+
 @router.get("/api/water/quick")
 def water_quick(lat: float, lon: float) -> dict:
     """Điểm chặn 5 (26/12/2026): thửa MỚI đợi radar ~1–2 phút (461 cảnh từ 2017, máy chủ miễn phí). Trong lúc đó trả ngay

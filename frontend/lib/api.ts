@@ -1265,6 +1265,17 @@ export type ObservationRow = {
   created_at: string;
 };
 
+/** v1.48.0 — Đi xem đất: đường mặt trời NOAA, tiện ích gần nhất (OSM), địa hình, nước (chỉ bộ đệm). */
+export type SunDay = { rise: string; set: string; rise_az: number; set_az: number; noon: string; noon_alt: number; pm_az: number; pm_alt: number };
+export type SiteBrief = { lat: number; lon: number;
+  sun: { today: SunDay; june: SunDay; december: SunDay; afternoon: string; method: string } | null;
+  amenities: { items: { kind: string; label: string; km: number | null; name: string }[]; radius_km: number; note: string } | null;
+  water: { read: boolean; text: string; n_events?: number; last?: string | null } | null;
+  terrain: { elevation_m: number; lower_than_pct: number; meaning: string; verdict?: string; text?: string } | null };
+export function getSiteBrief(lat: number, lon: number) {
+  return getJson<SiteBrief>(`/api/site-brief?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được thông tin hiện trường", 60_000);
+}
+
 /** Điểm chặn 5 (26/12/2026): xem nhanh trong lúc radar đọc thửa mới — radar mù + ngữ cảnh có nguồn, chưa phải kết luận. */
 export type WaterQuick = { blind: { kind: "urban" | "canopy"; note: string } | null; context: string; sources: string; note: string };
 export function getWaterQuick(lat: number, lon: number) {

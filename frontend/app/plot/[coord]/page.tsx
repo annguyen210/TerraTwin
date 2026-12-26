@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, FileSearch, Ruler, Scale, Share2, ArrowLeftRight, CloudSun } from "lucide-react";
+import { AlertTriangle, FileSearch, Ruler, Scale, Share2, ArrowLeftRight, CloudSun, Footprints } from "lucide-react";
 
 /**
  * SỔ TAY THỬA SỐNG (Land Passport) — trang công khai, chia sẻ được.
@@ -146,6 +146,7 @@ export default function PlotPassportPage() {
               <button className="ph-act ph-act-main" onClick={() => openTab("tin")}><FileSearch size={16} aria-hidden="true" />{t("Định mua? Kiểm tin rao bán", "Buying? Check the listing")}</button>
               <button className="ph-act" onClick={toCompare}><ArrowLeftRight size={16} aria-hidden="true" />{t("Thêm vào so sánh", "Add to compare")}</button>
               <button className="ph-act" onClick={share}><Share2 size={16} aria-hidden="true" />{copied ? t("Đã sao chép liên kết", "Link copied") : t("Chia sẻ", "Share")}</button>
+              <Link className="ph-act" href={`/di-xem?lat=${lat}&lon=${lon}`}><Footprints size={16} aria-hidden="true" />{t("Đi xem đất", "Site visit")}</Link>
               <Link className="ph-act" href={`/?lat=${lat}&lon=${lon}`}><CloudSun size={16} aria-hidden="true" />{t("Rủi ro 7 ngày tới", "Next 7 days")}</Link>
             </div>
 
