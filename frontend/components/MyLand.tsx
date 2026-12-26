@@ -39,7 +39,7 @@ import PlotJournal from "@/components/PlotJournal";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { floodKey, floodLine, useFloodSummaries } from "@/components/FloodCount";
-import { Bell, CircleCheck, Inbox, ScrollText, ShieldCheck, Sprout, Sun, TriangleAlert, Waves } from "lucide-react";
+import { Bell, CircleCheck, Inbox, ScrollText, ShieldCheck, Sprout, Sun, TriangleAlert, Waves, ArrowRight } from "lucide-react";
 
 const GRADE_COLOR: Record<string, string> = {
   A: "#2E9E67", B: "#3aa0a0", C: "#B07A2E", D: "#C2412E",
@@ -345,102 +345,94 @@ export default function MyLand({
         );
       })()}
 
-      <span className="ml-cap">{t("Thửa của bạn", "Your plots")}</span>
-      {plots.length >= 2 && (
-        <div className="pj-cmpbar">
-          <span>{cmp.length < 2 ? t("Chọn 2–4 thửa để so sánh", "Pick 2–4 plots to compare")
-            : t(`Đã chọn ${cmp.length} thửa`, `${cmp.length} plots selected`)}</span>
+      {/* v1.43.0 (26/12/2026) — chủ dự án: mục "Thửa của bạn" bọc và phân bố xấu. Mỗi thửa một thẻ: vòng điểm TerraScore, tên,
+          dòng cảnh báo 7 ngày (màu theo mức), chip thông tin (hạng · lịch sử nước · diện tích · toạ độ), chân thẻ có công tắc
+          "So sánh", nút nhật ký, nút mở. Chọn thửa thì thanh so sánh nổi trượt lên ở đáy màn hình. Dữ liệu, chữ giữ nguyên. */}
+      <div className="pc-head">
+        <span className="ml-cap">{t("Thửa của bạn", "Your plots")} <i className="pc-count">{plots.length}</i></span>
+        {plots.length >= 2 && <span className="pc-hint">{t("Bật “So sánh” ở 2–4 thửa để đặt cạnh nhau", "Toggle “Compare” on 2–4 plots to put them side by side")}</span>}
+      </div>
+      <div className="ml-plots pc-grid">
+        {plots.map((p, i) => {
+          const worst = worstForecast(alerts, p.id);
+          const lv = worst ? levelOf(worst) : null;
+          const ob = observedFor(alerts, p.id);
+          const fl = floods?.get(floodKey(p.lat, p.lon));
+          const sel = cmp.includes(p.id);
+          const gradeColor = worst ? (lv === "danger" ? "var(--bad)" : "var(--warn)") : (GRADE_COLOR[p.grade ?? ""] ?? "var(--dim)");
+          const pct = p.score != null ? Math.max(0, Math.min(100, p.score)) : 0;
+          return (
+            <div key={p.id} className={`pc${sel ? " sel" : ""}${lv ? ` lv-${lv}` : ""}`} style={{ animationDelay: `${Math.min(i, 10) * 0.04}s` }}>
+              <button className="ml-plot pc-main" onClick={() => onOpen(p.lat, p.lon, p.name)}>
+                {/* Kiểm A–Z lần 2: thửa đang có cảnh báo (vd lũ từ thượng nguồn NGUY HIỂM) thì ô hạng không được xanh "A". */}
+                <span className="ml-grade pc-ring" style={{ ["--c" as string]: gradeColor, ["--p" as string]: `${worst ? 100 : pct}%` }}
+                      title={worst ? headOf(worst) : t("Hạng TerraScore: hiểm hoạ 7 ngày tới, không phải lịch sử ngập", "TerraScore grade: next-7-day hazards, not flood history")}>
+                  <b>{worst ? "!" : (p.grade ?? "—")}</b>
+                </span>
+                <span className="ml-plot-info">
+                  <span className="ml-plot-name">{p.name}</span>
+                  {worst && (
+                    <span className={`pc-alert ${lv}`}>
+                      {lv === "danger" ? t("7 ngày tới: có mối NGUY HIỂM — ", "Next 7 days: DANGER — ") : t("7 ngày tới: cần để ý — ", "Next 7 days: watch closely — ")}
+                      {headOf(worst).replace(/^[^:]*:\s*/, "")}
+                    </span>
+                  )}
+                  {/* Kiểm A–Z lần 3: sâu bệnh từ ảnh / mỏ gần thửa là QUAN SÁT, không phải "7 ngày tới". */}
+                  {ob.length > 0 && <span className="ml-plot-meta">{t("Quan sát: ", "Observed: ")}{ob.join(" · ")}</span>}
+                </span>
+                <span className="ml-open pc-go" aria-hidden="true"><ArrowRight size={16} /></span>
+              </button>
+              <div className="pc-facts">
+                {/* P1-6 (kiểm A–Z 21/11/2026): hạng là số CHẤM LÚC NÀO; chưa có điểm thì nói "chưa chấm". */}
+                <span className="pc-chip" title={t("5 hiểm hoạ thời tiết · 7 ngày tới", "5 weather hazards · next 7 days")}>
+                  {p.grade && p.grade !== "—"
+                    ? t(`Hạng ${p.grade}${p.score != null ? ` · ${p.score}/100` : ""} · ${scoredWhen(p.scored_at, "vi")}`,
+                        `Grade ${p.grade}${p.score != null ? ` · ${p.score}/100` : ""} · ${scoredWhen(p.scored_at, "en")}`)
+                    : t("Chưa chấm — lượt rà soát kế tiếp sẽ chấm", "Not scored yet — next background check")}
+                </span>
+                {floods && (
+                  <span className={`pc-chip fc-line${(fl?.n_events ?? 0) > 0 ? " has" : ""}`}>
+                    <Waves size={14} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(fl, t)}
+                  </span>
+                )}
+                <span className="pc-chip mono">{p.lat.toFixed(3)}, {p.lon.toFixed(3)}{p.area_ha ? ` · ${p.area_ha} ha` : ""}</span>
+              </div>
+              <div className="pc-foot">
+                {plots.length >= 2 && (
+                  <label className={`pj-cmpchk pc-toggle${sel ? " on" : ""}`} title={t("Chọn để so sánh", "Select to compare")}>
+                    <input type="checkbox" checked={sel} disabled={!sel && cmp.length >= 4}
+                           aria-label={t(`So sánh ${p.name}`, `Compare ${p.name}`)}
+                           onChange={(e) => setCmp((xs) => e.target.checked ? [...xs, p.id] : xs.filter((x) => x !== p.id))} />
+                    <span className="pc-switch" aria-hidden="true" /> {t("So sánh", "Compare")}
+                  </label>
+                )}
+                {/* Đ9 — dòng thời gian thửa ngay tại "Thửa của tôi" (gộp H4). */}
+                <button type="button" className={`pc-btn${openId === p.id ? " on" : ""}`} onClick={() => setOpenId(openId === p.id ? null : p.id)}
+                        aria-expanded={openId === p.id}
+                        title={t("Lịch sử: đã báo gì, đúng/hụt", "History: what was reported, right/wrong")}>
+                  <ScrollText size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {openId === p.id ? t("Ẩn nhật ký", "Hide journal") : t("Nhật ký", "Journal")}
+                </button>
+                <button type="button" className="pc-btn primary" onClick={() => onOpen(p.lat, p.lon, p.name)}>{t("Mở thửa", "Open")} <ArrowRight size={14} aria-hidden="true" /></button>
+              </div>
+              {openId === p.id && <div className="pc-journal"><PlotJournal plotId={p.id} /><PlotHistory plotId={p.id} /></div>}
+            </div>
+          );
+        })}
+      </div>
+      {/* Thanh so sánh nổi: hiện khi đã chọn ≥ 1 thửa */}
+      {plots.length >= 2 && cmp.length > 0 && (
+        <div className="pj-cmpbar pc-dock" role="status">
+          <span className="pc-dots" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} className={k < cmp.length ? "on" : ""} />)}</span>
+          <span>{cmp.length < 2 ? t(`Đã chọn ${cmp.length}/4 — chọn thêm ít nhất 1 thửa`, `${cmp.length}/4 selected — pick at least 1 more`)
+            : t(`Đã chọn ${cmp.length}/4 thửa`, `${cmp.length}/4 plots selected`)}</span>
+          <button type="button" className="pc-clear" onClick={() => setCmp([])}>{t("Bỏ chọn", "Clear")}</button>
           {cmp.length >= 2 && (
             <Link className="pj-cmpgo" href={`/so-sanh?p=${encodeURIComponent(plots.filter((p) => cmp.includes(p.id))
               .map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)},${p.name.replace(/[|,]/g, " ")}`).join("|"))}`}>
-              {t("So sánh", "Compare")} →</Link>
+              {t("So sánh ngay", "Compare now")} <ArrowRight size={15} aria-hidden="true" /></Link>
           )}
         </div>
       )}
-      <div className="ml-plots">
-        {plots.map((p) => (
-          <div key={p.id}>
-            <div style={{ display: "flex", alignItems: "stretch", gap: 4 }}>
-              {plots.length >= 2 && (
-                <label className="pj-cmpchk" title={t("Chọn để so sánh", "Select to compare")}>
-                  <input type="checkbox" checked={cmp.includes(p.id)}
-                         disabled={!cmp.includes(p.id) && cmp.length >= 4}
-                         aria-label={t(`So sánh ${p.name}`, `Compare ${p.name}`)}
-                         onChange={(e) => setCmp((xs) => e.target.checked ? [...xs, p.id] : xs.filter((x) => x !== p.id))} />
-                </label>
-              )}
-              <button
-                className="ml-plot"
-                style={{ flex: 1 }}
-                onClick={() => onOpen(p.lat, p.lon, p.name)}
-              >
-                {/* Kiểm A–Z lần 2: thửa đang có cảnh báo (vd lũ từ thượng nguồn NGUY HIỂM) thì ô hạng không được xanh "A". */}
-                {(() => {
-                  const worst = worstForecast(alerts, p.id);
-                  return (
-                    <span
-                      className="ml-grade"
-                      style={{ background: worst ? (levelOf(worst) === "danger" ? "#C2412E" : "#B07A2E") : (GRADE_COLOR[p.grade ?? ""] ?? "#5a6b73") }}
-                      title={worst ? headOf(worst) : t("Hạng TerraScore: hiểm hoạ 7 ngày tới, không phải lịch sử ngập", "TerraScore grade: next-7-day hazards, not flood history")}
-                    >
-                      {worst ? "!" : (p.grade ?? "—")}
-                    </span>
-                  );
-                })()}
-                <span className="ml-plot-info">
-                  <span className="ml-plot-name">{p.name}</span>
-                  {/* P1-6 (kiểm A–Z 21/11/2026): hạng là số CHẤM LÚC NÀO — trước đây số lúc lưu (có khi đã 2 tuần) ghi
-                      như số mới. Rà soát nền chấm lại; chưa có điểm thì nói "chưa chấm". */}
-                  {(() => {
-                    const worst = worstForecast(alerts, p.id);
-                    return worst ? (
-                      <span className="ml-plot-meta" style={{ color: levelOf(worst) === "danger" ? "#C2412E" : "#B07A2E", fontWeight: 600 }}>
-                        {levelOf(worst) === "danger" ? t("7 ngày tới: có mối NGUY HIỂM — ", "Next 7 days: DANGER — ") : t("7 ngày tới: cần để ý — ", "Next 7 days: watch closely — ")}
-                        {headOf(worst).replace(/^[^:]*:\s*/, "")}
-                      </span>
-                    ) : null;
-                  })()}
-                  {(() => {
-                    // Kiểm A–Z lần 3: sâu bệnh từ ảnh / mỏ gần thửa là QUAN SÁT, không phải "7 ngày tới".
-                    const ob = observedFor(alerts, p.id);     // gộp theo mô-đun (Lai Châu từng lặp 5 lần)
-                    return ob.length ? (
-                      <span className="ml-plot-meta">{t("Quan sát: ", "Observed: ")}{ob.join(" · ")}</span>
-                    ) : null;
-                  })()}
-                  <span className="ml-plot-meta">
-                    {p.grade && p.grade !== "—"
-                      ? t(`Hạng ${p.grade}${p.score != null ? ` (${p.score}/100)` : ""} · 5 hiểm hoạ thời tiết · ${scoredWhen(p.scored_at, "vi")}`,
-                          `Grade ${p.grade}${p.score != null ? ` (${p.score}/100)` : ""} · 5 weather hazards · ${scoredWhen(p.scored_at, "en")}`)
-                      : t("Hạng: chưa chấm — lượt rà soát nền kế tiếp sẽ chấm", "Grade: not scored yet — the next background check will score it")}
-                  </span>
-                  {floods && (
-                    <span className={`ml-plot-meta fc-line${(floods.get(floodKey(p.lat, p.lon))?.n_events ?? 0) > 0 ? " has" : ""}`}>
-                      <Waves size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {floodLine(floods.get(floodKey(p.lat, p.lon)), t)}
-                    </span>
-                  )}
-                  <span className="ml-plot-meta">
-                    {p.lat.toFixed(3)}, {p.lon.toFixed(3)}
-                    {p.area_ha ? ` · ${p.area_ha} ha` : ""}
-                  </span>
-                </span>
-                <span className="ml-open">{t("mở →", "open →")}</span>
-              </button>
-              {/* Đ9 — dòng thời gian thửa ngay tại "Thửa của tôi" (gộp H4). */}
-              <button
-                onClick={() => setOpenId(openId === p.id ? null : p.id)}
-                aria-label={openId === p.id ? t("Ẩn lịch sử thửa", "Hide plot history") : t("Xem lịch sử thửa", "View plot history")}
-                title={openId === p.id ? t("Ẩn lịch sử", "Hide history") : t("Lịch sử: đã báo gì, đúng/hụt", "History: what was reported, right/wrong")}
-                style={{ padding: "0 12px", borderRadius: 8, cursor: "pointer",
-                  border: "1px solid var(--line, #d7ddd8)", background: "transparent",
-                  color: "var(--ink-2, #333d36)", fontSize: 16 }}
-              >
-                <ScrollText size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />
-              </button>
-            </div>
-            {openId === p.id && <><PlotJournal plotId={p.id} /><PlotHistory plotId={p.id} /></>}
-          </div>
-        ))}
-      </div>
 
       <div className="ml-or"><span>{t("hoặc xem một thửa mới", "or view a new plot")}</span></div>
     </div>

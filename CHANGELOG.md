@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.43.0] — 2026-12-26
+
+### Giao diện — mục "Thửa của bạn" (chủ dự án: nội dung "bọc và phân bố xấu")
+- Mỗi thửa một thẻ 3 tầng: vòng điểm TerraScore (màu theo mức cảnh báo, "!" khi có cảnh báo 7 ngày) + tên + dòng cảnh báo màu ·
+  chip thông tin (hạng + giờ chấm · lịch sử nước radar · toạ độ, diện tích) · chân thẻ có công tắc "So sánh", nút Nhật ký, nút Mở thửa.
+- Thẻ hiện lần lượt, rê chuột nổi lên; thẻ đã chọn so sánh có viền sáng. Thanh so sánh nổi trượt lên ở đáy màn hình khi đã chọn thửa
+  (4 chấm = tối đa 4, nút Bỏ chọn, "So sánh ngay"). Nhật ký thửa mở ngay trong thẻ.
+
 ## [1.42.0] — 2026-12-26
 
 ### Giao diện — thẻ thửa ở trang chủ (chủ dự án: "sửa thẻ thửa ở trang chủ cho xịn")
