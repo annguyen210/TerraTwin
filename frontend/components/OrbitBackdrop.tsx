@@ -31,7 +31,7 @@ const ell = (rx: number, ry: number) => `M ${CX - rx} ${CY} a ${rx} ${ry} 0 1 0 
 function Satellite() {
   return (
     <g className="ob-sat">
-      <polygon className="ob-beam" points="0,6 -26,120 26,120" />
+      <polygon className="ob-beam" points="0,-6 -26,-120 26,-120" />
       <rect x="-14" y="-2.2" width="9" height="4.4" rx="0.8" className="ob-panel" />
       <rect x="5" y="-2.2" width="9" height="4.4" rx="0.8" className="ob-panel" />
       <rect x="-4.5" y="-3.5" width="9" height="7" rx="1.6" className="ob-body" />
