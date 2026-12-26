@@ -371,3 +371,15 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
 .pg-nav a:hover { color: var(--text) !important; background: color-mix(in srgb, var(--text) 6%, transparent) !important; }
 @media (max-width: 640px) { .pg-nav { flex-wrap: nowrap; overflow-x: auto; border-radius: 14px; scrollbar-width: none; } .pg-nav a { white-space: nowrap; } }
 
+
+/* Điện thoại: ba bước thành hàng gọn (biểu tượng trái, chữ phải) — trước mỗi bước cao ~200 px */
+@media (max-width: 640px) {
+  .hx-step { grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; padding: 16px; align-items: center; }
+  .hx-step-ic { grid-row: span 2; width: 42px; height: 42px; }
+  .hx-step-n { top: 14px; right: 16px; font-size: var(--fs-xs); }
+  .hx-step b { font-size: var(--fs-md); }
+  .hx-step p { grid-column: 2; }
+  .hx-steps { gap: 10px; }
+  .hx-head { margin-bottom: 18px; }
+  .sf .tt-brand b { display: inline !important; }
+}

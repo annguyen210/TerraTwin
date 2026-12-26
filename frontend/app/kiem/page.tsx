@@ -191,8 +191,8 @@ export default function OfflineVerify() {
         {res?.kind === "dossier" && lastDoc && (
           <section className="bat-card kv-anchor" aria-live="polite">
             <h2><Bitcoin size={18} aria-hidden="true" className="ui-ic" /> {t("Dấu thời gian Bitcoin — kiểm độc lập", "Bitcoin timestamp — independent check")}</h2>
-            <p className="doc-note">{t("Chứng minh hồ sơ đã tồn tại trước một khối Bitcoin: không ai, kể cả TerraTwin, lùi ngày được. Gốc cây lấy thẳng từ GitHub, đường Merkle kiểm trong trình duyệt — không phải tin máy chủ TerraTwin. Cần mạng.",
-              "Proves the dossier existed before a Bitcoin block: nobody, TerraTwin included, can backdate it. The root comes straight from GitHub and the Merkle path is checked in your browser — no need to trust TerraTwin's server. Needs a connection.")}</p>
+            <p className="doc-note">{t("Hồ sơ đã tồn tại trước một khối Bitcoin — không ai lùi ngày được, kể cả TerraTwin. Kiểm thẳng với GitHub trong trình duyệt. Cần mạng.",
+              "The dossier existed before a Bitcoin block — nobody can backdate it, TerraTwin included. Checked against GitHub in your browser. Needs a connection.")}</p>
             {anchorRes === "busy" ? <p className="doc-note" role="status">{t("Đang đối chiếu với GitHub…", "Checking against GitHub…")}</p>
               : anchorRes ? (
                 <>
@@ -234,8 +234,8 @@ export default function OfflineVerify() {
         <section className="bat-card kv-mcp">
           <h2><Bot size={18} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Cho trợ lý AI của bạn tự kiểm", "Let your AI assistant check")}</h2>
           <p className="muted">
-            {t("Ngân hàng, bên mua nông sản, công ty bảo hiểm dùng trợ lý AI (ChatGPT, Gemini, Copilot hay trợ lý nội bộ): thêm địa chỉ dưới đây làm máy chủ MCP (Model Context Protocol). Trợ lý sẽ tự tra hồ sơ theo mã, kiểm tệp hồ sơ, đối chiếu tin rao với số đo của thửa và đọc lịch sử nước radar. Chỉ đọc, không cần tài khoản, không lưu nội dung.",
-               "Banks, produce buyers and insurers using an AI assistant (ChatGPT, Gemini, Copilot or an in-house one): add the address below as an MCP (Model Context Protocol) server. The assistant can then look up dossiers by ID, verify dossier files, compare a listing with the plot's measurements and read the radar water history. Read-only, no account, nothing stored.")}
+            {t("Thêm địa chỉ dưới đây làm máy chủ MCP trong trợ lý AI (ChatGPT, Gemini, Copilot…) — trợ lý tự tra hồ sơ, kiểm tệp, đối chiếu tin rao. Chỉ đọc, không cần tài khoản.",
+               "Add the address below as an MCP server in your AI assistant (ChatGPT, Gemini, Copilot…) — it looks up dossiers, verifies files, checks listings. Read-only, no account.")}
           </p>
           <code className="kv-mcp-url">{`${BASE.replace(/\/$/, "")}/mcp`}</code>
           <p className="muted kv-mcp-note">
