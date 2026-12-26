@@ -39,6 +39,9 @@ class ObservationIn(BaseModel):
     severity: str | None = Field(default=None, pattern="^(nhe|vua|nang)$")
     note: str = Field(default="", max_length=2000)
     plot_id: int | None = None
+    # Điểm chặn 1: người dùng ĐỒNG Ý cho lời báo ngập này vào số tổng hợp công khai ("Người ở đây biết"). Quan sát gửi
+    # từ chỗ khác (một chạm, phản hồi cảnh báo) vẫn riêng tư — không bao giờ được cộng vào số công khai (rà mã PR #140).
+    share: bool = False
 
 
 class ObservationOut(BaseModel):
@@ -108,7 +111,8 @@ def add_observation(body: ObservationIn, user: User = Depends(auth.current_user)
         lat=body.location.lat, lon=body.location.lon,
         module_id=body.module_id, observed_on=body.observed_on,
         outcome=body.outcome, severity=body.severity,
-        note=body.note, model_index=idx)
+        note=body.note, model_index=idx,
+        **({"source": "local_report"} if body.share and body.module_id == "flood" and body.outcome == "occurred" else {}))
     db.add(o)
     db.commit()
     db.refresh(o)
@@ -130,8 +134,8 @@ def ground_flood(lat: float, lon: float, user: User | None = Depends(auth.option
                  db: Session = Depends(get_session)) -> dict:
     """Điểm chặn 1 (26/12/2026): người dân báo ngập quanh điểm — chỉ công bố số khi ≥ 3 người khác nhau (services/ground_flood)."""
     from app.services import ground_flood as gf
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise HTTPException(422, "Toạ độ không hợp lệ.")
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+        raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
     return gf.nearby(db, lat, lon, user.id if user else None)
 
 

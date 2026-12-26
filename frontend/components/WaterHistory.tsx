@@ -399,7 +399,8 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
       {!r && busy && !slow && (
         <div className="wh-start" aria-live="polite"><p>{t("Đang mở lịch sử nước của thửa…", "Opening this plot's water history…")}</p></div>
       )}
-      {!r && busy && <WaterQuick lat={lat} lon={lon} />}
+      {/* chỉ khi việc đọc radar thật sự lâu (thửa mới) — thửa đã có bộ đệm không gọi thêm (rà mã PR #140) */}
+      {!r && busy && slow && <WaterQuick lat={lat} lon={lon} />}
       {!r && busy && slow && (
         <div className="wh-start" aria-live="polite">
           <p>{t("Đang đọc mọi ảnh radar Sentinel-1 từ 2017 của thửa này — thửa mới mất khoảng 2 phút (461 cảnh). Cứ xem phần khác, xong sẽ tự hiện.",

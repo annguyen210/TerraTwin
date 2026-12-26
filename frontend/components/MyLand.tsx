@@ -98,10 +98,16 @@ export default function MyLand({
   }
 
   useEffect(() => { pushState().then(setPush).catch(() => {}); }, []);
+  // rà mã PR #140: tải lại theo TÀI KHOẢN hiện tại — đăng nhập sau / đổi tài khoản thì đếm lại, khách thì không gọi.
+  const uid = user?.id;
   useEffect(() => {
-    listChannels().then((c) => setNCh(c.filter((x) => x.enabled !== false).length)).catch(() => {});
-    getChannelStatus().then((s) => setEmailReady(!!s.ready.email)).catch(() => {});
-  }, []);
+    setNCh(null); setChMsg(null);
+    if (!uid) return;
+    let live = true;
+    listChannels().then((c) => { if (live) setNCh(c.filter((x) => x.enabled !== false).length); }).catch(() => {});
+    getChannelStatus().then((s) => { if (live) setEmailReady(!!s.ready.email); }).catch(() => {});
+    return () => { live = false; };
+  }, [uid]);
   async function emailMe() {
     if (!user) return;
     setChBusy(true); setChMsg(null);

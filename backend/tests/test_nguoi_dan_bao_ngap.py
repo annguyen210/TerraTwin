@@ -33,3 +33,25 @@ def test_du_3_nguoi_trong_ban_kinh():
     assert g["enough"] and g["n_users"] == 3 and g["latest"] == "2025-11"   # người 4 cách ~5,5 km → ngoài 1 km
     assert "3 người dùng" in g["text"] and "11/2025" in g["text"] and "quá đầu gối" in g["text"]
     assert "không phải số đo" in g["text"]
+
+
+def test_mot_nguoi_bao_nhieu_lan_chi_mot_phieu():
+    """Rà mã PR #140: người 1 báo lại "quá đầu gối, 12/2025" nhiều lần không được đẩy mức nặng nhất / tháng gần nhất —
+    chỉ giữ lần MỚI NHẤT của mỗi người (ở đây lần mới nhất của người 1 là 'nhẹ')."""
+    reqlang.set_lang("vi")
+    rows = [_r(1, on="2025-12-01", sev="nang"), _r(1, on="2026-01-01", sev="nhe"), _r(2, sev="nhe"), _r(3, sev="vua")]
+    g = gf.nearby(_Ses(rows), LAT, LON)
+    assert g["n_users"] == 3 and g["latest"] == "2026-01" and g["worst"] == 2
+
+
+def test_chi_dem_loi_bao_dong_y_cong_khai():
+    """Truy vấn lọc source local_report + email đã xác thực (quan sát một chạm / phản hồi cảnh báo vẫn riêng tư)."""
+    from sqlalchemy.dialects import sqlite
+    seen = {}
+
+    class S:
+        def execute(self, q):
+            seen["sql"] = str(q.compile(dialect=sqlite.dialect(), compile_kwargs={"literal_binds": True}))
+            return NS(all=lambda: [])
+    gf.nearby(S(), LAT, LON)
+    assert "local_report" in seen["sql"] and "email_verified" in seen["sql"]

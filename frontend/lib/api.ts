@@ -1273,20 +1273,20 @@ export function getWaterQuick(lat: number, lon: number) {
 
 /** Điểm chặn 1 (26/12/2026): người dân báo ngập quanh điểm — số chỉ công bố khi ≥ min_users người khác nhau. */
 export type GroundFlood = { radius_km: number; min_users: number; enough: boolean; mine: boolean; n_users: number | null;
-  n_reports: number | null; latest: string | null; worst: number | null; text: string };
+  latest: string | null; worst: number | null; text: string };
 export function getGroundFlood(lat: number, lon: number) {
   return getJson<GroundFlood>(`/api/ground-flood?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được báo ngập của người dân");
 }
 
 export function addObservation(
   lat: number, lon: number, moduleId: string, observedOn: string,
-  outcome: "occurred" | "none", severity?: string | null, note = "",
+  outcome: "occurred" | "none", severity?: string | null, note = "", share = false,
 ) {
   return authed<ObservationRow>("/api/observations", {
     method: "POST",
     body: JSON.stringify({
       location: { lat, lon }, module_id: moduleId, observed_on: observedOn,
-      outcome, severity: severity ?? null, note,
+      outcome, severity: severity ?? null, note, share,
     }),
   }, "Không gửi được quan sát");
 }

@@ -10,13 +10,18 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   biết chỗ đó báo một lần (tháng ngập + nước tới mắt cá / đầu gối / quá đầu gối, lưu vào bảng quan sát thực địa có sẵn). Số chỉ
   công bố khi ≥ 3 người KHÁC NHAU báo trong 1 km (riêng tư, chống một tài khoản tự tạo "bằng chứng"); ghi rõ là lời kể, không phải
   số đo. Kiểm tin rao ở đất đô thị kèm câu này (nguồn "người dân báo"). `/api/ground-flood`, `tests/test_nguoi_dan_bao_ngap.py`.
+  Sửa theo rà mã PR #140: chỉ đếm lời báo người dùng ĐỒNG Ý công khai (gửi từ khối này, `share` → source `local_report`) của
+  tài khoản đã xác thực email — quan sát một chạm / phản hồi cảnh báo vẫn riêng tư; một người = một phiếu (lần mới nhất); chỉ
+  nhận toạ độ trong Việt Nam; kết quả gửi về muộn không ghi đè thửa vừa đổi; làm mới lỗi không báo thành gửi lỗi; focus + aria.
 - **2 · Cảnh báo sai ngữ cảnh:** đã xong ở 1.44.0 (cháy rừng lọc theo loại đất, mặn).
 - **3 · Kênh cảnh báo ngoài app:** máy chủ thật đã gửi được email; người chưa có kênh nào thấy thẻ "Cảnh báo chưa có đường tới bạn
   khi không mở TerraTwin" với nút một chạm "Gửi về email <email tài khoản>", thông báo trên trình duyệt, và lối tới kênh khác.
+  Đếm lại kênh theo tài khoản hiện tại (đăng nhập sau / đổi tài khoản), khách không gọi.
 - **4 · Hạ tầng miễn phí:** không sửa được bằng mã (giữ ấm 24/24 trên gói free từng làm Render đình chỉ 28–29/9) — cần quyết chi phí.
 - **5 · Thửa mới chờ ~1–2 phút:** trong lúc radar đọc 461 cảnh, khối "Xem nhanh trong lúc chờ radar" hiện sau vài giây: radar có
   mù ở khung đo không (WorldCover), xếp hạng dễ ngập theo độ cao, báo chí / người dân báo đúng khu vực — ghi rõ chưa phải kết luận.
   `/api/water/quick`, `tests/test_xem_nhanh_khi_cho_radar.py`.
+  Chỉ gọi khi việc đọc radar thật sự lâu (thửa có bộ đệm không gọi); chịu giới hạn tần suất theo IP chung của `/api/`.
 
 ## [1.45.0] — 2026-12-26
 
