@@ -6,7 +6,7 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 ## [1.38.0] — 2026-12-26
 
 ### Giao diện v8 — "gọn như sản phẩm" (chủ dự án: giao diện như "tập sớ", "như vibe coding")
-- Trang đầu viết lại: ~2.700 → ~900 chữ, 7.900 → 5.200 px. Mỗi khối một ý: hero ảnh vệ tinh (tiêu đề + 1 câu + 2 nút thử +
+- Trang đầu viết lại: ~2.700 → 926 chữ, 7.872 → 5.455 px (đo trên bản xem trước). Mỗi khối một ý: hero ảnh vệ tinh (tiêu đề + 1 câu + 2 nút thử +
   ô tìm thửa) → 3 bước → 8 năng lực dạng lưới bento (ô to có ảnh Sentinel-2 thửa mẫu và 3 nhãn kết luận) → vì sao tin được
   (4 số kiểm chứng, sổ điểm tự chấm gập lại nhưng dòng tóm tắt luôn hiện cả tỉ lệ báo bừa) → vai trò dạng tab → EUDR gọn →
   TerraTwin ↔ chatbot AI → lời kêu gọi cuối. Số liệu giữ nguyên, chỗ yếu (UNOSAT 6/16) vẫn công bố.
