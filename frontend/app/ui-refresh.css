@@ -299,7 +299,7 @@ details.tm-group .tm-table { margin: 0; }
    trên nền ảnh tối = gần như không đọc được). Chỉ cột chữ — thẻ tìm thửa trắng bên phải giữ màu của giao diện. */
 .lp4-hero > .lp3-copy { --text: #eef3f7; --fg: #eef3f7; --dim: #c9d3dc; --ink: #eef3f7; color: var(--text); }
 .lp4-hero > .lp3-copy .lp3-h1 span { color: #8fd0f5 !important; }   /* design-system ép --accent bằng !important */
-.lp4-hero > .lp3-copy .lp4-free { color: #9fdcb8; }
+:root .lp4-hero > .lp3-copy .lp4-free, :root[data-theme="light"] .lp4-hero > .lp3-copy .lp4-free { color: #9fdcb8; }   /* theme-light.css đè bằng :root[data-theme] */
 .lp-hero-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
 .lp-hero-note { grid-column: 1 / -1; margin: 8px 0 0; font-size: var(--fs-xs); color: rgba(230, 237, 243, .8); }   /* trên ảnh: không dùng --dim */
 /* Người đã đăng nhập: hero gọn — giấu chip + ghi chú nguồn, vẫn giữ ảnh nền cho nhất quán. */
