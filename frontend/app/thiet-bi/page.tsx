@@ -93,8 +93,8 @@ export default function DevicesPage() {
           <p className="eu-eyebrow">{t("IoT ký số · Ed25519 · chống giả mạo, chống phát lại", "Signed IoT · Ed25519 · anti-forgery, anti-replay")}</p>
           <h1>{t("Thiết bị tại vườn", "Field devices")}</h1>
           <p className="doc-lede">{t(
-            "Trạm đo ẩm đất, mưa, nhiệt tự ký từng số đo bằng khoá riêng của nó. TerraTwin chỉ giữ khoá công khai — nên cả máy chủ cũng không sửa được số đo. Mất sóng ở vườn thì thiết bị lưu đệm và gửi bù tới 30 ngày.",
-            "Soil-moisture, rain and temperature stations sign every reading with their own key. TerraTwin only keeps the public key — so not even the server can alter readings. No signal in the field? The device buffers and back-fills up to 30 days.")}</p>
+            "Trạm đo ký từng số đo bằng khoá riêng — cả máy chủ cũng không sửa được. Mất sóng thì lưu đệm, gửi bù tới 30 ngày.",
+            "Stations sign every reading with their own key — not even the server can alter it. Offline, they buffer up to 30 days.")}</p>
         </div>
 
         {err && <p className="bat-err">{err}</p>}

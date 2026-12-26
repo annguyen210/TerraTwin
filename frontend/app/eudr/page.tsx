@@ -75,8 +75,8 @@ export default function EudrPage() {
           <p className="eu-eyebrow">{t("EUDR · Quy định chống phá rừng của EU · áp dụng 30/12/2026", "EUDR · EU Deforestation Regulation · applies 30/12/2026")}</p>
           <h1>{t("Hồ sơ vườn chuẩn EUDR", "EUDR-ready plot dossier")}</h1>
           <p className="doc-lede">{t(
-            "Lấy ranh vườn đúng chuẩn tệp của EU, sàng lọc phá rừng sau 31/12/2020 bằng ba bản đồ rừng độc lập và ảnh vệ tinh, rồi phát hành hồ sơ có chữ ký số mà nông hộ giữ và bất kỳ người mua nào cũng tự kiểm được.",
-            "Capture the plot boundary in the EU file format, screen for deforestation after 31/12/2020 with three independent forest maps and satellite imagery, then issue a digitally signed dossier the farmer keeps and any buyer can verify.")}</p>
+            "Lấy ranh vườn chuẩn EU, sàng lọc phá rừng sau 31/12/2020 bằng ba bản đồ rừng, phát hành hồ sơ ký số ai cũng kiểm được.",
+            "Capture the boundary in EU format, screen deforestation after 31/12/2020 with three forest maps, issue a signed dossier anyone can verify.")}</p>
         </div>
         <PageImage name="eudr-lam-ha" />
         <nav className="eu-tabs" role="tablist">

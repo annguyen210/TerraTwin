@@ -33,8 +33,8 @@ export default function BuyerPage() {
         <h1>{t("Định mua hay thuê đất?", "Planning to buy or rent land?")}</h1>
         <p className="doc-lede">
           {t(
-            "Kiểm rủi ro lũ, hạn, sạt lở của MẢNH ĐẤT ĐÓ trước khi trả tiền — không phải lời người bán nói, mà dữ liệu vệ tinh & khí hậu 10 năm, hiệu chuẩn riêng cho đúng toạ độ đó.",
-            "Check flood, drought, and landslide risk for THAT EXACT PLOT before you pay — not the seller's word, but 10 years of satellite & climate data calibrated to that exact spot.",
+            "Kiểm lũ, hạn, sạt lở của ĐÚNG mảnh đất đó trước khi trả tiền — bằng dữ liệu vệ tinh 10 năm, không phải lời người bán.",
+            "Check flood, drought and landslide risk for THAT plot before you pay — 10 years of satellite data, not the seller's word.",
           )}
         </p>
         <p className="doc-note">

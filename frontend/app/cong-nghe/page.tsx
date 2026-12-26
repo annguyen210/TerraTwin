@@ -47,8 +47,8 @@ export default function TechMapPage() {
       <main className="mc-wrap">
         <p className="dos-eyebrow">{t("BẢN ĐỒ CÔNG NGHỆ · TERRATWIN", "TECHNOLOGY MAP · TERRATWIN")}</p>
         <h1>{t("Từng công nghệ: dùng ở đâu, hay vì sao không dùng", "Every technology: where it is used, or why not")}</h1>
-        <p className="cmp-lede">{t("Đối chiếu đủ danh sách khoa học máy tính, dữ liệu, AI và kỹ thuật phần mềm với mã nguồn TerraTwin. Công nghệ chỉ được dùng khi nó giải một việc thật cho người dùng và kiểm chứng được — gắn cho đủ tên là làm phần mềm tệ đi.",
-                                   "The full computer-science, data, AI and software-engineering list checked against TerraTwin's source. A technology is used only when it solves a real user problem and can be verified — adding names for show makes software worse.")}</p>
+        <p className="cmp-lede">{t("Danh sách công nghệ đối chiếu với mã nguồn. Chỉ dùng khi giải một việc thật và kiểm chứng được.",
+                                   "The technology list checked against the source. Used only when it solves a real problem and can be verified.")}</p>
         {err && <p className="bat-err">{err}</p>}
         {!d && !err && <p className="doc-note">{t("Đang tải…", "Loading…")}</p>}
         {d && (

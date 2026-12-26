@@ -301,6 +301,19 @@ export default function Landing({
                   <span className="hx-cap-ic"><c.icon size={i < 2 ? 24 : 20} aria-hidden="true" /></span>
                   <b>{t(...c.name)}</b>
                   <p>{t(...c.see)}</p>
+                  {i === 0 && (
+                    <span className="hx-cap-img" aria-hidden="true">
+                      <img src="/img/kiem-tue-tinh.webp" width={1200} height={440} alt="" loading="lazy" decoding="async" />
+                      <small>{t("Thửa mẫu Tuệ Tĩnh, Hải Phòng · Sentinel-2", "Sample plot Tuệ Tĩnh, Hải Phòng · Sentinel-2")}</small>
+                    </span>
+                  )}
+                  {i === 1 && (
+                    <span className="hx-cap-verdicts" aria-hidden="true">
+                      <span className="bad">{t("Mâu thuẫn", "Contradicted")}</span>
+                      <span className="ok">{t("Khớp", "Consistent")}</span>
+                      <span className="na">{t("Không đủ dữ liệu", "Not enough data")}</span>
+                    </span>
+                  )}
                   <span className="hx-cap-go">{t("Thử ngay", "Try it")} <ArrowRight size={14} aria-hidden="true" /></span>
                 </>
               );

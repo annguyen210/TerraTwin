@@ -97,8 +97,8 @@ export default function LotsPage() {
           <p className="eu-eyebrow">{t("Lô hàng · cân bằng khối lượng · chứng thư Merkle", "Lots · mass balance · Merkle certificate")}</p>
           <h1>{t("Ghép lô hàng từ các vườn đã có hồ sơ", "Build a lot from plots with dossiers")}</h1>
           <p className="doc-lede">{t(
-            "Mỗi đợt nhập là một mã hồ sơ vườn và số kg. TerraTwin chặn vườn chưa đạt sàng lọc và vườn khai vượt năng suất trần (cộng dồn mọi lô cùng vụ, kể cả của doanh nghiệp khác — một vườn bán cho hai nơi vẫn chỉ có một sức sản xuất), rồi phát hành chứng thư lô hàng ký số và tờ khai DDS nháp.",
-            "Each delivery is a plot dossier ID and a quantity in kg. TerraTwin blocks plots that didn't pass screening and plots declared above the yield cap (summed across every lot in the season, including other companies' — a plot sold twice still has one capacity), then issues a signed lot certificate and a draft DDS.")}</p>
+            "Mỗi đợt nhập là mã hồ sơ vườn + số kg. Vườn chưa đạt hoặc khai vượt năng suất trần bị chặn; đạt thì phát hành chứng thư ký số.",
+            "Each delivery is a plot dossier ID + kg. Plots that failed or exceed the yield cap are blocked; the rest get a signed certificate.")}</p>
         </div>
         <PageImage name="lo-buon-ma-thuot" />
         {checking ? <AuthWait /> : !user ? (

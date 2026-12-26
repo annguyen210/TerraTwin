@@ -57,8 +57,8 @@ export default function DevPortal() {
         <p className="eu-eyebrow">{t("NHÀ PHÁT TRIỂN · API", "DEVELOPERS · API")}</p>
         <h1>{t("API TerraTwin — dữ liệu đo về một thửa đất, kiểm chứng được", "TerraTwin API — measured land data you can verify")}</h1>
         <p className="doc-lede">{t(
-          "Ngân hàng, bảo hiểm, doanh nghiệp xuất khẩu và sàn bất động sản đưa thẳng số đo radar, địa hình, hiểm hoạ và hồ sơ ký số của TerraTwin vào hệ thống của mình. Phần lớn đường dẫn đọc không cần khoá.",
-          "Banks, insurers, exporters and property platforms pull TerraTwin's radar, terrain and hazard measurements and signed dossiers straight into their own systems. Most read endpoints need no key.")}</p>
+          "Đưa số đo radar, địa hình, hiểm hoạ và hồ sơ ký số vào hệ thống của bạn. Phần lớn đường đọc không cần khoá.",
+          "Pull radar, terrain, hazard measurements and signed dossiers into your systems. Most read endpoints need no key.")}</p>
         <p className="ws-hint"><Link href="/tai-cho">{t("Muốn chạy trong hạ tầng của tổ chức mình? Triển khai tại chỗ — Docker, Kubernetes + Helm, LLM nội bộ →", "Want to run it in your own infrastructure? On-premises — Docker, Kubernetes + Helm, in-house LLM →")}</Link></p>
         <div className="dev-links">
           <a className="bat-btn" href={`${BASE}/docs`} target="_blank" rel="noopener noreferrer"><BookOpen size={15} aria-hidden="true" className="ui-ic" /> {t("Tài liệu tương tác (Swagger)", "Interactive docs (Swagger)")}</a>

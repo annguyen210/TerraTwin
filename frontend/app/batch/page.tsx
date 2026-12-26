@@ -108,8 +108,8 @@ export default function BatchPage() {
       <main className="bat-wrap">
         <h1>{t("Thẩm định hàng loạt", "Batch appraisal")}</h1>
         <p className="doc-lede">{t(
-          `Dán hoặc tải lên bảng toạ độ nhiều thửa (tối đa ${maxRows} thửa mỗi lần). Mỗi thửa được kiểm loại đất thật (ESA WorldCover), rủi ro hiện tại từ dữ liệu thật và mười năm hiểm hoạ — rồi gộp thành bảng rủi ro cả danh mục.`,
-          `Paste or upload a table of plot coordinates (up to ${maxRows} per run). Each plot gets its real land type (ESA WorldCover), current risk from real data and ten years of hazards — then everything is rolled up into a portfolio risk table.`)}</p>
+          `Dán bảng toạ độ (tối đa ${maxRows} thửa) — mỗi thửa được kiểm loại đất, rủi ro hiện tại và 10 năm hiểm hoạ, gộp thành bảng rủi ro danh mục.`,
+          `Paste coordinates (up to ${maxRows} plots) — each gets land type, current risk and 10 years of hazards, rolled into one portfolio table.`)}</p>
         <PageImage name="batch-dak-lak" />
 
         {authed === false && (

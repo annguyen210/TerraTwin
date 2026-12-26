@@ -79,8 +79,8 @@ export default function SystemPage() {
       <main className="mc-wrap sys-wrap">
         <p className="dos-eyebrow">{t("TRUNG TÂM HỆ THỐNG · SỐ LIỆU SỐNG", "SYSTEM CENTRE · LIVE FIGURES")}</p>
         <h1>{t("Phía sau mỗi câu trả lời của TerraTwin", "Behind every TerraTwin answer")}</h1>
-        <p className="cmp-lede">{t("Mọi con số trên trang này được đếm lúc bạn mở trang, từ chính máy chủ đang chạy — không ghi tay. Kể cả mô hình đã trượt kiểm định cũng được liệt kê.",
-                                   "Every figure on this page is counted when you open it, from the running server — none typed by hand. Models that failed validation are listed too.")}</p>
+        <p className="cmp-lede">{t("Mọi con số đếm lúc bạn mở trang, từ máy chủ đang chạy — kể cả mô hình đã trượt.",
+                                   "Every figure is counted live from the running server — failed models included.")}</p>
         {err && <p className="bat-err">{err}</p>}
         {inv && (
           <p className="sys-ver">{t("Phiên bản", "Version")} <b>{inv.version}</b>{inv.commit ? ` · commit ${inv.commit}` : ""}

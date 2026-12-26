@@ -1,5 +1,5 @@
 "use client";
-import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText, LifeBuoy } from "lucide-react";
+import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText, LifeBuoy, LayoutGrid, FileSignature } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -364,7 +364,7 @@ export default function Home() {
                   const b = document.querySelector<HTMLButtonElement>(".plan-issue-btn");
                   b?.scrollIntoView({ behavior: "smooth", block: "center" }); b?.focus({ preventScroll: true });
                 }, 400);
-              }}>{t("Phát hành hồ sơ đất", "Issue land dossier")}</button>
+              }}><FileSignature size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Phát hành hồ sơ đất", "Issue land dossier")}</button>
               {/* Góp ý dùng thử 7/11/2026: nút lưu nằm sâu dưới tab Canh đất, sau cả phần độ ẩm tán lá — người dùng không thấy. */}
               <button className="bat-btn ghost" disabled={!serviceable} onClick={() => {
                 switchChapter("mine");
@@ -378,14 +378,14 @@ export default function Home() {
                 window.setTimeout(seek, 200);
               }}><Save size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Lưu thửa", "Save plot")}</button>
               {/* 6/12/2026: báo cáo thẩm định in A4 / PDF cho ngân hàng, bảo hiểm (app/bao-cao) */}
-              <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable}
+              <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable} title={t("Báo cáo thẩm định in A4 / PDF", "Printable appraisal report")}
                     href={serviceable ? `/bao-cao?lat=${coord.lat.toFixed(6)}&lon=${coord.lon.toFixed(6)}` : "#"}>
-                <FileText size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Báo cáo thẩm định", "Appraisal report")}</Link>
+                <FileText size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Báo cáo", "Report")}</Link>
               {/* 6/12/2026: gói dùng khi mất sóng cho đúng chỗ này (app/san-sang) */}
-              <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable}
+              <Link prefetch={false} className={`bat-btn ghost${serviceable ? "" : " disabled"}`} aria-disabled={!serviceable} title={t("Gói dùng khi mất sóng cho đúng chỗ này", "No-signal pack for this spot")}
                     href={serviceable ? `/san-sang?lat=${coord.lat.toFixed(5)}&lon=${coord.lon.toFixed(5)}` : "#"}>
-                <LifeBuoy size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Gói dùng khi mất sóng", "No-signal pack")}</Link>
-              <button className="bat-btn ghost pw-ws-btn" onClick={() => setWorkspace(true)}>{t("Khu làm việc", "Workspace")}</button>
+                <LifeBuoy size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Gói mất sóng", "Offline pack")}</Link>
+              <button className="bat-btn ghost pw-ws-btn" onClick={() => setWorkspace(true)}><LayoutGrid size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Khu làm việc", "Workspace")}</button>
             </div>
             <small className="pw-tip">{t("Bấm vào bản đồ để đổi thửa, hoặc vẽ một vùng.", "Click the map to change plot, or draw an area.")}</small>
           </div>

@@ -51,8 +51,8 @@ export default function FloodMapPage() {
       <main className="mc-wrap fm-wrap">
         <p className="dos-eyebrow">{t("SỔ LŨ CÔNG KHAI · BẢN ĐỒ TOÀN QUỐC", "PUBLIC FLOOD LOG · NATIONWIDE MAP")}</p>
         <h1><Newspaper size={24} aria-hidden="true" className="ui-ic" /> {t("Báo chí ghi ngập ở đâu, khi nào", "Where and when the press reported flooding")}</h1>
-        <p className="cmp-lede">{t("Mỗi vùng tô màu là một huyện mà một bài báo đã ghi ngập — TerraTwin đối chiếu với đợt nước radar của từng thửa. Bấm một vùng để đọc tóm tắt và mở bài gốc.",
-                                   "Each shaded area is a district a news article reported flooded — TerraTwin cross-checks it with each plot's radar water events. Tap an area to read the summary and open the original.")}</p>
+        <p className="cmp-lede">{t("Mỗi vùng tô màu là một huyện báo chí ghi ngập. Bấm để đọc tóm tắt và mở bài gốc.",
+                                   "Each shaded area is a district the press reported flooded. Tap to read the summary and the original.")}</p>
         <PageImage name="ban-do-lu-hue" />
         {err && <p className="bat-err">{err}</p>}
         {!all && !err && <p className="ws-hint">{t("Đang tải sổ lũ… (máy chủ có thể cần ~45 giây để thức)", "Loading the flood log… (the server may need ~45 s to wake)")}</p>}

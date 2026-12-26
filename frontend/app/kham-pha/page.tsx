@@ -175,8 +175,8 @@ export default function SimilarityMapPage() {
         <p className="dos-eyebrow">{t("KHÁM PHÁ · BẢN ĐỒ TƯƠNG ĐỒNG ĐẤT", "EXPLORE · LAND SIMILARITY MAP")}</p>
         <h1>{t("Đất Việt Nam xếp theo độ giống nhau — và nơi nào từng có nước", "Vietnam's land arranged by likeness — and where water has been seen")}</h1>
         <p className="cmp-lede">{t(
-          "Mỗi chấm là một điểm có thật mà radar Sentinel-1 đã đo nước phủ từ 2017 đến 2025. Hai chấm càng gần nhau thì mặt đất nhìn từ vệ tinh càng giống nhau (64 đặc trưng AlphaEarth 2025). Máy tự chia các chấm thành nhóm, tự tìm luật địa hình đi cùng nước — bấm một chấm để mở thửa đó.",
-          "Each dot is a real place where Sentinel-1 radar measured surface water from 2017 to 2025. The closer two dots, the more alike the ground looks from orbit (64 AlphaEarth 2025 features). The machine groups the dots on its own and finds terrain rules that go with water — tap a dot to open that plot.")}</p>
+          "Mỗi chấm là một nơi radar đã đo nước 2017–2025; chấm càng gần, mặt đất càng giống. Bấm một chấm để mở thửa.",
+          "Each dot is a place radar measured water 2017–2025; closer dots look more alike from orbit. Tap one to open it.")}</p>
 
         {fail && <p className="bat-err">{t("Chưa tải được dữ liệu bản đồ — tải lại trang sau ít giây.", "Could not load the map data — reload in a few seconds.")}</p>}
         {!data && !fail && <p className="ws-hint" role="status">{t("Đang tải 1 098 điểm…", "Loading 1,098 points…")}</p>}

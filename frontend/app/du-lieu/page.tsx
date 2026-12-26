@@ -132,8 +132,8 @@ export default function DataRoomPage() {
       <main className="mc-wrap dr-wrap">
         <p className="dos-eyebrow">{t("PHÒNG DỮ LIỆU · SQL TRONG TRÌNH DUYỆT", "DATA ROOM · SQL IN YOUR BROWSER")}</p>
         <h1>{t("Tự hỏi dữ liệu của TerraTwin bằng SQL", "Ask TerraTwin's data yourself, in SQL")}</h1>
-        <p className="cmp-lede">{t("Năm bảng dữ liệu thật — 1 098 điểm đo radar, sổ lũ, thẻ mô hình, bản đồ công nghệ và thửa của bạn — nạp vào DuckDB chạy ngay trên máy bạn. Câu truy vấn không gửi về máy chủ. Kết quả tải về CSV hoặc Parquet để mở bằng Excel, Python, QGIS.",
-                                   "Five real tables — 1,098 radar measurement points, the flood log, model cards, the technology map and your plots — loaded into DuckDB running on your machine. Queries never leave your browser. Download results as CSV or Parquet for Excel, Python, QGIS.")}</p>
+        <p className="cmp-lede">{t("Năm bảng dữ liệu thật nạp vào DuckDB chạy ngay trên máy bạn — truy vấn không rời trình duyệt, tải về CSV hoặc Parquet.",
+                                   "Five real tables in DuckDB running on your machine — queries never leave the browser; download CSV or Parquet.")}</p>
 
         {boot === "loading" && <p className="ws-hint" role="status">{t("Đang mở bộ máy SQL trong trình duyệt (tải một lần, khoảng 8 MB)…", "Opening the in-browser SQL engine (one-time download, about 8 MB)…")}</p>}
         {boot === "error" && <p className="bat-err">{t("Trình duyệt này chưa mở được DuckDB-WASM (cần Chrome 95+, Firefox 100+ hoặc Safari 15.2+).", "This browser could not start DuckDB-WASM (needs Chrome 95+, Firefox 100+ or Safari 15.2+).")} <small>{bootErr}</small></p>}

@@ -102,8 +102,8 @@ export default function CompareListingsPage() {
       <main className="cmp-wrap">
         <p className="dos-eyebrow">{t("SO SÁNH TIN RAO", "COMPARE LISTINGS")}</p>
         <h1><Columns3 size={24} aria-hidden="true" className="ui-ic" /> {t("Đang phân vân giữa vài mảnh? Đặt các tin rao cạnh nhau", "Torn between plots? Put the listings side by side")}</h1>
-        <p className="cmp-lede">{t("Dán 2–3 tin rao, mỗi tin kèm vị trí (toạ độ hoặc link Google Maps). TerraTwin kiểm từng tin bằng số đo radar, giá rao khu vực, dấu hiệu giấy tờ — rồi đếm dấu hiệu rủi ro của mỗi tin trên cùng một bảng. Chữ tin không được lưu.",
-                                   "Paste 2–3 listings, each with a location (coordinates or a Google Maps link). TerraTwin checks each one against radar measurements, area asking prices and paperwork signs — then counts each listing's risk signs on one table. Listing text is not stored.")}</p>
+        <p className="cmp-lede">{t("Dán 2–3 tin rao kèm vị trí — đếm dấu hiệu rủi ro của từng tin trên một bảng. Chữ tin không được lưu.",
+                                   "Paste 2–3 listings with locations — each one's risk signs counted on one table. Listing text is not stored.")}</p>
 
         <div className="sst-grid">
           {slots.map((s) => (

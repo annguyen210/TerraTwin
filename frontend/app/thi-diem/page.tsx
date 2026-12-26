@@ -38,8 +38,8 @@ export default function PilotKitPage() {
           <h1>{t("Bộ thí điểm cho hợp tác xã", "Pilot kit for co-operatives")}</h1>
           <PilotBanner />
           <p className="doc-lede">{t(
-            "Bốn tờ in khổ A4: thư mời hợp tác xã tham gia thí điểm, tờ cho nông hộ, tờ cho cán bộ HTX và đơn vị xuất khẩu, phiếu góp ý giấy. Phiếu góp ý trực tuyến ở cuối trang.",
-            "Four A4 sheets: an invitation letter for co-operatives, a farmer sheet, a sheet for co-op staff and exporters, and a paper feedback form. The online feedback form is at the bottom.")}</p>
+            "Bốn tờ in A4 cho hợp tác xã, nông hộ, cán bộ và phiếu góp ý — phiếu trực tuyến ở cuối trang.",
+            "Four A4 sheets for co-ops, farmers, staff and feedback — the online form is at the bottom.")}</p>
           <div className="pk-actions">
             <button className="doc-btn" onClick={() => print("invite")}>{t("In thư mời HTX", "Print co-op invitation")}</button>
             <button className="doc-btn pk-btn2" onClick={() => print("farmer")}>{t("In tờ nông hộ", "Print farmer sheet")}</button>

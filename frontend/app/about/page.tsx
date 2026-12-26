@@ -20,8 +20,8 @@ export default function AboutPage() {
       <main className="doc-body tt-reveal">
         <h1>{t("TerraTwin hoạt động thế nào — và vì sao tin được", "How TerraTwin works — and why to trust it")}</h1>
         <p className="doc-lede">{t(
-          "TerraTwin là hồ sơ sự thật về một mảnh đất ở Việt Nam: nước đã phủ thửa bao nhiêu lần từ 2017, đất đang dùng làm gì, tin đăng bán nói có đúng không — bằng số ĐO từ vệ tinh, ký số, ai cũng tự kiểm lại được mà không cần tin TerraTwin. Người mua đất, chủ đất, ngân hàng thẩm định dùng cùng một hồ sơ.",
-          "TerraTwin is a record of the facts about a piece of land in Vietnam: how many times water has covered the plot since 2017, what the land is used for, whether a sale listing tells the truth — with MEASURED satellite figures, digitally signed, verifiable by anyone without trusting TerraTwin. Buyers, owners and bank appraisers use the same dossier.")}</p>
+          "Hồ sơ sự thật về một mảnh đất: nước phủ bao nhiêu lần từ 2017, đất dùng làm gì, tin rao có đúng không — đo từ vệ tinh, ký số, ai cũng tự kiểm lại.",
+          "A record of the facts about a plot: how often water covered it since 2017, what it's used for, whether the listing is true — measured, signed, checkable by anyone.")}</p>
 
         <h2>{t("1. Lịch sử nước nhìn xuyên mây, 2017 → nay", "1. Water history through clouds, 2017 → now")}</h2>
         <p>{t(

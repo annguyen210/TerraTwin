@@ -72,8 +72,8 @@ export default function LoanPage() {
           <p className="eu-eyebrow">{t("Nông hộ · vay vốn thế chấp đất", "Farmers · land-secured loans")}</p>
           <h1><Landmark size={24} aria-hidden="true" className="ui-ic" /> {t("Hồ sơ vay vốn thế chấp đất", "Loan file for a land mortgage")}</h1>
           <p className="doc-lede">{t(
-            "Ngân hàng cần giấy tờ pháp lý của mảnh đất và cần tin rằng đất đó an toàn. Phần 1 là giấy tờ bạn phải tự chuẩn bị; phần 2 là bằng chứng TerraTwin đo được cho đúng thửa của bạn để kèm theo.",
-            "The bank needs the land's legal papers and confidence that the land is safe. Part 1 is paperwork you prepare; part 2 is evidence TerraTwin measured for your exact plot to attach.")}</p>
+            "Phần 1: giấy tờ bạn tự chuẩn bị. Phần 2: bằng chứng TerraTwin đo cho đúng thửa của bạn để kèm theo.",
+            "Part 1: paperwork you prepare. Part 2: evidence TerraTwin measured for your plot to attach.")}</p>
         </div>
         <PageImage name="vay-von-thuan-an" />
 

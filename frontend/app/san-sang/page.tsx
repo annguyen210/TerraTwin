@@ -80,8 +80,8 @@ export default function ReadyPackPage() {
         <p className="eu-eyebrow">{t("DÙNG KHI MẤT SÓNG · SẠT LỞ · LŨ QUÉT", "FOR NO-SIGNAL AREAS · LANDSLIDES · FLASH FLOODS")}</p>
         <h1><LifeBuoy size={26} aria-hidden="true" className="ui-ic" /> {t("Gói sẵn sàng thiên tai", "Disaster-ready pack")}</h1>
         <p className="doc-lede">{t(
-          "Lúc còn sóng, tải về điện thoại một gói nhỏ (vài KB — sóng 2G cũng tải được) cho nơi bạn ở. Khi mất mạng, mở TerraTwin là gói hiện ra: chỗ đất cao gần nhất, dấu hiệu sạt lở và lũ quét, số khẩn cấp, nguy cơ đọc lần cuối.",
-          "While you have signal, save a small pack (a few KB — 2G is enough) for where you live. Without signal, opening TerraTwin shows it: nearest higher ground, landslide and flash-flood signs, emergency numbers, the last-read risk.")}</p>
+          "Lúc còn sóng, tải gói vài KB cho nơi bạn ở. Mất mạng vẫn mở được: chỗ đất cao gần nhất, dấu hiệu sạt lở, số khẩn cấp.",
+          "While you have signal, save a few-KB pack. Offline it still opens: nearest high ground, landslide signs, emergency numbers.")}</p>
         <p className="doc-note rp2-honest">{t(
           "Nói thật: khi mất sóng hoàn toàn, KHÔNG phần mềm nào nhận được cảnh báo MỚI. Gói giúp bạn biết trước nên chạy về đâu và nhận ra dấu hiệu nguy hiểm; phần nguy cơ là bản đọc lúc còn sóng (luôn ghi giờ đọc). Không thay lệnh sơ tán của chính quyền.",
           "Honestly: with no signal at all, NO app can receive NEW warnings. The pack helps you know where to go and recognise danger signs; the risk part is the copy read while online (always time-stamped). It does not replace official evacuation orders.")}</p>

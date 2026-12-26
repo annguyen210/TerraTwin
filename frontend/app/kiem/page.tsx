@@ -146,8 +146,8 @@ export default function OfflineVerify() {
           <p className="eu-eyebrow">{t("Kiểm offline · không cần tin máy chủ", "Offline check · no need to trust the server")}</p>
           <h1>{t("Kiểm hồ sơ ngay trong trình duyệt", "Verify a dossier in your browser")}</h1>
           <p className="doc-lede">{t(
-            "Thả tệp hồ sơ (.json tải từ trang hồ sơ) hoặc bằng chứng thuộc lô hàng. Trình duyệt tự băm SHA-256, kiểm chữ ký Ed25519 và đường kiểm toán Merkle. Tệp không rời khỏi máy bạn; tắt mạng vẫn kiểm được.",
-            "Drop a dossier file (.json downloaded from a dossier page) or a lot inclusion proof. Your browser hashes with SHA-256 and checks the Ed25519 signature and Merkle audit path. The file never leaves your device; it works offline.")}</p>
+            "Thả tệp .json của hồ sơ — trình duyệt tự kiểm chữ ký và sổ Merkle. Tệp không rời máy, tắt mạng vẫn kiểm được.",
+            "Drop the dossier .json — your browser checks the signature and Merkle log. The file stays on your device; works offline.")}</p>
         </div>
         <PageImage name="kiem-tue-tinh" />
         <section className="bat-card">
