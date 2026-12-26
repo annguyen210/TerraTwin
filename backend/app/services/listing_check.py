@@ -321,6 +321,16 @@ def urban_context_src(lat: float, lon: float) -> tuple[str, str]:
             srcs.append(tr("sổ lũ công khai", "public flood register"))
     except Exception:  # noqa: BLE001
         pass
+    try:                                   # điểm chặn 1: người dân báo ngập quanh điểm (≥ 3 người mới công bố)
+        from app import db as _db
+        from app.services import ground_flood
+        with _db.SessionLocal() as ses:
+            g = ground_flood.nearby(ses, lat, lon)
+        if g["enough"]:
+            parts.append(g["text"])
+            srcs.append(tr("người dân báo (TerraTwin)", "local reports (TerraTwin)"))
+    except Exception:  # noqa: BLE001
+        pass
     return " ".join(parts), "".join(" · " + x for x in srcs)
 
 

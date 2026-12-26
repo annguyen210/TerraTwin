@@ -12,6 +12,7 @@ import MonthCalendar from "@/components/MonthCalendar";
 import { publishFact } from "@/lib/plotFacts";
 import { dmy } from "@/lib/vnTime";
 import VerdictCheck from "@/components/VerdictCheck";
+import GroundFlood from "@/components/GroundFlood";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
 import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
@@ -436,6 +437,8 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
           {/* câu lời thường đã nói "không kết luận được vì nhà cửa/tán cây" thì không lặp lại ô ghi chú cùng ý */}
           {r.urban && r.plain?.level !== "blind" && <p className="wh-surface" role="note"><b>{t("Khu đô thị — radar không thấy được ngập giữa nhà cửa.", "Urban area — radar can't see flooding between buildings.")}</b> {r.urban.note}</p>}
           {r.canopy && r.plain?.level !== "blind" && <p className="wh-surface" role="note"><b>{t("Tán cây dày — radar không thấy được nước dưới tán.", "Dense canopy — radar can't see water beneath it.")}</b> {r.canopy.note}</p>}
+          {/* điểm chặn 1: radar mù (nhà cửa / tán cây) → hỏi người ở đó */}
+          {(r.urban || r.canopy || r.plain?.level === "blind") && <GroundFlood lat={lat} lon={lon} />}
           {r.cropland && <p className="wh-surface wh-crop" role="note"><b>{t("Ruộng — có thể lẫn nước tưới theo vụ.", "Cropland — may include seasonal irrigation.")}</b> {r.cropland.note}</p>}
           {r.water_surface && <p className="wh-surface" role="note"><b>{t("Khung đo có mặt nước thường xuyên.", "The frame contains permanent water.")}</b> {r.water_surface.note}</p>}
           {!!r.n_failed && <p className="wh-surface" role="note"><b>{t("Chưa đọc đủ ảnh radar.", "Not every radar image was read.")}</b> {r.failed_note}</p>}

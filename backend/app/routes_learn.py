@@ -125,6 +125,16 @@ def add_observation(body: ObservationIn, user: User = Depends(auth.current_user)
         note=o.note, model_index=o.model_index, created_at=o.created_at)
 
 
+@router.get("/api/ground-flood")
+def ground_flood(lat: float, lon: float, user: User | None = Depends(auth.optional_user),
+                 db: Session = Depends(get_session)) -> dict:
+    """Điểm chặn 1 (26/12/2026): người dân báo ngập quanh điểm — chỉ công bố số khi ≥ 3 người khác nhau (services/ground_flood)."""
+    from app.services import ground_flood as gf
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(422, "Toạ độ không hợp lệ.")
+    return gf.nearby(db, lat, lon, user.id if user else None)
+
+
 @router.get("/api/observations", response_model=list[ObservationOut])
 def list_observations(user: User = Depends(auth.current_user),
                       db: Session = Depends(get_session)) -> list[ObservationOut]:

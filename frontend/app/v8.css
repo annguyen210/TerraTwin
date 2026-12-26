@@ -1098,3 +1098,14 @@ body { background: var(--sky-bot); }
 
 /* D15 (A–Z 26/12/2026): nút đọc to dưới tóm tắt việc đồng */
 .fw-speak { margin: 2px 0 10px; }
+
+/* Điểm chặn 1 (26/12/2026): "Người ở đây biết" — báo ngập của người dân khi radar mù */
+.gf { margin: 12px 0; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line-2); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.gf.has { border-style: solid; border-color: color-mix(in srgb, var(--water, var(--accent)) 45%, transparent); background: color-mix(in srgb, var(--water, var(--accent)) 9%, transparent); }
+.gf-head { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.gf-text { margin: 0 0 8px; font-size: var(--fs-sm); line-height: 1.55; }
+.gf-ok { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ok); font-weight: 600; }
+.gf-hint { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
+.gf-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.gf-form label { display: grid; gap: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--dim); }
+.gf-form input, .gf-form select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font: inherit; }
