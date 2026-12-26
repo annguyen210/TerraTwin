@@ -870,3 +870,9 @@ body { background: var(--sky-bot); }
 /* Chân trang: liên kết đã xem không đổi màu (trước: lẫn xanh/xám) */
 .sf-col a, .sf-col a:visited { color: var(--dim) !important; }
 .sf-col a:hover { color: var(--accent) !important; }
+
+/* Dòng báo lỗi: ô cảnh báo có viền + nền đỏ nhạt thay chữ đỏ trơn */
+.tt-page p.bat-err { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; padding: 11px 14px 11px 40px; border-radius: 12px; position: relative;
+  font-size: var(--fs-sm); line-height: 1.5; color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 32%, transparent); }
+.tt-page p.bat-err::before { content: "!"; position: absolute; left: 14px; top: 11px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font: 800 11px/1 var(--font-mono-stack); color: #fff; background: var(--bad); }

@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.41.0] — 2026-12-26
+
+### Giao diện — khối tính năng + trang Kiểm (chủ dự án: "hiện đại, xịn, sắc nét"; ô thả tệp/dán link ở /kiem "quá nghiệp dư")
+- /kiem: vùng thả tệp lớn (quả cầu khiên có hai vòng quỹ đạo, viền sáng chạy quanh khi rê chuột/kéo tệp, chip loại tệp, tên tệp đã
+  chọn) và ô dán mã/link liền khối (biểu tượng đầu ô + nút, ba dấu tin cậy), ngăn bằng "hoặc". Kết quả kiểm thành dòng thời gian
+  từng phép kiểm, vạch màu theo kết luận.
+- Hệ khối tính năng dùng chung (thẻ thửa, sổ tay thửa…): thẻ kính có viền sáng mảnh phía trên, biểu tượng tiêu đề trong ô màu,
+  câu kết luận nổi khối, danh sách đợt nước thành thẻ đánh số, nút trả lời / Đúng–Sai dạng viên thuốc, mục gập có mũi tên xoay, ghi
+  chú thành ô thông tin, bảng số, ô nhập chữ, dòng báo lỗi thành ô cảnh báo. Chỉ CSS — dữ liệu và chữ giữ nguyên.
+
 ## [1.40.0] — 2026-12-26
 
 ### Giao diện — nền "Trái Đất nhìn từ quỹ đạo" (chủ dự án: màu nền "xịn, đúng kiểu TerraTwin", chuyển động "một tí nhưng rất tĩnh")
