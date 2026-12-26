@@ -383,3 +383,7 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
   .hx-head { margin-bottom: 18px; }
   .sf .tt-brand b { display: inline !important; }
 }
+
+/* Nhãn nhỏ → tiêu đề trang: cách đều 8 px ở mọi trang */
+:is(.bat-wrap, .mc-wrap, .cmp-wrap, .pd-page) :is(.eu-eyebrow, .dos-eyebrow) + h1 { margin-top: 8px !important; }
+:is(.bat-wrap, .mc-wrap, .cmp-wrap, .pd-page) h1 + :is(.doc-lede, .cmp-lede) { margin-top: 10px; }

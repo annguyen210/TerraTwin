@@ -3,6 +3,24 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.38.0] — 2026-12-26
+
+### Giao diện v8 — "gọn như sản phẩm" (chủ dự án: giao diện như "tập sớ", "như vibe coding")
+- Trang đầu viết lại: ~2.700 → ~900 chữ, 7.900 → 5.200 px. Mỗi khối một ý: hero ảnh vệ tinh (tiêu đề + 1 câu + 2 nút thử +
+  ô tìm thửa) → 3 bước → 8 năng lực dạng lưới bento (ô to có ảnh Sentinel-2 thửa mẫu và 3 nhãn kết luận) → vì sao tin được
+  (4 số kiểm chứng, sổ điểm tự chấm gập lại nhưng dòng tóm tắt luôn hiện cả tỉ lệ báo bừa) → vai trò dạng tab → EUDR gọn →
+  TerraTwin ↔ chatbot AI → lời kêu gọi cuối. Số liệu giữ nguyên, chỗ yếu (UNOSAT 6/16) vẫn công bố.
+- Ô tìm thửa: một ô duy nhất nhận tên xã, toạ độ, link Google Maps hoặc nguyên tin rao (gộp ô toạ độ riêng), nút định vị +
+  "Xem 90 giây" một hàng, nơi có sẵn thành viên thuốc.
+- Chân trang chung 4 cột (Sản phẩm · Doanh nghiệp · Minh bạch · Về TerraTwin) dưới mọi trang không phải bản đồ toàn màn.
+- Trang con: ảnh vệ tinh đầu trang thành dải bìa mỏng có chú thích nổi — công cụ hiện ngay màn đầu; chữ dẫn 19 trang gọn còn
+  một câu; tiêu đề, nhãn, khoảng cách thống nhất; mục lục trong trang dính khi cuộn.
+- Thẻ thửa trên bản đồ: 1 nút chính "Phát hành hồ sơ đất" + 4 nút phụ một hàng (Lưu thửa · Báo cáo · Gói mất sóng · Khu làm
+  việc); câu hướng dẫn trên bản đồ ngắn lại.
+- Chuyển động có chủ đích: khối hiện dần khi cuộn tới (`animation-timeline: view()`, trình duyệt cũ hiện ngay), ảnh nền trôi
+  chậm, vệt quét radar trên hero, thẻ nổi khi rê chuột; tắt hết khi máy bật "giảm chuyển động". Bóng 3 bậc; giữ luật v7: không
+  chữ gradient, không phát sáng.
+
 ## [1.37.5] — 2026-12-26
 
 ### Giao diện (chủ dự án chỉnh)
