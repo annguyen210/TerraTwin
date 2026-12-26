@@ -310,9 +310,24 @@ with sync_playwright() as p:
         page.wait_for_timeout(2500)
         b = canvas.bounding_box()
         cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        # 26/12/2026: trượt 2/7 lượt với "… 2 điểm" — bấm cách nhau 300 ms lúc bản đồ còn đang nạp/chuyển động thì cú bấm bị
+        # nuốt (kéo nhẹ / nhấp đúp phóng to), cả chuỗi EUDR phía sau trượt dây chuyền và chặn Render triển khai API.
+        # Bấm từng góc rồi CHỜ số điểm tăng; chưa tăng thì bấm lại (tối đa 3 lần). Vẫn đòi đủ 4 điểm + diện tích như cũ.
+        def n_pts() -> int:
+            m = re.search(r"(\d+)\s*điểm", page.locator(".eu-draw-status").inner_text())
+            return int(m[1]) if m else 0
         for dx, dy in ((-50, -50), (50, -50), (50, 50), (-50, 50)):
-            page.mouse.click(cx + dx, cy + dy)
-            page.wait_for_timeout(300)
+            before = n_pts()
+            for _ in range(3):
+                page.mouse.click(cx + dx, cy + dy)
+                try:
+                    page.wait_for_function(
+                        r"([sel, n]) => { const m = (document.querySelector(sel)?.innerText || '').match(/(\d+)\s*điểm/);"
+                        " return m ? +m[1] > n : false; }", arg=[".eu-draw-status", before], timeout=2500)
+                    break
+                except Exception:                     # noqa: BLE001 — cú bấm bị nuốt → bấm lại đúng chỗ đó
+                    page.wait_for_timeout(700)
+            page.wait_for_timeout(600)                # > ngưỡng nhấp đúp của bản đồ
         txt = page.locator(".eu-draw-status").inner_text()
         assert "4" in txt and "ha" in txt, txt
         return txt.strip()[-40:]
