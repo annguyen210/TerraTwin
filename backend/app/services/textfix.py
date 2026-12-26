@@ -52,3 +52,16 @@ def alert_text(s: str | None) -> str | None:
         return s
     s = s.replace("((không tên))", "(chưa có tên)").replace("((unnamed))", "(unnamed)")
     return vi_if(_KM_VI.sub(r"\1\2,\3\4", s))
+
+
+def alert_head(a) -> str | None:
+    """Tiêu đề cảnh báo theo ngôn ngữ request: EN có bản tiếng Anh (headline_en) thì dùng, không thì tiếng Việt như cũ."""
+    from app.services import reqlang
+    en = getattr(a, "headline_en", None)
+    return en if en and reqlang.cur_lang() == "en" else alert_text(a.headline)
+
+
+def alert_rec(a) -> str:
+    from app.services import reqlang
+    en = getattr(a, "recommendation_en", None)
+    return en if en and reqlang.cur_lang() == "en" else (a.recommendation or "")

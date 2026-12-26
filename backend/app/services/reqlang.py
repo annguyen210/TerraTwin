@@ -25,8 +25,24 @@ def cur_lang() -> str:
     return _LANG.get()
 
 
+# A–Z 26/12/2026 — cảnh báo do radar quét NỀN (không có request, luôn tiếng Việt) vẫn hiện tiếng Anh khi người dùng chọn EN:
+# trong lượt quét, mọi cặp tr(vi, en) được ghi vào một sổ tạm; lúc tạo cảnh báo tra câu tiếng Anh theo đúng câu tiếng Việt.
+# Câu ghép từ nhiều mảnh (không qua MỘT lần tr) thì không tra được → giữ tiếng Việt, không dịch máy.
+_PAIRS: contextvars.ContextVar[dict | None] = contextvars.ContextVar("terratwin_tr_pairs", default=None)
+
+
+def collect_pairs() -> dict:
+    """Bắt đầu ghi các cặp (vi → en) trong ngữ cảnh hiện tại (và các luồng con copy ngữ cảnh này); trả về sổ để tra."""
+    d: dict = {}
+    _PAIRS.set(d)
+    return d
+
+
 def tr(vi: str, en: str) -> str:
     """Chọn chuỗi theo ngôn ngữ request. Mặc định tiếng Việt."""
+    d = _PAIRS.get()
+    if d is not None and isinstance(vi, str) and isinstance(en, str) and len(d) < 50_000:
+        d[vi] = en
     return en if _LANG.get() == "en" else vi
 
 

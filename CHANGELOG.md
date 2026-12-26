@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.45.0] — 2026-12-26
+
+### Song ngữ (danh sách nâng cấp A–Z)
+- **Cảnh báo tiếng Anh:** cảnh báo do radar quét nền (không có request, luôn tiếng Việt) nay lưu thêm bản tiếng Anh — trong
+  lượt quét mọi cặp `tr(vi, en)` được ghi vào một sổ tạm, lúc tạo cảnh báo tra đúng câu. Chọn EN → API cảnh báo, sổ niềm tin,
+  một chạm trả bản tiếng Anh. Câu ghép từ nhiều mảnh hoặc cảnh báo cũ (trước bản này) chưa có bản EN → giữ tiếng Việt, không
+  dịch máy. Cột mới `alerts.headline_en`, `alerts.recommendation_en` (tự thêm khi khởi động). `tests/test_canh_bao_tieng_anh.py`.
+
 ## [1.44.0] — 2026-12-26
 
 ### Độ chính xác (danh sách nâng cấp A–Z, đợt 1 — từ kiểm như người dùng thật 26/12)

@@ -113,6 +113,8 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
                if can_dispatch else [])
     delivery = {"sent": 0, "failed": 0, "results": []}
 
+    from app.services import reqlang
+    pairs = reqlang.collect_pairs()      # câu tiếng Anh cho cảnh báo (xem reqlang._PAIRS)
     created: list[Alert] = []
     for i, p in enumerate(plots):
         if on_progress:
@@ -169,6 +171,8 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
                       risk_level=m.risk_level,
                       headline=head,
                       recommendation=m.recommendation, forecast_source=fsrc,
+                      headline_en=(f"{p.name}: {pairs[m.headline]}" if m.headline in pairs else None),
+                      recommendation_en=pairs.get(m.recommendation) if m.recommendation else None,
                       p_calibrated=_p_cal(m), muted=0 if plot_on else 1)
             db.add(a)
             created.append(a)

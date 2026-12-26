@@ -910,7 +910,7 @@ export async function runRadar(onProgress?: (p: RadarProgress) => void): Promise
 }
 
 export function listAlerts(unreadOnly = false, currentOnly = false) {
-  return authed<AlertRow[]>(`/api/alerts?unread_only=${unreadOnly}${currentOnly ? "&current_only=true" : ""}`,
+  return authed<AlertRow[]>(`/api/alerts?unread_only=${unreadOnly}${currentOnly ? "&current_only=true" : ""}&lang=${curLang()}`,
     { method: "GET" }, "Không tải được cảnh báo");
 }
 
@@ -1998,7 +1998,7 @@ export type PlotTimeline = {
 };
 export function getPlotTimeline(plotId: number, days = 90, limit = 30) {
   return authed<PlotTimeline>(
-    `/api/plots/${plotId}/timeline?days=${days}&limit=${limit}`,
+    `/api/plots/${plotId}/timeline?days=${days}&limit=${limit}&lang=${curLang()}`,
     { method: "GET" }, "Không tải được dòng thời gian thửa");
 }
 
@@ -2567,7 +2567,7 @@ export type TapResult = {
 };
 
 export function getTapQuestion(token: string) {
-  return getJson<TapQuestion>(`/api/tap/${encodeURIComponent(token)}`,
+  return getJson<TapQuestion>(`/api/tap/${encodeURIComponent(token)}?lang=${curLang()}`,
     "Liên kết không hợp lệ hoặc đã hết hạn");
 }
 export function sendTapAnswer(token: string, answer: "yes" | "no" | "unsure") {

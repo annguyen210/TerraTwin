@@ -389,6 +389,8 @@ class Alert(Base):
     risk_level: Mapped[str] = mapped_column(String(16))
     headline: Mapped[str] = mapped_column(Text)
     recommendation: Mapped[str] = mapped_column(Text, default="")
+    headline_en: Mapped[str | None] = mapped_column(Text, nullable=True)        # A–Z 26/12/2026: bản EN nếu tra được (reqlang._PAIRS)
+    recommendation_en: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
     acknowledged: Mapped[int] = mapped_column(Integer, default=0)
     # Sổ tay thửa (23/12/2026): 1 = tạo lúc thửa đang TẮT gửi cảnh báo (lưu trong app, không gửi ra ngoài). Chống trùng của thửa
@@ -1106,6 +1108,8 @@ _ADDED_COLUMNS = [
     # Sổ tay thửa (23/12/2026) — bật/tắt gửi cảnh báo theo từng thửa; thửa cũ = bật (giữ hành vi cũ).
     ("plots", "alerts_on", "INTEGER DEFAULT 1"),
     ("alerts", "muted", "INTEGER DEFAULT 0"),
+    ("alerts", "headline_en", "TEXT"),
+    ("alerts", "recommendation_en", "TEXT"),
 ]
 
 
