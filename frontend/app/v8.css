@@ -584,3 +584,78 @@ body { background: var(--bg); }
 .ll-img { transition: object-position .6s var(--ease-out); }
 @media print { .tt-app { background: #fff !important; } }
 @media (prefers-reduced-motion: reduce) { .ll-img { transition: none; } }
+
+/* ═══════════════════════ v1.40.0 — "TRÁI ĐẤT NHÌN TỪ QUỸ ĐẠO" ═══════════════════════
+   Chủ dự án: màu nền "xịn, đúng kiểu TerraTwin", chuyển động "một tí nhưng rất tĩnh", có Trái Đất, vệ tinh.
+   • TỐI "Không gian quỹ đạo": đêm xanh sâu #060b16 → nhấn xanh khí quyển #4cc9f0, điểm vàng đất #f2c46d (Terra).
+   • SÁNG "Bình minh trên quỹ đạo": trời xanh sương #e9eff8 ở trên → cát đất #f6f0e6 ở dưới; nhấn xanh khí quyển đậm #0b5cad,
+     vàng đất #9a6a12. Không còn nền trắng trơn. Tương phản: chữ chính ≥ 13:1, chữ phụ ≥ 5,6:1, nhấn trên trắng 6,4:1.
+   Nền: components/OrbitBackdrop.tsx (địa cầu lưới quay 160 s/vòng, 3 vệ tinh 84–150 s/vòng, xung radar, sao). */
+:root {
+  --bg: #060b16; --panel: #0b1322; --card: #0f192c; --line: #1a2740; --line-2: #26385a;
+  --text: #e9eff9; --fg: #e9eff9; --dim: #92a2bc;
+  --terra: #4cc9f0; --accent: #4cc9f0; --accent-2: #8fdfff; --on-accent: #03121d; --gold: #f2c46d;
+  --water: #4cc9f0; --ok: #4ade80; --warn: #f5b14a; --bad: #f87171;
+  --sky-top: #0a1430; --sky-bot: #060b16;
+  --ob-line: rgba(143, 223, 255, .16); --ob-orbit: rgba(143, 223, 255, .14); --ob-atmo: #3aa0ff;
+  --ob-globe-hi: #12264a; --ob-globe-lo: #070e1d; --ob-sat: #dbe8f7; --ob-panel: #3b7bd6; --ob-beam: rgba(76, 201, 240, .14); --ob-star: #cfe3ff;
+}
+:root[data-theme="light"] {
+  --bg: #eef2f7; --panel: #ffffff; --card: #ffffff; --line: #d8e0ea; --line-2: #c2cedd;
+  --text: #0d1b2e; --fg: #0d1b2e; --dim: #4f5f75;
+  --terra: #0b5cad; --accent: #0b5cad; --accent-2: #1572c9; --on-accent: #ffffff; --gold: #9a6a12;
+  --water: #0b5cad; --ok: #15803d; --warn: #9a5b06; --bad: #b42318;
+  --sky-top: #e6eef9; --sky-bot: #f6f0e6;
+  --ob-line: rgba(11, 92, 173, .16); --ob-orbit: rgba(11, 92, 173, .16); --ob-atmo: #7fb6ff;
+  --ob-globe-hi: #f8fbff; --ob-globe-lo: #dbe7f5; --ob-sat: #0d1b2e; --ob-panel: #0b5cad; --ob-beam: rgba(11, 92, 173, .10); --ob-star: transparent;
+}
+/* Bỏ lớp đồng mức + quầng của v1.39.0; trời → đất bằng một dải màu tĩnh */
+.tt-app::after { display: none !important; }
+.tt-app::before { inset: 0 !important; animation: none !important;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 70%) !important; }
+body { background: var(--sky-bot); }
+
+/* Lớp nền quỹ đạo: cố định sau mọi nội dung */
+.ob { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.ob svg { width: 100%; height: 100%; display: block; }
+.ob-stars circle { fill: var(--ob-star); opacity: .35; animation: ob-twinkle 6s ease-in-out infinite; }
+.ob-atmo { animation: ob-breathe 12s ease-in-out infinite; transform-origin: 1290px 1210px; }
+.ob-globe { opacity: .95; }
+.ob-grid line, .ob-grid ellipse { fill: none; stroke: var(--ob-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ob-rim { fill: none; stroke: var(--ob-line); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.ob-dot { fill: var(--gold); opacity: .5; animation: ob-twinkle 5.4s ease-in-out infinite; }
+.ob-orbit { fill: none; stroke: var(--ob-orbit); stroke-width: 1; stroke-dasharray: 2 7; vector-effect: non-scaling-stroke; }
+.ob-sat { opacity: .85; }
+.ob-body { fill: var(--ob-sat); }
+.ob-panel { fill: var(--ob-panel); opacity: .9; }
+.ob-led { fill: var(--gold); animation: ob-blink 2.4s steps(2, jump-none) infinite; }
+.ob-beam { fill: var(--ob-beam); animation: ob-beam 5s ease-in-out infinite; }
+.ob-ping-core { fill: var(--gold); opacity: .8; }
+.ob-ping-ring { fill: none; stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+@keyframes ob-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .6; } }
+@keyframes ob-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes ob-blink { 0% { opacity: 1; } 100% { opacity: .2; } }
+@keyframes ob-beam { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+:root[data-theme="light"] .ob-stars { display: none; }
+@media (max-width: 760px) { .ob { opacity: .7; } .ob-stars circle:nth-child(2n) { display: none; } }
+@media print { .ob { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ob * { animation: none !important; } }
+
+/* Thẻ kính trên nền mới (tối) + thẻ sáng có viền sương */
+:root:not([data-theme="light"]) :is(.hx-step, .hx-cap, .hx-proof > div, .hx-score, .hx-role-body, .hx-vs, .hx-final, .sf, .ll-card, .ll-legend) {
+  background-color: color-mix(in srgb, var(--panel) 82%, transparent); }
+:root[data-theme="light"] :is(.hx-step, .hx-cap, .hx-score, .hx-role-body, .hx-final, .ll-card) { background-color: color-mix(in srgb, #fff 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* Hero + chữ nhấn theo màu mới: vàng đất cho dòng nhấn, khí quyển cho số */
+.hx-scrim { background: linear-gradient(100deg, rgba(4, 9, 20, .95) 0%, rgba(4, 9, 20, .82) 42%, rgba(4, 9, 20, .38) 100%),
+                        linear-gradient(0deg, rgba(4, 9, 20, .72), transparent 40%) !important; }
+.hx-h1 span { color: #f2c46d !important; }
+.hx-chips b { color: #8fdfff !important; }
+.hx-sweep { background: linear-gradient(90deg, transparent, rgba(143, 223, 255, .10) 70%, rgba(143, 223, 255, .28) 100%, transparent 100%) !important; }
+.hx-hero .hx-btn:not(.ghost) { background: #f2c46d !important; color: #1a1204 !important; }
+.ll-spot { background: #8fdfff; color: #03121d; }
+.ll-ping { border-color: #8fdfff; }
+.ll-knob span:first-child { border-right-color: #0b5cad; } .ll-knob span:last-child { border-left-color: #0b5cad; }
+.ll-hud { color: #cfeaff; }
+.pg-scan, .ll-scan { background: linear-gradient(90deg, transparent, rgba(143, 223, 255, .2), transparent) !important; }

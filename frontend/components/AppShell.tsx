@@ -20,6 +20,7 @@ import { fetchMeRetry, getToken, type AuthUser } from "@/lib/api";
 import { LangToggle, useLang } from "@/lib/i18n";
 import ThemeToggle from "@/components/ThemeToggle";
 import SiteFooter from "@/components/SiteFooter";
+import OrbitBackdrop from "@/components/OrbitBackdrop";
 
 const NAV = [
   { href: "/hom-nay", vi: "Hôm nay", en: "Today", icon: CalendarCheck },
@@ -62,6 +63,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
 
   return (
     <div className="tt-app">
+      <OrbitBackdrop />
       <header className="tt-top">
         <div className={`tt-top-in ${wide ? "wide" : ""}${extra ? " has-extra" : ""}`}>
           <Link href="/" className="tt-brand" aria-label="TerraTwin">
