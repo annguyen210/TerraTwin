@@ -364,14 +364,26 @@ export default function Landing({
         <section className="hx-sec" aria-labelledby="hx-roles">
           <SecHead eyebrow={t("Bắt đầu theo vai trò", "Start by role")} title={t("Bạn là ai?", "Who are you?")} id="hx-roles" />
           <div className="hx-roles">
-            <div className="hx-role-tabs" role="tablist" aria-label={t("Vai trò", "Role")}>
+            {/* Tab đúng mẫu ARIA (rà mã PR #130): mũi tên/Home/End chuyển vai, chỉ tab đang chọn nằm trong vòng Tab */}
+            <div className="hx-role-tabs" role="tablist" aria-label={t("Vai trò", "Role")} aria-orientation="vertical"
+                 onKeyDown={(e) => {
+                   const i = ROLES.findIndex((x) => x.id === role);
+                   const k = e.key === "ArrowDown" || e.key === "ArrowRight" ? i + 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? i - 1
+                     : e.key === "Home" ? 0 : e.key === "End" ? ROLES.length - 1 : null;
+                   if (k == null) return;
+                   e.preventDefault();
+                   const next = ROLES[(k + ROLES.length) % ROLES.length].id;
+                   setRole(next);
+                   document.getElementById(`hx-tab-${next}`)?.focus();
+                 }}>
               {ROLES.map((x) => (
-                <button key={x.id} type="button" role="tab" aria-selected={role === x.id} className={role === x.id ? "on" : ""} onClick={() => setRole(x.id)}>
+                <button key={x.id} id={`hx-tab-${x.id}`} type="button" role="tab" aria-selected={role === x.id} aria-controls="hx-role-panel"
+                        tabIndex={role === x.id ? 0 : -1} className={role === x.id ? "on" : ""} onClick={() => setRole(x.id)}>
                   <x.icon size={18} aria-hidden="true" /> {t(x.vi, x.en)}
                 </button>
               ))}
             </div>
-            <div className="hx-role-body" role="tabpanel" key={r.id}>
+            <div className="hx-role-body" role="tabpanel" id="hx-role-panel" aria-labelledby={`hx-tab-${r.id}`} key={r.id}>
               <p>{t(r.whyVi, r.whyEn)}</p>
               <div className="hx-role-go">
                 {r.go.map((g) => g.href

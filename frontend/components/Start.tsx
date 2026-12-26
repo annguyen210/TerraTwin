@@ -72,6 +72,10 @@ export default function Start({
   const [geoErr, setGeoErr] = useState<string | null>(null);
   const qRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // v1.38.0 (rà mã PR #130): Enter chỉ được dùng kết quả của ĐÚNG câu đang gõ — tìm địa danh trễ 600 ms, kết quả câu cũ còn
+  // nằm trong hits; một lượt tìm cũ về muộn cũng không được ghi đè kết quả câu mới.
+  const [hitsFor, setHitsFor] = useState("");
+  const latest = useRef("");
 
   function coordLabel(c: { lat: number; lon: number; swapped: boolean; source?: string }) {
     const where = c.source ? t(` (${c.source})`, c.source === "trong nội dung" ? " (in the text)" : ` (${c.source})`) : "";
@@ -100,8 +104,10 @@ export default function Start({
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     const s = q.trim();
+    latest.current = s;
+    const show = (h: PlaceHit[]) => { setHits(h); setHitsFor(s); };
     if (s.length < 2) {
-      setHits([]);
+      show([]);
       setMsg(null);
       return;
     }
@@ -109,15 +115,15 @@ export default function Start({
       ({ label: coordLabel(c), lat: c.lat, lon: c.lon, kind: "coord" });
     if (looksLikeUrl(s)) {
       const c = isListingSite(s) ? null : parseCoord(s);
-      if (c && inVietnam(c.lat, c.lon)) { setHits([asHit(c)]); setMsg(null); }
-      else { setHits([]); setMsg(c ? outsideMessage(c.lat, c.lon) : linkProblem(s)); }
+      if (c && inVietnam(c.lat, c.lon)) { show([asHit(c)]); setMsg(null); }
+      else { show([]); setMsg(c ? outsideMessage(c.lat, c.lon) : linkProblem(s)); }
       return;
     }
     if (s.length >= 80) {
       saveListingDraft(s);
       onListing?.();
       const c = findCoordInText(s);
-      setHits(c ? [asHit(c)] : []);
+      show(c ? [asHit(c)] : []);
       setMsg(c ? t("Đã giữ nội dung tin — chọn toạ độ dưới đây rồi mở tab Kiểm chứng để đối chiếu từng câu với số đo.",
                    "Listing text kept — pick the coordinates below, then open the Check tab to compare each claim with measurements.")
                : t("Có vẻ đây là nội dung tin đăng: đã giữ sẵn để kiểm. Tin không ghi toạ độ — chọn thửa (bấm bản đồ, định vị, hoặc gõ tên xã) rồi mở tab Kiểm chứng.",
@@ -126,16 +132,26 @@ export default function Start({
     }
     if (/^\s*-?\d/.test(s)) {
       const c = parseCoord(s);
-      if (c && inVietnam(c.lat, c.lon)) { setHits([asHit(c)]); setMsg(null); return; }
+      if (c && inVietnam(c.lat, c.lon)) { show([asHit(c)]); setMsg(null); return; }
+      // Toạ độ đọc được nhưng ngoài Việt Nam / sai khoảng: báo lỗi toạ độ như ô toạ độ cũ, KHÔNG gửi đi tìm địa danh
+      if (c) {
+        show([]);
+        setMsg(Math.abs(c.lat) > 90 || Math.abs(c.lon) > 180
+          ? t("Toạ độ không hợp lệ (vĩ độ ≤ 90, kinh độ ≤ 180).", "Invalid coordinates (latitude ≤ 90, longitude ≤ 180).")
+          : outsideMessage(c.lat, c.lon));
+        return;
+      }
     }
     timer.current = setTimeout(async () => {
       setBusy(true);
       try {
         const r = await searchPlace(s);
-        setHits(r.results);
+        if (latest.current !== s) return;  // người dùng đã gõ câu khác trong lúc chờ
+        show(r.results);
         setMsg(r.message ?? null);          // có kết quả mà vẫn có lời nhắn (vd. trùng tên, không khớp nơi) thì vẫn hiện
       } catch {
-        setHits([]);
+        if (latest.current !== s) return;
+        show([]);
         setMsg(t("Chưa tìm được — bạn có thể bấm thẳng lên bản đồ.", "Not found — you can tap the map directly."));
       } finally {
         setBusy(false);
@@ -185,12 +201,19 @@ export default function Start({
     );
   }
 
-  // Enter trong ô tìm: lấy kết quả đầu (toạ độ / link đã đọc ra toạ độ / địa danh). Ô toạ độ riêng cũ đã gộp vào đây (v1.38.0).
+  // Enter trong ô tìm: lấy kết quả đầu (toạ độ / link đã đọc ra toạ độ / địa danh) — chỉ khi kết quả thuộc ĐÚNG câu đang gõ.
+  // Ô toạ độ riêng cũ đã gộp vào đây (v1.38.0). Tin rao dán vào (≥ 80 ký tự) chỉ dùng toạ độ tìm thấy TRONG tin, không đoán số.
   function onEnter() {
-    if (hits.length) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
-    const c = parseCoord(q);
-    if (c && inVietnam(c.lat, c.lon)) onPick(c.lat, c.lon, coordLabel(c));
-    else if (c) setMsg(outsideMessage(c.lat, c.lon));
+    const s = q.trim();
+    if (!s) return;
+    if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
+    if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80)) {
+      setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
+      return;
+    }
+    if (msg) return;                                 // đã có lời giải thích (link không có toạ độ, ngoài Việt Nam, tin rao…)
+    setMsg(linkProblem(s) ?? t("Chưa thấy nơi này. Gõ tên xã/huyện, toạ độ dạng 21.0278, 105.8342 — hoặc bấm một nơi có sẵn bên dưới.",
+                               "Place not found. Type a commune/district, coordinates like 21.0278, 105.8342 — or tap a ready-made spot below."));
   }
 
   return (
@@ -206,7 +229,8 @@ export default function Start({
           placeholder={t("Tên xã, toạ độ, link Google Maps — hoặc dán tin rao", "Commune, coordinates, maps link — or paste a listing")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") onEnter(); }}
+          // Enter lúc đang chọn chữ bằng bộ gõ (IME) là để xác nhận chữ, không phải mở thửa
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) onEnter(); }}
           autoComplete="off"
         />
         {busy && <span className="start-spin" aria-label={t("Đang tìm…", "Searching…")} />}
