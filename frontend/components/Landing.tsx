@@ -195,6 +195,18 @@ export default function Landing({
   const [days, setDays] = useState<number | null>(null);
   const [want, setWant] = useState<Chapter>("plan");
   const [role, setRole] = useState(ROLES[1].id);
+  // C9 (A–Z 26/12/2026): tiện ích trình duyệt "Kiểm bằng TerraTwin" mở /#tin=<nội dung tin rao>. Phần sau # KHÔNG gửi lên máy
+  // chủ (không vào log); đọc một lần rồi xoá khỏi thanh địa chỉ, điền vào ô tìm như khi người dùng tự dán tin.
+  const [fromExt, setFromExt] = useState<string | null>(null);
+  useEffect(() => {
+    const h = window.location.hash;
+    if (!h.startsWith("#tin=")) return;
+    try {
+      const txt = decodeURIComponent(h.slice(5)).slice(0, 5000);
+      if (txt.trim().length >= 20) { setFromExt(txt); setWant("verify"); }
+    } catch { /* chuỗi hỏng — bỏ qua */ }
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, []);
   useEffect(() => {
     trackEvent("open");
     eudrPublicStats().then(setPs).catch(() => {});
@@ -276,7 +288,8 @@ export default function Landing({
                 <button key={k} type="button" className={want === k ? "on" : ""} aria-pressed={want === k} onClick={() => setWant(k)}>{t(vi, en)}</button>
               ))}
             </div>
-            <Start onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
+            <Start key={fromExt ? "ext" : "q"} initialQuery={fromExt ?? undefined}
+                   onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
           </div>
           <p className="hx-credit">{t("Nền: Sentinel-2 3/2/2026 · mây 2,1% · Copernicus / Planetary Computer", "Backdrop: Sentinel-2 3/2/2026 · cloud 2.1% · Copernicus / Planetary Computer")}</p>
         </section>

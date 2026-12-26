@@ -16,6 +16,18 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   tổng, không khuyên mua.
 - **Không phát hành hồ sơ ký số cho điểm giữa một địa danh:** tìm "Ba Tri" ra tâm thị trấn mà nút phát hành vẫn bấm được — nay
   khoá cả hai nút cho tới khi đưa đúng thửa vào ô ngắm và bấm phân tích.
+- **Đất đô thị có ngữ cảnh ngập (B5):** radar mù giữa nhà cửa → câu "không ngập / cao ráo" vẫn "không đủ dữ liệu" (không đoán)
+  nhưng kèm bằng chứng có nguồn: xếp hạng dễ ngập theo độ cao (mô hình đã qua cổng) + số bài báo trong sổ lũ ghi ĐÚNG huyện cũ đó
+  ngập (kèm ngày đợt).
+
+### Vận hành
+- **Báo động E2E trên main (A2):** E2E trượt trên main → tự mở / bình luận issue "E2E main đang trượt" (render.yaml chỉ triển
+  khai API khi mọi check trên main đạt — trượt từ 1.37.5 tới 1.42 làm API kẹt 1.37.3 mà không ai biết); xanh lại → tự đóng.
+
+### Mới
+- **Tiện ích trình duyệt "Kiểm bằng TerraTwin" (C9, thư mục `extension/`):** nút nổi trên batdongsan, nhatot/chotot, alonhadat,
+  muaban, homedy, guland — mở TerraTwin với nội dung tin điền sẵn (qua `#tin=`, không gửi lên máy chủ). Trang đầu đọc `#tin=` một
+  lần rồi xoá khỏi thanh địa chỉ. Đưa lên Chrome Web Store là việc của chủ dự án (xem extension/README.md).
 
 ## [1.43.0] — 2026-12-26
 

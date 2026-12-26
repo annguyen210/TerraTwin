@@ -270,6 +270,8 @@ def evidence(lat: float, lon: float, types: set[str]) -> dict:
         ev["urban"] = w.get("urban") if ev["water"] else wh.urban(lat, lon)
         ev["canopy"] = (w.get("canopy") if ev["water"] else wh.canopy(lat, lon)) if not ev["urban"] else None
         ev["cropland"] = w.get("cropland")
+        if ev["urban"] or ev["canopy"]:
+            ev["urban_ctx"] = urban_context(lat, lon)
     if types & {"high_ground", "flat", "no_landslide"}:
         try:
             ev["terrain"] = passport.terrain(lat, lon)
@@ -285,6 +287,39 @@ def evidence(lat: float, lon: float, types: set[str]) -> dict:
         except Exception:               # noqa: BLE001
             ev["river_km"] = None
     return ev
+
+
+def urban_context(lat: float, lon: float) -> str:
+    """B5 (danh sách A–Z, 26/12/2026) — khi radar MÙ (nhà cửa, tán cây dày) vẫn nói được điều gì đó có nguồn: xếp hạng dễ ngập
+    theo độ cao (mô hình đã qua cổng, data/ml/flood_susceptibility.json) + số bài báo ghi ĐÚNG huyện cũ này ngập (sổ lũ công
+    khai). Không đổi kết luận — đây là ngữ cảnh, không phải số đo ngập của chính thửa. Lỗi / thiếu nguồn → chuỗi rỗng."""
+    from app.services import flood_reports, flood_susceptibility as fs
+    parts = []
+    try:
+        r = fs.assess(lat, lon)
+        if r:
+            parts.append(fs.sentence(r))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        h = flood_reports.district_history(lat, lon)
+        if h and h["n"]:
+            ds_ = ", ".join(_vn_date(d) for d in h["dates"])
+            parts.append(tr(f"Sổ lũ công khai có {h['n']} bài báo ghi ĐÚNG huyện cũ của thửa bị ngập (đợt {ds_}) — tin báo nêu huyện, "
+                            "không chứng minh chính thửa này ngập.",
+                            f"The public flood register has {h['n']} news report(s) naming the plot's former district as flooded "
+                            f"(events {ds_}) — news names the district, not this exact plot."))
+        elif h:
+            parts.append(tr(f"Sổ lũ công khai ({h['registry_size']} bài) chưa có tin báo nêu đúng huyện này ngập — không có nghĩa là không ngập.",
+                            f"The public flood register ({h['registry_size']} reports) has no news naming this district — that does not mean no flooding."))
+    except Exception:  # noqa: BLE001
+        pass
+    return " ".join(parts)
+
+
+def _vn_date(iso: str) -> str:
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)}/{int(m)}/{y}"
 
 
 def judge(typ: str, ev: dict, sentence: str = "") -> tuple[str, str, str]:
@@ -309,10 +344,13 @@ def judge(typ: str, ev: dict, sentence: str = "") -> tuple[str, str, str]:
         if extra:
             msg, src = msg + extra, src + tr(" · báo chí", " · news")
     radar_zero = typ == "no_flood" and v == "insufficient" and bool(ev.get("water")) and not (ev["water"].get("events") or [])
+    ctx = ev.get("urban_ctx") or ""
+    ctx_src = tr(" · độ cao (mô hình) · báo chí", " · elevation (model) · news") if ctx else ""
     if u and typ in ("no_flood", "high_ground") and (v == "consistent" or radar_zero):
-        return "insufficient", u["note"] + tr(f" (Phần đo được: {msg})", f" (What was measured: {msg})"), "ESA WorldCover / Sentinel-1"
+        return ("insufficient", u["note"] + tr(f" (Phần đo được: {msg})", f" (What was measured: {msg})") + (" " + ctx if ctx else ""),
+                "ESA WorldCover / Sentinel-1" + ctx_src)
     if u and typ in ("no_flood", "high_ground") and v == "insufficient" and not ev.get("water"):
-        return "insufficient", u["note"], "ESA WorldCover"
+        return "insufficient", u["note"] + (" " + ctx if ctx else ""), "ESA WorldCover" + ctx_src
     return v, msg, src
 
 

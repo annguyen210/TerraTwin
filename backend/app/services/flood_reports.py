@@ -152,3 +152,22 @@ def evidence(events: list[dict], season_only: bool = False) -> str:
                       f" News also reports flooding in the plot's former district for the {_vn(e['start'])} event: {rp['publisher']} "
                       f"{_vn(rp['published'])}{f' ({where})' if where else ''}.")
     return ""
+
+
+def district_history(lat: float, lon: float) -> dict | None:
+    """Mọi bài trong sổ lũ nêu ĐÚNG huyện cũ của điểm (không theo đợt radar) — dùng cho đất đô thị, nơi radar không thấy ngập
+    (kiểm như người dùng 26/12/2026: tin rao đất thổ cư thị trấn ra 4/4 "không đủ dữ liệu"). None = không định vị được / sổ trống."""
+    if not registry():
+        return None
+    try:
+        loc = locate(lat, lon)
+    except Exception:  # noqa: BLE001
+        return None
+    if not loc:
+        return None
+    hits = [rep for rep in registry() if any(a.get("level") == "district" and fold(a["name"]) == loc["district_key"]
+                                             and fold(a["province"]) == loc["province_key"] for a in rep.get("areas") or ())]
+    hits.sort(key=lambda r: r["flood_from"], reverse=True)
+    return {"n": len(hits), "province": loc["province"], "registry_size": len(registry()),
+            "dates": [r["flood_from"] for r in hits[:MAX_REPORTS]],
+            "reports": [{"publisher": r["publisher"], "url": r["url"], "flood_from": r["flood_from"]} for r in hits[:MAX_REPORTS]]}

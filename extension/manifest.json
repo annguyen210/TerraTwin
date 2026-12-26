@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "TerraTwin — Kiểm tin rao đất",
+  "short_name": "TerraTwin",
+  "version": "1.0.0",
+  "description": "Nút 'Kiểm bằng TerraTwin' trên trang rao bán đất: đặt từng câu trong tin rao cạnh 9 năm ảnh radar của đúng thửa.",
+  "icons": { "128": "icon-128.png" },
+  "action": { "default_title": "Kiểm tin rao đang mở bằng TerraTwin", "default_icon": { "128": "icon-128.png" } },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting"],
+  "content_scripts": [{
+    "matches": [
+      "https://batdongsan.com.vn/*", "https://*.batdongsan.com.vn/*",
+      "https://www.nhatot.com/*", "https://nhatot.com/*", "https://www.chotot.com/*",
+      "https://alonhadat.com.vn/*", "https://*.alonhadat.com.vn/*",
+      "https://muaban.net/*", "https://*.muaban.net/*",
+      "https://homedy.com/*", "https://*.homedy.com/*",
+      "https://guland.vn/*", "https://*.guland.vn/*"
+    ],
+    "js": ["listing.js"],
+    "css": ["listing.css"],
+    "run_at": "document_idle"
+  }]
+}

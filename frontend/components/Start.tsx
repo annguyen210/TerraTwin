@@ -56,15 +56,18 @@ export default function Start({
   onPick,
   onStory,
   onListing,
+  initialQuery,
 }: {
   /** area = điểm giữa của một ĐỊA DANH (kết quả tìm kiếm / nơi có sẵn), chưa phải thửa của người dùng. */
   onPick: (lat: number, lon: number, label?: string, area?: boolean) => void;
   onStory?: () => void;
   /** Người dùng vừa dán NỘI DUNG TIN ĐĂNG (không phải địa danh) — trang đầu chuyển sẵn sang mở tab Kiểm chứng. */
   onListing?: () => void;
+  /** Nội dung điền sẵn vào ô tìm (vd. tin rao gửi từ tiện ích trình duyệt qua #tin=…) — ô tự xử lý như khi người dùng dán. */
+  initialQuery?: string;
 }) {
   const { t } = useLang();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery ?? "");
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
