@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.40.0] — 2026-12-26
+
+### Giao diện — nền "Trái Đất nhìn từ quỹ đạo" (chủ dự án: màu nền "xịn, đúng kiểu TerraTwin", chuyển động "một tí nhưng rất tĩnh")
+- Màu mới: tối "Không gian quỹ đạo" (đêm xanh sâu #060b16, nhấn xanh khí quyển #4cc9f0, vàng đất #f2c46d); sáng "Bình minh trên quỹ
+  đạo" (trời xanh sương → cát đất, nhấn #0b5cad) — thay tông ngọc lam/bạc hà của 1.39.0.
+- Nền động `components/OrbitBackdrop.tsx` (SVG, trang trí, aria-hidden): địa cầu lưới kinh–vĩ tuyến quay 160 s/vòng + quầng khí
+  quyển thở chậm, 3 vệ tinh bay theo quỹ đạo nghiêng (84–150 s/vòng) chiếu chùm quét xuống mặt đất, xung radar toả từ một điểm,
+  sao lấp lánh (chỉ giao diện tối). Vẽ tĩnh khi máy bật "giảm chuyển động"; ẩn khi in.
+
 ## [1.39.0] — 2026-12-26
 
 ### Giao diện — màu thương hiệu riêng + ảnh vệ tinh tương tác (chủ dự án: nền trắng/tối "giống vibe coding")
