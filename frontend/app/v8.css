@@ -1124,3 +1124,66 @@ body { background: var(--sky-bot); }
 .wq-blind, .wq-ctx { margin: 0 0 6px; font-size: var(--fs-sm); line-height: 1.55; }
 .wq-note { margin: 0; font-size: var(--fs-xs); color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .wq { animation: none; } }
+
+/* ═══ v1.47.0 — PHIẾU KIỂM ĐẤT 30 GIÂY (.lcd) ═══ */
+.lcd { --sig: var(--ok); position: relative; margin: 6px 0 16px; padding: 18px; border-radius: 20px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sig) 40%, var(--line)); background:
+  radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--sig) 14%, transparent), transparent 60%), color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: var(--e2); animation: v8-in .45s var(--ease-out) both; }
+.lcd-stop { --sig: var(--bad); } .lcd-check { --sig: var(--warn); } .lcd-clear { --sig: var(--ok); }
+.lcd-head { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.lcd-sig { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: var(--sig);
+  background: color-mix(in srgb, var(--sig) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sig) 7%, transparent); }
+.lcd-stop .lcd-sig { animation: lcd-pulse 2.4s ease-in-out infinite; }
+@keyframes lcd-pulse { 50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--sig) 3%, transparent); } }
+.lcd-eyebrow { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sig); }
+.lcd-title { margin: 2px 0 2px; font-size: clamp(18px, 2.4vw, 22px); line-height: 1.25; font-weight: 800; color: var(--text); }
+.lcd-sub { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
+.lcd-cov { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--p), color-mix(in srgb, var(--text) 10%, transparent) 0); }
+.lcd-cov::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--panel); }
+.lcd-cov b, .lcd-cov small { position: relative; z-index: 1; line-height: 1; }
+.lcd-cov b { font-size: 15px; font-weight: 800; margin-top: 6px; } .lcd-cov small { font-size: 9.5px; color: var(--dim); margin-bottom: 8px; }
+
+.lcd-flags { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+.lcd-flag { --f: var(--ok); border-radius: 14px; border: 1px solid color-mix(in srgb, var(--f) 32%, var(--line)); background: color-mix(in srgb, var(--f) 7%, transparent);
+  animation: v8-in .4s var(--ease-out) both; }
+.lcd-flag.red { --f: var(--bad); } .lcd-flag.amber { --f: var(--warn); }
+.lcd-flag:nth-child(2) { animation-delay: .05s; } .lcd-flag:nth-child(3) { animation-delay: .1s; } .lcd-flag:nth-child(n+4) { animation-delay: .15s; }
+.lcd-flag-btn { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lcd-flag-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--f); background: color-mix(in srgb, var(--f) 15%, transparent); }
+.lcd-flag-txt { display: grid; min-width: 0; } .lcd-flag-txt small { font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.lcd-flag-txt b { font-size: var(--fs-sm); line-height: 1.35; font-weight: 700; }
+.lcd-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 3px color-mix(in srgb, var(--f) 22%, transparent); }
+.lcd-why { margin: 0; padding: 0 12px 12px 52px; font-size: var(--fs-xs); line-height: 1.55; color: var(--dim); }
+
+.lcd-neg, .lcd-qs { margin-top: 16px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 3%, transparent); }
+.lcd-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-weight: 800; font-size: var(--fs-sm); }
+.lcd-bar { position: relative; height: 12px; margin: 30px 6px 8px; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 35%, transparent), color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--bad) 35%, transparent)); }
+.lcd-iqr { position: absolute; top: -3px; bottom: -3px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 80%, transparent); }
+.lcd-mk { position: absolute; top: -6px; width: 3px; height: 24px; border-radius: 2px; transform: translateX(-50%); background: var(--text); }
+.lcd-mk i { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 800;
+  padding: 2px 7px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line-2); }
+.lcd-mk.med { background: var(--accent); } .lcd-mk.med i { bottom: auto; top: 28px; color: var(--accent); }
+.lcd-mk.ask { width: 4px; background: var(--warn); } .lcd-mk.ask.too_cheap { background: var(--bad); } .lcd-mk.ask i { color: var(--warn); }
+.lcd-bar-cap { margin: 30px 0 6px; font-size: 11px; color: var(--dim); }
+.lcd-msg { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.55; }
+.lcd-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.lcd-tot span { display: grid; gap: 2px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.lcd-tot small { font-size: 11px; color: var(--dim); font-weight: 700; } .lcd-tot b { font-size: var(--fs-base); font-variant-numeric: tabular-nums; }
+.lcd-tot .go { border-color: color-mix(in srgb, var(--ok) 50%, transparent); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.lcd-tot .go b { color: var(--ok); }
+.lcd-reasons { margin: 0 0 8px; font-size: var(--fs-xs); line-height: 1.55; }
+.lcd-note, .lcd-foot { margin: 0; font-size: 11px; color: var(--dim); }
+.lcd-foot { margin-top: 12px; }
+.lcd-qs ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: var(--fs-sm); line-height: 1.5; }
+.lcd-copy { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2);
+  background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+@media (max-width: 560px) {
+  .lcd { padding: 14px; } .lcd-head { grid-template-columns: auto 1fr; } .lcd-cov { display: none; }
+  .lcd-tot { grid-template-columns: 1fr 1fr; } .lcd-tot span:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .lcd, .lcd-flag, .lcd-stop .lcd-sig { animation: none !important; } }

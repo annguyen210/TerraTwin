@@ -630,10 +630,17 @@ def check(text: str, lat: float, lon: float) -> dict:
     hype = listing_hype.assess(text)
     alt = (alternatives.suggest(lat, lon, price.get("ppm2"), plot_wet=flood_bad or None)
            if flood_bad or price.get("verdict") == "very_low" else None)
-    return {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
+    res = {"claims": rows, "counts": count, "location": {"lat": lat, "lon": lon}, "needs_water": needs_water, "buy_steps": steps,
             "on_water": on_water, "headline": headline(rows, ev, needs_water), "zoning": zoning, "paper": paper, "price": price,
             "questions": questions, "fields": fields, "alternatives": alt, "hype": hype,
             "note": tr("Đối chiếu từ dữ liệu đo, lời văn trung lập — không phải kết luận pháp lý về người bán. "
                        "Nội dung tin đăng không được lưu.",
                        "Compared against measured data, in neutral wording — not a legal finding about the seller. "
                        "The listing text is not stored.")}
+    # v1.47.0: phiếu kiểm đất 30 giây — kết luận trước, cờ theo 6 mặt, khoảng giá để trả giá (services/land_card.py)
+    try:
+        from app.services import land_card
+        res["card"] = land_card.build(res)
+    except Exception:  # noqa: BLE001 — phiếu hỏng không được làm hỏng phần kiểm
+        res["card"] = None
+    return res

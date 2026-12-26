@@ -3288,7 +3288,16 @@ export type ListingFields = { fields: Record<string, { value: number | string; l
 export type AltArea = { key: string; district: string; province: string; km: number; median_m: number; n?: number;
   radar_points: number; radar_wet: number; lat: number; lon: number; text: string };
 export type Alternatives = { available: boolean; items: AltArea[]; here?: string | null; method?: string; note?: string };
+/** v1.47.0 — phiếu kiểm đất 30 giây (services/land_card.py). */
+export type LandFlag = { area: "place" | "flood" | "price" | "paper" | "zoning" | "hype"; area_label: string; level: "red" | "amber" | "green";
+  title: string; why: string; source: string };
+export type LandNegotiate = { ask_ppm2: number; p25: number; p50: number; p75: number; q: number[]; percentile: number; area_m2: number | null;
+  place: string; n: number; band_label: string; ask_total: number | null; range_total: [number, number] | null; anchor_total: number | null;
+  reasons: string[]; stance: "negotiate" | "too_cheap" | "typical"; message: string; note: string };
+export type LandCard = { signal: "stop" | "check" | "clear"; title: string; subtitle: string; flags: LandFlag[];
+  coverage: { checked: number; total: number; pct: number | null }; negotiate: LandNegotiate | null; questions: string[]; steps: string[]; note: string };
 export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]; counts: Record<string, number>; note: string;
+  card?: LandCard | null;
   fingerprint?: ListingFingerprint;
   paper?: PaperRisks;
   price?: PriceCompare;

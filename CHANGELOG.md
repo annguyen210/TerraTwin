@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.47.0] — 2026-12-26
+
+### Luồng 1 — Phiếu kiểm đất 30 giây (người mua đất)
+- **Kết luận trước:** đầu kết quả kiểm tin rao là một phiếu: "Dừng lại — làm rõ trước khi đặt cọc" (có cờ đỏ) / "Cần kiểm thêm"
+  (cờ vàng) / "Chưa thấy dấu hiệu bất lợi trong phần kiểm được" — kèm vòng ĐỘ PHỦ (bao nhiêu câu trong tin kiểm được bằng số đo)
+  để "không thấy gì" không bị đọc thành "an toàn". Không phải lời khuyên mua.
+- **Cờ theo 6 mặt** (vị trí · ngập · giá · giấy tờ · quy hoạch · lời rao), mỗi cờ một câu lý do + nguồn, bấm để mở. Luật cờ cố
+  định, công khai trong `services/land_card.py` — không có trọng số học máy chưa qua cổng.
+- **Trả giá có căn cứ:** thanh giá P5–P95 của tin đất cùng cỡ cùng huyện (153 291 tin) với vùng P25–P75, vạch trung vị và vạch
+  giá rao. Giá rao > P75 → mức mở đầu = trung vị, đổi ra tổng tiền khi đọc được diện tích, kèm các cờ làm lý do trả giá; < P25 →
+  không gợi ý trả giá mà cảnh báo "rẻ bất thường — tìm lý do". Không bịa % giảm giá cho từng rủi ro.
+- **Câu phải hỏi người bán** (3 câu quan trọng nhất từ chính tin này) + nút chép.
+- `tests/test_phieu_kiem_dat.py`.
+
 ## [1.46.0] — 2026-12-26
 
 ### 5 điểm chặn ra thị trường (phần làm được bằng mã)

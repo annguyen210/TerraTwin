@@ -10,6 +10,7 @@ import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
 import { FileDown, FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
 import { saveBuyReport } from "@/lib/buyReport";
+import LandCard from "@/components/LandCard";
 import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { PriceBlock } from "@/components/PriceCheck";
@@ -131,6 +132,7 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
               : t(`Kết quả lưu sẵn, tính lúc ${cachedLabel} — máy chủ chưa trả lời nên lần này chưa đối chiếu lại được.`,
                   `Cached result computed at ${cachedLabel} — the server did not answer, so it was not re-checked this time.`)}</p>
           )}
+          {r.card && <LandCard c={r.card} />}
           {r.headline && <p className={`lc-head lc-head-${r.headline.level}`} role="status">{r.headline.text}</p>}
           {/* Dấu vân tay tin rao (25/11/2026): cùng bài đã được kiểm ở NƠI KHÁC → dấu hiệu tin chép / đăng cho nhiều thửa. */}
           {(r.fingerprint?.reuse?.length ?? 0) > 0 && (
