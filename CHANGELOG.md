@@ -16,6 +16,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   không gợi ý trả giá mà cảnh báo "rẻ bất thường — tìm lý do". Không bịa % giảm giá cho từng rủi ro.
 - **Câu phải hỏi người bán** (3 câu quan trọng nhất từ chính tin này) + nút chép.
 - `tests/test_phieu_kiem_dat.py`.
+- Sửa theo rà mã PR #142: vị trí "không đủ dữ liệu" → cờ vàng (không còn ra "chưa thấy bất lợi"); "huyện/tỉnh khớp" ghi rõ
+  không phải bằng chứng đúng mảnh; giá thấp/cao hơn mặt bằng → cờ vàng (chỉ giá điển hình mới xanh); giục đặt cọc và góp vốn /
+  phân lô lên phiếu (góp vốn kèm cờ quy hoạch); tin đã kiểm cho mảnh ở nơi khác (vân tay) → cờ đỏ và dựng lại phiếu; diện tích
+  suy đoán ghi trong phần trả giá; phiếu hỏng thì ghi nhật ký; phiếu hiện cả khi tin không có câu kiểm được; chữ mức cờ cho
+  trình đọc màn hình; nhãn vạch giá không bị cắt ở mép; báo cáo in có phiếu; bản lưu sẵn cũ (chưa có phiếu) không dùng.
 
 ## [1.46.0] — 2026-12-26
 

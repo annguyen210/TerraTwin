@@ -1187,3 +1187,10 @@ body { background: var(--sky-bot); }
   .lcd-tot { grid-template-columns: 1fr 1fr; } .lcd-tot span:last-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .lcd, .lcd-flag, .lcd-stop .lcd-sig { animation: none !important; } }
+
+/* rà mã PR #142 — chữ mức cờ, nhãn vạch ở mép, phiếu trong báo cáo in */
+.lcd-lv { font-style: normal; font-weight: 800; } .lcd-lv.red { color: var(--bad); } .lcd-lv.amber { color: var(--warn); } .lcd-lv.green { color: var(--ok); }
+.lcd-mk.el i { left: 0; transform: none; } .lcd-mk.er i { left: auto; right: 0; transform: none; }
+.br-card { margin: 8px 0 12px; padding: 10px 12px; border: 1.5px solid #999; border-radius: 8px; }
+.br-card-stop { border-color: #c0392b; } .br-card-check { border-color: #b7791f; } .br-card-clear { border-color: #2e7d32; }
+.br-card ul { margin: 6px 0; padding-left: 18px; } .br-card-t { margin: 0; }

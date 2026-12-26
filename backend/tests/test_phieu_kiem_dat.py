@@ -47,3 +47,39 @@ def test_khong_co_co_van_noi_do_phu():
 
 def test_khong_so_duoc_gia_thi_khong_tra_gia():
     assert land_card.negotiate({"available": False}, []) is None
+
+
+def _card(claims=(), price=None, paper=(), **kw):
+    reqlang.set_lang("vi")
+    cnt = {v: sum(1 for c in claims if c["verdict"] == v) for v in ("consistent", "contradicted", "insufficient")}
+    return land_card.build({"claims": list(claims), "counts": cnt, "price": price or {"available": False},
+                            "paper": {"items": list(paper)}, **kw})
+
+
+def test_vi_tri_chua_xac_nhan_khong_duoc_xanh():
+    """Rà mã PR #142: vị trí 'không đủ dữ liệu' (sát ranh huyện) → cờ vàng, không ra 'chưa thấy bất lợi'."""
+    c = _card([{"type": "location", "verdict": "insufficient", "evidence": "sát ranh", "source": "geo"}])
+    assert c["signal"] == "check" and c["flags"][0]["level"] == "amber"
+
+
+def test_gia_thap_cao_la_vang_chi_dien_hinh_moi_xanh():
+    assert _card(price=_price(9.5e6, 20, "low"))["flags"][0]["level"] == "amber"
+    assert _card(price=_price(16e6, 80, "high"))["flags"][0]["level"] == "amber"
+    assert _card(price=_price(12e6, 50, "typical"))["flags"][0]["level"] == "green"
+
+
+def test_giuc_dat_coc_va_gop_von_len_phieu():
+    c = _card(paper=[{"id": "ep_coc", "severity": "low", "label": "Giục đặt cọc", "why": "", "quotes": ["cần tiền gấp"]},
+                     {"id": "gop_von", "severity": "high", "label": "Góp vốn", "why": "", "quotes": []}])
+    areas = {(f["area"], f["level"]) for f in c["flags"]}
+    assert ("paper", "amber") in areas and ("paper", "red") in areas and ("zoning", "amber") in areas
+
+
+def test_tin_chep_o_noi_khac_la_co_do():
+    c = _card(fingerprint={"reuse": [{"similarity": 0.93, "province": "Lâm Đồng"}]})
+    assert c["signal"] == "stop" and "93%" in c["flags"][0]["why"]
+
+
+def test_ghi_chu_khi_dien_tich_suy_doan():
+    n = land_card.negotiate(_price(20e6, 90, "high", assumed_note="Tin không ghi diện tích — đang so với lô ≤ 1.000 m²."), [])
+    assert "không ghi diện tích" in n["note"]

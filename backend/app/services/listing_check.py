@@ -641,6 +641,8 @@ def check(text: str, lat: float, lon: float) -> dict:
     try:
         from app.services import land_card
         res["card"] = land_card.build(res)
-    except Exception:  # noqa: BLE001 — phiếu hỏng không được làm hỏng phần kiểm
+    except Exception:  # noqa: BLE001 — phiếu hỏng không được làm hỏng phần kiểm, nhưng phải để lại dấu vết (rà mã PR #142)
+        import logging
+        logging.getLogger("terratwin.land_card").exception("land_card.build hỏng")
         res["card"] = None
     return res

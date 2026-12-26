@@ -421,6 +421,12 @@ def listing_check_api(body: ListingIn, request: Request, lang: str = "vi",
         out["fingerprint"] = listing_print.record_and_compare(body.text, body.lat, body.lon, out)
     except Exception:  # noqa: BLE001 — dấu vân tay là phần thêm, lỗi không làm hỏng phần kiểm chính
         out["fingerprint"] = None
+    if (out.get("fingerprint") or {}).get("reuse"):     # rà mã PR #142: tin chép ở nơi khác phải đổi được kết luận phiếu
+        from app.services import land_card
+        try:
+            out["card"] = land_card.build(out)
+        except Exception:  # noqa: BLE001
+            pass
     return out
 
 

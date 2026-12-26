@@ -85,7 +85,7 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
     const sent = text;
     if (isDemoListing(text) && key === `${DEMO_PLOT.lat.toFixed(5)},${DEMO_PLOT.lon.toFixed(5)}`) {
       fetch(`/c/tin-mau?lang=${lang}`).then((x) => (x.ok ? x.json() : null))
-        .then((c: (ListingCheckResult & { cached_at: string }) | null) => { if (c && !live) { setR(c); setChecked(sent); setCachedAt(c.cached_at); } })
+        .then((c: (ListingCheckResult & { cached_at: string }) | null) => { if (c && !live && c.card !== undefined) { setR(c); setChecked(sent); setCachedAt(c.cached_at); } })
         .catch(() => { /* không có bản lưu sẵn: chờ máy chủ như thường */ });
     }
     try { const x = await listingCheck(sent, lat, lon); live = true; setR(x); setChecked(sent); setCachedAt(null); clearListingDraft(); setFromStart(false); }
@@ -120,6 +120,7 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
           {busy ? t("Đang đối chiếu…", "Checking…") : t("Đối chiếu với số đo", "Compare with measurements")}</button>
       </div>
       {err && <p className="bat-err">{err}</p>}
+      {r?.card && <LandCard c={r.card} />}
       {r && (r.claims.length === 0 ? (
         <p className="doc-note">{t("Không thấy câu khẳng định nào kiểm được (ngập, cao ráo, gần sông/biển, bằng phẳng, sạt lở, thổ cư, nước ngọt, vị trí huyện/tỉnh).",
                                    "No checkable claims found (flooding, high ground, near river/sea, flat, landslides, residential, fresh water, district/province).")}</p>
@@ -132,7 +133,6 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
               : t(`Kết quả lưu sẵn, tính lúc ${cachedLabel} — máy chủ chưa trả lời nên lần này chưa đối chiếu lại được.`,
                   `Cached result computed at ${cachedLabel} — the server did not answer, so it was not re-checked this time.`)}</p>
           )}
-          {r.card && <LandCard c={r.card} />}
           {r.headline && <p className={`lc-head lc-head-${r.headline.level}`} role="status">{r.headline.text}</p>}
           {/* Dấu vân tay tin rao (25/11/2026): cùng bài đã được kiểm ở NƠI KHÁC → dấu hiệu tin chép / đăng cho nhiều thửa. */}
           {(r.fingerprint?.reuse?.length ?? 0) > 0 && (

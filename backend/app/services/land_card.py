@@ -73,7 +73,8 @@ def negotiate(price: dict, flags: list[dict]) -> dict | None:
             f"The asking price is within the typical range ({_money(p25)} – {_money(p75)}) in {price.get('place')} — negotiate on "
             "the card's flags (if any), not on area prices.")
     out["note"] = tr("Giá RAO 6–9/2025 (người bán tự đặt), không phải giá giao dịch — dùng để biết mặt bằng, không phải định giá.",
-                     "ASKING prices Jun–Sep 2025 (set by sellers), not sale prices — a sense of the market, not a valuation.")
+                     "ASKING prices Jun–Sep 2025 (set by sellers), not sale prices — a sense of the market, not a valuation.") \
+        + ((" " + price["assumed_note"]) if price.get("assumed_note") else "")
     return out
 
 
@@ -88,7 +89,13 @@ def build(r: dict) -> dict:
                 flags.append(_flag("place", "red", tr("Địa danh trong tin KHÔNG khớp vị trí thửa", "The listing's place name does NOT match the plot"),
                                    c.get("evidence", ""), c.get("source", "")))
             elif c.get("verdict") == "consistent":
-                flags.append(_flag("place", "green", tr("Địa danh trong tin khớp vị trí thửa", "The listing's place name matches the plot"),
+                # rà mã PR #142: chỉ là huyện/tỉnh tin ghi CHỨA điểm đang kiểm — không chứng minh đúng mảnh đất được rao
+                flags.append(_flag("place", "green", tr("Huyện/tỉnh tin ghi khớp vị trí điểm đang kiểm", "The district/province in the listing contains this point"),
+                                   c.get("evidence", "") + " " + tr("(Chưa chứng minh đây đúng là mảnh được rao — đối chiếu sổ đỏ / đi xem đất.)",
+                                                                    "(Not proof this is the advertised parcel — check the certificate / visit the site.)"),
+                                   c.get("source", "")))
+            else:
+                flags.append(_flag("place", "amber", tr("Chưa xác nhận được vị trí tin ghi", "The listing's location couldn't be confirmed"),
                                    c.get("evidence", ""), c.get("source", "")))
     # 2 · ngập
     fl = [c for c in claims if c.get("type") in _FLOOD_TYPES]
@@ -121,7 +128,13 @@ def build(r: dict) -> dict:
         elif v == "very_high":
             flags.append(_flag("price", "amber", tr("Giá rao cao hơn hầu hết tin cùng loại", "Asking price above most similar listings"),
                                p.get("message", ""), p.get("source", "")))
-        elif v in ("typical", "low", "high"):
+        elif v == "low":
+            flags.append(_flag("price", "amber", tr("Giá thấp hơn mặt bằng khu vực — tìm lý do", "Below the local range — find out why"),
+                               p.get("message", ""), p.get("source", "")))
+        elif v == "high":
+            flags.append(_flag("price", "amber", tr("Giá cao hơn mặt bằng — có cơ sở trả giá", "Above the local range — grounds to negotiate"),
+                               p.get("message", ""), p.get("source", "")))
+        elif v == "typical":
             flags.append(_flag("price", "green", tr("Giá rao trong mặt bằng khu vực", "Asking price within the local range"),
                                p.get("message", ""), p.get("source", "")))
     # 4 · giấy tờ
@@ -129,18 +142,26 @@ def build(r: dict) -> dict:
     for it in paper:
         if it["id"] in ("quy_hoach", "nong_nghiep"):
             continue
-        lvl = "red" if it.get("severity") == "high" else "amber" if it.get("severity") == "medium" else None
+        lvl = ("red" if it.get("severity") == "high" else "amber" if it.get("severity") == "medium"
+               else "amber" if it["id"] == "ep_coc" else None)     # rà mã PR #142: giục đặt cọc không được lọt khỏi phiếu
         if lvl:
             q = (it.get("quotes") or [""])[0]
             flags.append(_flag("paper", lvl, it["label"], (f"“{q}” — " if q else "") + it.get("why", ""), tr("chữ trong tin", "listing text")))
     # 5 · quy hoạch
-    zp = [it for it in paper if it["id"] in ("quy_hoach", "nong_nghiep")]
+    zp = [it for it in paper if it["id"] in ("quy_hoach", "nong_nghiep", "gop_von")]
     if zp or any(c.get("type") == "residential" and c.get("verdict") == "insufficient" for c in claims):
         why = (zp[0].get("why", "") if zp else tr("Loại đất pháp lý chỉ có trên sổ và bản đồ quy hoạch — vệ tinh không kiểm được.",
                                                      "The legal land category is only on the certificate and zoning map — satellites can't check it."))
         portal = (r.get("zoning") or {}).get("name")
         flags.append(_flag("zoning", "amber", tr("Phải tra quy hoạch trước khi cọc", "Check zoning before any deposit"),
                            why + (tr(f" Tra tại: {portal}.", f" Check at: {portal}.") if portal else ""), tr("cổng quy hoạch tỉnh", "provincial zoning portal")))
+    reuse = ((r.get("fingerprint") or {}).get("reuse") or [])
+    if reuse:
+        far = reuse[0]
+        flags.append(_flag("place", "red", tr("Cùng bài rao đã được kiểm cho mảnh đất ở nơi khác", "The same ad was checked for land elsewhere"),
+                           tr(f"Nội dung giống {round(far.get('similarity', 0) * 100)}% một tin đã kiểm ở {far.get('province', '?')} — có thể tin chép / "
+                              "đăng cho nhiều mảnh.", f"Content {round(far.get('similarity', 0) * 100)}% similar to an ad checked in "
+                              f"{far.get('province', '?')} — possibly copied / posted for several plots."), tr("dấu vân tay tin rao", "listing fingerprint")))
     # 6 · lời rao
     h = r.get("hype") or {}
     if h.get("level") == "high":

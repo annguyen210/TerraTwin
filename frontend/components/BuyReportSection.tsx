@@ -21,6 +21,16 @@ export default function BuyReportSection({ b }: { b: BuyReport }) {
   return (
     <section className="br-sec">
       <h2>{t("A · Lời rao của người bán, đối chiếu với số đo", "A · The seller's claims, checked against measurements")}</h2>
+      {r.card && (
+        <div className={`br-card br-card-${r.card.signal}`}>
+          <p className="br-card-t"><b>{r.card.title}</b> — {r.card.subtitle}</p>
+          {r.card.flags.length > 0 && (
+            <ul>{r.card.flags.map((f, i) => (
+              <li key={i}><b>[{f.level === "red" ? t("ĐỎ", "RED") : f.level === "amber" ? t("VÀNG", "AMBER") : t("ỔN", "OK")}] {f.area_label}:</b> {f.title}</li>))}</ul>
+          )}
+          {r.card.negotiate && <p>{r.card.negotiate.message}</p>}
+        </div>
+      )}
       {r.headline?.text && <p className={`br-head br-${r.headline.level}`}>{r.headline.text}</p>}
       <blockquote className="br-quote">{b.text}</blockquote>
       <p className="doc-note">{t(`Kiểm lúc ${at}. Phần A in nguyên kết quả kiểm tin trên màn hình; mã vân tay ở cuối báo cáo chỉ phủ phần số đo của thửa (mục 1–4).`,

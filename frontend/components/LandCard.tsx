@@ -20,20 +20,26 @@ function fmtTotal(v: number, en: boolean) {
                   : `${Math.round(v / 1e6).toLocaleString(en ? "en-GB" : "vi-VN")} ${en ? "M" : "triệu"}`;
 }
 
+const LV = { red: ["cờ đỏ", "red flag"], amber: ["cờ vàng", "amber flag"], green: ["ổn", "ok"] } as const;
+
 function Flag({ f }: { f: LandFlag }) {
+  const { lang } = useLang();
   const [open, setOpen] = useState(false);
   const I = ICON[f.area];
   return (
     <li className={`lcd-flag ${f.level}`}>
       <button type="button" className="lcd-flag-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="lcd-flag-ic" aria-hidden="true"><I size={16} strokeWidth={2} /></span>
-        <span className="lcd-flag-txt"><small>{f.area_label}</small><b>{f.title}</b></span>
+        <span className="lcd-flag-txt"><small>{f.area_label} · <em className={`lcd-lv ${f.level}`}>{LV[f.level][lang === "en" ? 1 : 0]}</em></small><b>{f.title}</b></span>
         <span className={`lcd-dot ${f.level}`} aria-hidden="true" />
       </button>
       {open && <p className="lcd-why">{f.why}{f.source && <small> · {f.source}</small>}</p>}
     </li>
   );
 }
+
+/** Vạch sát mép thanh: neo nhãn vào trong để không bị khung thẻ cắt (rà mã PR #142). */
+const edge = (p: number) => (p < 14 ? " el" : p > 86 ? " er" : "");
 
 export default function LandCard({ c }: { c: LC }) {
   const { t, lang } = useLang();
@@ -79,8 +85,8 @@ export default function LandCard({ c }: { c: LC }) {
             : n.stance === "too_cheap" ? t("Rẻ bất thường — tìm lý do", "Unusually cheap — find out why") : t("Giá so với khu vực", "Price vs the area")}</p>
           <div className="lcd-bar" role="img" aria-label={n.message}>
             <span className="lcd-iqr" style={{ left: `${bar.pos(n.p25)}%`, width: `${bar.pos(n.p75) - bar.pos(n.p25)}%` }} />
-            <span className="lcd-mk med" style={{ left: `${bar.pos(n.p50)}%` }}><i>{t("trung vị", "median")} {fmtM2(n.p50, en)}</i></span>
-            <span className={`lcd-mk ask ${n.stance}`} style={{ left: `${bar.pos(n.ask_ppm2)}%` }}><i>{t("giá rao", "asking")} {fmtM2(n.ask_ppm2, en)}</i></span>
+            <span className={`lcd-mk med${edge(bar.pos(n.p50))}`} style={{ left: `${bar.pos(n.p50)}%` }}><i>{t("trung vị", "median")} {fmtM2(n.p50, en)}</i></span>
+            <span className={`lcd-mk ask ${n.stance}${edge(bar.pos(n.ask_ppm2))}`} style={{ left: `${bar.pos(n.ask_ppm2)}%` }}><i>{t("giá rao", "asking")} {fmtM2(n.ask_ppm2, en)}</i></span>
           </div>
           <p className="lcd-bar-cap">{t(`${n.n} tin ${n.band_label} ở ${n.place} · vùng đậm = 50% tin ở giữa (P25–P75) · đồng/m²`,
                                        `${n.n} listings, ${n.band_label}, ${n.place} · dark band = middle 50% (P25–P75) · VND/m²`)}</p>
