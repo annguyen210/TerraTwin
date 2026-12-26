@@ -308,15 +308,23 @@ with sync_playwright() as p:
         canvas = page.locator(".eu-map canvas").first
         canvas.wait_for(timeout=60_000)
         page.wait_for_timeout(2500)
+        # 26/12/2026 (lần 2): vẫn trượt ĐÚNG "2 điểm" — hai góc mất luôn là hai góc DƯỚI tâm: bản đồ bị đẩy xuống, nửa dưới
+        # nằm NGOÀI khung nhìn nên cú bấm tọa độ ở đó không tới đâu (bấm lại cũng vậy). Cuộn bản đồ vào giữa màn hình rồi chỉ
+        # bấm trong phần giao của bản đồ với khung nhìn.
+        canvas.evaluate("el => el.scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(800)
         b = canvas.bounding_box()
-        cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        vp = page.viewport_size or {"width": 1280, "height": 800}
+        top, bot = max(b["y"], 0) + 20, min(b["y"] + b["height"], vp["height"]) - 20
+        cx, cy = b["x"] + b["width"] / 2, (top + bot) / 2
+        half = max(20, min(50, (bot - top) / 2 - 10))
         # 26/12/2026: trượt 2/7 lượt với "… 2 điểm" — bấm cách nhau 300 ms lúc bản đồ còn đang nạp/chuyển động thì cú bấm bị
         # nuốt (kéo nhẹ / nhấp đúp phóng to), cả chuỗi EUDR phía sau trượt dây chuyền và chặn Render triển khai API.
         # Bấm từng góc rồi CHỜ số điểm tăng; chưa tăng thì bấm lại (tối đa 3 lần). Vẫn đòi đủ 4 điểm + diện tích như cũ.
         def n_pts() -> int:
             m = re.search(r"(\d+)\s*điểm", page.locator(".eu-draw-status").inner_text())
             return int(m[1]) if m else 0
-        for dx, dy in ((-50, -50), (50, -50), (50, 50), (-50, 50)):
+        for dx, dy in ((-half, -half), (half, -half), (half, half), (-half, half)):
             before = n_pts()
             for _ in range(3):
                 page.mouse.click(cx + dx, cy + dy)
