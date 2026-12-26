@@ -78,6 +78,20 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const played = useRef(false);
+  // Cỡ khung ảnh: điểm bấm đặt theo khung ẢNH (object-fit: cover có thể cắt hai bên trên màn hẹp), không theo % khung chứa
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  function spotPos(x: number, y: number) {
+    if (!size.w) return { left: `${x}%`, top: `${y}%` };
+    const boxW = Math.max(size.w, size.h * ASPECT), boxH = boxW / ASPECT;
+    return { left: `${(size.w - boxW) / 2 + (x / 100) * boxW}px`, top: `${(size.h - boxH) / 2 + (y / 100) * boxH}px` };
+  }
 
   // Lần đầu khối lọt vào màn hình: thanh tự gạt qua lại một lượt để người xem biết là kéo được (tắt khi giảm chuyển động).
   useEffect(() => {
@@ -161,7 +175,7 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
           </div>
 
           {place.spots.map((p, i) => (
-            <button key={`${pid}-${i}`} type="button" className={`ll-spot${spot === i ? " on" : ""}`} style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${i * 0.4}s` }}
+            <button key={`${pid}-${i}`} type="button" className={`ll-spot${spot === i ? " on" : ""}`} style={{ ...spotPos(p.x, p.y), animationDelay: `${i * 0.4}s` }}
                     aria-label={t(p.vi, p.en)} aria-expanded={spot === i} onClick={(e) => { e.stopPropagation(); setSpot(spot === i ? null : i); }}>
               <span className="ll-ping" aria-hidden="true" /><p.icon size={14} aria-hidden="true" />
             </button>
