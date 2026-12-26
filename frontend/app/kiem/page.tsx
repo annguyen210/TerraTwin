@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bot, Bitcoin, FileCheck2, ShieldCheck, Upload } from "lucide-react";
+import { ArrowRight, Bot, Bitcoin, FileCheck2, Link2, Lock, QrCode, ShieldCheck, Upload } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import PageImage from "@/components/PageImage";
 import { BASE, getDossierAnchor } from "@/lib/api";
@@ -150,36 +150,54 @@ export default function OfflineVerify() {
             "Drop the dossier .json — your browser checks the signature and Merkle log. The file stays on your device; works offline.")}</p>
         </div>
         <PageImage name="kiem-tue-tinh" />
-        <section className="bat-card">
-          {/* 30/11/2026 — nút chọn tệp gốc của trình duyệt hiện "Choose File / No file chosen" bằng tiếng Anh giữa giao diện tiếng
-              Việt. Ô gốc ẩn đi (vẫn bấm/Tab tới được), nút tự vẽ + tự nhận kéo thả (trước đây kéo thả chỉ chạy nhờ ô gốc). */}
-          <label className={`eu-drop has-btn${dragOver ? " over" : ""}`}
+        {/* v1.41.0 (26/12/2026) — chủ dự án: khung chọn/thả tệp và dán link "quá nghiệp dư". Hai ô cạnh nhau: vùng thả tệp lớn có
+            viền chạy + biểu tượng khiên quay quỹ đạo, ô dán mã/link có biểu tượng đầu ô và nút liền khối. Giữ #verify-file, .eu-drop. */}
+        <section className="kv-hub" aria-label={t("Kiểm một hồ sơ", "Verify a dossier")}>
+          <label className={`eu-drop has-btn kv-drop${dragOver ? " over" : ""}${fileName ? " has-file" : ""}`}
                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
                  onDrop={(e) => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files?.[0]; if (f) { setFileName(f.name); onFile(f); } }}>
-            <Upload size={22} aria-hidden="true" />
-            <b>{t("Chọn hoặc thả tệp .json", "Choose or drop a .json file")}</b>
-            <small>{t("Hồ sơ vườn, hồ sơ đất số, chứng thư lô hàng, bằng chứng thuộc lô", "Plot dossier, land dossier, lot certificate, lot inclusion proof")}</small>
-            <span className="eu-drop-btn" aria-hidden="true">{fileName ? `${fileName}` : t("Chọn tệp trên máy", "Choose a file")}</span>
+            <span className="kv-orb" aria-hidden="true">
+              <span className="kv-orb-ring" /><span className="kv-orb-ring r2" />
+              {fileName ? <FileCheck2 size={30} strokeWidth={1.7} /> : <Upload size={30} strokeWidth={1.7} />}
+            </span>
+            <b className="kv-drop-t">{dragOver ? t("Thả tệp vào đây", "Drop it here") : t("Kéo thả tệp hồ sơ .json", "Drag & drop the dossier .json")}</b>
+            <span className="kv-drop-s">{t("hoặc", "or")} <span className="kv-drop-btn">{t("chọn tệp trên máy", "browse your device")}</span></span>
+            <span className="kv-types" aria-label={t("Loại tệp nhận", "Accepted files")}>
+              {[t("Hồ sơ vườn", "Plot dossier"), t("Hồ sơ đất số", "Land dossier"), t("Chứng thư lô", "Lot certificate"), t("Bằng chứng thuộc lô", "Inclusion proof")].map((x) => <i key={x}>{x}</i>)}
+            </span>
+            {fileName && <span className="kv-file"><FileCheck2 size={15} aria-hidden="true" /> {fileName}</span>}
+            <span className="kv-local"><Lock size={13} aria-hidden="true" /> {t("Tệp không rời máy · kiểm được khi tắt mạng", "File never leaves your device · works offline")}</span>
             <input id="verify-file" type="file" accept="application/json,.json"
                    onChange={(e) => { const f = e.target.files?.[0]; setFileName(f?.name ?? null); onFile(f); }} />
           </label>
-          {err && <p className="bat-err">{err}</p>}
-          <form className="kv-code" onSubmit={(e) => { e.preventDefault(); openCode(); }}>
-            <label htmlFor="verify-code">{t("Hoặc dán mã hồ sơ / đường link (quét QR bằng camera điện thoại rồi dán link)",
-              "Or paste a dossier code / link (scan the QR with your phone camera, then paste the link)")}</label>
-            <div className="kv-row">
+
+          <div className="kv-or" aria-hidden="true"><span>{t("hoặc", "or")}</span></div>
+
+          <form className="kv-code kv-paste" onSubmit={(e) => { e.preventDefault(); openCode(); }}>
+            <span className="kv-paste-ic" aria-hidden="true"><QrCode size={26} strokeWidth={1.7} /></span>
+            <b className="kv-drop-t">{t("Dán mã hoặc đường link hồ sơ", "Paste a dossier code or link")}</b>
+            <label htmlFor="verify-code" className="kv-paste-s">{t("Quét mã QR trên hồ sơ bằng camera điện thoại, rồi dán link vào đây.",
+              "Scan the QR on the dossier with your phone camera, then paste the link here.")}</label>
+            <div className="kv-row kv-field">
+              <Link2 size={17} aria-hidden="true" className="kv-field-ic" />
               <input id="verify-code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false}
                      placeholder={t("vd. 7KQ2M9XW4TJA hoặc …/h/7KQ2M9XW4TJA", "e.g. 7KQ2M9XW4TJA or …/h/7KQ2M9XW4TJA")} />
-              <button type="submit" className="bat-btn" disabled={!code.trim()}>{t("Mở hồ sơ", "Open dossier")}</button>
+              <button type="submit" className="bat-btn" disabled={!code.trim()}>{t("Mở hồ sơ", "Open")} <ArrowRight size={16} aria-hidden="true" /></button>
             </div>
             {codeErr && <p className="bat-err">{codeErr}</p>}
+            <ul className="kv-trust">
+              <li><ShieldCheck size={15} aria-hidden="true" /> {t("Chữ ký Ed25519", "Ed25519 signature")}</li>
+              <li><Bitcoin size={15} aria-hidden="true" /> {t("Neo Bitcoin", "Bitcoin anchor")}</li>
+              <li><FileCheck2 size={15} aria-hidden="true" /> {t("Sổ Merkle công khai", "Public Merkle log")}</li>
+            </ul>
           </form>
         </section>
+        {err && <p className="bat-err">{err}</p>}
         {res && (
-          <section className={`bat-card eu-verify ${allOk ? "ok" : "bad"}`}>
+          <section className={`bat-card eu-verify kv-result ${allOk ? "ok" : "bad"}`}>
             <h2>{allOk ? <ShieldCheck size={18} aria-hidden="true" className="ui-ic" /> : <FileCheck2 size={18} aria-hidden="true" className="ui-ic" />} {res.title}</h2>
             <ul className="eu-checks">
-              {res.lines.map((l) => <li key={l.id} className={l.id.endsWith("-info") ? "info" : l.ok === true ? "ok" : l.ok === false ? "bad" : "unk"}>{l.id.endsWith("-info") ? "→" : l.ok === true ? "✓" : l.ok === false ? "✗" : "?"} {l.label}</li>)}
+              {res.lines.map((l, i) => <li key={l.id} style={{ animationDelay: `${i * 0.08}s` }} className={l.id.endsWith("-info") ? "info" : l.ok === true ? "ok" : l.ok === false ? "bad" : "unk"}><span className="kv-ck" aria-hidden="true">{l.id.endsWith("-info") ? "→" : l.ok === true ? "✓" : l.ok === false ? "✗" : "?"}</span>{" "}<span>{l.label}</span></li>)}
             </ul>
             <p className="eu-src">{allOk
               ? t("Mọi phép kiểm đạt, chạy hoàn toàn trong trình duyệt. Còn một bước nên làm khi có mạng: so mã khoá với danh sách khoá công khai của TerraTwin.",
