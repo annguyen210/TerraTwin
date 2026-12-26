@@ -876,3 +876,7 @@ body { background: var(--sky-bot); }
   font-size: var(--fs-sm); line-height: 1.5; color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 32%, transparent); }
 .tt-page p.bat-err::before { content: "!"; position: absolute; left: 14px; top: 11px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
   font: 800 11px/1 var(--font-mono-stack); color: #fff; background: var(--bad); }
+
+/* Rà mã PR #134: khối con (so sánh radar trước–sau…) trong thẻ đợt nước chiếm trọn hàng, không bị co; dấu kiểm đọc rõ ở cả hai giao diện */
+.wh-list > li > :not(b):not(span):not(button):not(a) { flex: 1 1 100%; min-width: 0; width: 100%; }
+.kv-ck { color: var(--bg) !important; }

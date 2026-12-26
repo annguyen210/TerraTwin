@@ -192,7 +192,7 @@ export default function OfflineVerify() {
             </ul>
           </form>
         </section>
-        {err && <p className="bat-err">{err}</p>}
+        {err && <p className="bat-err" role="alert">{err}</p>}
         {res && (
           <section className={`bat-card eu-verify kv-result ${allOk ? "ok" : "bad"}`}>
             <h2>{allOk ? <ShieldCheck size={18} aria-hidden="true" className="ui-ic" /> : <FileCheck2 size={18} aria-hidden="true" className="ui-ic" />} {res.title}</h2>
