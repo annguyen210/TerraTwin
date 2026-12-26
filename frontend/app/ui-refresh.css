@@ -295,8 +295,13 @@ details.tm-group .tm-table { margin: 0; }
     linear-gradient(0deg, rgba(13, 22, 32, .55) 0%, transparent 42%); }
 .lp-topo { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(140, 190, 175, .16); }
 .lp4-hero > *:not(.lp-hero-bg) { position: relative; z-index: 1; }
+/* Cột chữ nằm trên nền ảnh tối: chữ SÁNG ở CẢ giao diện sáng (đo bản xem trước PR #129: tiêu đề #16202a, dòng xanh #1d5f8a
+   trên nền ảnh tối = gần như không đọc được). Chỉ cột chữ — thẻ tìm thửa trắng bên phải giữ màu của giao diện. */
+.lp4-hero > .lp3-copy { --text: #eef3f7; --fg: #eef3f7; --dim: #c9d3dc; --ink: #eef3f7; color: var(--text); }
+.lp4-hero > .lp3-copy .lp3-h1 span { color: #8fd0f5 !important; }   /* design-system ép --accent bằng !important */
+.lp4-hero > .lp3-copy .lp4-free { color: #9fdcb8; }
 .lp-hero-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
-.lp-hero-note { grid-column: 1 / -1; margin: 8px 0 0; font-size: var(--fs-xs); color: var(--dim); }
+.lp-hero-note { grid-column: 1 / -1; margin: 8px 0 0; font-size: var(--fs-xs); color: rgba(230, 237, 243, .8); }   /* trên ảnh: không dùng --dim */
 /* Người đã đăng nhập: hero gọn — giấu chip + ghi chú nguồn, vẫn giữ ảnh nền cho nhất quán. */
 .lp4-hero.member .lp-hero-chips, .lp4-hero.member .lp-hero-note { display: none; }
 @media (max-width: 960px) {

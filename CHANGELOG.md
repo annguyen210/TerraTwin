@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.37.5] — 2026-12-26
+
+### Giao diện (chủ dự án chỉnh)
+- Trang đầu: ảnh vệ tinh Sentinel-2 làm NỀN cả khối đầu trang (lớp tối phủ + đường đồng mức), chip số liệu nằm trong khối — chỉ
+  khách thấy; người đã đăng nhập giữ khối gọn.
+
+### Sửa trước khi phát hành (kiểm bản xem trước Vercel ở giao diện sáng)
+- Tiêu đề "Sự thật về một mảnh đất." (#16202a), dòng xanh (#1d5f8a), đoạn giới thiệu, dòng "Mọi tài khoản…" và ghi nguồn nằm trên
+  nền ảnh tối nhưng dùng màu chữ của giao diện sáng → gần như không đọc được. Cột chữ trong khối đầu trang nay luôn chữ sáng; thẻ
+  tìm thửa màu trắng bên phải giữ nguyên.
+
 ## [1.37.4] — 2026-12-25
 
 ### Sửa (kiểm Chrome trên trang thật sau khi gộp 1.37.3)
