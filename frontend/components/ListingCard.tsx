@@ -105,7 +105,7 @@ export default function ListingCard({ d }: { d: Dossier }) {
       if (!ctx) return;
       // Nền giấy khảo sát (hướng A) — đọc rõ khi đăng kèm ảnh chụp đất, in ra cũng đẹp.
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, S, S);
-      ctx.fillStyle = "#1d5f8a"; ctx.fillRect(0, 0, S, 14);
+      ctx.fillStyle = "#0b7a6f"; ctx.fillRect(0, 0, S, 14);
       ctx.fillStyle = "#16202a"; ctx.font = `800 40px ${fam}`; ctx.fillText("TerraTwin", 72, 112);
       ctx.fillStyle = "#56626e"; ctx.font = `500 28px ${fam}`;
       ctx.fillText(t("Sự thật về một mảnh đất — đo bằng vệ tinh", "The truth about a plot — measured by satellite"), 72, 158);
@@ -129,7 +129,7 @@ export default function ListingCard({ d }: { d: Dossier }) {
       ctx.fillStyle = "#1c5a3b"; ctx.font = `600 27px ${fam}`; ctx.fillText(seal, 96, S - 172);
       ctx.fillStyle = "#16202a"; ctx.font = `700 30px ${fam}`;
       ctx.fillText(t("Quét QR để tự kiểm — không cần tin lời người bán", "Scan the QR to check — no need to trust the seller"), 72, S - 100);
-      ctx.fillStyle = "#1d5f8a"; ctx.font = `500 24px ${mono}`; ctx.fillText(d.url.replace(/^https?:\/\//, ""), 72, S - 60);
+      ctx.fillStyle = "#0b7a6f"; ctx.font = `500 24px ${mono}`; ctx.fillText(d.url.replace(/^https?:\/\//, ""), 72, S - 60);
       // QR
       const q = qrPaths(d.qr);
       if (q) {

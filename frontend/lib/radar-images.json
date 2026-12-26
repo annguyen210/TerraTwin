@@ -1,0 +1,30 @@
+{
+ "yagi": {
+  "src": "/img/radar-tue-tinh-yagi.webp",
+  "w": 1200,
+  "h": 440,
+  "date": "2024-09-12",
+  "scene": "S1A_IW_GRDH_1SDV_20240912T225114_20240912T225139_055638_06CAF6_rtc",
+  "orbit": "descending",
+  "relative_orbit": 91,
+  "water_pct": 12.2,
+  "label_vi": "Lúc bão Yagi",
+  "label_en": "During Typhoon Yagi",
+  "lat": 20.9716,
+  "lon": 106.2834
+ },
+ "kho": {
+  "src": "/img/radar-tue-tinh-kho.webp",
+  "w": 1200,
+  "h": 440,
+  "date": "2024-12-17",
+  "scene": "S1A_IW_GRDH_1SDV_20241217T225111_20241217T225136_057038_070274_rtc",
+  "orbit": "descending",
+  "relative_orbit": 91,
+  "water_pct": 1.4,
+  "label_vi": "Mùa khô",
+  "label_en": "Dry season",
+  "lat": 20.9716,
+  "lon": 106.2834
+ }
+}

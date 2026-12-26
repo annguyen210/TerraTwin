@@ -25,6 +25,7 @@ import AppShell from "./AppShell";
 import Scorecard from "./Scorecard";
 import Start from "./Start";
 import LiveStats from "./LiveStats";
+import LandLens from "./LandLens";
 import { eudrPublicStats, getScorecard, trackEvent, type AuthUser, type ModuleInfo, type Scorecard as SC } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { DEMO_LISTING, DEMO_PLOT } from "@/lib/demo";
@@ -223,7 +224,14 @@ export default function Landing({
 
   return (
     <AppShell user={user} onAuth={onAuth}>
-      <div className="lp hx">
+      {/* Đèn rọi theo con trỏ trên thẻ năng lực / bước (CSS đọc --mx, --my) */}
+      <div className="lp hx" onPointerMove={(e) => {
+        const card = (e.target as HTMLElement).closest<HTMLElement>(".hx-cap, .hx-step");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}>
         {/* ── 1. HERO: ảnh vệ tinh THẬT làm nền (ops/page_images.py, Sentinel-2 L2A — không ảnh AI) ── */}
         <section className={`hx-hero${user ? " member" : ""}`}>
           <div className="hx-hero-bg" aria-hidden="true">
@@ -289,6 +297,14 @@ export default function Landing({
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* ── 2b. NHÌN NHƯ VỆ TINH NHÌN — ảnh vệ tinh thật, gạt so lớp, bấm điểm ra thông tin (v1.39.0) ── */}
+        <section className="hx-sec" aria-labelledby="hx-lens">
+          <SecHead eyebrow={t("Ảnh vệ tinh thật · kéo để so", "Real satellite imagery · drag to compare")} title={t("Nhìn như vệ tinh nhìn", "See it the way the satellite does")}
+                   sub={t("Cùng một khung đất, hai con mắt: ảnh màu thật và lớp TerraTwin đọc ra — radar thấy nước xuyên mây bão, NDVI thấy cây khoẻ hay đất trống.",
+                          "One frame, two eyes: true colour and the layer TerraTwin reads — radar sees water through storm clouds, NDVI sees healthy trees or bare soil.")} id="hx-lens" />
+          <LandLens onOpenPlot={() => tryNow("plan")} />
         </section>
 
         {/* ── 3. TÁM NĂNG LỰC ── */}
