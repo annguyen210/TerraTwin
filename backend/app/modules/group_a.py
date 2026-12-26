@@ -79,6 +79,31 @@ class DroughtModule(TwinModule):
                                       confidence=0.78 if real else 0.6, is_real=real, data_sources=src)
 
 
+# Kiểm như người dùng 26/12/2026: giữa thị trấn Ba Tri (97,9% nhà cửa) và ruộng lúa Tuệ Tĩnh vẫn ra "7 ngày tới: cần để ý —
+# cảnh báo nguy cơ cháy RỪNG" — chỉ số chỉ đọc nhiệt độ + khô hạn, không biết quanh điểm có rừng hay không. Cảnh báo sai ngữ
+# cảnh làm mất uy tín cả thẻ. Chỉ chấm cháy rừng khi quanh điểm có VẬT LIỆU CHÁY tự nhiên (WorldCover: tán cây 10, cây bụi 20,
+# cỏ 30, rừng ngập mặn 95) ≥ FIRE_FUEL_PCT; khu nhà cửa / ruộng / mặt nước → KHÔNG ÁP DỤNG (không vào TerraScore, không báo).
+FIRE_FUEL_PCT = 20.0
+_FUEL = (10, 20, 30, 95)
+_LC_NAME = {40: ("ruộng, đất trồng trọt", "cropland"), 50: ("nhà cửa", "built-up land"), 60: ("đất trống", "bare land"),
+            80: ("mặt nước", "open water"), 90: ("đất ngập nước", "wetland")}
+
+
+def _fire_fuel(loc: Location) -> tuple[float, int] | None:
+    """(% vật liệu cháy tự nhiên, mã WorldCover chiếm nhiều nhất) trong khung quanh điểm. FAIL-OPEN: không đọc được → None
+    (vẫn chấm như cũ — không suy diễn là "không có rừng" khi thiếu dữ liệu)."""
+    from app.services import water_history
+    try:
+        f = water_history._frame_pct(loc.lat, loc.lon)
+    except Exception:  # noqa: BLE001
+        return None
+    if not f:
+        return None
+    fuel = round(sum(f.get(k, 0.0) for k in _FUEL), 1)
+    top = max(f.items(), key=lambda kv: kv[1])[0]
+    return fuel, top
+
+
 class WildfireModule(TwinModule):
     id = "wildfire"; name = "Cảnh báo nguy cơ cháy rừng"; name_en = "Wildfire risk alert"; group = "A"; icon = "🔥"; status = "active"
     data_sources = ["Open-Meteo: nhiệt độ & lượng mưa", "NASA FIRMS (khi mở rộng)"]
@@ -89,6 +114,26 @@ class WildfireModule(TwinModule):
     description_en = "Dry, fire-prone areas + early hotspot detection."
 
     def assess(self, loc: Location) -> Assessment:
+        built = _built_up(loc)
+        if built is not None:
+            return _built_up_assessment(self, loc, built,
+                                        "Cảnh báo cháy rừng chỉ áp dụng nơi có rừng, cây bụi, đồng cỏ.",
+                                        "Wildfire alerts only apply where there is forest, shrubland or grassland.")
+        ff = _fire_fuel(loc)
+        if ff is not None and ff[0] < FIRE_FUEL_PCT:
+            fuel, top = ff
+            vi, en = _LC_NAME.get(top, ("đất không có rừng", "non-forest land"))
+            return Assessment(
+                module_id=self.id, module_name=self.disp_name(), location=loc,
+                status="out_of_scope", risk_level="unknown", is_real=False,
+                headline=tr(f"Không áp dụng — quanh điểm chủ yếu là {vi} (rừng, cây bụi, cỏ chỉ {fuel:g}%, ESA WorldCover)",
+                            f"Not applicable — mostly {en} around the point (forest, shrub, grass only {fuel:g}%, ESA WorldCover)"),
+                detail=tr("Chỉ số cháy rừng đọc nhiệt độ và khô hạn; nó chỉ có nghĩa ở nơi có rừng, cây bụi hoặc đồng cỏ để cháy. "
+                          f"Ngưỡng áp dụng: vật liệu cháy tự nhiên ≥ {FIRE_FUEL_PCT:g}% khung đo.",
+                          "The wildfire index reads temperature and dryness; it only means something where forest, shrubland or "
+                          f"grassland can burn. Applies when natural fuel covers ≥ {FIRE_FUEL_PCT:g}% of the frame."),
+                recommendation="", metrics={"vat_lieu_chay_pct": fuel},
+                data_sources=["ESA WorldCover 2021 v200 (10 m)"])
         s, real, calibrated, source = hazard.module_series(self.id, loc.lat, loc.lon)
         if real and not calibrated:
             return uncalibrated_assessment(self, loc)

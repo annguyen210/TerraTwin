@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.44.0] — 2026-12-26
+
+### Độ chính xác (danh sách nâng cấp A–Z, đợt 1 — từ kiểm như người dùng thật 26/12)
+- **Cảnh báo cháy rừng lọc theo loại đất (B6):** trước đây giữa thị trấn Ba Tri (97,9% nhà cửa) và ruộng lúa vẫn "7 ngày tới:
+  cần để ý — nguy cơ cháy rừng" vì chỉ số chỉ đọc nhiệt độ + khô hạn. Nay chỉ chấm khi quanh điểm có rừng, cây bụi, cỏ, rừng ngập
+  mặn ≥ 20% (ESA WorldCover); khu nhà cửa / ruộng / mặt nước → "Không áp dụng" kèm lý do, không vào TerraScore, không báo.
+  Không đọc được WorldCover thì vẫn chấm như cũ (không suy diễn).
+- **"Không nhiễm mặn" trong vùng mặn (B7):** tin rao ghi "không nhiễm mặn" mà thửa nằm TRONG vùng xâm nhập mặn và ≤ 25 km từ biển
+  → "Mâu thuẫn" (trước: luôn "không đủ dữ liệu"), kèm điều kiện: chỉ đúng nếu người bán đưa được số đo độ mặn mùa khô.
+- **So sánh thửa — "Khác biệt chính" (C11):** mỗi thửa thuận lợi hơn ở tiêu chí nào, kèm số đo. Giữ nguyên tắc: không chấm điểm
+  tổng, không khuyên mua.
+- **Không phát hành hồ sơ ký số cho điểm giữa một địa danh:** tìm "Ba Tri" ra tâm thị trấn mà nút phát hành vẫn bấm được — nay
+  khoá cả hai nút cho tới khi đưa đúng thửa vào ô ngắm và bấm phân tích.
+
 ## [1.43.0] — 2026-12-26
 
 ### Giao diện — mục "Thửa của bạn" (chủ dự án: nội dung "bọc và phân bố xấu")

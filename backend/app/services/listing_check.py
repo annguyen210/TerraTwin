@@ -424,6 +424,17 @@ def _judge(typ: str, ev: dict) -> tuple[str, str, str]:
         # Nâng cấp 24/11/2026: trước đây LUÔN "không đủ dữ liệu". Xâm nhập mặn từ biển kiểm được theo vùng + khoảng cách biển;
         # chất lượng nước giếng (phèn, sắt, mặn ngầm) thì vẫn phải thử tại chỗ — nói rõ cả hai.
         km, zone = ev.get("coast_km"), ev.get("salinity_zone")
+        # Kiểm như người dùng 26/12/2026: Ba Tri (trong vùng mặn ĐBSCL, cách biển 12 km) — tin ghi "không nhiễm mặn" mà máy chỉ
+        # "không đủ dữ liệu". Hạn mặn 2016, 2020 lấn 50–90 km vào sâu; trong vùng mặn và ≤ 25 km từ biển thì lời "không nhiễm
+        # mặn" TRÁI với bản đồ vùng mặn — chỉ đúng khi người bán đưa được số đo độ mặn mùa khô (giếng khoan, ao trữ ngọt).
+        if zone and km is not None and km <= SALT_CONTRA_KM:
+            return "contradicted", tr(
+                f"Thửa nằm TRONG vùng xâm nhập mặn nông nghiệp {zone}, chỉ cách biển khoảng {km:.0f} km — mùa khô (tháng 2–4) "
+                "mặn vào kênh rạch gần như năm nào cũng có, nặng nhất 2016, 2020. Lời \"không nhiễm mặn\" chỉ đúng nếu người bán "
+                "đưa được số đo độ mặn mùa khô (giếng khoan, ao trữ ngọt) — hãy hỏi và tự đo.",
+                f"The plot is INSIDE the {zone} agricultural salinity zone, only about {km:.0f} km from the sea — in the dry season "
+                "(Feb–Apr) salt water reaches the canals almost every year, worst in 2016 and 2020. \"No salinity\" only holds if the "
+                "seller can show dry-season salinity readings (drilled well, fresh-water pond) — ask and measure."), tr("vùng mặn TerraTwin · đường bờ biển xấp xỉ", "TerraTwin salinity zones · approximate coastline")
         if zone:
             return "insufficient", tr(
                 f"Thửa nằm trong vùng xâm nhập mặn nông nghiệp {zone} (cách biển khoảng {km:.0f} km). Mùa khô (tháng 2–4) "
@@ -446,6 +457,8 @@ def _judge(typ: str, ev: dict) -> tuple[str, str, str]:
                                   "No on-site salinity measurement — TerraTwin only has a model estimate, not enough to confirm \"fresh water\". Test the well water."), ""
     return "insufficient", "", ""
 
+
+SALT_CONTRA_KM = 25.0   # trong vùng mặn + gần biển hơn mức này → "không nhiễm mặn" là mâu thuẫn
 
 _ORDER = {"location": -1, "no_flood": 0, "high_ground": 1, "no_landslide": 2, "flat": 3, "near_river": 4, "near_sea": 5}
 

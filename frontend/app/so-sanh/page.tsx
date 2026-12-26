@@ -214,6 +214,29 @@ export default function ComparePage() {
             ))}
           </div>
         )}
+        {/* v1.44.0 — KHÁC BIỆT CHÍNH: mỗi thửa thuận lợi hơn ở tiêu chí nào (chỉ tóm lại dấu ✓ của bảng, kèm số đo). Giữ nguyên
+            tắc của trang: KHÔNG chấm điểm tổng, KHÔNG khuyên mua — người dùng tự cân tiêu chí nào quan trọng với mình. */}
+        {r && r.columns.length >= 2 && (() => {
+          const per = r.columns.map((_, i) => r.rows.filter((row) => row.best?.includes(i) && (row.best?.length ?? 0) < r.columns.length));
+          if (!per.some((x) => x.length)) return null;
+          return (
+            <section className="cmp-diff" aria-label={t("Khác biệt chính", "Key differences")}>
+              <h2>{t("Khác biệt chính", "Key differences")}</h2>
+              <p className="cmp-diff-note">{t("Thửa nào thuận lợi hơn ở tiêu chí nào — theo đúng số đo trong bảng. TerraTwin không chấm điểm tổng, không khuyên mua: tiêu chí nào quan trọng là do bạn cân.",
+                                              "Which plot is more favourable on which criterion — straight from the table. TerraTwin gives no overall score and no buying advice: you weigh what matters.")}</p>
+              <div className="cmp-diff-grid" style={{ ["--n" as string]: r.columns.length }}>
+                {r.columns.map((c, i) => (
+                  <div key={i} className="cmp-diff-col">
+                    <b>{colName(c)}</b>
+                    {per[i].length ? (
+                      <ul>{per[i].map((row) => <li key={row.key}><span>{row.label}</span><em>{fmt(row.values[i], row.unit)}</em></li>)}</ul>
+                    ) : <p className="cmp-diff-none">{t("Không thuận lợi hơn ở tiêu chí nào trong bảng.", "Not more favourable on any criterion in the table.")}</p>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
         {r && r.columns.length >= 2 && <WaterTimeline cols={r.columns} stamp={r.columns.map((c) => (c.water_read ? 1 : 0)).join("")} />}
         {r && <p className="dos-src">{r.note}</p>}
       </main>

@@ -113,6 +113,7 @@ def _khong_doc_worldcover_khu_nha_cua(monkeypatch, request):
         return
     from app.modules import group_a
     monkeypatch.setattr(group_a, "_built_up", lambda loc: None)
+    monkeypatch.setattr(group_a, "_fire_fuel", lambda loc: None)   # 26/12/2026: cháy rừng lọc theo loại đất — mặc định "không đọc được"
 
 
 @pytest.fixture(autouse=True)

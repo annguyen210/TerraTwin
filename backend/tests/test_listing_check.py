@@ -266,7 +266,9 @@ def test_doi_chieu_khoang_cach_ghi_voi_so_do(typ, quote, ev, verdict):
 
 # Nâng cấp 24/11/2026: "nước ngọt / không nhiễm mặn" trước đây LUÔN "không đủ dữ liệu".
 @pytest.mark.parametrize("ev,verdict,co", [
-    ({"coast_km": 12.4, "salinity_zone": "Đồng bằng sông Cửu Long"}, "insufficient", "vùng xâm nhập mặn"),
+    # 26/12/2026: trong vùng mặn và ≤ 25 km từ biển → "không nhiễm mặn" mâu thuẫn với bản đồ vùng mặn (Ba Tri 12 km)
+    ({"coast_km": 12.4, "salinity_zone": "Đồng bằng sông Cửu Long"}, "contradicted", "TRONG vùng xâm nhập mặn"),
+    ({"coast_km": 40.0, "salinity_zone": "Đồng bằng sông Cửu Long"}, "insufficient", "vùng xâm nhập mặn"),
     ({"coast_km": 54.4, "salinity_zone": None}, "consistent", "Ngoài vùng xâm nhập mặn"),
     ({"coast_km": 8.0, "salinity_zone": None}, "insufficient", "có thể lợ"),
     ({}, "insufficient", "Chưa có số đo độ mặn"),

@@ -371,8 +371,12 @@ export default function Home() {
             {terra && serviceable && terra.grade !== "—" && <TerraBadge t={{ ...terra, ...(threats.at && Math.abs(threats.at.lat - coord.lat) < 1e-4 && Math.abs(threats.at.lon - coord.lon) < 1e-4 ? threats : {}) }} />}
             <div className="pw-card-actions">
               {/* Trục chính là HỒ SƠ ĐẤT (báo cáo 12/10/2026, mục 9) — EUDR nằm trong mục Doanh nghiệp. */}
-              <button className="bat-btn" disabled={!serviceable}
-                      title={serviceable ? undefined : t("Không phát hành hồ sơ cho điểm này — xem lý do bên dưới.", "No dossier for this point — see why below.")}
+              {/* Kiểm như người dùng 26/12/2026: tìm "Ba Tri" ra ĐIỂM GIỮA thị trấn mà nút phát hành hồ sơ vẫn bấm được — hồ sơ ký số
+                  phải cho ĐÚNG thửa, không cho tâm một địa danh. Kéo bản đồ cho thửa vào ô ngắm rồi bấm phân tích mới mở. */}
+              <button className="bat-btn" disabled={!serviceable || areaPick}
+                      title={areaPick ? t("Đây mới là điểm giữa khu vực — kéo bản đồ cho đúng thửa vào ô ngắm ✛ rồi bấm “Phân tích đúng thửa ở giữa” để phát hành hồ sơ.",
+                                          "This is only the centre of the area — move your plot into the ✛ crosshair and tap “Analyze the plot at center” to issue a dossier.")
+                             : serviceable ? undefined : t("Không phát hành hồ sơ cho điểm này — xem lý do bên dưới.", "No dossier for this point — see why below.")}
                       onClick={() => {
                 switchChapter("plan");
                 window.setTimeout(() => {
@@ -441,7 +445,7 @@ export default function Home() {
               {serviceable && <SimilarPlaces lat={coord.lat} lon={coord.lon} />}
               {serviceable && <Climate2050 lat={coord.lat} lon={coord.lon} />}
               <PhotoCheckLocal />
-              {serviceable && <PlotPlan lat={coord.lat} lon={coord.lon} area={area} onSelectModule={selectModule} />}
+              {serviceable && <PlotPlan lat={coord.lat} lon={coord.lon} area={area} onSelectModule={selectModule} areaPick={areaPick} />}
               {serviceable && <h3 className="ev-h">{t("Bằng chứng chi tiết — lưới mũi nhọn", "Detailed evidence — the spearhead grid")}</h3>}
               <Answer lat={coord.lat} lon={coord.lon} area={area} label={placeLabel} modules={modules}
                       onSelectModule={selectModule} onDetail={onDetail} onRisk={setPlotRisk} onTerra={onTerra} />

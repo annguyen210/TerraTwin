@@ -89,11 +89,14 @@ export default function PlotPlan({
   lon,
   area,
   onSelectModule,
+  areaPick = false,
 }: {
   lat: number;
   lon: number;
   area?: number | null;
   onSelectModule?: (id: string) => void;
+  /** Điểm giữa một ĐỊA DANH (chưa phải thửa) — không phát hành hồ sơ ký số cho nó (kiểm như người dùng 26/12/2026). */
+  areaPick?: boolean;
 }) {
   const { t, lang } = useLang();
   const router = useRouter();
@@ -308,7 +311,7 @@ export default function PlotPlan({
           )}
           <button
             className="plan-print plan-issue-btn"
-            disabled={issuing !== null}
+            disabled={issuing !== null || areaPick}
             onClick={async () => {
               setIssueErr(null);
               // Nối vào việc đọc radar đang chạy (không trừ hạn mức lần hai). Lỗi / tính năng tắt → phát hành như cũ.
@@ -318,7 +321,9 @@ export default function PlotPlan({
               } catch { /* không chặn phát hành */ }
               await issueNow();
             }}
-            title={t("Phát hành Hồ sơ đất số: ký số Ed25519, có QR để ngân hàng / người mua tự kiểm bản gốc",
+            title={areaPick ? t("Đây mới là điểm giữa khu vực — kéo bản đồ cho đúng thửa vào ô ngắm ✛ rồi bấm “Phân tích đúng thửa ở giữa”.",
+                                "This is only the centre of the area — move your plot into the ✛ crosshair and tap “Analyze the plot at center”.")
+                   : t("Phát hành Hồ sơ đất số: ký số Ed25519, có QR để ngân hàng / người mua tự kiểm bản gốc",
                      "Issue a Digital Land Dossier: Ed25519-signed, with a QR so banks / buyers can verify the original")}
           >
             <FileSignature size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {issuing ?? t("Phát hành hồ sơ đất số", "Issue land dossier")}

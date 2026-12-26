@@ -1080,3 +1080,18 @@ body { background: var(--sky-bot); }
    Cho mọi con của .ll co về 0. Render chỉ triển khai API khi MỌI bài kiểm trên main đạt — lỗi này chặn luôn bản API. */
 .ll { grid-template-columns: minmax(0, 1fr); }
 .ll > *, .ll-main > *, .ll-bar > * { min-width: 0; }
+
+/* v1.44.0 — /so-sanh "Khác biệt chính" */
+.cmp-diff { margin-top: 18px; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--e1); }
+.cmp-diff h2 { margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -.02em; }
+.cmp-diff-note { margin: 0 0 14px; font-size: var(--fs-sm); color: var(--dim); max-width: 70ch; }
+.cmp-diff-grid { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px; }
+.cmp-diff-col { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+.cmp-diff-col > b { display: block; margin-bottom: 8px; font-size: var(--fs-base); }
+.cmp-diff-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.cmp-diff-col li { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); color: var(--dim); }
+.cmp-diff-col li em { font-style: normal; font-weight: 700; color: var(--ok); font-family: var(--font-mono-stack); white-space: nowrap; }
+.cmp-diff-col li::before { content: "✓"; color: var(--ok); font-weight: 800; margin-right: -4px; }
+.cmp-diff-col li span { flex: 1; }
+.cmp-diff-none { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
+@media (max-width: 760px) { .cmp-diff-grid { grid-template-columns: 1fr; } }
