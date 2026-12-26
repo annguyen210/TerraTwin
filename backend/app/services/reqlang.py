@@ -32,10 +32,23 @@ _PAIRS: contextvars.ContextVar[dict | None] = contextvars.ContextVar("terratwin_
 
 
 def collect_pairs() -> dict:
-    """Bắt đầu ghi các cặp (vi → en) trong ngữ cảnh hiện tại (và các luồng con copy ngữ cảnh này); trả về sổ để tra."""
+    """Bắt đầu ghi các cặp (vi → en) trong ngữ cảnh hiện tại; trả về sổ để tra. Luồng con của jobs.gather nhận cùng sổ
+    (gather chép cả _PAIRS, không chỉ ngôn ngữ). Gọi stop_pairs() khi xong lượt quét."""
     d: dict = {}
     _PAIRS.set(d)
     return d
+
+
+def stop_pairs() -> None:
+    _PAIRS.set(None)
+
+
+def cur_pairs() -> dict | None:
+    return _PAIRS.get()
+
+
+def set_pairs(d: dict | None) -> None:
+    _PAIRS.set(d)
 
 
 def tr(vi: str, en: str) -> str:

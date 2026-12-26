@@ -39,11 +39,17 @@ def sweep_state(p) -> dict | None:
         return None
 
 
-def record_sweep(p, alerts, when: datetime | None = None) -> None:
-    """Ghi trạng thái lượt rà soát lên thửa — gọi TRƯỚC khi tạo bản ghi cảnh báo của lượt đó."""
+def record_sweep(p, alerts, when: datetime | None = None, pairs: dict | None = None) -> None:
+    """Ghi trạng thái lượt rà soát lên thửa — gọi TRƯỚC khi tạo bản ghi cảnh báo của lượt đó. `pairs` (sổ cặp vi→en của
+    lượt quét) → lưu thêm headline_en để /api/alerts trả tiêu đề "còn hiệu lực" bằng tiếng Anh khi ?lang=en."""
+    def _mod(m) -> dict:
+        d = {"level": m.risk_level, "headline": f"{p.name}: {m.headline}"}
+        if pairs and m.headline in pairs:
+            d["headline_en"] = f"{p.name}: {pairs[m.headline]}"
+        return d
     p.alert_state = json.dumps({
         "at": (when or _now()).isoformat(),
-        "modules": {m.id: {"level": m.risk_level, "headline": f"{p.name}: {m.headline}"} for m in alerts},
+        "modules": {m.id: _mod(m) for m in alerts},
     }, ensure_ascii=False)
 
 
@@ -55,10 +61,15 @@ def evaluate(a, p, now: datetime | None = None) -> dict | None:
         if now - st["at"] > timedelta(hours=STALE_HOURS):
             return None
         cur = st["modules"].get(a.module_id)
-        return {"level": cur["level"], "headline": cur["headline"]} if cur else None
+        return {"level": cur["level"], "headline": _loc(cur["headline"], cur.get("headline_en"))} if cur else None
     if now - a.created_at > timedelta(hours=STALE_HOURS):
         return None
-    return {"level": a.risk_level, "headline": a.headline}
+    return {"level": a.risk_level, "headline": _loc(a.headline, getattr(a, "headline_en", None))}
+
+
+def _loc(vi: str, en: str | None) -> str:
+    from app.services import reqlang
+    return en if en and reqlang.cur_lang() == "en" else vi
 
 
 def current_map(db: Session, user_id: int, now: datetime | None = None) -> dict[int, dict]:

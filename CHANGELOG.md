@@ -11,6 +11,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   một chạm trả bản tiếng Anh. Câu ghép từ nhiều mảnh hoặc cảnh báo cũ (trước bản này) chưa có bản EN → giữ tiếng Việt, không
   dịch máy. Cột mới `alerts.headline_en`, `alerts.recommendation_en` (tự thêm khi khởi động). `tests/test_canh_bao_tieng_anh.py`.
 
+- Sửa theo rà mã PR #138: luồng con của `jobs.gather` nhận cùng sổ cặp (trước đây chỉ chép ngôn ngữ → bản EN gần như luôn
+  rỗng); lượt quét luôn lưu câu gốc tiếng Việt kể cả khi người dùng EN bấm chạy (bản EN đi vào `headline_en`); dọn sổ sau
+  lượt quét; tiêu đề "còn hiệu lực" (`alert_state`) cũng có bản EN; trang một chạm gửi `lang` cả khi trả lời.
+
 ### Nông dân (D15)
 - **Đọc to việc đồng 7 ngày:** nút loa dưới tóm tắt "Việc đồng 7 ngày tới" đọc tóm tắt + việc từng ngày (phun / bón) bằng giọng
   tiếng Việt của máy (Web Speech, không gửi gì đi). Máy không có giọng đọc → nút tự ẩn.

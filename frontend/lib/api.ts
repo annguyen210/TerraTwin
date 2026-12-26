@@ -2571,7 +2571,7 @@ export function getTapQuestion(token: string) {
     "Liên kết không hợp lệ hoặc đã hết hạn");
 }
 export function sendTapAnswer(token: string, answer: "yes" | "no" | "unsure") {
-  return postJson<TapResult>(`/api/tap/${encodeURIComponent(token)}`, { answer },
+  return postJson<TapResult>(`/api/tap/${encodeURIComponent(token)}?lang=${curLang()}`, { answer },
     "Không gửi được câu trả lời");
 }
 

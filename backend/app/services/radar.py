@@ -75,19 +75,29 @@ def sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
 
     `on_progress(done, total, current_name)` — gọi trước mỗi thửa và khi xong,
     để việc chạy nền (radar_run) báo tiến độ ra giao diện."""
+    # Cảnh báo lưu xuống luôn có câu TIẾNG VIỆT làm gốc + bản tiếng Anh tra từ sổ cặp (headline_en) — kể cả khi người dùng
+    # đang chọn EN bấm "chạy rà soát" (rà mã PR #138: trước đây lượt EN lưu tiếng Anh vào cột gốc, mất bản tiếng Việt).
+    from app.services import reqlang
+    out_lang = reqlang.cur_lang()
     with _user_lock(user_id):
-        return _sweep_user(user_id, db, on_progress)
+        reqlang.set_lang("vi")
+        try:
+            r = _sweep_user(user_id, db, on_progress, out_lang=out_lang)
+        finally:
+            reqlang.stop_pairs()
+            reqlang.set_lang(out_lang)
+        return r
 
 
-def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
+def _sweep_user(user_id: int, db: Session, on_progress=None, out_lang: str = "vi") -> dict:
     from app.services import scan as scan_svc
 
     plots = db.execute(
         select(Plot).where(Plot.user_id == user_id)).scalars().all()
     if not plots:
         return {"plots_scanned": 0, "new_alerts": 0, "alerts": [],
-                "message": tr("Chưa có thửa nào được lưu. Lưu thửa rồi chạy lại.",
-                             "No plot saved yet. Save a plot then run this again.")}
+                "message": ("No plot saved yet. Save a plot then run this again." if out_lang == "en"
+                            else "Chưa có thửa nào được lưu. Lưu thửa rồi chạy lại.")}
 
     since = (datetime.now(timezone.utc).replace(tzinfo=None)
              - timedelta(hours=DEDUP_HOURS))
@@ -140,7 +150,7 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
         # Quét 23/11/2026: ghi mô-đun nào ĐANG báo (mức + tiêu đề) ở lượt này — danh sách thửa chỉ hiện cảnh báo còn
         # hiệu lực theo lượt rà soát gần nhất (services/alert_current.py), không phải mọi bản ghi chưa đọc.
         from app.services import alert_current
-        alert_current.record_sweep(p, result.alerts)
+        alert_current.record_sweep(p, result.alerts, pairs=pairs)
         fsrc = _forecast_source(p.lat, p.lon) if result.alerts else None
         plot_new: list[Alert] = []
         plot_on = getattr(p, "alerts_on", 1) != 0
@@ -186,9 +196,10 @@ def _sweep_user(user_id: int, db: Session, on_progress=None) -> dict:
     if on_progress:
         on_progress(len(plots), len(plots), "")
 
+    en = out_lang == "en"
     payload = [{"plot_id": a.plot_id, "module_id": a.module_id,
-                "risk_level": a.risk_level, "headline": a.headline,
-                "recommendation": a.recommendation} for a in created]
+                "risk_level": a.risk_level, "headline": (a.headline_en if en and a.headline_en else a.headline),
+                "recommendation": (a.recommendation_en if en and a.recommendation_en else a.recommendation)} for a in created]
 
     # ĐÓNG VÒNG LẶP — hỏi lại về một cảnh báo cũ đã tới lúc biết kết quả.
     #

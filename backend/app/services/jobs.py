@@ -146,10 +146,12 @@ def gather(tasks: list[Callable[[], T]], limit: int | None = None, *,
     # trong từng luồng con — nếu không nội dung module rơi về tiếng Việt khi EN.
     from app.services import reqlang
     _lang = reqlang.cur_lang()
+    _pairs = reqlang.cur_pairs()      # sổ cặp vi→en của lượt quét nền (cảnh báo tiếng Anh) — rà mã PR #138
 
     def _wrap(fn: Callable[[], T]) -> Callable[[], T]:
         def run() -> T:
             reqlang.set_lang(_lang)
+            reqlang.set_pairs(_pairs)
             return fn()
         return run
 

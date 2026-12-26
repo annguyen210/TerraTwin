@@ -58,7 +58,7 @@ def alert_head(a) -> str | None:
     """Tiêu đề cảnh báo theo ngôn ngữ request: EN có bản tiếng Anh (headline_en) thì dùng, không thì tiếng Việt như cũ."""
     from app.services import reqlang
     en = getattr(a, "headline_en", None)
-    return en if en and reqlang.cur_lang() == "en" else alert_text(a.headline)
+    return alert_text(en if en and reqlang.cur_lang() == "en" else a.headline)
 
 
 def alert_rec(a) -> str:
