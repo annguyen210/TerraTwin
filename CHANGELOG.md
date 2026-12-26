@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.39.0] — 2026-12-26
+
+### Giao diện — màu thương hiệu riêng + ảnh vệ tinh tương tác (chủ dự án: nền trắng/tối "giống vibe coding")
+- Bảng màu TerraTwin: tối "Đêm quỹ đạo" (xanh than ngả ngọc #061a20, nhấn ngọc lam #2ed3b7), sáng "Giấy khảo sát" (trắng ngả bạc hà
+  #edf5f2, nhấn ngọc lam đậm #0b7a6f thay xanh dương mặc định). Nền có quầng màu thương hiệu và đường đồng mức địa hình trôi rất chậm;
+  thẻ dạng kính ở giao diện tối; đèn rọi theo con trỏ trên thẻ năng lực. Tắt hết khi máy bật "giảm chuyển động".
+- Khối mới "Nhìn như vệ tinh nhìn" ở trang đầu: kéo thanh so ảnh màu thật Sentinel-2 với radar Sentinel-1 lúc bão Yagi (12/9/2024,
+  nước phủ 12,2% khung) / mùa khô (17/12/2024, cùng quỹ đạo, 1,4%) ở thửa mẫu Tuệ Tĩnh, hoặc NDVI cùng cảnh ở Lâm Hà; toạ độ thật dưới
+  con trỏ; điểm sáng bấm vào ra thẻ thông tin. Ảnh radar lấy bằng `ops/radar_images.py` (Planetary Computer, mặt nạ nước VV < −18 dB).
+- Ảnh đầu trang con "sống": rê chuột hiện toạ độ thật, bấm ghim điểm + thẻ thông tin cảnh chụp (mã cảnh, ngày, mây) + nút mở hồ sơ
+  thửa ở đúng điểm đó.
+
 ## [1.38.1] — 2026-12-26
 
 ### Giao diện (kiểm Chrome trên bản thật ngay sau khi gộp 1.38.0, tài khoản đã đăng nhập)
