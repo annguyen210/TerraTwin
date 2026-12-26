@@ -271,7 +271,7 @@ def evidence(lat: float, lon: float, types: set[str]) -> dict:
         ev["canopy"] = (w.get("canopy") if ev["water"] else wh.canopy(lat, lon)) if not ev["urban"] else None
         ev["cropland"] = w.get("cropland")
         if ev["urban"] or ev["canopy"]:
-            ev["urban_ctx"] = urban_context(lat, lon)
+            ev["urban_ctx"], ev["urban_ctx_src"] = urban_context_src(lat, lon)
     if types & {"high_ground", "flat", "no_landslide"}:
         try:
             ev["terrain"] = passport.terrain(lat, lon)
@@ -290,15 +290,20 @@ def evidence(lat: float, lon: float, types: set[str]) -> dict:
 
 
 def urban_context(lat: float, lon: float) -> str:
+    return urban_context_src(lat, lon)[0]
+
+
+def urban_context_src(lat: float, lon: float) -> tuple[str, str]:
     """B5 (danh sách A–Z, 26/12/2026) — khi radar MÙ (nhà cửa, tán cây dày) vẫn nói được điều gì đó có nguồn: xếp hạng dễ ngập
     theo độ cao (mô hình đã qua cổng, data/ml/flood_susceptibility.json) + số bài báo ghi ĐÚNG huyện cũ này ngập (sổ lũ công
     khai). Không đổi kết luận — đây là ngữ cảnh, không phải số đo ngập của chính thửa. Lỗi / thiếu nguồn → chuỗi rỗng."""
     from app.services import flood_reports, flood_susceptibility as fs
-    parts = []
+    parts, srcs = [], []                 # rà mã PR #137: chỉ ghi nguồn nào THẬT SỰ góp câu
     try:
         r = fs.assess(lat, lon)
         if r:
             parts.append(fs.sentence(r))
+            srcs.append(tr("độ cao (mô hình)", "elevation (model)"))
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -309,12 +314,14 @@ def urban_context(lat: float, lon: float) -> str:
                             "không chứng minh chính thửa này ngập.",
                             f"The public flood register has {h['n']} news report(s) naming the plot's former district as flooded "
                             f"(events {ds_}) — news names the district, not this exact plot."))
+            srcs.append(tr("báo chí", "news"))
         elif h:
             parts.append(tr(f"Sổ lũ công khai ({h['registry_size']} bài) chưa có tin báo nêu đúng huyện này ngập — không có nghĩa là không ngập.",
                             f"The public flood register ({h['registry_size']} reports) has no news naming this district — that does not mean no flooding."))
+            srcs.append(tr("sổ lũ công khai", "public flood register"))
     except Exception:  # noqa: BLE001
         pass
-    return " ".join(parts)
+    return " ".join(parts), "".join(" · " + x for x in srcs)
 
 
 def _vn_date(iso: str) -> str:
@@ -331,6 +338,8 @@ def judge(typ: str, ev: dict, sentence: str = "") -> tuple[str, str, str]:
     hit = _judge_stated(typ, said, ev) if said is not None else None
     if hit is not None:
         return hit
+    if typ == "fresh_water" and not re.search(_NO_SALT, fold(sentence)):
+        ev = {**ev, "_salt_soft": True}
     v, msg, src = _judge(typ, ev)
     u = ev.get("urban") or ev.get("canopy")          # radar mù: giữa nhà cửa, dưới tán cây dày
     crop = ev.get("cropland")
@@ -345,12 +354,14 @@ def judge(typ: str, ev: dict, sentence: str = "") -> tuple[str, str, str]:
             msg, src = msg + extra, src + tr(" · báo chí", " · news")
     radar_zero = typ == "no_flood" and v == "insufficient" and bool(ev.get("water")) and not (ev["water"].get("events") or [])
     ctx = ev.get("urban_ctx") or ""
-    ctx_src = tr(" · độ cao (mô hình) · báo chí", " · elevation (model) · news") if ctx else ""
+    ctx_src = (ev.get("urban_ctx_src") or "") if ctx else ""
     if u and typ in ("no_flood", "high_ground") and (v == "consistent" or radar_zero):
         return ("insufficient", u["note"] + tr(f" (Phần đo được: {msg})", f" (What was measured: {msg})") + (" " + ctx if ctx else ""),
                 "ESA WorldCover / Sentinel-1" + ctx_src)
     if u and typ in ("no_flood", "high_ground") and v == "insufficient" and not ev.get("water"):
         return "insufficient", u["note"] + (" " + ctx if ctx else ""), "ESA WorldCover" + ctx_src
+    if u and ctx and typ in ("no_flood", "high_ground") and v == "insufficient":   # rà mã PR #137: có radar mà vẫn chưa kết luận
+        return v, msg + " " + ctx, src + ctx_src
     return v, msg, src
 
 
@@ -465,7 +476,7 @@ def _judge(typ: str, ev: dict) -> tuple[str, str, str]:
         # Kiểm như người dùng 26/12/2026: Ba Tri (trong vùng mặn ĐBSCL, cách biển 12 km) — tin ghi "không nhiễm mặn" mà máy chỉ
         # "không đủ dữ liệu". Hạn mặn 2016, 2020 lấn 50–90 km vào sâu; trong vùng mặn và ≤ 25 km từ biển thì lời "không nhiễm
         # mặn" TRÁI với bản đồ vùng mặn — chỉ đúng khi người bán đưa được số đo độ mặn mùa khô (giếng khoan, ao trữ ngọt).
-        if zone and km is not None and km <= SALT_CONTRA_KM:
+        if zone and km is not None and km <= SALT_CONTRA_KM and not ev.get("_salt_soft"):
             return "contradicted", tr(
                 f"Thửa nằm TRONG vùng xâm nhập mặn nông nghiệp {zone}, chỉ cách biển khoảng {km:.0f} km — mùa khô (tháng 2–4) "
                 "mặn vào kênh rạch gần như năm nào cũng có, nặng nhất 2016, 2020. Lời \"không nhiễm mặn\" chỉ đúng nếu người bán "
@@ -496,6 +507,7 @@ def _judge(typ: str, ev: dict) -> tuple[str, str, str]:
     return "insufficient", "", ""
 
 
+_NO_SALT = r"khong (bi )?(nhiem )?man"   # rà mã PR #137: "có giếng khoan nước ngọt" có thể thật (nước ngầm) — chỉ lời phủ định mặn mới mâu thuẫn
 SALT_CONTRA_KM = 25.0   # trong vùng mặn + gần biển hơn mức này → "không nhiễm mặn" là mâu thuẫn
 
 _ORDER = {"location": -1, "no_flood": 0, "high_ground": 1, "no_landslide": 2, "flat": 3, "near_river": 4, "near_sea": 5}

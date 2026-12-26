@@ -20,6 +20,16 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   nhưng kèm bằng chứng có nguồn: xếp hạng dễ ngập theo độ cao (mô hình đã qua cổng) + số bài báo trong sổ lũ ghi ĐÚNG huyện cũ đó
   ngập (kèm ngày đợt).
 
+### Sửa theo rà mã PR #137 (CodeAnt, Qodo)
+- Nút "Đưa kết quả vào Hồ sơ đất số ký số" trong ô kiểm tin rao cũng khoá khi đang ở điểm giữa địa danh.
+- Chỉ lời phủ định "không (nhiễm) mặn" mới thành Mâu thuẫn; "có giếng khoan nước ngọt" (có thể là nước ngầm thật) vẫn là
+  "cần kiểm" kèm câu vùng mặn.
+- Ngữ cảnh ngập đô thị: nguồn chỉ ghi phần thật sự góp câu (độ cao / báo chí / sổ lũ); cũng kèm cả khi có radar mà vẫn chưa kết luận.
+- Báo động E2E: tự tạo nhãn `e2e-main` nếu chưa có; job báo động lỗi không làm trượt lượt trên main; lời đóng issue không hứa
+  "Render sẽ triển khai" (còn phụ thuộc CI).
+- Tiện ích: bấm biểu tượng trên thanh công cụ mở tab qua `chrome.tabs.create` (window.open bị chặn khi không có cử chỉ người dùng);
+  tin chuyển từ tiện ích luôn coi là tin rao kể cả khi ngắn — không gửi lên ô tìm địa danh.
+
 ### Vận hành
 - **Báo động E2E trên main (A2):** E2E trượt trên main → tự mở / bình luận issue "E2E main đang trượt" (render.yaml chỉ triển
   khai API khi mọi check trên main đạt — trượt từ 1.37.5 tới 1.42 làm API kẹt 1.37.3 mà không ai biết); xanh lại → tự đóng.

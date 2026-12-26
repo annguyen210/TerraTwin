@@ -265,18 +265,20 @@ def test_doi_chieu_khoang_cach_ghi_voi_so_do(typ, quote, ev, verdict):
 
 
 # Nâng cấp 24/11/2026: "nước ngọt / không nhiễm mặn" trước đây LUÔN "không đủ dữ liệu".
-@pytest.mark.parametrize("ev,verdict,co", [
+@pytest.mark.parametrize("ev,quote,verdict,co", [
     # 26/12/2026: trong vùng mặn và ≤ 25 km từ biển → "không nhiễm mặn" mâu thuẫn với bản đồ vùng mặn (Ba Tri 12 km)
-    ({"coast_km": 12.4, "salinity_zone": "Đồng bằng sông Cửu Long"}, "contradicted", "TRONG vùng xâm nhập mặn"),
-    ({"coast_km": 40.0, "salinity_zone": "Đồng bằng sông Cửu Long"}, "insufficient", "vùng xâm nhập mặn"),
-    ({"coast_km": 54.4, "salinity_zone": None}, "consistent", "Ngoài vùng xâm nhập mặn"),
-    ({"coast_km": 8.0, "salinity_zone": None}, "insufficient", "có thể lợ"),
-    ({}, "insufficient", "Chưa có số đo độ mặn"),
+    ({"coast_km": 12.4, "salinity_zone": "Đồng bằng sông Cửu Long"}, "đất không nhiễm mặn", "contradicted", "TRONG vùng xâm nhập mặn"),
+    # rà mã PR #137: "nước ngọt" / "giếng khoan nước ngọt" có thể là nước ngầm thật → chỉ cần kiểm, không mâu thuẫn
+    ({"coast_km": 12.4, "salinity_zone": "Đồng bằng sông Cửu Long"}, "có giếng khoan nước ngọt", "insufficient", "vùng xâm nhập mặn"),
+    ({"coast_km": 40.0, "salinity_zone": "Đồng bằng sông Cửu Long"}, "không nhiễm mặn", "insufficient", "vùng xâm nhập mặn"),
+    ({"coast_km": 54.4, "salinity_zone": None}, "nước ngọt quanh năm", "consistent", "Ngoài vùng xâm nhập mặn"),
+    ({"coast_km": 8.0, "salinity_zone": None}, "nước ngọt quanh năm", "insufficient", "có thể lợ"),
+    ({}, "nước ngọt quanh năm", "insufficient", "Chưa có số đo độ mặn"),
 ])
-def test_nuoc_ngot_theo_vung_man_va_khoang_cach_bien(ev, verdict, co):
+def test_nuoc_ngot_theo_vung_man_va_khoang_cach_bien(ev, quote, verdict, co):
     from app.services import listing_check as lc, reqlang
     reqlang.set_lang("vi")
-    v, msg, _ = lc.judge("fresh_water", ev, "nước ngọt quanh năm")
+    v, msg, _ = lc.judge("fresh_water", ev, quote)
     assert v == verdict and co in msg
 
 

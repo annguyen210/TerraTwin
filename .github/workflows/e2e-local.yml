@@ -109,6 +109,7 @@ jobs:
     needs: e2e
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    continue-on-error: true        # rà mã PR #137: lỗi gọi API GitHub ở đây không được làm trượt cả lượt trên main (chặn Render)
     permissions:
       issues: write
     steps:
@@ -122,6 +123,9 @@ jobs:
             const open = (await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: 'e2e-main', per_page: 10 })).data;
             const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
             const sha = context.sha.slice(0, 7);
+            // rà mã PR #137: nhãn chưa có → issue tạo ra không nhãn, lần sau không tìm thấy để đóng → tạo nhãn trước
+            try { await github.rest.issues.getLabel({ owner, repo, name: 'e2e-main' }); }
+            catch { await github.rest.issues.createLabel({ owner, repo, name: 'e2e-main', color: 'd73a4a', description: 'E2E trên main đang trượt' }); }
             if (process.env.RESULT === 'failure') {
               const body = [`Lần chạy ${run} trên commit ${sha} TRƯỢT.`, '',
                 'render.yaml dùng autoDeployTrigger: checksPass → API giữ bản cũ cho tới khi E2E trên main đạt. Xem bước FAIL trong nhật ký, sửa, đẩy lại.'].join(String.fromCharCode(10));
@@ -129,7 +133,7 @@ jobs:
               else await github.rest.issues.create({ owner, repo, title, body, labels: ['e2e-main'] });
             } else if (process.env.RESULT === 'success' && open.length) {
               for (const i of open) {
-                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `Đã xanh lại ở ${run} (commit ${sha}) — Render sẽ triển khai API.` });
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `E2E đã xanh lại ở ${run} (commit ${sha}). Render triển khai API khi MỌI check trên commit này đều đạt (cả CI) — xem tab Checks của commit.` });
                 await github.rest.issues.update({ owner, repo, issue_number: i.number, state: 'closed' });
               }
             }

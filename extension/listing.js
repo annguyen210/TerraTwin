@@ -36,5 +36,11 @@
   b.innerHTML = '<span class="tt-ext-dot"></span> Kiểm bằng TerraTwin';
   b.addEventListener("click", open);
   document.body.appendChild(b);
-  chrome.runtime?.onMessage?.addListener((m) => { if (m && m.type === "tt-open") open(); });
+  // Bấm biểu tượng trên thanh công cụ: trang không có "cử chỉ người dùng" nên window.open bị chặn → trả link về cho
+  // background.js mở tab bằng chrome.tabs.create (rà mã PR #137).
+  chrome.runtime?.onMessage?.addListener((m, _s, reply) => {
+    if (!m || m.type !== "tt-open") return;
+    const txt = listingText();
+    reply({ url: txt.length >= 20 ? TT + "#tin=" + encodeURIComponent(txt) : TT });
+  });
 })();

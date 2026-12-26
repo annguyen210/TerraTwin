@@ -26,7 +26,7 @@ const V: Record<string, { cls: string; vi: string; en: string }> = {
   insufficient: { cls: "lc-na", vi: "Không đủ dữ liệu", en: "Not enough data" },
 };
 
-export default function ListingCheck({ lat, lon }: { lat: number; lon: number }) {
+export default function ListingCheck({ lat, lon, areaPick = false }: { lat: number; lon: number; areaPick?: boolean }) {
   const { t, lang } = useLang();
   const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
   const [text, setText] = useState(() => memo.get(key)?.text ?? "");
@@ -186,7 +186,9 @@ export default function ListingCheck({ lat, lon }: { lat: number; lon: number })
           )}
           <p className="eu-src">{r.note}</p>
           <div className="gn-actions">
-            <button className="bat-btn ghost" onClick={toDossier} disabled={issuing}>
+            <button className="bat-btn ghost" onClick={toDossier} disabled={issuing || areaPick}
+              title={areaPick ? t("Đang ở điểm giữa một địa danh, chưa phải thửa — bấm đúng thửa trên bản đồ để phát hành hồ sơ ký số.",
+                                  "This is the centre of a named place, not a plot — tap the exact plot on the map to issue a signed dossier.") : undefined}>
               {issuing ? t("Đang phát hành…", "Issuing…") : t("Đưa kết quả vào Hồ sơ đất số ký số", "Add the result to a signed land dossier")}</button>
           </div>
         </>

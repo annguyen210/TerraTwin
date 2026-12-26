@@ -526,7 +526,7 @@ export default function Home() {
 
           {chapter === "verify" && (
             <div className="pw-verify">
-              <ListingCheck lat={coord.lat} lon={coord.lon} />
+              <ListingCheck lat={coord.lat} lon={coord.lon} areaPick={areaPick} />
               <div className="pw-vlinks">
                 <Link href="/kiem" className="pw-vlink"><b>{t("Kiểm một hồ sơ", "Check a dossier")}</b>
                   <span>{t("Dán mã, quét QR hoặc thả tệp JSON đã ký — biết ngay bản gốc hay đã bị sửa.", "Paste an ID, scan the QR or drop the signed JSON — know at once if it is the original.")}</span></Link>

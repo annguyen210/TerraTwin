@@ -122,7 +122,8 @@ export default function Start({
       else { show([]); setMsg(c ? outsideMessage(c.lat, c.lon) : linkProblem(s)); }
       return;
     }
-    if (s.length >= 80) {
+    // Tin chuyển từ tiện ích trình duyệt (#tin=) luôn coi là tin rao, kể cả khi ngắn — không gửi lên ô tìm địa danh.
+    if (s.length >= 80 || (!!initialQuery && s === initialQuery.trim())) {
       saveListingDraft(s);
       onListing?.();
       const c = findCoordInText(s);
@@ -210,7 +211,7 @@ export default function Start({
     const s = q.trim();
     if (!s) return;
     if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
-    if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80)) {
+    if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !(initialQuery && s === initialQuery.trim()))) {
       setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
       return;
     }
