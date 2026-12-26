@@ -1265,6 +1265,12 @@ export type ObservationRow = {
   created_at: string;
 };
 
+/** Điểm chặn 5 (26/12/2026): xem nhanh trong lúc radar đọc thửa mới — radar mù + ngữ cảnh có nguồn, chưa phải kết luận. */
+export type WaterQuick = { blind: { kind: "urban" | "canopy"; note: string } | null; context: string; sources: string; note: string };
+export function getWaterQuick(lat: number, lon: number) {
+  return getJson<WaterQuick>(`/api/water/quick?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được phần xem nhanh");
+}
+
 /** Điểm chặn 1 (26/12/2026): người dân báo ngập quanh điểm — số chỉ công bố khi ≥ min_users người khác nhau. */
 export type GroundFlood = { radius_km: number; min_users: number; enough: boolean; mine: boolean; n_users: number | null;
   n_reports: number | null; latest: string | null; worst: number | null; text: string };

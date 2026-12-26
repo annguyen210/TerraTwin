@@ -3,6 +3,21 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.46.0] — 2026-12-26
+
+### 5 điểm chặn ra thị trường (phần làm được bằng mã)
+- **1 · Đất đô thị radar mù — "Người ở đây biết":** khi radar không nhìn thấy nước (nhà cửa / tán cây), trang thửa có khối để người
+  biết chỗ đó báo một lần (tháng ngập + nước tới mắt cá / đầu gối / quá đầu gối, lưu vào bảng quan sát thực địa có sẵn). Số chỉ
+  công bố khi ≥ 3 người KHÁC NHAU báo trong 1 km (riêng tư, chống một tài khoản tự tạo "bằng chứng"); ghi rõ là lời kể, không phải
+  số đo. Kiểm tin rao ở đất đô thị kèm câu này (nguồn "người dân báo"). `/api/ground-flood`, `tests/test_nguoi_dan_bao_ngap.py`.
+- **2 · Cảnh báo sai ngữ cảnh:** đã xong ở 1.44.0 (cháy rừng lọc theo loại đất, mặn).
+- **3 · Kênh cảnh báo ngoài app:** máy chủ thật đã gửi được email; người chưa có kênh nào thấy thẻ "Cảnh báo chưa có đường tới bạn
+  khi không mở TerraTwin" với nút một chạm "Gửi về email <email tài khoản>", thông báo trên trình duyệt, và lối tới kênh khác.
+- **4 · Hạ tầng miễn phí:** không sửa được bằng mã (giữ ấm 24/24 trên gói free từng làm Render đình chỉ 28–29/9) — cần quyết chi phí.
+- **5 · Thửa mới chờ ~1–2 phút:** trong lúc radar đọc 461 cảnh, khối "Xem nhanh trong lúc chờ radar" hiện sau vài giây: radar có
+  mù ở khung đo không (WorldCover), xếp hạng dễ ngập theo độ cao, báo chí / người dân báo đúng khu vực — ghi rõ chưa phải kết luận.
+  `/api/water/quick`, `tests/test_xem_nhanh_khi_cho_radar.py`.
+
 ## [1.45.0] — 2026-12-26
 
 ### Song ngữ (danh sách nâng cấp A–Z)

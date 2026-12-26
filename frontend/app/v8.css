@@ -1116,3 +1116,11 @@ body { background: var(--sky-bot); }
 .ml-reach p { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.5; }
 .ml-reach-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .ml-reach-btns .bat-btn { text-decoration: none; }
+
+/* Điểm chặn 5 (26/12/2026): xem nhanh trong lúc chờ radar */
+.wq { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--gold, var(--accent)) 7%, transparent);
+  animation: v8-in .35s var(--ease-out) both; }
+.wq-head { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.wq-blind, .wq-ctx { margin: 0 0 6px; font-size: var(--fs-sm); line-height: 1.55; }
+.wq-note { margin: 0; font-size: var(--fs-xs); color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .wq { animation: none; } }

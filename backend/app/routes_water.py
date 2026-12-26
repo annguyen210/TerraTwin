@@ -45,6 +45,31 @@ def water_status(lang: str = "vi") -> dict:
             "merge_gap_days": water_history.MERGE_GAP_DAYS, "collection": water_history.COLLECTION}}
 
 
+@router.get("/api/water/quick")
+def water_quick(lat: float, lon: float) -> dict:
+    """Điểm chặn 5 (26/12/2026): thửa MỚI đợi radar ~1–2 phút (461 cảnh từ 2017, máy chủ miễn phí). Trong lúc đó trả ngay
+    những gì biết được trong vài giây — KHÔNG phải kết luận ngập: radar có mù ở khung đo không (ESA WorldCover), xếp hạng dễ
+    ngập theo độ cao, báo chí ghi đúng huyện ngập, người dân báo (≥ 3 người). Lỗi từng nguồn → bỏ phần đó."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+        raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
+    from app.services import listing_check
+    blind = None
+    try:
+        u = water_history.urban(lat, lon)
+        c = None if u else water_history.canopy(lat, lon)
+        if u or c:
+            blind = {"kind": "urban" if u else "canopy", "note": (u or c)["note"]}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        ctx, src = listing_check.urban_context_src(lat, lon)
+    except Exception:  # noqa: BLE001
+        ctx, src = "", ""
+    return {"blind": blind, "context": ctx, "sources": src.strip(" ·"),
+            "note": tr("Xem nhanh trong lúc radar đang đọc — chưa phải kết luận ngập của thửa.",
+                       "Quick look while the radar is being read — not yet a flood verdict for the plot.")}
+
+
 @router.get("/api/water/summary")
 def water_summary(points: str, lang: str = "vi") -> dict:
     """Số đợt nước radar của tối đa 50 thửa (`points=lat,lon;lat,lon`), CHỈ từ bộ nhớ đệm — để mọi chỗ hiện điểm hiểm

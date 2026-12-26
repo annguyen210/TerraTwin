@@ -13,6 +13,7 @@ import { publishFact } from "@/lib/plotFacts";
 import { dmy } from "@/lib/vnTime";
 import VerdictCheck from "@/components/VerdictCheck";
 import GroundFlood from "@/components/GroundFlood";
+import WaterQuick from "@/components/WaterQuick";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Waves, Newspaper, Sprout } from "lucide-react";
 import { getToken, login, register, riceCalendarCsvUrl, setToken, waterConfirm, waterConfirmations, waterPoll, waterScene, waterStart, waterStatus, waterUnet, type WaterUnet,
@@ -398,6 +399,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
       {!r && busy && !slow && (
         <div className="wh-start" aria-live="polite"><p>{t("Đang mở lịch sử nước của thửa…", "Opening this plot's water history…")}</p></div>
       )}
+      {!r && busy && <WaterQuick lat={lat} lon={lon} />}
       {!r && busy && slow && (
         <div className="wh-start" aria-live="polite">
           <p>{t("Đang đọc mọi ảnh radar Sentinel-1 từ 2017 của thửa này — thửa mới mất khoảng 2 phút (461 cảnh). Cứ xem phần khác, xong sẽ tự hiện.",
