@@ -32,11 +32,11 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
     { id: "yagi", vi: "Tuệ Tĩnh · radar lũ", en: "Tuệ Tĩnh · flood radar", base: tt.src, baseDate: tt.date, lat: tt.lat, lon: tt.lon,
       overlays: [
         { id: "yagi", src: radar.yagi.src, vi: `Radar ${dmy(radar.yagi.date, en)} · bão Yagi`, en: `Radar ${dmy(radar.yagi.date, en)} · Typhoon Yagi`,
-          legendVi: `Xanh = nước (VV < −18 dB) · ${radar.yagi.water_pct.toLocaleString("vi")}% khung bị nước phủ`,
-          legendEn: `Blue = water (VV < −18 dB) · ${radar.yagi.water_pct}% of the frame under water` },
+          legendVi: `Xanh = điểm ảnh dưới ngưỡng nước VV < −18 dB · ${radar.yagi.water_pct.toLocaleString("vi")}% khung (gồm cả sông)`,
+          legendEn: `Blue = pixels below the water threshold VV < −18 dB · ${radar.yagi.water_pct}% of the frame (river included)` },
         { id: "kho", src: radar.kho.src, vi: `Radar ${dmy(radar.kho.date, en)} · mùa khô`, en: `Radar ${dmy(radar.kho.date, en)} · dry season`,
-          legendVi: `Cùng quỹ đạo · ${radar.kho.water_pct.toLocaleString("vi")}% khung là nước (gần như chỉ còn sông)`,
-          legendEn: `Same orbit · ${radar.kho.water_pct}% of the frame is water (almost only the river)` },
+          legendVi: `Cùng quỹ đạo · ${radar.kho.water_pct.toLocaleString("vi")}% khung dưới ngưỡng nước (gần như chỉ còn sông)`,
+          legendEn: `Same orbit · ${radar.kho.water_pct}% of the frame below the water threshold (almost only the river)` },
       ],
       spots: [
         { x: 50, y: 50, icon: MapPin, plot: true, vi: "Thửa mẫu — ruộng UNOSAT ghi ngập", en: "Sample plot — UNOSAT-mapped flooding",
@@ -87,10 +87,25 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Màn hẹp cắt hai bên ảnh (object-fit: cover): "máy quay" trượt ngang tới điểm đang chọn — focus = object-position x (%),
+  // mọi phép tính vị trí điểm / toạ độ dùng CÙNG độ lệch này (rà mã PR #132: điểm ở mép ảnh bị cắt mất trên điện thoại).
+  const [focus, setFocus] = useState(50);
+  function frame(w: number, h: number) {
+    const boxW = Math.max(w, h * ASPECT), boxH = boxW / ASPECT;
+    return { boxW, boxH, offX: (w - boxW) * (focus / 100), offY: (h - boxH) / 2 };
+  }
   function spotPos(x: number, y: number) {
     if (!size.w) return { left: `${x}%`, top: `${y}%` };
-    const boxW = Math.max(size.w, size.h * ASPECT), boxH = boxW / ASPECT;
-    return { left: `${(size.w - boxW) / 2 + (x / 100) * boxW}px`, top: `${(size.h - boxH) / 2 + (y / 100) * boxH}px` };
+    const f = frame(size.w, size.h);
+    return { left: `${f.offX + (x / 100) * f.boxW}px`, top: `${f.offY + (y / 100) * f.boxH}px` };
+  }
+  function pick(i: number | null) {
+    setSpot(i);
+    if (i == null || !size.w) return;
+    const boxW = Math.max(size.w, size.h * ASPECT);
+    if (boxW <= size.w + 1) return;                                // không bị cắt → không cần trượt
+    const want = size.w / 2 - (place.spots[i].x / 100) * boxW;     // độ lệch để điểm ra giữa khung
+    setFocus(Math.max(0, Math.min(100, (want / (size.w - boxW)) * 100)));
   }
 
   // Lần đầu khối lọt vào màn hình: thanh tự gạt qua lại một lượt để người xem biết là kéo được (tắt khi giảm chuyển động).
@@ -120,9 +135,9 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
   }
   function geo(clientX: number, clientY: number) {
     const r = stage.current!.getBoundingClientRect();
-    // Ảnh hiển thị bằng object-fit: cover → tính theo khung ảnh thật (có thể bị cắt hai bên trên màn hẹp)
-    const boxW = Math.max(r.width, r.height * ASPECT), boxH = boxW / ASPECT;
-    const fx = (clientX - r.left - (r.width - boxW) / 2) / boxW, fy = (clientY - r.top - (r.height - boxH) / 2) / boxH;
+    // Ảnh hiển thị bằng object-fit: cover → tính theo khung ảnh thật (có thể bị cắt hai bên trên màn hẹp, lệch theo focus)
+    const f = frame(r.width, r.height);
+    const fx = (clientX - r.left - f.offX) / f.boxW, fy = (clientY - r.top - f.offY) / f.boxH;
     const halfH = HALF_W_M / ASPECT;
     const lat = place.lat + ((0.5 - fy) * 2 * halfH) / 111_320;
     const lon = place.lon + ((fx - 0.5) * 2 * HALF_W_M) / (111_320 * Math.cos((place.lat * Math.PI) / 180));
@@ -130,7 +145,7 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
   }
   function switchPlace(id: string) {
     const p = PLACES.find((x) => x.id === id)!;
-    setPid(id); setOid(p.overlays[0].id); setSpot(null); setSplit(55);
+    setPid(id); setOid(p.overlays[0].id); setSpot(null); setSplit(55); setFocus(50);
   }
 
   const s = spot != null ? place.spots[spot] : null;
@@ -157,11 +172,11 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
         <div className="ll-stage" ref={stage}
              onPointerMove={(e) => { setCur(geo(e.clientX, e.clientY)); if (dragging.current) setSplit(pctFromEvent(e.clientX)); }}
              onPointerLeave={() => setCur(null)}
-             onPointerUp={() => { dragging.current = false; }}>
+             onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}>
           <img className="ll-img" src={place.base} alt={t(`Ảnh Sentinel-2 màu thật ${dmy(place.baseDate)}`, `Sentinel-2 true colour ${dmy(place.baseDate, true)}`)}
-               width={1200} height={440} loading="lazy" decoding="async" draggable={false} />
+               width={1200} height={440} loading="lazy" decoding="async" draggable={false} style={{ objectPosition: `${focus}% 50%` }} />
           <img key={ov.src} className="ll-img ll-ov" src={ov.src} alt={t(ov.vi, ov.en)} width={1200} height={440} loading="lazy" decoding="async"
-               draggable={false} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
+               draggable={false} style={{ clipPath: `inset(0 ${100 - split}% 0 0)`, objectPosition: `${focus}% 50%` }} />
           <span className="ll-scan" aria-hidden="true" />
           <span className="ll-tag l">{t(ov.vi, ov.en)}</span>
           <span className="ll-tag r">{t(`Màu thật · Sentinel-2 ${dmy(place.baseDate)}`, `True colour · Sentinel-2 ${dmy(place.baseDate, true)}`)}</span>
@@ -169,14 +184,15 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
           <div className="ll-handle" style={{ left: `${split}%` }} role="slider" tabIndex={0} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)}
                aria-label={t("Kéo để so hai lớp ảnh", "Drag to compare the two layers")}
                onPointerDown={(e) => { dragging.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
-               onPointerUp={() => { dragging.current = false; }}
+               onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}
+               onLostPointerCapture={() => { dragging.current = false; }}
                onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((v) => Math.max(0, v - 5)); if (e.key === "ArrowRight") setSplit((v) => Math.min(100, v + 5)); }}>
             <span className="ll-knob"><span /><span /></span>
           </div>
 
           {place.spots.map((p, i) => (
             <button key={`${pid}-${i}`} type="button" className={`ll-spot${spot === i ? " on" : ""}`} style={{ ...spotPos(p.x, p.y), animationDelay: `${i * 0.4}s` }}
-                    aria-label={t(p.vi, p.en)} aria-expanded={spot === i} onClick={(e) => { e.stopPropagation(); setSpot(spot === i ? null : i); }}>
+                    aria-label={t(p.vi, p.en)} aria-expanded={spot === i} onClick={(e) => { e.stopPropagation(); pick(spot === i ? null : i); }}>
               <span className="ll-ping" aria-hidden="true" /><p.icon size={14} aria-hidden="true" />
             </button>
           ))}
@@ -191,7 +207,7 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
         <aside className={`ll-info${s ? " open" : ""}`} aria-live="polite">
           {s ? (
             <div className="ll-card" key={`${pid}-${spot}`}>
-              <button type="button" className="ll-x" onClick={() => setSpot(null)} aria-label={t("Đóng", "Close")}><X size={16} /></button>
+              <button type="button" className="ll-x" onClick={() => pick(null)} aria-label={t("Đóng", "Close")}><X size={16} /></button>
               <span className="ll-card-ic"><s.icon size={20} aria-hidden="true" /></span>
               <b>{t(s.vi, s.en)}</b>
               <p>{t(s.tVi, s.tEn)}</p>
@@ -204,7 +220,7 @@ export default function LandLens({ onOpenPlot }: { onOpenPlot?: () => void }) {
               <p>{t("Kéo thanh dọc để so lớp vệ tinh với ảnh màu thật. Rê chuột để đọc toạ độ thật.", "Drag the vertical bar to compare the satellite layer with true colour. Hover to read real coordinates.")}</p>
               <ol className="ll-steps">
                 {place.spots.map((p, i) => (
-                  <li key={i}><button type="button" onClick={() => setSpot(i)}><p.icon size={14} aria-hidden="true" /> {t(p.vi, p.en)}</button></li>
+                  <li key={i}><button type="button" onClick={() => pick(i)}><p.icon size={14} aria-hidden="true" /> {t(p.vi, p.en)}</button></li>
                 ))}
               </ol>
             </div>

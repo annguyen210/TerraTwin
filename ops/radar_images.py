@@ -6,7 +6,7 @@ Lớp radar = VV tuyến tính 0–0,25 thang xám (đúng tham số lớp radar
 VV < −18 dB tô xanh. Không ảnh AI, không tô vẽ thêm.
 
 Chạy:  backend/.venv/Scripts/python ops/radar_images.py
-Ghi:   frontend/public/img/radar-tue-tinh-{yagi,kho}.webp + frontend/lib/radar-images.json (ngày, cảnh, quỹ đạo, % nước).
+Ghi:   frontend/public/img/radar-tue-tinh-{yagi,kho}.webp + frontend/lib/radar-images.json (ngày, cảnh, quỹ đạo, % điểm ảnh dưới ngưỡng nước — gồm cả sông, KHÔNG phải đợt nước của thửa).
 """
 from __future__ import annotations
 
