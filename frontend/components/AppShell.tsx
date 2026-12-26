@@ -19,6 +19,7 @@ import InstallApp from "@/components/InstallApp";
 import { fetchMeRetry, getToken, type AuthUser } from "@/lib/api";
 import { LangToggle, useLang } from "@/lib/i18n";
 import ThemeToggle from "@/components/ThemeToggle";
+import SiteFooter from "@/components/SiteFooter";
 
 const NAV = [
   { href: "/hom-nay", vi: "Hôm nay", en: "Today", icon: CalendarCheck },
@@ -92,7 +93,7 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
           </div>
         </div>
       </header>
-      <div className="tt-page">{children}</div>
+      <div className="tt-page">{children}{!wide && <SiteFooter />}</div>
       <CommandPalette admin={user?.role === "admin"} />
       <InstallApp />
       <nav className="tt-tabbar" aria-label={t("Điều hướng", "Navigation")}>

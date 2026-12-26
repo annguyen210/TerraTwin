@@ -4,6 +4,7 @@ import "./globals.css";
 import "./design-system.css";   // hệ thiết kế v7 (2/12/2026): biến màu A/B, thang chữ, bo góc, phông — nạp NGAY sau globals
 import "./ui-refresh.css";      // kiểu mới từ 29/11/2026 — KHÔNG thêm vào globals.css
 import "./theme-light.css";
+import "./v8.css";            // giao diện v8 (26/12/2026): nhịp khối, bóng 3 bậc, hiệu ứng cuộn, trang đầu + chân trang — nạp CUỐI
 
 // Phông thương hiệu, tự host lúc build (không gọi Google khi người dùng mở trang). Có bộ chữ tiếng Việt.
 const sans = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });

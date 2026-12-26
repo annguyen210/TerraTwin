@@ -32,7 +32,7 @@
 import { useEffect, useRef, useState } from "react";
 import { searchPlace, type PlaceHit } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { CirclePlay, MapPin } from "lucide-react";
+import { CirclePlay, LocateFixed, MapPin, Search } from "lucide-react";
 import { findCoordInText, inVietnam, isListingSite, looksLikeUrl, outsideMessage, parseCoord, parseMapLink } from "@/lib/geo";
 import { saveListingDraft } from "@/lib/listingDraft";
 
@@ -71,32 +71,7 @@ export default function Start({
   const [locating, setLocating] = useState(false);
   const [geoErr, setGeoErr] = useState<string | null>(null);
   const qRef = useRef<HTMLInputElement>(null);
-  const [coordStr, setCoordStr] = useState("");
-  const [coordErr, setCoordErr] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Dán toạ độ GPS trực tiếp — cho người biết chính xác lat/lon (vd copy từ
-  // Google Maps). Nhận "21.03, 105.85", "21.03 105.85", hay có ký hiệu độ.
-  //
-  // TỰ NHẬN DIỆN NHẦM THỨ TỰ: rất nhiều người dán kinh độ trước (105.85, 21.03).
-  // Nếu (lat,lon) ngoài khung Việt Nam nhưng đảo lại thì vào → tự hoán đổi và
-  // báo nhẹ, thay vì bắt người dùng tự đoán "vĩ độ hay kinh độ trước".
-  function goCoord() {
-    setCoordErr(null);
-    const c = parseCoord(coordStr);
-    if (!c) {
-      setCoordErr(linkProblem(coordStr) ?? t("Nhập dạng: vĩ độ, kinh độ — vd 21.0278, 105.8342 (hoặc 21°01'40\"N 105°50'03\"E), hoặc dán link Google Maps.",
-                                             "Use: latitude, longitude — e.g. 21.0278, 105.8342 (or 21°01'40\"N 105°50'03\"E), or paste a Google Maps link."));
-      return;
-    }
-    if (!inVietnam(c.lat, c.lon)) {
-      setCoordErr(Math.abs(c.lat) > 90 || Math.abs(c.lon) > 180
-        ? t("Toạ độ không hợp lệ (vĩ độ ≤ 90, kinh độ ≤ 180).", "Invalid coordinates (latitude ≤ 90, longitude ≤ 180).")
-        : outsideMessage(c.lat, c.lon));
-      return;
-    }
-    onPick(c.lat, c.lon, coordLabel(c));
-  }
 
   function coordLabel(c: { lat: number; lon: number; swapped: boolean; source?: string }) {
     const where = c.source ? t(` (${c.source})`, c.source === "trong nội dung" ? " (in the text)" : ` (${c.source})`) : "";
@@ -210,94 +185,71 @@ export default function Start({
     );
   }
 
+  // Enter trong ô tìm: lấy kết quả đầu (toạ độ / link đã đọc ra toạ độ / địa danh). Ô toạ độ riêng cũ đã gộp vào đây (v1.38.0).
+  function onEnter() {
+    if (hits.length) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
+    const c = parseCoord(q);
+    if (c && inVietnam(c.lat, c.lon)) onPick(c.lat, c.lon, coordLabel(c));
+    else if (c) setMsg(outsideMessage(c.lat, c.lon));
+  }
+
   return (
     <div className="start">
       <h2 className="start-h">{t("Thửa đất của bạn ở đâu?", "Where is your plot?")}</h2>
-      <p className="start-sub">
-        {t("Chọn một chỗ: ", "Pick a spot: ")}
-        <b>{t("lịch sử nước radar, loại đất, hiểm hoạ 10 năm, kiểm tin đăng", "radar water history, land cover, 10-year hazards, listing check")}</b>{" "}
-        {/* Kiểm A–Z 24/11/2026: /buyer không có hàng tab phía trên — chỉ nhắc tab khi trang có nó (trang đầu, có onListing). */}
-        {onListing ? t("và hồ sơ ký số — chọn tab mở sẵn ở trên.", "and a signed dossier — choose the tab to open above.")
-                   : t("và hồ sơ ký số.", "and a signed dossier.")}
-      </p>
 
-      {onStory && (
-        <button className="start-story" onClick={onStory}>
-          <CirclePlay size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Xem nhanh 90 giây — TerraTwin làm được gì", "90-second tour — what TerraTwin does")}
-          <small>{t("Câu chuyện thật: lũ Huế 2020, có bằng chứng backtest",
-                     "A real story: the 2020 Huế flood, backtested")}</small>
-        </button>
-      )}
-
-      <button className="start-gps" onClick={locate} disabled={locating}>
-        <MapPin size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {locating ? t("Đang xác định vị trí…", "Locating…") : t("Dùng vị trí của tôi", "Use my location")}
-        <small>{t("Chính xác nhất nếu bạn đang đứng trên thửa đất",
-                   "Most accurate if you're standing on the plot")}</small>
-      </button>
-      {/* rà mã PR #115: role="alert" để trình đọc màn hình đọc lý do TRƯỚC khi con trỏ được đưa vào ô tên xã */}
-      {geoErr && <p className="start-warn" role="alert">{geoErr}</p>}
-
-      <div className="start-or"><span>{t("hoặc", "or")}</span></div>
-
-      <input
-        ref={qRef}
-        className="start-q"
-        placeholder={t("Gõ tên xã, huyện… vd. Ba Tri — hoặc dán link Google Maps, nội dung tin đăng",
-                       "Type a commune/district… e.g. Ba Tri — or paste a Google Maps link or listing text")}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        autoComplete="off"
-      />
-      {busy && <p className="start-note">{t("Đang tìm…", "Searching…")}</p>}
+      <div className={`start-box${busy ? " busy" : ""}`}>
+        <Search size={18} strokeWidth={2} aria-hidden="true" className="start-box-ic" />
+        <input
+          ref={qRef}
+          className="start-q"
+          aria-label={t("Tìm thửa: tên xã, toạ độ, link Google Maps hoặc nội dung tin rao", "Find a plot: commune, coordinates, Google Maps link or listing text")}
+          placeholder={t("Tên xã, toạ độ, link Google Maps — hoặc dán tin rao", "Commune, coordinates, maps link — or paste a listing")}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") onEnter(); }}
+          autoComplete="off"
+        />
+        {busy && <span className="start-spin" aria-label={t("Đang tìm…", "Searching…")} />}
+      </div>
       {msg && <p className="start-warn">{msg}</p>}
       {hits.length > 0 && (
         <ul className="start-hits">
           {hits.map((h, i) => (
             <li key={i}>
               <button onClick={() => onPick(h.lat, h.lon, h.label, h.kind !== "coord")}>
-                {h.label}
+                <MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {h.label}
               </button>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="start-or"><span>{t("hoặc dán toạ độ GPS", "or paste GPS coordinates")}</span></div>
-
-      <div className="start-coord">
-        <input
-          className="start-q"
-          placeholder={t("vd. 21.0278, 105.8342 hoặc link Google Maps",
-                          "e.g. 21.0278, 105.8342 or a Google Maps link")}
-          value={coordStr}
-          onChange={(e) => setCoordStr(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") goCoord();
-          }}
-          autoComplete="off"
-        />
-        <button onClick={goCoord} disabled={!coordStr.trim()}>{t("Đi tới", "Go")}</button>
+      <div className="start-row">
+        <button className="start-gps" onClick={locate} disabled={locating}>
+          <LocateFixed size={16} strokeWidth={2} aria-hidden="true" className="ui-ic" /> {locating ? t("Đang định vị…", "Locating…") : t("Dùng vị trí của tôi", "Use my location")}
+        </button>
+        {onStory && (
+          <button className="start-story" onClick={onStory} title={t("Câu chuyện thật: lũ Huế 2020, có bằng chứng backtest", "A real story: the 2020 Huế flood, backtested")}>
+            <CirclePlay size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Xem 90 giây", "90-second tour")}
+          </button>
+        )}
       </div>
-      {coordErr && <p className="start-warn">{coordErr}</p>}
+      {/* rà mã PR #115: role="alert" để trình đọc màn hình đọc lý do TRƯỚC khi con trỏ được đưa vào ô tên xã */}
+      {geoErr && <p className="start-warn" role="alert">{geoErr}</p>}
 
-      <div className="start-or"><span>{t("hoặc thử một nơi có sẵn", "or try a ready-made spot")}</span></div>
-
+      <p className="start-quick-h">{t("Hoặc thử nơi có sẵn", "Or try a ready-made spot")}</p>
       <div className="start-quick">
         {QUICK.map((p) => (
-          <button key={p.name} onClick={() => onPick(p.lat, p.lon, p.name, true)}>
-            <b>{p.name}</b>
+          <button key={p.name} onClick={() => onPick(p.lat, p.lon, p.name, true)} title={t(p.note, p.note_en)}>
+            <b>{p.name.replace(/ \(.*\)/, "")}</b>
             <small>{t(p.note, p.note_en)}</small>
           </button>
         ))}
       </div>
 
       {/* Kiểm A–Z 24/11/2026: trang này CHƯA có bản đồ — bản đồ ảnh vệ tinh mở ra sau khi chọn một nơi. */}
-      <p className="start-foot">
-        {t("Tới nơi rồi, ", "Once there, ")}
-        <b>{t("bấm thẳng vào đúng thửa trên bản đồ ảnh vệ tinh", "click right on your plot on the satellite map")}</b>
-        {t(" — hoặc chạm lần lượt từng góc để tính theo cả thửa.",
-           " — or tap each corner to compute over the whole plot.")}
-      </p>
+      <p className="start-foot">{t("Tới nơi rồi, bấm đúng thửa trên bản đồ vệ tinh — hoặc chạm từng góc để tính cả thửa.",
+                                   "Once there, click your plot on the satellite map — or tap each corner for the whole plot.")}</p>
     </div>
   );
 }
