@@ -21,8 +21,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Brain, CalendarDays, Camera, Coins, Compass, FileSignature, FileText, Printer, Satellite, ShieldCheck, Info, AlertTriangle, CheckCircle2, FlaskConical, Wheat,
-} from "lucide-react";
+  Brain, CalendarDays, Camera, Coins, Compass, FileSignature, FileText, Printer, Satellite, ShieldCheck, Info, AlertTriangle, CheckCircle2, FlaskConical, Wheat, ListChecks } from "lucide-react";
 import {
   getMyQuestions,
   issueDossier,
@@ -395,7 +394,7 @@ export default function PlotPlan({
 
       {/* 1. VIỆC CẦN LÀM */}
       <section className="plan-sec">
-        <h4 className="plan-h">▶ {t("Việc cần làm", "To do")}{actions.length ? ` (${actions.length})` : ""}</h4>
+        <h4 className="plan-h"><ListChecks size={16} aria-hidden="true" className="ui-ic" /> {t("Việc cần làm", "To do")}{actions.length ? ` (${actions.length})` : ""}</h4>
         {actions.length === 0 ? (
           <p className="plan-clear">
             {t("7 ngày tới không có mối đe doạ nào dùng dữ liệu thật. Không phải làm gì gấp — TerraTwin vẫn canh nền cho bạn (xem mục Tự canh bên dưới).",

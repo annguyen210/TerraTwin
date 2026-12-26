@@ -15,7 +15,8 @@ export default function TerraBadge({ t }: { t: TerraScore }) {
   const [color, head] = badgeHead(t, tr);
   const obs = observedLine(t, tr);   // kiểm A–Z lần 3: sâu bệnh từ ảnh / mỏ gần thửa — dòng riêng, không "7 ngày tới"
   return (
-    <div className="terra terra-7d">
+    // v1.42.0: viền + nền thẻ theo ĐÚNG màu mức cảnh báo (không mặc định xanh khi đang nguy hiểm)
+    <div className="terra terra-7d" style={{ ["--tone" as string]: color }}>
       <div className="terra-txt">
         <div className="terra-grade" style={{ color }}>{head}</div>
         <div className="terra-sum">{tr("Thời tiết sắp tới, KHÔNG phải lịch sử ngập. Thửa từng ngập chưa: xem Lịch sử nước ở tab Hồ sơ.",

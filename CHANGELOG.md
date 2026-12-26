@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.42.0] — 2026-12-26
+
+### Giao diện — thẻ thửa ở trang chủ (chủ dự án: "sửa thẻ thửa ở trang chủ cho xịn")
+- Tấm thẻ kính nổi trên bản đồ (mờ nền, bo 22 px, thanh cuộn mảnh). Đầu thẻ: quầng sáng góc, chấm "đang xem" nhấp nháy, toạ độ thành
+  chip đơn cách + nút chép toạ độ.
+- Ô "7 ngày tới" thành thẻ trạng thái: viền + nền theo ĐÚNG màu mức cảnh báo (không mặc định xanh khi nguy hiểm).
+- Hàng tab có biểu tượng (Hồ sơ · Canh đất · Kiểm chứng · Chuyên sâu) + huy hiệu số công cụ; tab chọn nổi.
+- Bức tranh nhanh: ô số liệu lớn có vạch màu theo mức, rê chuột nổi lên. Kế hoạch thửa: đầu khối nổi, "Việc cần làm" có biểu tượng
+  thay ký tự ▶. Lưới 18 mũi nhọn và 18 công cụ: ô bo tròn, chấm trạng thái có quầng, ô chọn có vòng sáng.
+
 ## [1.41.0] — 2026-12-26
 
 ### Giao diện — khối tính năng + trang Kiểm (chủ dự án: "hiện đại, xịn, sắc nét"; ô thả tệp/dán link ở /kiem "quá nghiệp dư")

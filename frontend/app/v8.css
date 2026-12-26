@@ -880,3 +880,103 @@ body { background: var(--sky-bot); }
 /* Rà mã PR #134: khối con (so sánh radar trước–sau…) trong thẻ đợt nước chiếm trọn hàng, không bị co; dấu kiểm đọc rõ ở cả hai giao diện */
 .wh-list > li > :not(b):not(span):not(button):not(a) { flex: 1 1 100%; min-width: 0; width: 100%; }
 .kv-ck { color: var(--bg) !important; }
+
+/* ═══════════════════════ v1.42.0 — THẺ THỬA Ở TRANG CHỦ (bản đồ + tấm thẻ bên phải) ═══════════════════════
+   Chủ dự án: "sửa thẻ thửa ở trang chủ cho xịn". Tấm thẻ kính nổi trên bản đồ; đầu thẻ có chấm "đang xem" nhấp nháy, toạ độ
+   thành chip đơn cách + nút chép; ô "7 ngày tới" thành thẻ trạng thái; hàng tab có biểu tượng + huy hiệu số công cụ, tab chọn nổi;
+   Bức tranh nhanh thành ô số liệu lớn; lưới mô-đun thành ô có chấm trạng thái phát sáng nhẹ. Chỉ trình bày — dữ liệu giữ nguyên. */
+.pw-full .pw-panel { border-radius: 22px !important; border: 1px solid var(--line) !important; box-shadow: var(--e3) !important;
+  background: color-mix(in srgb, var(--bg) 78%, transparent) !important; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.pw-full .pw-card { position: relative; overflow: hidden; border-radius: 18px !important; border: 1px solid var(--line) !important; padding: 18px 18px 14px !important;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%), color-mix(in srgb, var(--panel) 92%, transparent) !important; }
+.pw-full .pw-card::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--gold) 70%, transparent) 45%, transparent 85%); }
+.pw-eyebrow { display: inline-flex !important; align-items: center; gap: 8px; }
+.pw-eyebrow::before { display: none !important; }
+.pw-live { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.pw-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ok); animation: tt-pulse 1.8s ease-out infinite; }
+.pw-card h1 { margin: 6px 0 8px !important; font-size: clamp(20px, 1.8vw, 26px) !important; line-height: 1.18 !important; }
+.pw-coord { display: inline-flex !important; align-items: center; gap: 6px; margin: 0 0 10px !important; padding: 4px 4px 4px 10px; border-radius: 10px;
+  font-family: var(--font-mono-stack); font-size: var(--fs-xs) !important; color: var(--dim) !important; background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--line); }
+.pw-coord .ui-ic { color: var(--accent); }
+.pw-copy { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--dim); cursor: pointer; transition: background .2s, color .2s; }
+.pw-copy:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+
+/* "7 ngày tới" (TerraBadge) thành thẻ trạng thái */
+.pw-card .terra { margin: 10px 0 12px !important; padding: 12px 14px 12px 16px !important; border-radius: 14px !important; border: 1px solid var(--line) !important;
+  border-left: 4px solid var(--tone, var(--ok)) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--tone, var(--ok)) 10%, transparent), transparent 70%) !important; }
+.pw-card .terra-grade { font-size: var(--fs-md) !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.pw-card .terra-sum { font-size: var(--fs-xs) !important; color: var(--dim) !important; margin-top: 3px; }
+.pw-card .terra-real { margin-top: 6px; font-family: var(--font-mono-stack); font-size: 11.5px !important; color: var(--accent) !important; }
+.pw-card .pw-tip { display: block; margin-top: 10px; text-align: center; opacity: .8; }
+
+/* Hàng tab: biểu tượng + huy hiệu, tab chọn nổi (thanh dính đầu tấm thẻ) */
+.pw-tabs { gap: 4px !important; padding: 5px !important; border-radius: 16px !important; border: 1px solid var(--line) !important;
+  background: color-mix(in srgb, var(--panel) 85%, transparent) !important; backdrop-filter: blur(14px); box-shadow: var(--e2); }
+.pw-tabs button { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; border-radius: 11px !important; font-weight: 700 !important;
+  white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s; }
+.pw-tabs button:not(.on):hover { background: color-mix(in srgb, var(--text) 6%, transparent) !important; color: var(--text) !important; }
+.pw-tabs button.on { box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
+.pw-tab-ic { flex: none; opacity: .9; }
+.pw-tab-n { font-style: normal; min-width: 22px; height: 18px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center;
+  font-family: var(--font-mono-stack); font-size: 10.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pw-tabs button.on .pw-tab-n { color: var(--accent); background: var(--on-accent); }
+@media (max-width: 520px) { .pw-tabs button .pw-tab-ic { display: none; } .pw-tab-n { display: none !important; } }
+
+/* Bức tranh nhanh: ô số liệu lớn */
+.qp { border-radius: 20px !important; border: 1px solid var(--line) !important; background: color-mix(in srgb, var(--panel) 90%, transparent) !important; box-shadow: var(--e1); padding: 18px !important; }
+.qp-eyebrow { font-size: 11.5px !important; font-weight: 800 !important; letter-spacing: .08em !important; color: var(--accent) !important; }
+.qp-verdict { font-size: var(--fs-md) !important; font-weight: 700; line-height: 1.45; border-left-width: 4px !important; padding-left: 14px !important; margin-top: 8px !important; }
+.qp-grid { gap: 10px !important; }
+.qp-tile { position: relative; overflow: hidden; border-radius: 16px !important; border: 1px solid var(--line) !important; padding: 16px !important; text-align: left;
+  background: color-mix(in srgb, var(--text) 3%, transparent) !important; transition: transform .25s var(--ease-out), border-color .25s, box-shadow .25s !important; }
+.qp-tile:hover { transform: translateY(-2px) !important; border-color: color-mix(in srgb, var(--tone, var(--accent)) 50%, var(--line)) !important; box-shadow: var(--e2) !important; }
+.qp-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tone, var(--accent)); opacity: .85; }
+.qp-ic { width: 34px !important; height: 34px !important; border-radius: 10px !important; display: grid !important; place-items: center;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 14%, transparent) !important; border: 0 !important; margin-bottom: 8px; }
+.qp-lab { font-size: var(--fs-xs) !important; font-weight: 700; letter-spacing: .02em; color: var(--dim) !important; }
+.qp-num { font-size: clamp(26px, 2.4vw, 34px) !important; line-height: 1.05; margin: 4px 0 2px; }
+.qp-big .qp-num { font-size: clamp(34px, 3vw, 46px) !important; }
+.qp-cta { border-radius: 14px !important; transition: border-color .2s, background .2s; }
+.qp-cta:hover { border-color: var(--accent) !important; }
+
+/* Kế hoạch thửa: đầu khối nổi + tiêu đề mục có biểu tượng */
+.plan-head { border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; border: 1px solid var(--line);
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%), color-mix(in srgb, var(--panel) 90%, transparent); }
+.plan-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md) !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.plan-h .ui-ic, .plan-h svg { color: var(--accent); }
+.plan-sec { margin-top: 10px !important; }
+
+/* Lưới mô-đun bằng chứng (Answer): ô có chấm trạng thái phát sáng nhẹ, rê chuột nổi lên */
+.ans-head { border-radius: 16px !important; padding: 14px 16px !important; border: 1px solid var(--line) !important; border-left: 4px solid var(--ok) !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 9%, transparent), transparent 70%) !important; }
+.ans-head.bad { border-left-color: var(--bad) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 9%, transparent), transparent 70%) !important; }
+.ans-head.warn { border-left-color: var(--warn) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 9%, transparent), transparent 70%) !important; }
+.ans-grid { gap: 8px !important; }
+.ans-cell { border-radius: 14px !important; padding: 12px 14px !important; border: 1px solid var(--line) !important; border-left-width: 3px !important;
+  background: color-mix(in srgb, var(--panel) 88%, transparent) !important; transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s !important; filter: none !important; }
+.ans-cell:hover { transform: translateY(-2px); box-shadow: var(--e2); }
+.ans-cell.bad { border-left-color: var(--bad) !important; } .ans-cell.warn { border-left-color: var(--warn) !important; }
+.ans-cell.ok { border-left-color: var(--ok) !important; } .ans-cell.wait { border-left-color: var(--line-2) !important; }
+.ans-cell-dot { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 0%, transparent); }
+.ans-cell.ok .ans-cell-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.ans-cell.bad .ans-cell-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); animation: tt-pulse-soft 2s ease-in-out infinite; }
+.ans-cell.warn .ans-cell-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent); }
+@keyframes tt-pulse-soft { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 10%, transparent); } }
+.ans-cell-top { font-weight: 700; color: var(--text); }
+.ans-cell-st { font-size: var(--fs-xs); }
+.ans-cell.wait .ans-cell-st { font-style: normal !important; color: var(--dim); opacity: .8; }
+
+/* Lưới 18 công cụ (Chuyên sâu) */
+.pw-mod { border-radius: 14px !important; border: 1px solid var(--line) !important; background: color-mix(in srgb, var(--panel) 88%, transparent) !important;
+  transition: transform .2s var(--ease-out), border-color .2s, box-shadow .2s !important; }
+.pw-mod:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) !important; box-shadow: var(--e2); }
+.pw-mod.on { border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent), var(--e2) !important; }
+.pw-mod .ic { display: grid !important; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent) !important; }
+.pw-mod-h { font-size: 11.5px !important; font-weight: 800 !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--accent) !important; }
+
+/* Ô hướng dẫn góc dưới bản đồ */
+.db-long, .db-short { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .pw-live::after, .ans-cell.bad .ans-cell-dot { animation: none !important; } .qp-tile:hover, .ans-cell:hover, .pw-mod:hover { transform: none !important; } }

@@ -1,5 +1,5 @@
 "use client";
-import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText, LifeBuoy, LayoutGrid, FileSignature } from "lucide-react";
+import { Brain, Clapperboard, Dna, Handshake, Hourglass, Palette, ScrollText, TreePine, Save, FileText, LifeBuoy, LayoutGrid, FileSignature, Radar, ShieldCheck, Layers, Crosshair, Copy, Check } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -165,6 +165,7 @@ export default function Home() {
   >("none");
 
   const [modErr, setModErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);              // v1.42.0: nút chép toạ độ ở đầu thẻ thửa
   const loadModules = useCallback(() => {
     setModErr(null);
     getModules()
@@ -312,11 +313,12 @@ export default function Home() {
 
   const serviceable = terra?.region?.serviceable !== false;
   // GĐ1 kế hoạch tổng — thẻ thửa: Hồ sơ · Canh đất · Kiểm chứng; 18 công cụ lùi vào "Chuyên sâu".
-  const CHAPTERS: { id: "plan" | "mine" | "verify" | "tools"; vi: string; en: string }[] = [
-    { id: "plan", vi: "Hồ sơ", en: "Dossier" },
-    { id: "mine", vi: "Canh đất", en: "Watch" },
-    { id: "verify", vi: "Kiểm chứng", en: "Verify" },
-    { id: "tools", vi: `Chuyên sâu (${modules.length || 18} công cụ)`, en: `In depth (${modules.length || 18} tools)` },
+  const CHAPTERS: { id: "plan" | "mine" | "verify" | "tools"; vi: string; en: string; icon: typeof FileText; n?: number }[] = [
+    { id: "plan", vi: "Hồ sơ", en: "Dossier", icon: FileText },
+    { id: "mine", vi: "Canh đất", en: "Watch", icon: Radar },
+    { id: "verify", vi: "Kiểm chứng", en: "Verify", icon: ShieldCheck },
+    // E2E tìm tab theo tên "Chuyên sâu" — số công cụ thành huy hiệu, tên tab vẫn bắt đầu bằng "Chuyên sâu"
+    { id: "tools", vi: "Chuyên sâu", en: "In depth", icon: Layers, n: modules.length || 18 },
   ];
   function compareHere() {
     // Thêm thửa đang xem vào danh sách so sánh (tối đa 4, lưu trên máy) rồi mở /so-sanh.
@@ -347,11 +349,18 @@ export default function Home() {
           {/* 30/11/2026: ch-<tab> — bản điện thoại ẩn ô "7 ngày tới" ở tab Hồ sơ (Bức tranh nhanh đã có ô này) cho thẻ đầu gọn. */}
           <div className={`pw-card tt-reveal ch-${chapter}`}>
             {outside && <p className="bat-err" role="alert">{outside}</p>}
-            <p className="eu-eyebrow">{areaPick ? t("Khu vực đang xem", "Area in view") : t("Thửa đang xem", "Current plot")}</p>
+            <p className="eu-eyebrow pw-eyebrow"><span className="pw-live" aria-hidden="true" />{areaPick ? t("Khu vực đang xem", "Area in view") : t("Thửa đang xem", "Current plot")}</p>
             <h1>{placeLabel ?? t("Thửa đã chọn", "Selected plot")}</h1>
             {areaPick && <p className="pw-area-note">{t("Đây là điểm giữa của khu vực, CHƯA phải thửa của bạn — kéo bản đồ cho đúng thửa vào ô ngắm ✛ rồi bấm “Phân tích đúng thửa ở giữa”.",
               "This is the centre of the area, NOT your plot yet — drag the map so your plot sits in the ✛ crosshair, then tap “Analyze the plot at center”.")}</p>}
-            <p className="pw-coord">{coord.lat.toFixed(5)}, {coord.lon.toFixed(5)}{area != null ? ` · ${area} ha` : ""}</p>
+            <p className="pw-coord">
+              <Crosshair size={14} aria-hidden="true" className="ui-ic" />
+              <span>{coord.lat.toFixed(5)}, {coord.lon.toFixed(5)}{area != null ? ` · ${area} ha` : ""}</span>
+              <button type="button" className="pw-copy" aria-label={t("Chép toạ độ", "Copy coordinates")} title={t("Chép toạ độ", "Copy coordinates")}
+                      onClick={() => { navigator.clipboard?.writeText(`${coord.lat.toFixed(5)}, ${coord.lon.toFixed(5)}`).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }}>
+                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              </button>
+            </p>
             <BasemapInfo lat={coord.lat} lon={coord.lon} />
             {terra && serviceable && terra.grade !== "—" && <TerraBadge t={{ ...terra, ...(threats.at && Math.abs(threats.at.lat - coord.lat) < 1e-4 && Math.abs(threats.at.lon - coord.lon) < 1e-4 ? threats : {}) }} />}
             <div className="pw-card-actions">
@@ -405,7 +414,8 @@ export default function Home() {
         <nav className="pw-tabs" role="tablist">
           {CHAPTERS.map((c) => (
             <button key={c.id} role="tab" aria-selected={chapter === c.id} className={chapter === c.id ? "on" : ""} onClick={() => switchChapter(c.id)}>
-              {t(c.vi, c.en)}
+              <c.icon size={15} strokeWidth={2} aria-hidden="true" className="pw-tab-ic" /> <span>{t(c.vi, c.en)}</span>
+              {c.n ? <i className="pw-tab-n" aria-label={t(`${c.n} công cụ`, `${c.n} tools`)}>{c.n}</i> : null}
             </button>
           ))}
         </nav>
