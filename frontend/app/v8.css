@@ -395,3 +395,29 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
 /* Nhãn nhỏ → tiêu đề trang: cách đều 8 px ở mọi trang */
 :is(.bat-wrap, .mc-wrap, .cmp-wrap, .pd-page) :is(.eu-eyebrow, .dos-eyebrow) + h1 { margin-top: 8px !important; }
 :is(.bat-wrap, .mc-wrap, .cmp-wrap, .pd-page) h1 + :is(.doc-lede, .cmp-lede) { margin-top: 10px; }
+
+/* ───────────────────── v1.38.1 — TRANG ĐẦU NGƯỜI ĐÃ ĐĂNG NHẬP (MyLand trong .hx-mine) ─────────────────────
+   Trước: 5 câu hỏi + nhật ký + 10 thửa xếp thành một cột dài (~2.500 px). Nay là lưới thẻ: câu hỏi / cảnh báo / "từ lần mở
+   trước" mỗi cái một thẻ, mỗi thửa một thẻ (ô chọn so sánh · thửa · nhật ký liền khối). Chỉ CSS — dữ liệu, nút giữ nguyên. */
+.hx-mine .myland { display: grid; gap: 14px; }
+.hx-mine .ml-or { display: none; }   /* "hoặc xem một thửa mới" — ô tìm thửa đã ở ngay trên */
+.hx-mine .ml-cap { margin-top: 10px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.hx-mine .ml-alerts, .hx-mine .pj-digest { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 10px;
+  align-items: stretch; margin: 0; padding: 0; border: 0; background: none; }
+.hx-mine :is(.ml-alerts, .pj-digest) > :is(.ml-cap, .ml-disclaimer, .ml-calm) { grid-column: 1 / -1; }
+.hx-mine .ml-alert, .hx-mine .pj-digest-item { margin: 0 !important; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left-width: 3px; box-shadow: var(--e1); display: grid; align-content: space-between; gap: 10px; text-align: left; }
+.hx-mine .pj-digest-item { align-content: start; gap: 6px; font-size: var(--fs-sm); line-height: 1.5; color: var(--dim); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.hx-mine .pj-digest-item > :first-child { font-size: var(--fs-base); color: var(--text); }
+.hx-mine .ml-plots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 10px; }
+.hx-mine .ml-plots > div { display: block; margin: 0 !important; padding: 0 !important; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+  box-shadow: var(--e1); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.hx-mine .pj-digest-item:hover, .hx-mine .ml-plots > div:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--e2); }
+.hx-mine .ml-plots > div > div { display: flex; align-items: stretch; gap: 0 !important; margin: 0 !important; }
+.hx-mine .ml-plots > div > div > * { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; margin: 0 !important; }
+.hx-mine .ml-plots > div > div > .ml-plot { flex: 1; min-width: 0; padding: 12px 14px !important; }
+.hx-mine .ml-plots > div > div > .pj-cmpchk { display: grid; place-items: center; padding: 0 12px !important; border-right: 1px solid var(--line) !important; }
+.hx-mine .ml-plots > div > div > :last-child:not(.ml-plot) { display: grid; place-items: center; padding: 0 14px !important; border-left: 1px solid var(--line) !important; }
+.hx-mine .ml-plots > div > :not(:first-child) { border-top: 1px solid var(--line); }   /* nhật ký thửa mở ra bên dưới */
+.hx-mine .ml-plot-name { font-weight: 700; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .hx-mine .pj-digest-item, .hx-mine .ml-plots > div { transition: none; } }

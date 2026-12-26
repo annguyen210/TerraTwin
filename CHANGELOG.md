@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.38.1] — 2026-12-26
+
+### Giao diện (kiểm Chrome trên bản thật ngay sau khi gộp 1.38.0, tài khoản đã đăng nhập)
+- Trang đầu người đã đăng nhập: phần dưới hero vẫn là một cột dài (5 câu cần xác nhận, cảnh báo, "từ lần mở trước", 10 thửa)
+  → lưới thẻ: mỗi câu hỏi / cảnh báo / thửa một thẻ, thẻ thửa liền khối (ô chọn so sánh · thửa · nhật ký); bỏ dòng "hoặc xem
+  một thửa mới" (ô tìm đã ở ngay trên). Chỉ CSS, dữ liệu và nút giữ nguyên; điện thoại về một cột (không tràn ngang).
+
 ## [1.38.0] — 2026-12-26
 
 ### Giao diện v8 — "gọn như sản phẩm" (chủ dự án: giao diện như "tập sớ", "như vibe coding")
