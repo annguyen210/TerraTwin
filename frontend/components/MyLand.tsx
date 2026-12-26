@@ -31,6 +31,7 @@ import {
   type PlotJournal as Journal,
   type ServerPlot,
   type TapQuestion,
+  createChannel, getChannelStatus, listChannels,
 } from "@/lib/api";
 import { enablePush, pushState } from "@/lib/push";
 import { getBriefStatus, toggleBrief } from "@/lib/api";
@@ -74,6 +75,11 @@ export default function MyLand({
   const [scanning, setScanning] = useState(false);
   const [scanProg, setScanProg] = useState<RadarProgress | null>(null);
   const [push, setPush] = useState<string>("");   // M1 — trạng thái web push
+  // Điểm chặn 3 (26/12/2026): đếm kênh ngoài app + máy chủ có gửi được email không → nút một chạm "gửi về email của tôi".
+  const [nCh, setNCh] = useState<number | null>(null);
+  const [emailReady, setEmailReady] = useState(false);
+  const [chBusy, setChBusy] = useState(false);
+  const [chMsg, setChMsg] = useState<string | null>(null);
   const [brief, setBrief] = useState<boolean | null>(null);   // M4
   const [openId, setOpenId] = useState<number | null>(null);   // Đ9 — thửa đang mở lịch sử
   const [verifyMsg, setVerifyMsg] = useState<string | null>(null);   // N1
@@ -92,6 +98,22 @@ export default function MyLand({
   }
 
   useEffect(() => { pushState().then(setPush).catch(() => {}); }, []);
+  useEffect(() => {
+    listChannels().then((c) => setNCh(c.filter((x) => x.enabled !== false).length)).catch(() => {});
+    getChannelStatus().then((s) => setEmailReady(!!s.ready.email)).catch(() => {});
+  }, []);
+  async function emailMe() {
+    if (!user) return;
+    setChBusy(true); setChMsg(null);
+    try {
+      await createChannel("email", user.email, "warning");
+      setNCh((n) => (n ?? 0) + 1);
+      setChMsg(t(`Đã bật: cảnh báo mức Cảnh báo trở lên sẽ gửi về ${user.email}. Đổi / gửi thử ở trang Tài khoản.`,
+                 `On: alerts at Warning level and above will be emailed to ${user.email}. Change / send a test on the Account page.`));
+    } catch (e) {
+      setChMsg(e instanceof Error ? e.message : t("Không bật được.", "Could not enable."));
+    } finally { setChBusy(false); }
+  }
   // Chỉ gọi khi ĐÃ đăng nhập — trước đây khách cũng gọi và nhận 401 (báo cáo 12/10/2026, mục 10).
   useEffect(() => { if (user) getBriefStatus().then((r) => setBrief(r.enabled)).catch(() => {}); }, [user]);
   useEffect(() => { if (user) getContribution().then(setContribution).catch(() => {}); }, [user]);   // M5
@@ -220,6 +242,22 @@ export default function MyLand({
         </button>
       </div>
 
+      {/* Điểm chặn 3: chưa có kênh ngoài app nào → nói thẳng và cho bật trong một chạm. */}
+      {nCh === 0 && push !== "on" && (
+        <div className="ml-reach" role="note">
+          <p><b>{t("Cảnh báo chưa có đường tới bạn khi không mở TerraTwin.", "Alerts can't reach you when TerraTwin is closed.")}</b>{" "}
+            {t("Bật ít nhất một đường dưới đây — mất vài giây.", "Turn on at least one route below — takes seconds.")}</p>
+          <div className="ml-reach-btns">
+            {emailReady && user.email_verified !== false && (
+              <button type="button" className="bat-btn" disabled={chBusy} onClick={emailMe}>
+                {chBusy ? t("Đang bật…", "Turning on…") : t(`Gửi về email ${user.email}`, `Email me at ${user.email}`)}</button>
+            )}
+            {push === "off" && <button type="button" className="bat-btn ghost" onClick={turnOnPush}>{t("Thông báo trên trình duyệt này", "Notify in this browser")}</button>}
+            <a className="bat-btn ghost" href="/tai-khoan">{t("Kênh khác (ntfy, webhook…)", "Other routes (ntfy, webhook…)")}</a>
+          </div>
+        </div>
+      )}
+      {chMsg && <p className="ml-brief-sub" role="status">{chMsg}</p>}
       {/* M1 — bật Web Push. Kênh cảnh báo sống-được-ngay (không cần Zalo/Telegram).
           Chỉ hiện nút khi bật được mà CHƯA bật. */}
       {push === "off" && (

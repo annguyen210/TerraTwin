@@ -1109,3 +1109,10 @@ body { background: var(--sky-bot); }
 .gf-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .gf-form label { display: grid; gap: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--dim); }
 .gf-form input, .gf-form select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font: inherit; }
+
+/* Điểm chặn 3 (26/12/2026): chưa có kênh cảnh báo ngoài app */
+.ml-reach { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.ml-reach p { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.5; }
+.ml-reach-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ml-reach-btns .bat-btn { text-decoration: none; }
