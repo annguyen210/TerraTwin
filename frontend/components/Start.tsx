@@ -68,6 +68,8 @@ export default function Start({
 }) {
   const { t } = useLang();
   const [q, setQ] = useState(initialQuery ?? "");
+  // Tin chuyển từ tiện ích (#tin=) coi là tin rao cho tới khi người dùng xoá trắng ô — kể cả sau khi sửa vài chữ (rà mã PR #137).
+  const fromExt = useRef(!!initialQuery);
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -109,6 +111,7 @@ export default function Start({
     const s = q.trim();
     latest.current = s;
     const show = (h: PlaceHit[]) => { setHits(h); setHitsFor(s); };
+    if (!s) fromExt.current = false;
     if (s.length < 2) {
       show([]);
       setMsg(null);
@@ -123,7 +126,7 @@ export default function Start({
       return;
     }
     // Tin chuyển từ tiện ích trình duyệt (#tin=) luôn coi là tin rao, kể cả khi ngắn — không gửi lên ô tìm địa danh.
-    if (s.length >= 80 || (!!initialQuery && s === initialQuery.trim())) {
+    if (s.length >= 80 || fromExt.current) {
       saveListingDraft(s);
       onListing?.();
       const c = findCoordInText(s);
@@ -211,7 +214,7 @@ export default function Start({
     const s = q.trim();
     if (!s) return;
     if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
-    if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !(initialQuery && s === initialQuery.trim()))) {
+    if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !fromExt.current)) {
       setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
       return;
     }
