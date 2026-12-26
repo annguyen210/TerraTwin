@@ -181,7 +181,8 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
 /* Tám năng lực — bento */
 /* 4 cột × 3 hàng kín: ô 1 to 2×2, ô 2 rộng 2×1, 6 ô nhỏ lấp phần còn lại (dense) */
 .hx-bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; grid-auto-flow: dense; }
-.hx-bento > .hx-cap.big:first-child { grid-row: span 2; }
+.hx-bento > .hx-cap.big:first-child { grid-row: span 2; display: flex; flex-direction: column; }
+.hx-bento > .hx-cap.big:first-child .hx-cap-img { flex: 1 1 auto; min-height: 150px; height: auto; }
 .hx-cap { position: relative; display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: 18px; text-align: left;
   background: var(--panel); border: 1px solid var(--line); box-shadow: var(--e1); color: var(--text); text-decoration: none; font: inherit; cursor: pointer;
   transition: transform .25s var(--ease-out), box-shadow .25s, border-color .25s; overflow: hidden; }
@@ -293,7 +294,7 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
 .hx-final .hx-cta { justify-content: center; margin-top: 6px; }
 
 /* ───────────────────── CHÂN TRANG (sf-*) ───────────────────── */
-.sf { margin-top: var(--sec-gap); border-top: 1px solid var(--line); background: var(--panel); }
+.sf { margin-top: 48px; border-top: 1px solid var(--line); background: var(--panel); }
 .sf-in { max-width: var(--wrap); margin: 0 auto; padding: 48px 16px 24px; display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
 .sf-brand { display: grid; gap: 14px; align-content: start; }
 .sf-brand p { margin: 0; color: var(--dim); font-size: var(--fs-sm); line-height: 1.55; max-width: 30ch; }
@@ -362,3 +363,11 @@ html { scroll-padding-top: calc(var(--tt-top-h) + 16px); }
 .pw-tabs { border-radius: 12px; }
 .pw-tabs button { border-radius: 9px; transition: background .2s, color .2s; }
 @media (max-width: 420px) { .pw-card-actions > :not(:first-child) { min-height: 52px; font-size: 11px !important; } }
+
+/* Mục lục trong trang (/he-thong, …): dính dưới thanh đầu khi cuộn, viên thuốc như thanh điều hướng */
+.pg-nav { position: sticky; top: calc(var(--tt-top-h) + 8px); z-index: 20; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; width: fit-content; max-width: 100%;
+  border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px); box-shadow: var(--e1); }
+.pg-nav a { padding: 6px 12px !important; border-radius: 999px !important; border: 0 !important; background: transparent !important; font-size: var(--fs-sm); font-weight: 600; color: var(--dim) !important; text-decoration: none; }
+.pg-nav a:hover { color: var(--text) !important; background: color-mix(in srgb, var(--text) 6%, transparent) !important; }
+@media (max-width: 640px) { .pg-nav { flex-wrap: nowrap; overflow-x: auto; border-radius: 14px; scrollbar-width: none; } .pg-nav a { white-space: nowrap; } }
+
