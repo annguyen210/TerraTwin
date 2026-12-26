@@ -282,22 +282,35 @@ details.tm-group .tm-table { margin: 0; }
    3) Ô số liệu (.lp3-stats) kiểu đồng hồ: vạch accent trên, số mono tabular.
    4) Eyebrow trang có vạch ngắn — điểm nhấn nhận diện lặp lại ở mọi trang. */
 
-/* Banner ảnh vệ tinh trang chủ */
-.lp-herofig { position: relative; margin: 6px 0 26px; border-radius: var(--r-xl); overflow: hidden;
-  border: 1px solid var(--line-2); box-shadow: var(--card-lift); background: #0f1a14; }
-.lp-herofig > img { display: block; width: 100%; height: auto; aspect-ratio: 36 / 10; object-fit: cover; }
-.lp-herofig-cap { position: absolute; left: 14px; right: 14px; bottom: 34px; display: flex; flex-wrap: wrap; gap: 8px;
-  margin: 0; pointer-events: none; }
+/* ── 25/12/2026 — ART DIRECTION "trắc địa" v2: ảnh vệ tinh làm NỀN hero (không còn "ảnh kẹp giữa trang chữ") ── */
+
+/* Hero = panel bo góc có ảnh nền + scrim + contour; nội dung nằm trên (z-index). */
+.lp4-hero { position: relative; border: 1px solid var(--line-2); border-radius: var(--r-xl);
+  padding: 44px 40px 26px; }
+.lp-hero-bg { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 0; pointer-events: none; }
+.lp-hero-bg > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 32%; }
+.lp-hero-scrim { position: absolute; inset: 0;
+  background:
+    linear-gradient(105deg, rgba(13, 22, 32, .90) 0%, rgba(13, 22, 32, .62) 48%, rgba(13, 22, 32, .38) 100%),
+    linear-gradient(0deg, rgba(13, 22, 32, .55) 0%, transparent 42%); }
+.lp-topo { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(140, 190, 175, .16); }
+.lp4-hero > *:not(.lp-hero-bg) { position: relative; z-index: 1; }
+.lp-hero-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
+.lp-hero-note { grid-column: 1 / -1; margin: 8px 0 0; font-size: var(--fs-xs); color: var(--dim); }
+/* Người đã đăng nhập: hero gọn — giấu chip + ghi chú nguồn, vẫn giữ ảnh nền cho nhất quán. */
+.lp4-hero.member .lp-hero-chips, .lp4-hero.member .lp-hero-note { display: none; }
+@media (max-width: 960px) {
+  .lp4-hero { padding: 26px 18px 20px; border-radius: var(--r-lg); }
+  .lp-hero-chips { margin-top: 14px; }
+}
+@media (max-width: 640px) { .lp-hchip { padding: 6px 9px; } .lp-hchip b { font-size: var(--fs-sm); } }
+
+/* Chip số liệu nổi trên nền ảnh (dùng trong hero) */
 .lp-hchip { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border-radius: var(--r-md);
   background: rgba(10, 20, 16, .72); border: 1px solid rgba(140, 168, 184, .28); backdrop-filter: blur(6px);
-  color: #e6edf3; font-size: var(--fs-xs); line-height: 1; }   /* lớp phủ trên ảnh: chữ sáng ở CẢ giao diện sáng (--text của giao diện sáng là màu tối → tối trên tối) */
+  color: #e6edf3; font-size: var(--fs-xs); line-height: 1; }   /* lớp phủ trên ảnh: chữ sáng ở CẢ giao diện sáng */
 .lp-hchip b { font-family: var(--font-mono-stack); font-size: var(--fs-md); font-weight: 700; color: #8fd0f5;
   font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.lp-herofig-note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 14px;
-  font-size: var(--fs-xs); color: rgba(230, 237, 243, .82); background: linear-gradient(transparent, rgba(8, 14, 11, .88)); }
-.lp-topo { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(120, 170, 160, .20);
-  pointer-events: none; }
-@media (max-width: 640px) { .lp-herofig > img { aspect-ratio: 16 / 9; } .lp-hchip { padding: 6px 9px; } .lp-hchip b { font-size: var(--fs-sm); } }
 
 /* Ô số liệu kiểu "đồng hồ đo" — vạch accent trên + số mono */
 .lp3-stats > div { border-top: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }

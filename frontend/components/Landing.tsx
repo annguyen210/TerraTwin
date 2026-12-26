@@ -216,6 +216,22 @@ export default function Landing({
             giới thiệu hết sớm → một khoảng trống tối. Người quay lại cần bảng canh đất trước, không cần đọc lại lời giới thiệu:
             thu gọn phần giới thiệu (giữ tiêu đề + 2 nút thử) và cho bảng canh đất trải hết chiều ngang. */}
         <section className={`lp4-hero${user ? " member" : ""}`}>
+          {/* 25/12/2026 — ảnh vệ tinh THẬT làm NỀN hero (trước: ảnh kẹp riêng bên dưới = vẫn "tranh treo").
+              Lớp nền: ảnh + scrim tối để chữ đọc được + đường đồng mức trắc địa. Chip số liệu overlay cuối section.
+              Ảnh do ops/page_images.py lấy từ Sentinel-2 L2A — không ảnh AI. */}
+          <div className="lp-hero-bg" aria-hidden="true">
+            <img src="/img/home-tay-nguyen.webp" width={1200} height={440} alt="" />
+            <span className="lp-hero-scrim" />
+            <svg className="lp-topo" viewBox="0 0 1200 300" preserveAspectRatio="none">
+              <g fill="none" stroke="currentColor" strokeWidth="1">
+                <path d="M-40 260 C 120 120, 300 320, 520 170 S 900 60, 1240 190" />
+                <path d="M-40 285 C 140 160, 330 345, 560 200 S 920 90, 1240 215" />
+                <path d="M60 40 C 240 190, 420 30, 640 160 S 1000 280, 1220 120" />
+                <path d="M200 -20 C 360 140, 540 20, 760 140 S 1040 260, 1240 140" />
+                <path d="M-60 120 C 160 260, 380 90, 620 200 S 960 320, 1260 160" />
+              </g>
+            </svg>
+          </div>
           <div className="lp3-copy tt-reveal">
             <span className="lp3-badge"><span className="lp3-pulse" aria-hidden="true" /> {t("Đo bằng vệ tinh · ký bằng mật mã · ai cũng kiểm lại được", "Measured by satellite · signed with cryptography · checkable by anyone")}</span>
             <h1 className="lp3-h1">{t("Sự thật về một mảnh đất.", "The truth about a plot of land.")}<br />
@@ -242,31 +258,20 @@ export default function Landing({
             {user && <MyLand user={user} onOpen={(la, lo, lab) => onStart(la, lo, lab, want)} />}
             <Start onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
           </div>
+          {/* Chip số liệu thật nổi trên nền ảnh — chỉ khách mới thấy (member hero gọn cho người quay lại). */}
+          {!user && (
+            <>
+              <div className="lp-hero-chips">
+                <span className="lp-hchip"><b>9</b> {t("năm ảnh radar", "years of radar")}</span>
+                <span className="lp-hchip"><b>60/80</b> {t("điểm UNOSAT đúng", "UNOSAT points matched")}</span>
+                <span className="lp-hchip"><b>153.291</b> {t("tin rao có giá", "priced listings")}</span>
+                <span className="lp-hchip"><b>3</b> {t("bản đồ rừng 2020 bỏ phiếu", "2020 forest maps voting")}</span>
+              </div>
+              <p className="lp-hero-note">{t("Nền: ruộng lúa Đồng bằng sông Cửu Long · Sentinel-2 3/2/2026 · mây cả cảnh 2,1% · Copernicus / Planetary Computer",
+                "Backdrop: Mekong Delta rice fields · Sentinel-2 3/2/2026 · scene cloud 2.1% · Copernicus / Planetary Computer")}</p>
+            </>
+          )}
         </section>
-
-        {/* 25/12/2026 — dải ảnh vệ tinh THẬT ngay dưới phần đầu. Nâng cấp art direction: ảnh làm nền banner có
-            các chip số liệu mono nổi (số thật đã kiểm chứng trong PROOF / trang), thay vì ảnh + chú thích phẳng —
-            "đồng hồ đo" thay vì "tranh treo". Ảnh do ops/page_images.py lấy từ Sentinel-2 L2A. */}
-        <figure className="lp-herofig" aria-label={t("Ảnh vệ tinh ruộng lúa Đồng bằng sông Cửu Long", "Satellite image of Mekong Delta rice fields")}>
-          <svg className="lp-topo" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
-            <g fill="none" stroke="currentColor" strokeWidth="1">
-              <path d="M-40 260 C 120 120, 300 320, 520 170 S 900 60, 1240 190" />
-              <path d="M-40 285 C 140 160, 330 345, 560 200 S 920 90, 1240 215" />
-              <path d="M60 40 C 240 190, 420 30, 640 160 S 1000 280, 1220 120" />
-              <path d="M200 -20 C 360 140, 540 20, 760 140 S 1040 260, 1240 140" />
-              <path d="M-60 120 C 160 260, 380 90, 620 200 S 960 320, 1260 160" />
-            </g>
-          </svg>
-          <img src="/img/home-tay-nguyen.webp" width={1200} height={440} alt={t("Ảnh Sentinel-2 ruộng lúa Đồng bằng sông Cửu Long, tháng 2/2026", "Sentinel-2 image of Mekong Delta rice fields, February 2026")} decoding="async" />
-          <figcaption className="lp-herofig-cap">
-            <span className="lp-hchip"><b>9</b> {t("năm ảnh radar", "years of radar")}</span>
-            <span className="lp-hchip"><b>60/80</b> {t("điểm UNOSAT đúng", "UNOSAT points matched")}</span>
-            <span className="lp-hchip"><b>153.291</b> {t("tin rao có giá", "priced listings")}</span>
-            <span className="lp-hchip"><b>3</b> {t("bản đồ rừng 2020 bỏ phiếu", "2020 forest maps voting")}</span>
-          </figcaption>
-          <p className="lp-herofig-note">{t("Ruộng lúa Đồng bằng sông Cửu Long · Sentinel-2 3/2/2026 · mây cả cảnh 2,1% · Copernicus / Planetary Computer",
-            "Mekong Delta rice fields · Sentinel-2 3/2/2026 · scene cloud 2.1% · Copernicus / Planetary Computer")}</p>
-        </figure>
 
         <section className="lp3-sec rg" aria-labelledby="rg-h">
           <p className="eu-eyebrow">{t("Bắt đầu theo vai trò", "Start by role")}</p>
