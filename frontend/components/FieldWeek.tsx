@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Sprout } from "lucide-react";
 import { getFieldWeek, type FieldWeek as FW } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import SpeakButton from "@/components/SpeakButton";
 
 export default function FieldWeek({ lat, lon }: { lat: number; lon: number }) {
   const { t, lang } = useLang();
@@ -37,6 +38,11 @@ export default function FieldWeek({ lat, lon }: { lat: number; lon: number }) {
       ) : !d.available ? <p className="plan-note">{d.message}</p> : (
         <>
           <ul className="fw-sum">{d.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
+          {/* D15 (danh sách A–Z): nông dân, người lớn tuổi nghe dễ hơn đọc — đọc tóm tắt + việc từng ngày bằng giọng của máy. */}
+          <div className="fw-speak">
+            <SpeakButton lang={lang === "en" ? "en-GB" : "vi-VN"} text={[t(`Việc đồng ${n} ngày tới.`, `Field work, next ${n} days.`), ...d.summary,
+              ...d.days.map((x) => `${x.label}: ${(spray[x.spray] ?? spray.unknown)[lang === "en" ? 1 : 0]}, ${(fert[x.fertilize] ?? fert.unknown)[lang === "en" ? 1 : 0]}.`)].join(" ")} />
+          </div>
           <div className="fw-grid" role="table" aria-label={t("Việc đồng từng ngày", "Field work per day")}>
             {d.days.map((x) => {
               const s = spray[x.spray], f = fert[x.fertilize];

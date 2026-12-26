@@ -44,6 +44,34 @@ export default function TermsPage() {
              "We clearly flag measured / estimated / insufficient data, and publish a self-scorecard including both the false-alarm rate and the miss count. We do not guarantee every alert is correct, and we commit to never gloss over the numbers.")}
         </p>
 
+        {/* G24 (danh sách A–Z, 26/12/2026): ghi rõ TỪ TRƯỚC giới hạn trách nhiệm, chuyện bảo hiểm nghề nghiệp, cách khiếu nại. */}
+        <h2>{t("Giới hạn trách nhiệm", "Limitation of liability")}</h2>
+        <ul>
+          <li>{t("TerraTwin không chịu trách nhiệm về quyết định mua, bán, vay, cho vay, bảo hiểm hay canh tác mà bạn đưa ra dựa trên kết quả trong phần mềm. Kết quả là số đo và ước lượng từ dữ liệu công khai, kèm mức tin cậy — không phải thẩm định giá, đo đạc địa chính hay ý kiến pháp lý.",
+                 "TerraTwin is not liable for buying, selling, lending, borrowing, insurance or farming decisions you make based on its results. Results are measurements and estimates from public data with stated confidence — not a valuation, a cadastral survey or legal advice.")}</li>
+          <li>{t("Câu \"không đủ dữ liệu\" nghĩa đúng như vậy — không có nghĩa là an toàn. Đất đô thị (radar không nhìn thấy nước giữa nhà cửa), tán cây dày và vùng thiếu ảnh là các giới hạn đã biết, luôn ghi ngay cạnh kết quả.",
+                 "\"Insufficient data\" means exactly that — not \"safe\". Urban land (radar cannot see water between buildings), dense canopy and areas without imagery are known limits, always stated next to the result.")}</li>
+          <li>{t("Khi dữ liệu nguồn (Copernicus, ESA, Open-Meteo, NASA…) chậm, lỗi hoặc ngừng, kết quả có thể chậm hoặc thiếu; phần mềm báo rõ nguồn nào đang hỏng thay vì đoán.",
+                 "When upstream data (Copernicus, ESA, Open-Meteo, NASA…) is late, wrong or unavailable, results can be late or missing; the app says which source is failing instead of guessing.")}</li>
+        </ul>
+
+        <h2>{t("Bảo hiểm trách nhiệm nghề nghiệp", "Professional liability insurance")}</h2>
+        <p>
+          {t("Trong giai đoạn thử nghiệm, TerraTwin CHƯA mua bảo hiểm trách nhiệm nghề nghiệp. Trước khi thu tiền hay ký hợp đồng thương mại, điều khoản này sẽ được cập nhật (tên đơn vị bảo hiểm, hạn mức) và báo trước cho người dùng.",
+             "During the trial phase TerraTwin does NOT yet carry professional liability insurance. Before charging or signing commercial contracts, this section will be updated (insurer, limit) and users notified in advance.")}
+        </p>
+
+        <h2>{t("Báo sai, khiếu nại và sửa sai", "Reporting errors, complaints and corrections")}</h2>
+        <ol>
+          <li>{t("Bấm \"Sai\" ngay dưới kết quả, hoặc gửi góp ý ở trang ", "Tap \"Wrong\" right under the result, or send feedback on the ")}
+            <Link href="/dung-thu">{t("Dùng thử", "Trial")}</Link>
+            {t(" — ghi toạ độ thửa, ngày, và điều bạn thấy ngoài thực tế.", " page — include the plot coordinates, the date and what you saw on the ground.")}</li>
+          <li>{t("Mỗi báo sai được ghi lại và chấm vào sổ điểm tự đánh giá công khai (tỉ lệ báo nhầm, số lần bỏ sót) — kể cả khi bất lợi cho TerraTwin.",
+                 "Every error report is logged and scored in the public self-assessment scorecard (false-alarm rate, misses) — including when it is unfavourable to TerraTwin.")}</li>
+          <li>{t("Hồ sơ ký số đã phát hành không sửa được (sổ chỉ-được-thêm). Trang kiểm tra hồ sơ luôn hiện kèm kết quả giám sát MỚI NHẤT của thửa, nên khi dữ liệu sau này khác với lúc phát hành, người xem hồ sơ thấy được ngay. Chưa có cơ chế gắn bản đính chính vào một hồ sơ cụ thể — sẽ bổ sung trước khi phát hành thương mại.",
+                 "Issued signed dossiers cannot be edited (append-only log). The dossier verification page always shows the plot's LATEST monitoring alongside, so if later data differs from issuance, viewers see it at once. There is no mechanism yet to attach a correction to a specific dossier — it will be added before commercial release.")}</li>
+        </ol>
+
         <h2>{t("Tài khoản của bạn", "Your account")}</h2>
         <p>
           {t("Bạn chịu trách nhiệm giữ an toàn thông tin đăng nhập. Không dùng phần mềm để lạm dụng nguồn dữ liệu bên thứ ba (có giới hạn tần suất để bảo vệ các nguồn miễn phí).",

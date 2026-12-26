@@ -1095,3 +1095,6 @@ body { background: var(--sky-bot); }
 .cmp-diff-col li span { flex: 1; }
 .cmp-diff-none { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
 @media (max-width: 760px) { .cmp-diff-grid { grid-template-columns: 1fr; } }
+
+/* D15 (A–Z 26/12/2026): nút đọc to dưới tóm tắt việc đồng */
+.fw-speak { margin: 2px 0 10px; }
