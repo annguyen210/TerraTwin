@@ -165,7 +165,8 @@ export default function Home() {
   >("none");
 
   const [modErr, setModErr] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);              // v1.42.0: nút chép toạ độ ở đầu thẻ thửa
+  // v1.42.0: nút chép toạ độ ở đầu thẻ thửa — nhớ ĐÚNG toạ độ đã chép (đổi thửa thì dấu ✓ không còn — rà mã PR #135)
+  const [copiedAt, setCopiedAt] = useState<string | null>(null);
   const loadModules = useCallback(() => {
     setModErr(null);
     getModules()
@@ -357,8 +358,13 @@ export default function Home() {
               <Crosshair size={14} aria-hidden="true" className="ui-ic" />
               <span>{coord.lat.toFixed(5)}, {coord.lon.toFixed(5)}{area != null ? ` · ${area} ha` : ""}</span>
               <button type="button" className="pw-copy" aria-label={t("Chép toạ độ", "Copy coordinates")} title={t("Chép toạ độ", "Copy coordinates")}
-                      onClick={() => { navigator.clipboard?.writeText(`${coord.lat.toFixed(5)}, ${coord.lon.toFixed(5)}`).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }}>
-                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                      onClick={() => {
+                        const txt = `${coord.lat.toFixed(5)}, ${coord.lon.toFixed(5)}`;
+                        // Trình duyệt không cho dùng bộ nhớ tạm (http, khung nhúng…) → bỏ qua êm, không văng lỗi
+                        if (!navigator.clipboard?.writeText) return;
+                        navigator.clipboard.writeText(txt).then(() => { setCopiedAt(txt); window.setTimeout(() => setCopiedAt((v) => (v === txt ? null : v)), 1500); }).catch(() => {});
+                      }}>
+                {copiedAt === `${coord.lat.toFixed(5)}, ${coord.lon.toFixed(5)}` ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
               </button>
             </p>
             <BasemapInfo lat={coord.lat} lon={coord.lon} />

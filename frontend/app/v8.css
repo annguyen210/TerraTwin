@@ -980,3 +980,23 @@ body { background: var(--sky-bot); }
 /* Ô hướng dẫn góc dưới bản đồ */
 .db-long, .db-short { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .pw-live::after, .ans-cell.bad .ans-cell-dot { animation: none !important; } .qp-tile:hover, .ans-cell:hover, .pw-mod:hover { transform: none !important; } }
+
+/* Rà mã PR #135 */
+/* Ô bằng chứng: giữ màu viền trái của mọi trạng thái (độ hợp đất, đang quét) — shorthand border ở trên đã xoá chúng */
+.ans-cell.fit-good { border-left-color: #4A7FB0 !important; } .ans-cell.fit-mid { border-left-color: #7C8A96 !important; }
+.ans-cell.fit-poor { border-left-color: #9A8B78 !important; } .ans-cell.pending { border-left-color: var(--accent) !important; }
+.ans-cell.wait .ans-cell-st { opacity: 1 !important; }   /* tương phản ≥ 4,5:1 ở giao diện sáng */
+/* Điện thoại: tấm thẻ trượt giữ gọn như trước (padding, cỡ tiêu đề, khoảng cách) */
+@media (max-width: 860px) {
+  .pw-full .pw-card { padding: 10px 12px !important; border-radius: 14px !important; }
+  .pw-card h1 { font-size: var(--fs-md) !important; margin: 4px 0 6px !important; }
+  .pw-coord { margin-bottom: 6px !important; }
+  .pw-card .terra { margin: 6px 0 8px !important; padding: 8px 10px 8px 12px !important; }
+  .pw-card .terra-sum { display: none; }
+  .pw-full .pw-panel { border-radius: 18px 18px 0 0 !important; }
+}
+/* Giảm chuyển động: tắt cả hiệu ứng chuyển tiếp của các ô (các shorthand transition !important ở trên) */
+@media (prefers-reduced-motion: reduce) {
+  .qp-tile, .ans-cell, .pw-mod, .pw-tabs button, .pw-copy, .qp-cta { transition: none !important; }
+  .ans-cell.pending, .ans-cell.pending .ans-cell-dot { animation: none !important; }
+}
