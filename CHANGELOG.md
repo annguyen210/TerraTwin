@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.48.0] — 2026-12-27
+
+### Luồng 2 — Đi xem đất (người mua đứng tại mảnh đất)
+- **Trang `/di-xem`** (nút "Đi xem đất" trên trang thửa): GPS liên tục → khoảng cách lớn + mũi tên tới đúng mảnh đất, xoay theo la
+  bàn điện thoại (Android `deviceorientationabsolute`, iOS `webkitCompassHeading`); trạng thái "đang đứng tại mảnh đất / sắp tới /
+  còn cách / GPS chưa chắc" có trừ sai số GPS (không kết luận "đã tới" khi GPS ±80 m). Khoảng cách haversine, phương vị ban đầu
+  tính trên máy (`lib/sphere.ts`), không cần mạng.
+- **Hướng nắng** — thuật toán vị trí mặt trời NOAA (`services/site_visit.py`, khớp giờ mọc/lặn công bố của Hà Nội trong 2 phút):
+  vòng SVG với cung mọc→lặn hôm nay, hạ chí, đông chí và tia nắng 15 giờ; câu "mặt nhà nhìn về phía … sẽ nóng nhất".
+- **Quanh mảnh đất** — trường học, chợ/siêu thị, y tế, đường lớn gần nhất (OpenStreetMap, MỘT truy vấn Overpass gộp), kèm giới hạn
+  "OSM nông thôn thưa".
+- **Nước & địa hình** — lịch sử nước radar CHỈ từ bộ đệm (không khởi chạy việc đọc 1–2 phút) + độ cao so với đất quanh.
+- **Nhật ký xem đất** — ảnh + ghi chú gắn giờ, toạ độ và khoảng cách tới mảnh đất lúc chụp, lưu TRONG MÁY (IndexedDB, chạy khi
+  mất sóng, không gửi lên máy chủ), in thành báo cáo buổi xem đất.
+- `/api/site-brief`, `tests/test_di_xem_dat.py`.
+
 ## [1.47.0] — 2026-12-26
 
 ### Luồng 1 — Phiếu kiểm đất 30 giây (người mua đất)
