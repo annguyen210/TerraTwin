@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Camera, CheckCircle2, CircleHelp, ImagePlus, Lock, OctagonX, RotateCw, Trash2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { prepare, readText, stopOcr, type OcrProgress } from "@/lib/ocr";
+import { sampleSoDo } from "@/lib/sampleSoDo";
 import { assess, fold, parseSoDo, type FieldKey, type LandUse, type Parsed, type SoDoFields } from "@/lib/soDo";
 
 type Page = { id: number; file: File; rot: number; thumb: string | null; text: string | null; conf: number | null; err?: string };
@@ -22,8 +23,8 @@ const EMPTY: SoDoFields = { so_thua: null, to_ban_do: null, dien_tich_m2: null, 
   hinh_thuc: null, so_phat_hanh: null, so_vao_so: null, chu: [], the_chap: { dang_ky: 0, xoa: 0 }, chuyen_nhuong: 0 };
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
-export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2 }: {
-  listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null;
+export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false }: {
+  listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null; autoSample?: boolean;
 }) {
   const { t } = useLang();
   const [pages, setPages] = useState<Page[]>([]);
@@ -80,11 +81,11 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2 }
     return nps;
   }
 
-  async function add(files: FileList | null) {
-    if (!files || !files.length || busy) return;
+  async function add(files: File[]) {
+    if (!files.length || busy) return;
     let ps = [...pages];
     const ids: number[] = [];
-    for (const f of Array.from(files).slice(0, 4 - pages.length)) {
+    for (const f of files.slice(0, 4 - pages.length)) {
       const id = nextId.current++;
       ids.push(id);
       ps.push({ id, file: f, rot: 0, thumb: null, text: null, conf: null });
@@ -92,6 +93,12 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2 }
     setPages(ps);
     for (const id of ids) ps = await run(ps, id);
   }
+  // v1.55.0 — "Thử với sổ mẫu": sổ minh hoạ vẽ trên máy (lib/sampleSoDo.ts), khớp tin mẫu "250m2 thổ cư 100%"
+  const [isSample, setIsSample] = useState(false);
+  async function trySample() { setIsSample(true); setThoCu(true); setLArea((v) => v || "250"); await add([await sampleSoDo()]); }
+  const autoRan = useRef(false);
+  useEffect(() => { if (autoSample && !autoRan.current) { autoRan.current = true; void trySample(); } }, [autoSample]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function rotate(id: number) {
     if (busy) return;
     const ps = pages.map((p) => (p.id === id ? { ...p, rot: (p.rot + 90) % 360 } : p));
@@ -166,10 +173,16 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2 }
               {pages.length ? <ImagePlus size={26} aria-hidden="true" /> : <Camera size={30} aria-hidden="true" />}
               <b>{pages.length ? t("Thêm trang", "Add a page") : t("Chụp / chọn ảnh sổ", "Take / pick a photo")}</b>
               <small>{t("JPG, PNG, ảnh điện thoại", "JPG, PNG, phone photo")}</small>
-              <input type="file" hidden accept="image/*" capture="environment" multiple disabled={busy} onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
+              <input type="file" hidden accept="image/*" capture="environment" multiple disabled={busy} onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; setIsSample(false); void add(fs); }} />
             </label>
           )}
         </div>
+        {!pages.length && !busy && (
+          <button type="button" className="bat-btn ghost sd-sample" onClick={() => void trySample()}>
+            {t("Chưa có sổ? Thử với sổ mẫu minh hoạ", "No certificate? Try the illustrative sample")}</button>
+        )}
+        {isSample && <p className="doc-note">{t("Đang dùng SỔ MẪU do TerraTwin vẽ để minh hoạ (không phải giấy tờ thật) — khớp tin rao mẫu “250m2 thổ cư 100%”. Dấu nước đỏ trên sổ mẫu bị bộ lọc xoá trước khi đọc.",
+                                               "Using a SAMPLE drawn by TerraTwin for illustration (not a real document) — matching the sample listing “250m2, 100% residential”. The red watermark is filtered out before reading.")}</p>}
         {stage && (
           <div className="sd-prog" role="status">
             <span>{stage}</span>

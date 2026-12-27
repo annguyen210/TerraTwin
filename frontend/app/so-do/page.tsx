@@ -13,14 +13,14 @@ import { useLang } from "@/lib/i18n";
 
 export default function SoDoPage() {
   const { t } = useLang();
-  const [ctx, setCtx] = useState<{ dt: number | null; tc: boolean; m2: number | null; back: string | null } | null>(null);
+  const [ctx, setCtx] = useState<{ dt: number | null; tc: boolean; m2: number | null; back: string | null; mau: boolean } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const num = (k: string) => { const v = parseFloat(q.get(k) ?? ""); return Number.isFinite(v) && v > 0 ? v : null; };
     const ha = num("ha");
     const lat = num("lat"), lon = num("lon");
     setCtx({ dt: num("dt"), tc: q.get("tc") === "1", m2: ha ? ha * 10_000 : null,
-             back: lat && lon ? `/plot/${lat.toFixed(5)},${lon.toFixed(5)}` : null });
+             back: lat && lon ? `/plot/${lat.toFixed(5)},${lon.toFixed(5)}` : null, mau: q.get("mau") === "1" });
   }, []);
 
   return (
@@ -36,7 +36,7 @@ export default function SoDoPage() {
             { title: t("Xem chỗ vênh", "See the gaps"), text: t("Với tin rao, ranh vẽ, người bán", "Against listing, boundary, seller") },
           ]} />
         {ctx?.back && <p className="ws-hint"><Link href={ctx.back}>← {t("Về thửa đang xem", "Back to the plot")}</Link></p>}
-        {ctx && <SoDoScan listingAreaM2={ctx.dt} listingThoCu={ctx.tc} measuredAreaM2={ctx.m2} />}
+        {ctx && <SoDoScan listingAreaM2={ctx.dt} listingThoCu={ctx.tc} measuredAreaM2={ctx.m2} autoSample={ctx.mau} />}
       </main>
     </AppShell>
   );

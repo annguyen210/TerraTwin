@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.55.0] — 2026-12-27
+
+### Xem mẫu từng luồng (`/mau`) + sổ mẫu minh hoạ
+- **`/mau`**: 7 thẻ luồng — Mua đất (kiểm tin rao), Chụp sổ đỏ, Đi xem đất, Canh đất từ xa, Làm nông, Sau lũ (hồ sơ thiệt hại), So sánh
+  hai thửa. Bấm là mở THẲNG luồng đó trên một ruộng có thật (xã Tuệ Tĩnh, Hải Phòng — UNOSAT ghi ngập 10/9/2024, bão Yagi), không
+  phải tự tìm thửa. Mỗi thẻ nói người dùng sẽ thấy gì. Số đo là số đo thật của thửa; tin rao mẫu và sổ mẫu ghi rõ là minh hoạ.
+- Trang đầu nhận `/?y=<ý định>&mau=1` (Mua đất kèm tin mẫu điền sẵn); dòng gợi ý dưới bộ chọn ý định có lối "Chưa có thửa? Xem mẫu
+  từng luồng →".
+- **"Thử với sổ mẫu"** ở `/so-do` (và `/so-do?mau=1` tự chạy): sổ minh hoạ vẽ trên máy (`lib/sampleSoDo.ts`) — không phải mẫu giấy
+  chứng nhận của nhà nước, địa chỉ / tên đều bịa, có dấu nước đỏ "MẪU MINH HOẠ — KHÔNG PHẢI GIẤY TỜ THẬT" chéo qua chữ. Bộ lọc kênh đỏ
+  xoá dấu nước và con dấu trước khi đọc; số liệu khớp tin mẫu "250m2 thổ cư 100%" nên người thử thấy ngay bộ đọc bắt được sổ chỉ có
+  80 m² đất ở → DỪNG.
+- `/mau`, `/so-do` vào sitemap.
+
 ## [1.54.0] — 2026-12-27
 
 ### Chụp sổ đỏ — đọc ngay trên máy, đối chiếu với tin rao (`/so-do`)

@@ -1461,3 +1461,23 @@ body { background: var(--sky-bot); }
 .sd-cta:hover { transform: translateY(-1px); border-color: var(--accent); }
 .sd-cta svg { color: var(--accent); } .sd-cta span { display: grid; gap: 2px; } .sd-cta b { font-size: 14px; } .sd-cta small { font-size: 12px; color: var(--dim); }
 .ip-sel a { color: var(--accent); white-space: nowrap; }
+
+.sd-sample { margin-top: 10px; }
+
+/* ═══ v1.55.0 — /mau XEM MẪU TỪNG LUỒNG ═══ */
+.mau-plot { margin: 14px 0 10px; font-size: 13px; color: var(--dim); }
+.mau-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.mau-card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 8px; padding: 16px; border-radius: 18px;
+  text-decoration: none; color: var(--text); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 90%, transparent);
+  overflow: hidden; transition: transform .22s var(--ease-out), border-color .22s, box-shadow .25s; animation: v8-in .45s var(--ease-out) both; animation-delay: calc(var(--i) * 55ms); }
+.mau-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--t), transparent); }
+.mau-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--t) 55%, var(--line)); box-shadow: 0 16px 36px -18px color-mix(in srgb, var(--t) 70%, transparent); }
+.mau-card:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--t) 40%, transparent); }
+.mau-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+.mau-t { font-size: 16px; } .mau-l { font-size: 13px; line-height: 1.5; color: var(--dim); }
+.mau-g { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; }
+.mau-g li { position: relative; padding-left: 16px; } .mau-g li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--t); }
+.mau-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 750; color: var(--t); }
+.mau-note { margin: 14px 0 0; font-size: 12.5px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .mau-card { animation: none; transition: none; } }
+.mau-card.ip-accent { --t: var(--accent); }

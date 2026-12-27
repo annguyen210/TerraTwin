@@ -204,14 +204,21 @@ export default function Landing({
     const y = new URLSearchParams(window.location.search).get("y");
     if (y && ["buy", "visit", "watch", "farm", "flood"].includes(y)) {
       pickIntent(y as Intent);
+      // v1.55.0 — /mau: "&mau=1" mở thẳng luồng trên thửa mẫu (Tuệ Tĩnh, Hải Phòng — UNOSAT ghi ngập Yagi), Mua đất kèm tin mẫu
+      if (new URLSearchParams(window.location.search).get("mau") === "1") {
+        if (y === "buy") saveListingDraft(DEMO_LISTING);
+        goAs(y as Intent, DEMO_PLOT.lat, DEMO_PLOT.lon, DEMO_PLOT.label);
+        return;
+      }
       document.getElementById("tim-thua")?.scrollIntoView({ block: "start" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  function go(la: number, lo: number, lab?: string, area?: boolean) {
-    if (intent === "visit") { window.location.href = `/di-xem?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
-    if (intent === "flood") { window.location.href = `/thiet-hai?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
-    onStart(la, lo, lab, want, area);
+  function go(la: number, lo: number, lab?: string, area?: boolean) { goAs(intent, la, lo, lab, area, want); }
+  function goAs(v: Intent, la: number, lo: number, lab?: string, area?: boolean, ch: Chapter = CH[v]) {
+    if (v === "visit") { window.location.href = `/di-xem?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
+    if (v === "flood") { window.location.href = `/thiet-hai?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
+    onStart(la, lo, lab, ch, area);
   }
   const [role, setRole] = useState(ROLES[1].id);
   // C9 (A–Z 26/12/2026): tiện ích trình duyệt "Kiểm bằng TerraTwin" mở /#tin=<nội dung tin rao>. Phần sau # KHÔNG gửi lên máy
@@ -304,7 +311,8 @@ export default function Landing({
           <div className="hx-search" id="tim-thua">
             <IntentPicker value={intent} onChange={pickIntent} />
             <p className="ip-sel" aria-live="polite">{intentSub(intent, lang === "en")}
-              {intent === "buy" && <> · <Link href="/so-do">{t("Đã có ảnh sổ đỏ? Chụp sổ đối chiếu →", "Have the certificate? Scan it →")}</Link></>}</p>
+              {intent === "buy" && <> · <Link href="/so-do">{t("Đã có ảnh sổ đỏ? Chụp sổ đối chiếu →", "Have the certificate? Scan it →")}</Link></>}
+              {" "}· <Link href="/mau">{t("Chưa có thửa? Xem mẫu từng luồng →", "No plot yet? See each flow on a sample →")}</Link></p>
             <p className="ip-hint">{intentHint(intent, lang === "en")}</p>
             <Start key={fromExt ? "ext" : "q"} initialQuery={fromExt ?? undefined}
                    onPick={(la, lo, lab, area) => go(la, lo, lab, area)} onStory={onStory} onListing={() => pickIntent("buy")} />
