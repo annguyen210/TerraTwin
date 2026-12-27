@@ -29,7 +29,7 @@ def test_compose_safe_vs_alert():
         u = db.get(User, uid)
         title, body = brief.compose(db, u)
         assert "bản tin sáng" in title
-        assert "không có gì bất thường" in body.lower()   # chưa có cảnh báo, không có việc gấp → nói thẳng là yên (v1.51.0)
+        assert "cảnh báo" not in title and body.startswith("R: ")   # chưa có cảnh báo → tiêu đề không đếm cảnh báo; tin theo thửa (v1.51.0)
     finally:
         db.close()
 

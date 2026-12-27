@@ -78,6 +78,7 @@ export default function MyLand({
   const [push, setPush] = useState<string>("");   // M1 — trạng thái web push
   // Điểm chặn 3 (26/12/2026): đếm kênh ngoài app + máy chủ có gửi được email không → nút một chạm "gửi về email của tôi".
   const [nCh, setNCh] = useState<number | null>(null);
+  const [nEmail, setNEmail] = useState(0);         // kênh email ĐÚNG email tài khoản — đường bản tin thật sự dùng (rà mã PR #146)
   const [emailReady, setEmailReady] = useState(false);
   const [chBusy, setChBusy] = useState(false);
   const [chMsg, setChMsg] = useState<string | null>(null);
@@ -105,7 +106,12 @@ export default function MyLand({
     setNCh(null); setChMsg(null);
     if (!uid) return;
     let live = true;
-    listChannels().then((c) => { if (live) setNCh(c.filter((x) => x.enabled !== false).length); }).catch(() => {});
+    listChannels().then((c) => {
+      if (!live) return;
+      const on = c.filter((x) => x.enabled !== false);
+      setNCh(on.length);
+      setNEmail(on.filter((x) => x.kind === "email" && x.target.trim().toLowerCase() === (user?.email ?? "").trim().toLowerCase()).length);
+    }).catch(() => {});
     getChannelStatus().then((s) => { if (live) setEmailReady(!!s.ready.email); }).catch(() => {});
     return () => { live = false; };
   }, [uid]);
@@ -115,6 +121,7 @@ export default function MyLand({
     try {
       await createChannel("email", user.email, "warning");
       setNCh((n) => (n ?? 0) + 1);
+      setNEmail((n) => n + 1);
       setChMsg(t(`Đã bật: cảnh báo mức Cảnh báo trở lên sẽ gửi về ${user.email}. Đổi / gửi thử ở trang Tài khoản.`,
                  `On: alerts at Warning level and above will be emailed to ${user.email}. Change / send a test on the Account page.`));
     } catch (e) {
@@ -297,9 +304,9 @@ export default function MyLand({
         </p>
       )}
 
-      {user && <BriefToday uid={user.id} />}
+      {user && <BriefToday uid={user.id} version={plots.map((p) => p.id).join(",")} />}
       {/* M4 — bản tin sáng (opt-in). Hiện khi có đường gửi: thông báo đẩy HOẶC kênh email (v1.51.0 gửi cả email). */}
-      {(push === "on" || (nCh ?? 0) > 0) && brief !== null && (
+      {(push === "on" || (nEmail > 0 && user?.email_verified !== false)) && brief !== null && (
         <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 10px",
           fontSize: 13, color: "var(--ink-2, #333d36)", cursor: "pointer" }}>
           <input type="checkbox" checked={brief} onChange={flipBrief} />

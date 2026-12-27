@@ -16,6 +16,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **Thẻ "Bản tin sáng hôm nay"** ở mục Thửa của bạn — chấm màu theo mức, nút **đọc to** bằng giọng tiếng Việt của máy.
 - `/api/brief/today`, `tests/test_ban_tin_theo_thua.py`; bộ kiểm không gọi dự báo thời tiết thật (kết quả không phụ thuộc trời hôm
   chạy).
+- Sửa theo rà mã PR #146: chấm MỌI thửa (tới 20) rồi mới cắt 5 — thửa nguy hiểm thứ 6 không rơi mất; không lấy được dự báo → "chưa
+  rõ việc đồng" (không còn ghi "không có gì bất thường"), mưa thiếu số ≠ 0 mm; email CHỈ gửi tới đúng email tài khoản đã xác thực
+  (kênh email tạo không cần xác minh địa chỉ), bản email đủ mọi thửa / mục, lỗi soạn / gửi được ghi nhật ký, link về trang chủ;
+  nút bật bản tin chỉ hiện khi có đường gửi thật (thông báo đẩy, hoặc kênh email đúng địa chỉ tài khoản); mức của từng thửa đọc
+  được bằng chữ (không chỉ màu), cả trong giọng đọc; thẻ tải lại khi thêm / xoá thửa.
 
 ## [1.50.0] — 2026-12-27
 

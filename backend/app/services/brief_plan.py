@@ -12,10 +12,12 @@ from __future__ import annotations
 
 from app.services.reqlang import tr
 
-MAX_PLOTS = 5
+MAX_PLOTS = 5          # số thửa HIỆN trong tin đẩy / thẻ (email: mọi thửa tới SCAN_PLOTS)
+SCAN_PLOTS = 20        # số thửa được CHẤM trước khi cắt — xếp hạng trước, cắt sau (rà mã PR #146)
 PER_PLOT = 2
 HEAVY_MM = 50.0
-PRIORITY = {"danger": 100, "warning": 70, "heavy_rain": 60, "no_spray": 30, "irrigate": 25, "spray_ok": 10, "fert_ok": 8, "calm": 0}
+PRIORITY = {"danger": 100, "warning": 70, "heavy_rain": 60, "no_spray": 30, "irrigate": 25, "no_forecast": 12, "spray_ok": 10,
+            "fert_ok": 8, "calm": 0}
 
 
 def _weather(lat: float, lon: float):
@@ -38,9 +40,13 @@ def plot_items(db, user_id: int, p, cur: dict[int, dict] | None = None) -> list[
         rows = _weather(p.lat, p.lon)
     except Exception:  # noqa: BLE001
         rows = None
+    if not rows:
+        items.append({"kind": "no_forecast", "score": PRIORITY["no_forecast"],
+                      "text": tr("Chưa lấy được dự báo thời tiết — chưa biết việc đồng hôm nay.", "No weather forecast yet — today's field work is unknown.")})
     if rows:
-        r48 = sum(float(r.get("precip") or 0.0) for r in rows[:2])
-        if r48 >= HEAVY_MM:
+        known = [r.get("precip") for r in rows[:2]]
+        r48 = sum(float(p) for p in known if p is not None) if all(p is not None for p in known) else None   # thiếu số ≠ 0 mm
+        if r48 is not None and r48 >= HEAVY_MM:
             items.append({"kind": "heavy_rain", "score": PRIORITY["heavy_rain"],
                           "text": tr(f"Mưa lớn ~{r48:.0f} mm trong 48 giờ tới — khơi rãnh, kê cao đồ đạc.",
                                      f"Heavy rain ~{r48:.0f} mm in the next 48 h — clear drains, raise belongings.")})
@@ -61,7 +67,7 @@ def plot_items(db, user_id: int, p, cur: dict[int, dict] | None = None) -> list[
     return sorted(items, key=lambda x: -x["score"])
 
 
-def build(db, user) -> dict | None:
+def build(db, user, full: bool = False) -> dict | None:
     """{title, lines[{plot, items[], top}], push_body, text} — None khi người dùng chưa có thửa đang bật chuông."""
     from datetime import datetime, timedelta, timezone
 
@@ -84,17 +90,20 @@ def build(db, user) -> dict | None:
     except Exception:  # noqa: BLE001
         cur = {}
     lines = []
-    for p in plots[:MAX_PLOTS]:
+    for p in plots[:SCAN_PLOTS]:                      # CHẤM trước, cắt sau — thửa nguy hiểm thứ 6 không được rơi mất
         its = plot_items(db, user.id, p, cur)
-        lines.append({"plot": p.name, "plot_id": p.id, "items": its[:PER_PLOT], "top": its[0]["score"]})
+        lines.append({"plot": p.name, "plot_id": p.id, "items": its if full else its[:PER_PLOT], "top": its[0]["score"]})
     lines.sort(key=lambda x: -x["top"])
+    shown = len(plots)
+    if not full:
+        lines = lines[:MAX_PLOTS]
     day = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%d/%m")
     n_alert = sum(1 for ln in lines for i in ln["items"] if i["kind"] in ("danger", "warning"))
     title = tr(f"☀️ TerraTwin — bản tin sáng {day} · {len(plots)} thửa", f"☀️ TerraTwin — morning brief {day} · {len(plots)} plots") + \
         (tr(f" · {n_alert} cảnh báo", f" · {n_alert} alerts") if n_alert else "")
     text = "\n".join(f"• {ln['plot']}: " + " ".join(i["text"] for i in ln["items"]) for ln in lines)
-    if len(plots) > MAX_PLOTS:
-        text += "\n" + tr(f"(+{len(plots) - MAX_PLOTS} thửa khác — mở TerraTwin để xem.)", f"(+{len(plots) - MAX_PLOTS} more plots — open TerraTwin.)")
+    if shown > len(lines):
+        text += "\n" + tr(f"(+{shown - len(lines)} thửa khác — mở TerraTwin để xem.)", f"(+{shown - len(lines)} more plots — open TerraTwin.)")
     push_body = " · ".join(f"{ln['plot']}: {ln['items'][0]['text']}" for ln in lines)[:300]
     return {"title": title, "lines": lines, "text": text, "push_body": push_body,
             "note": tr("Tham khảo — bản tin chính thức: nchmf.gov.vn.", "For reference — official bulletins: nchmf.gov.vn.")}

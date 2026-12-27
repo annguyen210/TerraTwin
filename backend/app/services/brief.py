@@ -64,21 +64,31 @@ def _email(db: Session, user: User, title: str) -> int:
     from app.services import brief_plan, notify
     if not (getattr(user, "email_verified", 0) and getattr(user, "consent_alerts", 1)):
         return 0
-    chans = db.execute(select(NotifyChannel).where(NotifyChannel.user_id == user.id, NotifyChannel.enabled == 1,
-                                                   NotifyChannel.kind == "email")).scalars().all()
+    # rà mã PR #146: kênh email tạo không cần xác minh địa chỉ → chỉ gửi bản tin hằng ngày tới ĐÚNG email tài khoản (đã xác thực),
+    # không gửi tới địa chỉ lạ người dùng tự gõ vào kênh.
+    own = (user.email or "").strip().lower()
+    chans = [c for c in db.execute(select(NotifyChannel).where(NotifyChannel.user_id == user.id, NotifyChannel.enabled == 1,
+                                                               NotifyChannel.kind == "email")).scalars().all()
+             if (c.target or "").strip().lower() == own]
     if not chans:
         return 0
     try:
-        b = brief_plan.build(db, user)
+        b = brief_plan.build(db, user, full=True)        # email: MỌI thửa, mọi mục
     except Exception:  # noqa: BLE001
+        import logging
+        logging.getLogger("terratwin.brief").exception("brief_plan.build hỏng khi soạn email")
         return 0
     if b is None:
         return 0
-    body = b["text"] + "\n\n" + b["note"] + "\n— TerraTwin · https://terratwin-web.vercel.app/ban-tin"
+    body = b["text"] + "\n\n" + b["note"] + "\n— TerraTwin · https://terratwin-web.vercel.app/"
     sent = 0
-    for c in chans:
-        if notify.send_email(c.target, title, body) is None:
+    for c in chans[:1]:
+        err = notify.send_email(c.target, title, body)
+        if err is None:
             sent += 1
+        else:
+            import logging
+            logging.getLogger("terratwin.brief").warning("gửi email bản tin hỏng: %s", err)
     return sent
 
 
