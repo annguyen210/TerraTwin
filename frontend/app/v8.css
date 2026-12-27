@@ -1525,8 +1525,10 @@ body { background: var(--sky-bot); }
 .dc-empty-go { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
 .dc-legal { margin: 14px 0 0; font-size: 12px; color: var(--dim); }
 .sd-dc { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }
-@media (max-width: 980px) { .dc-studio { grid-template-columns: 1fr; } .dc-ctl { position: static; } .dc-paper { padding: 32px 22px; font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .dc-ctl, .dc-paper, .dc-arts li { animation: none; } }
+.dc-empty-h { margin: 0; font-size: 16px; }
+@media (max-width: 980px) { .dc-studio { grid-template-columns: 1fr; } .dc-ctl { position: static; } .dc-terms { max-height: none; overflow: visible; }
+  .dc-paper { padding: 32px 22px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .dc-ctl, .dc-paper, .dc-arts li { animation: none; } .dc-term button, .dc-sw, .dc-sw i { transition: none; } }
 /* In: CHỈ khi trang có .dc-page (v8.css nạp ở mọi trang — rà mã PR #150); ẩn bằng display:none để tờ giấy chảy, chia trang tự nhiên */
 @media print {
   body:has(.dc-page) *:not(:has(.dc-paper)):not(.dc-paper):not(.dc-paper *) { display: none !important; }

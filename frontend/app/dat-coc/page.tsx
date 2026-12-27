@@ -59,7 +59,7 @@ export default function DatCocPage() {
         {inp && !has && (
           <section className="dx-card dc-empty">
             <ShieldCheck size={34} aria-hidden="true" />
-            <b>{t("Chưa có điểm vênh nào để soạn", "No findings to draft from yet")}</b>
+            <h2 className="dc-empty-h">{t("Chưa có điểm vênh nào để soạn", "No findings to draft from yet")}</h2>
             <p>{t("Chụp sổ đỏ hoặc kiểm tin rao trước — mỗi điểm vênh sẽ thành một điều khoản. Vẫn soạn được hai điều khoản nên luôn có ở dưới.",
                   "Scan the certificate or check the listing first — each finding becomes a clause. The two always-recommended clauses are below.")}</p>
             <div className="dc-empty-go">

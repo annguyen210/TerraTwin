@@ -555,9 +555,11 @@ def cards() -> list[dict]:
                  "value": f"{round(100 * (ta.get('false_alarm_per_year') or 0), 1)}% ({ta.get('false_alarms')}/{ta.get('neg_years')})",
                  "threshold": "≤ 5%", "passed": (ta.get("false_alarm_per_year") or 1) <= 0.05}],
             "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Âm tính chỉ là rừng ổn định: chưa đo báo nhầm trên ruộng, khu dân cư. "
-                         "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo.",
+                         "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo. Các ca cách nhau ≥ 1,5 km "
+                         "theo đường thẳng nên vùng so sánh ±600 m của hai ca gần nhau có thể chồng một phần — ca không hoàn toàn độc lập.",
                          "False alarms 4.6 % sit close to the 5 % bar — thin margin. Negatives are stable forest only: not measured on "
-                         "farmland or towns. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured."),
+                         "farmland or towns. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured. Cases are ≥ 1.5 km "
+                         "apart in straight line, so the ±600 m comparison squares of close cases can partly overlap — cases are not fully independent."),
             "not_for": tr("Không phải kết luận có người lấn chiếm — là lý do nên đi xem / hỏi người trông đất.",
                           "Not a finding of encroachment — a reason to go and look / ask the caretaker."),
             "code": f"{REPO}/ops/land_change_gate.py",

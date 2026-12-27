@@ -9,6 +9,9 @@
  */
 import type { SoDoFields } from "./soDo";
 
+// bỏ dấu + chữ thường để so tên (chỉ nhập KIỂU từ soDo — Node chạy thẳng .ts trong bài kiểm không nhập được giá trị không đuôi)
+const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+
 export type TermSource = "so" | "tin" | "chung";
 export type Term = { id: string; src: TermSource; level: "bad" | "warn" | "base"; title: string; text: string; on: boolean };
 
@@ -84,7 +87,11 @@ export function buildTerms(inp: DepositInput, hanCongChung: string): Term[] {
     }
     // Sổ đã sang tên: tên ở trang đầu KHÔNG còn là người có quyền bán — không ghi tên, ghi "người nhận chuyển nhượng mới nhất"
     const holder = !f.chuyen_nhuong && f.chu.length ? f.chu.join(", ") : null;
-    out.push({ id: "nguoi-ban", src: "so", level: f.chuyen_nhuong || (s.seller && holder) ? "warn" : "base", on: true, title: "Người nhận cọc là người đứng tên",
+    // So tên người bán với người đứng tên đúng như assess(): trùng hết các chữ của tên người đứng tên mới là khớp
+    const tok = (x: string) => new Set(fold(x).split(/\s+/).filter(Boolean));
+    const sel = tok(s.seller || "");
+    const match = holder ? Math.max(...f.chu.map((c) => { const a = tok(c); let k = 0; a.forEach((w) => { if (sel.has(w)) k++; }); return k / Math.max(1, a.size); })) : 0;
+    out.push({ id: "nguoi-ban", src: "so", level: f.chuyen_nhuong || (s.seller && holder && match < 0.99) ? "warn" : "base", on: true, title: "Người nhận cọc là người đứng tên",
       text: `Người nhận tiền đặt cọc phải là ${f.chuyen_nhuong ? "người nhận chuyển nhượng được ghi MỚI NHẤT tại trang những thay đổi sau khi cấp Giấy chứng nhận" : `người đứng tên trên Giấy chứng nhận${holder ? ` (${holder})` : ""}`}, hoặc người được uỷ quyền bằng văn bản công chứng còn hiệu lực có nội dung nhận đặt cọc và chuyển nhượng. Không đúng: ${HOAN}` });
     if (f.han.length) {                         // đất ở lâu dài + phần có hạn trên cùng sổ: phần có hạn vẫn phải soi (rà mã PR #150)
       const end = new Date(f.han[0] + "T00:00:00");

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Camera, CheckCircle2, CircleHelp, FileSignature, ImagePlus, Lock, OctagonX, RotateCw, Trash2 } from "lucide-react";
-import { saveDeposit } from "@/lib/depositTerms";
+import { buildTerms, saveDeposit } from "@/lib/depositTerms";
 import { useLang } from "@/lib/i18n";
 import { prepare, readText, stopOcr, type OcrProgress } from "@/lib/ocr";
 import { sampleSoDo } from "@/lib/sampleSoDo";
@@ -148,6 +148,9 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
   const v = useMemo(() => assess(fl, {
     listingAreaM2: viNumber(lArea.trim()) || null, listingThoCu: thoCu, measuredAreaM2, seller,
   }, t), [fl, lArea, thoCu, measuredAreaM2, seller, t]);
+  // Số trên nút = số điều khoản THẬT sẽ soạn từ sổ (không đếm ô thiếu dữ liệu — rà mã PR #150)
+  const nTerms = useMemo(() => buildTerms({ so: { fields: fl, listingAreaM2: viNumber(lArea.trim()) || null, listingThoCu: thoCu, measuredAreaM2,
+    seller, resM2: v.resM2, totalM2: v.totalM2 } }, "").filter((x) => x.src === "so").length, [fl, lArea, thoCu, measuredAreaM2, seller, v]);
   // Ảnh không giống giấy chứng nhận (và chưa sửa tay ô nào) → KHÔNG hiện kết luận từ chữ đọc nhầm (rà mã PR #149)
   const hasData = (pages.some((p) => p.text) && looks !== false) || touched.size > 0;
 
@@ -289,7 +292,7 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
           // v1.57.0 — thay danh sách việc nên làm bằng MỘT việc làm được ngay: các điểm vênh → điều khoản hoàn cọc
           <Link className="bat-btn sd-dc" href="/dat-coc" onClick={() => saveDeposit({ so: { fields: fl, listingAreaM2: viNumber(lArea.trim()) || null,
             listingThoCu: thoCu, measuredAreaM2, seller, resM2: v.resM2, totalM2: v.totalM2 } }, plotKey)}>
-            <FileSignature size={17} aria-hidden="true" /> {t(`Soạn phụ lục đặt cọc từ ${v.checks.filter((c) => c.level !== "ok").length} điểm này`, `Draft deposit clauses from these ${v.checks.filter((c) => c.level !== "ok").length} points`)}
+            <FileSignature size={17} aria-hidden="true" /> {t(`Soạn phụ lục đặt cọc — ${nTerms} điều khoản từ sổ`, `Draft the deposit appendix — ${nTerms} clauses from the certificate`)}
           </Link>
         )}
         <p className="sd-meta sd-cad">{t("TerraTwin không tra được sổ địa chính — thế chấp, tranh chấp mới nhất chỉ văn phòng đăng ký đất đai trả lời; phụ lục có sẵn điều khoản hoàn cọc cho việc đó.",
