@@ -11,6 +11,7 @@ import { CloudRain, Download, FileCheck2, Leaf, Newspaper, Printer, ShieldCheck,
 import { createDamageReport, getDamageEvents, getToken, verifyDamageReport, type DamageEvent, type DamageReport } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { dmy } from "@/lib/vnTime";
+import FeatureHero, { Skeleton } from "@/components/FeatureHero";
 
 export default function DamagePage() {
   const { t, lang } = useLang();
@@ -70,12 +71,14 @@ export default function DamagePage() {
   return (
     <AppShell>
       <main className="pd-page th-page">
-        <header className="pd-head">
-          <p className="eu-eyebrow">{t("Sau lũ, ngập", "After a flood")}</p>
-          <h1><FileCheck2 size={24} aria-hidden="true" className="ui-ic" /> {t("Hồ sơ thiệt hại thiên tai", "Disaster damage report")}</h1>
-          <p className="ws-hint">{t("Số đo độc lập cho ĐÚNG đợt lũ — radar vệ tinh, mưa, cây trồng trước–sau, báo chí — ký số để không sửa được. Dùng làm tài liệu kèm theo khi xin hỗ trợ thiệt hại hoặc đòi bảo hiểm chi trả.",
-                                    "Independent measurements for THAT flood — satellite radar, rainfall, crops before/after, news — digitally signed so they can't be altered. Use it as a supporting document for aid or insurance claims.")}</p>
-        </header>
+        <FeatureHero tone="gold" icon={<FileCheck2 />} eyebrow={t("Sau lũ, ngập", "After a flood")} title={t("Hồ sơ thiệt hại thiên tai", "Disaster damage report")}
+          lede={t("Số đo độc lập cho ĐÚNG đợt lũ — radar vệ tinh, mưa, cây trồng trước–sau, báo chí — ký số để không sửa được. Tài liệu kèm theo khi xin hỗ trợ thiệt hại hoặc đòi bảo hiểm.",
+                  "Independent measurements for THAT flood — satellite radar, rainfall, crops before/after, news — digitally signed so they can't be altered. A supporting document for aid or insurance claims.")}
+          steps={[
+            { title: t("Chọn đợt lũ", "Pick the flood"), text: t("Từ lịch sử nước radar của thửa", "From the plot's radar water history") },
+            { title: t("Gom bằng chứng", "Gather evidence"), text: t("Radar · mưa ERA5 · NDVI · báo chí", "Radar · ERA5 rain · NDVI · news") },
+            { title: t("Ký số & nộp", "Sign & submit"), text: t("Tải JSON đã ký, in, xã / bảo hiểm tự kiểm", "Download signed JSON, print, verifiable") },
+          ]} />
 
         {!plot ? (
           <p className="ws-hint">{t("Mở trang này từ một thửa (nút “Hồ sơ thiệt hại” ở lịch sử nước).", "Open this page from a plot (the “Damage report” button in the water history).")} <Link href="/">{t("Chọn thửa", "Pick a plot")}</Link></p>
@@ -83,7 +86,7 @@ export default function DamagePage() {
           <section className="th-form dx-card">
             <p className="dx-meta">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Trang thửa", "Plot page")}</Link></p>
             {evErr ? <p className="bat-err" role="alert">{t("Chưa tải được danh sách đợt nước (máy chủ đang ngủ hoặc lỗi mạng) — thử lại sau.", "Couldn't load the water events (server asleep or network error) — try again later.")}</p>
-              : events === null ? <p className="dx-txt">{t("Đang đọc các đợt nước…", "Reading water events…")}</p>
+              : events === null ? <Skeleton lines={2} label={t("Đang đọc các đợt nước…", "Reading water events…")} />
               : !read ? <p className="dx-txt">{t("Chưa đọc lịch sử nước radar của thửa này — mở trang thửa, đọc lịch sử nước (1–2 phút) rồi quay lại.", "The plot's radar water history isn't read yet — open the plot page, read it (1–2 min), then come back.")}</p>
               : events.length === 0 ? <p className="dx-txt">{t("Radar chưa ghi đợt nước nào ở thửa này.", "The radar recorded no water event on this plot.")}</p>
               : (

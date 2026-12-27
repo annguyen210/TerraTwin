@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Satellite, TreeDeciduous, Building2, Sprout, Minus } from "lucide-react";
 import { getLandChange, type LandWatchResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { Skeleton } from "@/components/FeatureHero";
 
 const REC = { built: Building2, cleared: TreeDeciduous, greener: Sprout, stable: Minus } as const;
 
@@ -28,8 +29,10 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
   return (
     <section className="lc2 lw">
       <h2 className="ph-h2"><Satellite size={18} aria-hidden="true" className="ui-ic" /> {t("Canh đất từ xa", "Remote land watch")}</h2>
-      {!d && !err && <p className="lw-wait" role="status">{t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh… (lần đầu ~20–40 giây)",
-                                                             "Comparing 9 years of satellite imagery of the plot with surrounding land… (first time ~20–40 s)")}</p>}
+      {!d && !err && (<>
+        <Skeleton lines={3} label={t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh", "Comparing 9 years of satellite imagery with surrounding land")} />
+        <p className="lw-wait">{t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh… (lần đầu ~20–40 giây)",
+                                  "Comparing 9 years of satellite imagery of the plot with surrounding land… (first time ~20–40 s)")}</p></>)}
       {err && <p className="lw-wait">{t("Chưa tải được — thử lại sau.", "Couldn't load — try later.")}</p>}
       {d && (
         <>

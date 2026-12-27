@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Compass, Footprints, MapPin, Navigation, Printer, Sun, Trash2, Waves, Mountain, School, ShoppingBasket, HeartPulse, Route } from "lucide-react";
 import { getSiteBrief, type SiteBrief } from "@/lib/api";
+import FeatureHero, { Skeleton } from "@/components/FeatureHero";
 import { useLang } from "@/lib/i18n";
 import { arrival, bearingDeg, compassName, distanceM } from "@/lib/sphere";
 import { addEntry, deleteEntry, listEntries, type VisitEntry } from "@/lib/visitJournal";
@@ -160,11 +161,15 @@ export default function SiteVisitPage() {
   return (
     <AppShell>
       <main className="pd-page dx-page">
-        <header className="pd-head">
-          <p className="eu-eyebrow">{t("Đứng tại mảnh đất", "On site")}</p>
-          <h1><Footprints size={24} aria-hidden="true" className="ui-ic" /> {t("Đi xem đất", "Site visit")}</h1>
-          <p className="ws-hint">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Mở trang thửa", "Open plot page")}</Link></p>
-        </header>
+        <FeatureHero tone="water" icon={<Footprints />} eyebrow={t("Đứng tại mảnh đất", "On site")} title={t("Đi xem đất", "Site visit")}
+          lede={t("Mũi tên dẫn tới đúng mảnh đất theo GPS, hướng nắng chiếu vào nhà, tiện ích quanh đất và mức nước lịch sử — cùng nhật ký ảnh có toạ độ để gửi người nhà.",
+                  "An arrow guides you to the exact plot by GPS, plus sun direction, nearby amenities and historic water levels — with a geotagged photo journal to share with family.")}
+          steps={[
+            { title: t("Đi theo mũi tên", "Follow the arrow"), text: t("Khoảng cách + hướng tới thửa, xoay theo la bàn", "Distance + direction, turns with the compass") },
+            { title: t("Xem tại chỗ", "Check on the spot"), text: t("Hướng nắng, đường, chợ, trường, nước", "Sun, roads, market, school, water") },
+            { title: t("Chụp & lưu", "Capture & save"), text: t("Ảnh gắn toạ độ, in báo cáo buổi xem", "Geotagged photos, printable report") },
+          ]}
+          aside={<Link className="bat-btn ghost" href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Mở trang thửa", "Open plot page")}</Link>} />
 
         <section className={`dx-nav ${nav?.state ?? "wait"}`}>
           <div className="dx-arrow" style={{ ["--r" as string]: `${arrow}deg` }} aria-hidden="true"><Navigation size={64} strokeWidth={1.6} /></div>
@@ -193,7 +198,8 @@ export default function SiteVisitPage() {
                   <p className="dx-src">{brief.sun.method}</p>
                 </div>
               </div>
-            ) : <p className="dx-txt">{briefErr ? t("Chưa tải được.", "Couldn't load.") : t("Đang tính…", "Computing…")}</p>}
+            ) : briefErr ? <p className="dx-txt">{t("Chưa tải được — máy chủ có thể đang ngủ, thử lại sau.", "Couldn't load — the server may be asleep, try later.")}</p>
+              : <Skeleton lines={4} label={t("Đang tính đường đi mặt trời…", "Computing the sun path…")} />}
           </section>
 
           <section className="dx-card">
@@ -206,14 +212,15 @@ export default function SiteVisitPage() {
                 })}</ul>
                 <p className="dx-src">{brief.amenities.note}</p>
               </>
-            ) : <p className="dx-txt">{brief ? t("OpenStreetMap chưa trả lời — thử lại sau.", "OpenStreetMap didn't answer — try later.") : t("Đang tìm…", "Searching…")}</p>}
+            ) : brief ? <p className="dx-txt">{t("OpenStreetMap chưa trả lời — thử lại sau.", "OpenStreetMap didn't answer — try later.")}</p>
+              : <Skeleton lines={4} label={t("Đang tìm tiện ích quanh đất…", "Finding nearby amenities…")} />}
           </section>
 
           <section className="dx-card">
             <h2><Waves size={17} aria-hidden="true" /> {t("Nước & địa hình", "Water & terrain")}</h2>
             {brief?.water && <p className="dx-txt">{brief.water.text}</p>}
             {brief?.terrain && <p className="dx-txt"><Mountain size={14} aria-hidden="true" /> {brief.terrain.meaning} ({brief.terrain.elevation_m} m)</p>}
-            {!brief && <p className="dx-txt">{t("Đang tải…", "Loading…")}</p>}
+            {!brief && !briefErr && <Skeleton lines={3} label={t("Đang đọc nước và địa hình…", "Reading water and terrain…")} />}
             <p className="dx-ask">{t("Hỏi 2 hộ sát bên: nước lên tới đâu năm lũ lớn nhất? Bao lâu thì rút?", "Ask two neighbours: how high did water reach in the worst flood? How long until it drained?")}</p>
           </section>
         </div>
