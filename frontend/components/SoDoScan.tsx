@@ -17,10 +17,16 @@ const CODES: [string, string, LandUse["group"]][] = [
   ["HNK", "Đất trồng cây hàng năm khác", "agri"], ["BHK", "Đất bằng trồng cây hàng năm khác", "agri"], ["LUC", "Đất chuyên trồng lúa nước", "rice"],
   ["LUK", "Đất trồng lúa nước còn lại", "rice"], ["NTS", "Đất nuôi trồng thủy sản", "agri"], ["RSX", "Đất rừng sản xuất", "forest_production"],
   ["RPH", "Đất rừng phòng hộ", "forest_protect"], ["RDD", "Đất rừng đặc dụng", "forest_protect"], ["TMD", "Đất thương mại, dịch vụ", "nonagri"],
-  ["SKC", "Đất cơ sở sản xuất phi nông nghiệp", "nonagri"],
+  ["SKC", "Đất cơ sở sản xuất phi nông nghiệp", "nonagri"], ["LUN", "Đất trồng lúa nương", "rice"],
+  ["NHK", "Đất nương rẫy trồng cây hàng năm khác", "agri"], ["NKH", "Đất nông nghiệp khác", "agri"], ["LMU", "Đất làm muối", "agri"],
 ];
 const EMPTY: SoDoFields = { so_thua: null, to_ban_do: null, dien_tich_m2: null, dia_chi: null, uses: [], lau_dai: false, han: [],
-  hinh_thuc: null, so_phat_hanh: null, so_vao_so: null, chu: [], the_chap: { dang_ky: 0, xoa: 0 }, chuyen_nhuong: 0 };
+  hinh_thuc: null, so_phat_hanh: null, so_vao_so: null, chu: [], the_chap: { dang_ky: 0, xoa: 0 }, chuyen_nhuong: 0, trang_thay_doi: false };
+/** Ngày dd/mm/yyyy có thật trên lịch (31/02 không) → ISO, ngược lại null. */
+function realDate(d: number, m: number, y: number): string | null {
+  const x = new Date(Date.UTC(y, m - 1, d));
+  return x.getUTCFullYear() === y && x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? x.toISOString().slice(0, 10) : null;
+}
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
 export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false }: {
@@ -33,6 +39,9 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
   const [found, setFound] = useState<Parsed["found"]>({});
   const [looks, setLooks] = useState<boolean | null>(null);
   const [touched, setTouched] = useState<Set<FieldKey>>(new Set());
+  // Ô người dùng sửa tay — bản trong ref để lượt đọc chữ đang chạy (await vài giây) thấy cả ô vừa sửa TRONG lúc đọc (rà mã PR #149)
+  const touchedRef = useRef<Set<FieldKey>>(new Set());
+  const touch = (k: FieldKey) => { touchedRef.current = new Set(touchedRef.current).add(k); setTouched(touchedRef.current); };
   const [lArea, setLArea] = useState(listingAreaM2 ? String(listingAreaM2) : "");
   const [thoCu, setThoCu] = useState(listingThoCu);
   const [seller, setSeller] = useState("");
@@ -45,9 +54,10 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
   // Gộp chữ mọi trang → đọc lại các trường; ô người dùng đã sửa tay thì GIỮ nguyên
   function reparse(ps: Page[]) {
     const text = ps.map((p) => p.text ?? "").join("\n\n");
-    if (!text.trim()) { setLooks(null); return; }
+    // Không còn chữ nào (bỏ trang duy nhất đọc được, xoay ra trang trắng) → các ô đọc từ ảnh cũng phải trống, không giữ số cũ
     const r = parseSoDo(text);
-    setLooks(r.looks_like);
+    const touched = touchedRef.current;
+    setLooks(text.trim() ? r.looks_like : null);
     setFound(r.found);
     setFl((cur) => {
       const n = { ...r.fields };
@@ -110,18 +120,19 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
     if (p?.thumb) URL.revokeObjectURL(p.thumb);
     const ps = pages.filter((x) => x.id !== id);
     setPages(ps); reparse(ps);
-    if (!ps.length) { setFl(EMPTY); setFound({}); setHanText(""); }
+    if (!ps.length) { setFl(EMPTY); setFound({}); setHanText(""); touchedRef.current = new Set(); setTouched(touchedRef.current); setIsSample(false); }
   }
 
   function edit<K extends keyof SoDoFields>(k: K, v: SoDoFields[K], key: FieldKey) {
     setFl((cur) => ({ ...cur, [k]: v }));
-    setTouched((s) => new Set(s).add(key));
+    touch(key);
   }
   function editHan(v: string) {
     setHanText(v);
-    const ds = [...v.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)].map((m) => `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`).sort();
+    const ds = [...v.matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)]
+      .map((m) => realDate(+m[1], +m[2], +m[3])).filter((d): d is string => !!d).sort();     // 31/02 không phải ngày — bỏ
     setFl((cur) => ({ ...cur, han: ds, lau_dai: /lau dai/.test(fold(v)) }));
-    setTouched((s) => new Set(s).add("han"));
+    touch("han");
   }
   function editUse(i: number, patch: Partial<LandUse>) {
     const u = fl.uses.map((x, j) => (j === i ? { ...x, ...patch } : x));
@@ -135,7 +146,8 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
   const v = useMemo(() => assess(fl, {
     listingAreaM2: parseFloat(lArea.replace(",", ".")) || null, listingThoCu: thoCu, measuredAreaM2, seller,
   }, t), [fl, lArea, thoCu, measuredAreaM2, seller, t]);
-  const hasData = pages.some((p) => p.text) || touched.size > 0;
+  // Ảnh không giống giấy chứng nhận (và chưa sửa tay ô nào) → KHÔNG hiện kết luận từ chữ đọc nhầm (rà mã PR #149)
+  const hasData = (pages.some((p) => p.text) && looks !== false) || touched.size > 0;
 
   const src = (k: FieldKey, filled: boolean) => {
     if (touched.has(k)) return <span className="sd-src sd-src-me">{t("bạn sửa", "edited")}</span>;
@@ -173,7 +185,7 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
               {pages.length ? <ImagePlus size={26} aria-hidden="true" /> : <Camera size={30} aria-hidden="true" />}
               <b>{pages.length ? t("Thêm trang", "Add a page") : t("Chụp / chọn ảnh sổ", "Take / pick a photo")}</b>
               <small>{t("JPG, PNG, ảnh điện thoại", "JPG, PNG, phone photo")}</small>
-              <input type="file" hidden accept="image/*" capture="environment" multiple disabled={busy} onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; setIsSample(false); void add(fs); }} />
+              <input type="file" className="sr-only" accept="image/*" capture="environment" multiple disabled={busy} onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; setIsSample(false); void add(fs); }} />
             </label>
           )}
         </div>

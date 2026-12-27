@@ -17,10 +17,12 @@ const TILE_MAX = 300;
 const TILE_HOSTS = ["server.arcgisonline.com"];
 // Kiểm ảnh ruộng NGAY TRÊN MÁY (25/11/2026): mô hình + runtime AI lưu sau lần dùng đầu → chạy được khi mất sóng.
 // Tên tệp cố định theo phiên bản (đổi mô hình → đổi tên tệp), nên cache-first an toàn. Không phải dữ liệu cảnh báo.
-// v2 (27/12/2026): thêm bộ đọc chữ /ocr/ (Tesseract.js, đọc sổ đỏ). Tên tệp /ocr/ KHÔNG mang phiên bản → nâng tesseract.js
-// thì PHẢI tăng số AI_CACHE, nếu không máy cũ giữ worker cũ lệch bộ máy mới.
-const AI_CACHE = "terratwin-ai-v2";
-const AI_PATHS = ["/models/", "/ort/", "/ocr/", "/fieldcheck.js"];
+// Bộ đọc chữ /ocr/ (Tesseract.js, đọc sổ đỏ — 27/12/2026) dùng CHUNG bộ nhớ này nhưng đi MẠNG TRƯỚC: tên tệp không mang phiên
+// bản, cache-first sẽ giữ worker cũ lệch bộ máy mới khi nâng tesseract.js; mất mạng thì lấy bản đã lưu. KHÔNG đổi tên AI_CACHE
+// (đổi là xoá mô hình kiểm ảnh ruộng người dùng đã tải để dùng ngoại tuyến).
+const AI_CACHE = "terratwin-ai-v1";
+const AI_PATHS = ["/models/", "/ort/", "/fieldcheck.js"];
+const OCR_PATH = "/ocr/";
 
 async function _cap(cacheName, max) {
   const c = await caches.open(cacheName);
@@ -87,6 +89,15 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith(OCR_PATH) && req.method === "GET") {
+    event.respondWith(
+      caches.open(AI_CACHE).then((c) =>
+        fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; })
+          .catch(() => c.match(req, { ignoreSearch: true }).then((hit) => hit || Response.error()))),
+    );
+    return;
+  }
 
   if (AI_PATHS.some((p) => url.pathname.startsWith(p))) {
     event.respondWith(

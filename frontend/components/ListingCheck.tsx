@@ -28,7 +28,7 @@ const V: Record<string, { cls: string; vi: string; en: string }> = {
   insufficient: { cls: "lc-na", vi: "Không đủ dữ liệu", en: "Not enough data" },
 };
 
-export default function ListingCheck({ lat, lon, areaPick = false }: { lat: number; lon: number; areaPick?: boolean }) {
+export default function ListingCheck({ lat, lon, areaPick = false, areaHa }: { lat: number; lon: number; areaPick?: boolean; areaHa?: number }) {
   const { t, lang } = useLang();
   const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
   const [text, setText] = useState(() => memo.get(key)?.text ?? "");
@@ -122,9 +122,10 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
       </div>
       {err && <p className="bat-err">{err}</p>}
       {r?.card && <LandCard c={r.card} />}
-      {r && (
-        // v1.54.0 — bước tiếp theo của người mua: chụp sổ đỏ, đối chiếu với CHÍNH tin này (diện tích tin, có nói thổ cư không)
-        <Link className="sd-cta" href={`/so-do?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${r.price?.read.area_m2 ? `&dt=${r.price.read.area_m2}` : ""}${claimsThoCu(checked) ? "&tc=1" : ""}`}>
+      {r && text.trim() === checked.trim() && (
+        // v1.54.0 — bước tiếp theo của người mua: chụp sổ đỏ, đối chiếu với CHÍNH tin này (diện tích tin, có nói thổ cư không,
+        // diện tích ranh vẽ nếu có). Sửa chữ tin sau khi kiểm thì ẩn — không mang số của tin cũ sang (rà mã PR #149).
+        <Link className="sd-cta" href={`/so-do?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${r.price?.read.area_m2 ? `&dt=${r.price.read.area_m2}` : ""}${claimsThoCu(checked) ? "&tc=1" : ""}${areaHa ? `&ha=${areaHa}` : ""}`}>
           <ScanText size={22} aria-hidden="true" />
           <span><b>{t("Có ảnh sổ đỏ? Chụp sổ — đối chiếu với tin này", "Have the certificate? Photograph it — compare with this listing")}</b>
             <small>{t("Bao nhiêu m² là đất ở thật, còn hạn, thế chấp, người bán có phải người đứng tên. Đọc ngay trên máy, ảnh không tải lên.",

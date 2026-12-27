@@ -1481,3 +1481,7 @@ body { background: var(--sky-bot); }
 .mau-note { margin: 14px 0 0; font-size: 12.5px; color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .mau-card { animation: none; transition: none; } }
 .mau-card.ip-accent { --t: var(--accent); }
+
+/* rà mã PR #149: chữ trên nền accent dùng token, vùng chọn ảnh có vòng tiêu điểm cho bàn phím */
+.sd-n { color: var(--on-accent); }
+.sd-drop:focus-within, .eu-landdoc .bat-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -129,4 +129,29 @@ assert.ok(claimsThoCu("Bán lô đất 5x20 full thổ cư, sổ hồng riêng")
 assert.ok(claimsThoCu("100m2 tho cu"));
 assert.ok(!claimsThoCu("Đất vườn cây ăn trái, gần sông"));
 
+// 10. (rà mã PR #149) thế chấp đếm theo DÒNG; "giải chấp" là xoá; thiếu trang thay đổi / diện tích / thời hạn → không "khớp"
+const MORT = OLD + `
+NHỮNG THAY ĐỔI SAU KHI CẤP GIẤY CHỨNG NHẬN
+Đăng ký thế chấp tại Ngân hàng X theo Hợp đồng thế chấp số 12
+Đã giải chấp ngày 05/06/2024`;
+const mo = parseSoDo(MORT);
+assert.deepEqual(mo.fields.the_chap, { dang_ky: 1, xoa: 1 });
+assert.equal(mo.fields.trang_thay_doi, true);
+assert.equal(assess(mo.fields, { today }, t).checks.find((x) => x.id === "mortgage").level, "ok");
+assert.equal(a.fields.trang_thay_doi, false);
+assert.equal(assess(a.fields, { today }, t).checks.find((x) => x.id === "changes").level, "unk");
+const onlyUse = parseSoDo("Loại đất: Đất ở tại đô thị (ODT)").fields;
+const vo = assess(onlyUse, { today }, t);
+assert.notEqual(vo.signal, "clear", "chỉ có loại đất thì không được ra 'khớp'");
+assert.ok(vo.checks.some((x) => x.id === "area" && x.level === "unk"));
+assert.ok(vo.checks.some((x) => x.id === "term" && x.level === "unk"));
+// 11. nhãn hỏng ở trước không thắng nhãn đúng hơn ở sau
+assert.equal(fuzzyFind("thxa dxt so 9 ... thua dat so 5", "thua dat so", 2).start, 18);
+// 12. câu phủ định không phải lời rao thổ cư
+assert.ok(!claimsThoCu("Đất vườn, không phải đất ở, chưa lên thổ cư"));
+assert.ok(!claimsThoCu("Đất trồng cây, chưa có thổ cư"));
+assert.ok(claimsThoCu("Không ngập, 100m2 thổ cư"));
+// 13. ký hiệu đứng một mình: LUN / NKH / LMU
+assert.deepEqual(parseSoDo("Mục đích sử dụng: LUN").fields.uses.map((u) => u.code), ["LUN"]);
+
 console.log("test-sodo: OK");

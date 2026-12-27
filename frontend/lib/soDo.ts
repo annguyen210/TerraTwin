@@ -21,6 +21,7 @@ export type SoDoFields = {
   uses: LandUse[]; lau_dai: boolean; han: string[];            // han: các ngày hết hạn ISO (YYYY-MM-DD), sớm nhất trước
   hinh_thuc: "rieng" | "chung" | null; so_phat_hanh: string | null; so_vao_so: string | null; chu: string[];
   the_chap: { dang_ky: number; xoa: number }; chuyen_nhuong: number;
+  trang_thay_doi: boolean;                                     // có chụp trang "những thay đổi sau khi cấp" không
 };
 export type FieldKey = "so_thua" | "to_ban_do" | "dien_tich_m2" | "dia_chi" | "uses" | "han" | "hinh_thuc" | "so_phat_hanh" | "chu";
 export type Parsed = { fields: SoDoFields; found: Partial<Record<FieldKey, "exact" | "fuzzy">>; looks_like: boolean; n_chars: number };
@@ -69,11 +70,10 @@ export function fuzzyFind(text: string, pat: string, k: number, from = 0): { sta
       else if (del <= ins) { cur[i] = del; cStart[i] = pStart[i]; }
       else { cur[i] = ins; cStart[i] = cStart[i - 1]; }
     }
+    // Lấy lần khớp ÍT LỖI NHẤT trong cả đoạn (lần đầu nếu bằng nhau) — nhãn đọc hỏng ở trước không được thắng nhãn đúng hơn ở sau
     if (cur[m] <= k && (!best || cur[m] < best.dist)) {
       best = { start: cStart[m], end: j + 1, dist: cur[m] };
       if (cur[m] === 0) break;
-    } else if (best && cur[m] > best.dist) {
-      break;                             // đã qua đáy của lần khớp đầu tiên — dừng ở lần khớp đầu, không nhảy sang chỗ xa
     }
     [prev, cur] = [cur, prev]; [pStart, cStart] = [cStart, pStart];
   }
@@ -166,7 +166,7 @@ function usesIn(src: string, f: string): LandUse[] {
     }
   }
   // Ký hiệu đứng một mình ("ONT", "CLN") khi tên bị OCR làm hỏng
-  for (const m of src.matchAll(/\b(ONT|ODT|LUC|LUK|CLN|BHK|NHK|HNK|NTS|RSX|RPH|RDD|TMD|SKC)\b/g)) {
+  for (const m of src.matchAll(/\b(ONT|ODT|LUC|LUK|LUN|CLN|BHK|NHK|HNK|NTS|NKH|LMU|RSX|RPH|RDD|TMD|SKC)\b/g)) {
     if (out.some((u) => u.code === m[1])) continue;
     const u = FUSES.find((x) => x.code === m[1])!;
     out.push({ code: u.code, name: u.name, group: u.group, area_m2: null });
@@ -180,7 +180,7 @@ export function parseSoDo(raw: string): Parsed {
   const found: Parsed["found"] = {};
   const flds: SoDoFields = {
     so_thua: null, to_ban_do: null, dien_tich_m2: null, dia_chi: null, uses: [], lau_dai: false, han: [], hinh_thuc: null,
-    so_phat_hanh: null, so_vao_so: null, chu: [], the_chap: { dang_ky: 0, xoa: 0 }, chuyen_nhuong: 0,
+    so_phat_hanh: null, so_vao_so: null, chu: [], the_chap: { dang_ky: 0, xoa: 0 }, chuyen_nhuong: 0, trang_thay_doi: false,
   };
   const mark = (k: FieldKey, exact: boolean) => { found[k] = exact ? "exact" : "fuzzy"; };
 
@@ -250,10 +250,15 @@ export function parseSoDo(raw: string): Parsed {
   if (flds.chu.length) found.chu = "exact";
 
   // Trang "những thay đổi sau khi cấp": đăng ký thế chấp và xoá đăng ký thế chấp, chuyển nhượng
-  const xoa = (f.match(/xoa\s+(?:dang ky\s+)?the chap/g) ?? []).length;
-  const all = (f.match(/the chap/g) ?? []).length;
-  flds.the_chap = { dang_ky: Math.max(0, all - xoa), xoa };
+  // Đếm theo DÒNG ghi chép: "Đăng ký thế chấp … theo Hợp đồng thế chấp số 12" là MỘT lần đăng ký; dòng có "xoá"/"giải chấp" là xoá.
+  let dk = 0, xoa = 0;
+  for (const line of f.split("\n")) {
+    if (/xoa\s+(?:dang ky\s+)?the chap|giai chap|giai the chap/.test(line)) xoa++;
+    else if (/the chap/.test(line)) dk++;
+  }
+  flds.the_chap = { dang_ky: dk, xoa };
   flds.chuyen_nhuong = (f.match(/chuyen nhuong cho/g) ?? []).length;
+  flds.trang_thay_doi = /nhung thay doi|thay doi sau khi cap/.test(f) || dk + xoa + flds.chuyen_nhuong > 0;
 
   const hits = ["giay chung nhan", "quyen su dung dat", "thua dat", "to ban do", "dien tich"].filter((w) => f.includes(w)).length;
   return { fields: flds, found, looks_like: hits >= 2, n_chars: src.replace(/\s/g, "").length };
@@ -305,6 +310,10 @@ export function assess(fl: SoDoFields, ctx: Context, t: T): Verdict {
       why: t("Xây nhà được (vẫn cần giấy phép xây dựng nơi bắt buộc, và đúng quy hoạch).", "A house can be built (a building permit may still be needed, and zoning applies).") });
   }
 
+  // Trường then chốt chưa có → "chưa đủ để kết luận", không bao giờ ra "khớp" từ một ảnh chụp thiếu (rà mã PR #149)
+  if (!total) out.push({ id: "area", level: "unk", title: t("Chưa có diện tích trên sổ", "Certificate area missing"),
+    why: t("Điền ô diện tích ở bước 2 — chưa có thì không đối chiếu được với tin rao.", "Fill in the area in step 2 — needed to compare with the listing.") });
+
   // 2. Thời hạn
   if (fl.han.length) {
     const end = new Date(fl.han[0] + "T00:00:00");
@@ -319,6 +328,9 @@ export function assess(fl: SoDoFields, ctx: Context, t: T): Verdict {
             why: t("Còn đủ dài.", "Long enough.") });
   } else if (fl.lau_dai) {
     out.push({ id: "term", level: "ok", title: t("Sử dụng lâu dài", "Indefinite term"), why: t("Không có hạn phải gia hạn.", "No renewal needed.") });
+  } else {
+    out.push({ id: "term", level: "unk", title: t("Chưa đọc được thời hạn sử dụng", "Term not read"),
+      why: t("Điền ở bước 2 (“Lâu dài” hoặc ngày hết hạn).", "Fill it in at step 2 (“Lâu dài” or the end date).") });
   }
 
   // 3. Sử dụng chung
@@ -353,6 +365,8 @@ export function assess(fl: SoDoFields, ctx: Context, t: T): Verdict {
                 : t(`Thấy ${fl.the_chap.xoa} dòng xoá thế chấp trên ảnh. Vẫn hỏi văn phòng đăng ký xem có thế chấp mới chưa ghi lên sổ.`,
                     `${fl.the_chap.xoa} release entr${fl.the_chap.xoa > 1 ? "ies" : "y"} on the photo. Still ask the office about newer mortgages not yet on the paper.`) });
   }
+  if (!fl.trang_thay_doi) out.push({ id: "changes", level: "unk", title: t("Chưa có trang “những thay đổi sau khi cấp”", "No “changes after issue” page yet"),
+    why: t("Thế chấp, sang tên, tách thửa ghi ở trang đó — chụp thêm trang ấy thì mới soi được.", "Mortgages, transfers and splits are written there — add a photo of it to check them.") });
   if (fl.chuyen_nhuong > 0) out.push({ id: "transfer", level: "warn", title: t("Sổ đã từng sang tên", "The certificate has been transferred before"),
     why: t("Người có quyền bán là người đứng tên MỚI NHẤT ở trang những thay đổi — không phải tên ở trang đầu.", "The right seller is the LATEST name on the changes page — not the one on the first page.") });
 
@@ -378,5 +392,12 @@ export function assess(fl: SoDoFields, ctx: Context, t: T): Verdict {
 
 /** Câu tin rao có nói "thổ cư" / "đất ở" không (để biết phải soi phần đất ở). */
 export function claimsThoCu(listing: string): boolean {
-  return /th[oổ]\s*c[uư]|đất\s*ở|full\s*tc|\btc\s*100|100\s*%?\s*tc/i.test(listing.normalize("NFC"));
+  const f = fold(listing.normalize("NFC"));
+  for (const m of f.matchAll(/tho\s*cu|dat\s*o\b|full\s*tc|\btc\s*100|100\s*%?\s*tc/g)) {
+    const before = f.slice(Math.max(0, m.index! - 24), m.index!);
+    // "không phải đất ở", "chưa lên thổ cư", "không có thổ cư", "chưa có sổ thổ cư" — câu PHỦ ĐỊNH không phải lời rao
+    if (/(?:khong|chua)(?:\s+(?:phai|co|len|duoc|chuyen|so|la))*\s*$/.test(before)) continue;
+    return true;
+  }
+  return false;
 }
