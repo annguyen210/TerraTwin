@@ -16,10 +16,23 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.db import Alert, Plot, User
+from app.services.reqlang import tr
 
 
 def compose(db: Session, user: User) -> tuple[str, str] | None:
-    """Soạn (tiêu đề, thân) bản tin sáng cho một người. None nếu không có thửa."""
+    """Soạn (tiêu đề, thân) bản tin sáng cho một người. None nếu không có thửa.
+
+    v1.51.0: thân tin là VIỆC CẦN LÀM HÔM NAY theo từng thửa (services/brief_plan) — mỗi thửa mục quan trọng nhất. Hỏng thì rơi
+    về bản đếm cũ ở dưới (bản tin vẫn phải đi)."""
+    try:
+        from app.services import brief_plan
+        b = brief_plan.build(db, user)
+        if b is not None:
+            changed = _journal_lines(db, user)        # nhật ký thửa 24 giờ qua (thay đổi thật) — nêu TRƯỚC việc hôm nay
+            body = ((tr("Từ hôm qua: ", "Since yesterday: ") + " · ".join(changed) + " — ") if changed else "") + b["push_body"]
+            return b["title"], body[:300]
+    except Exception:  # noqa: BLE001
+        pass
     n_plots = db.execute(
         select(Plot.id).where(Plot.user_id == user.id)).scalars().all()
     if not n_plots:
@@ -42,6 +55,31 @@ def compose(db: Session, user: User) -> tuple[str, str] | None:
         body = (f"Đang canh {len(n_plots)} thửa. "
                 f"Tất cả đang an toàn — không có gì bất thường sáng nay.")
     return title, body
+
+
+def _email(db: Session, user: User, title: str) -> int:
+    """Gửi bản tin ĐẦY ĐỦ (mọi thửa, từng mục) tới các kênh email đang bật của người dùng — chỉ khi email đã xác thực và đồng ý
+    nhận cảnh báo (cùng điều kiện với cảnh báo, services/radar). Trả số email đã gửi; lỗi không làm hỏng lượt gửi."""
+    from app.db import NotifyChannel
+    from app.services import brief_plan, notify
+    if not (getattr(user, "email_verified", 0) and getattr(user, "consent_alerts", 1)):
+        return 0
+    chans = db.execute(select(NotifyChannel).where(NotifyChannel.user_id == user.id, NotifyChannel.enabled == 1,
+                                                   NotifyChannel.kind == "email")).scalars().all()
+    if not chans:
+        return 0
+    try:
+        b = brief_plan.build(db, user)
+    except Exception:  # noqa: BLE001
+        return 0
+    if b is None:
+        return 0
+    body = b["text"] + "\n\n" + b["note"] + "\n— TerraTwin · https://terratwin-web.vercel.app/ban-tin"
+    sent = 0
+    for c in chans:
+        if notify.send_email(c.target, title, body) is None:
+            sent += 1
+    return sent
 
 
 def _journal_lines(db: Session, user: User, limit: int = 3) -> list[str]:
@@ -83,6 +121,7 @@ def run_all(db: Session, force: bool = False) -> dict:
             continue
         title, body = composed
         n = push.send_to_user(db, u.id, title, body, "/")
+        n += _email(db, u, title)            # v1.51.0: cả email — kênh cảnh báo ngoài app đã chạy thật trên máy chủ
         if n > 0 or force:
             u.brief_last = today
             sent += 1

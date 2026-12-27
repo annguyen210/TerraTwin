@@ -879,6 +879,15 @@ def brief_status(user: User = Depends(auth.current_user)) -> dict:
     return {"enabled": bool(getattr(user, "morning_brief", 0))}
 
 
+@router.get("/api/brief/today")
+def brief_today(lang: str = "vi", user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+    """v1.51.0 — bản tin sáng HÔM NAY theo từng thửa (services/brief_plan) để xem / nghe trên web."""
+    from app.services import brief_plan, reqlang
+    reqlang.set_lang(lang)
+    b = brief_plan.build(db, user)
+    return b or {"title": "", "lines": [], "text": "", "push_body": "", "note": "", "empty": True}
+
+
 @router.post("/api/brief/toggle")
 def brief_toggle(on: bool, user: User = Depends(auth.current_user),
                  db: Session = Depends(get_session)) -> dict:

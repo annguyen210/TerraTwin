@@ -1283,3 +1283,17 @@ body { background: var(--sky-bot); }
 .wh-dmg { margin: 8px 0; font-size: var(--fs-sm); font-weight: 700; } .wh-dmg a { color: var(--accent); }
 @media print { .th-form, .th-verify, .dx-add { display: none !important; } }
 .th-loc { margin: 0 0 10px; font-weight: 700; font-size: var(--fs-sm); }
+
+/* ═══ v1.51.0 — BẢN TIN SÁNG HÔM NAY (.bt) ═══ */
+.bt { margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--gold, var(--warn)) 40%, var(--line));
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--gold, var(--warn)) 12%, transparent), transparent 60%), color-mix(in srgb, var(--panel) 94%, transparent);
+  animation: v8-in .45s var(--ease-out) both; }
+.bt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bt-head p { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.bt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bt-list li { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; font-size: var(--fs-sm); line-height: 1.5; }
+.bt-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); transform: translateY(-1px); }
+.bt-dot.bad { background: var(--bad); } .bt-dot.warn { background: var(--warn); } .bt-dot.mid { background: var(--gold, var(--warn)); }
+.bt-note { margin: 8px 0 0; font-size: 11px; color: var(--dim); }
+@media (max-width: 520px) { .bt-list li { grid-template-columns: auto 1fr; } .bt-list li span:last-child { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .bt { animation: none; } }

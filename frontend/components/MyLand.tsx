@@ -34,6 +34,7 @@ import {
   createChannel, getChannelStatus, listChannels,
 } from "@/lib/api";
 import { enablePush, pushState } from "@/lib/push";
+import BriefToday from "@/components/BriefToday";
 import { getBriefStatus, toggleBrief } from "@/lib/api";
 import PlotHistory from "@/components/PlotHistory";
 import PlotJournal from "@/components/PlotJournal";
@@ -296,8 +297,9 @@ export default function MyLand({
         </p>
       )}
 
-      {/* M4 — bản tin sáng (opt-in). Hiện khi push đã bật (mới gửi được). */}
-      {push === "on" && brief !== null && (
+      {user && <BriefToday uid={user.id} />}
+      {/* M4 — bản tin sáng (opt-in). Hiện khi có đường gửi: thông báo đẩy HOẶC kênh email (v1.51.0 gửi cả email). */}
+      {(push === "on" || (nCh ?? 0) > 0) && brief !== null && (
         <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 10px",
           fontSize: 13, color: "var(--ink-2, #333d36)", cursor: "pointer" }}>
           <input type="checkbox" checked={brief} onChange={flipBrief} />

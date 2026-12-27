@@ -1265,6 +1265,13 @@ export type ObservationRow = {
   created_at: string;
 };
 
+/** v1.51.0 — bản tin sáng hôm nay theo từng thửa (services/brief_plan.py). */
+export type BriefToday = { title: string; text: string; push_body: string; note: string; empty?: boolean;
+  lines: { plot: string; plot_id: number; top: number; items: { kind: string; score: number; text: string }[] }[] };
+export function getBriefToday() {
+  return authed<BriefToday>(`/api/brief/today?lang=${curLang()}`, { method: "GET" }, "Không tải được bản tin sáng");
+}
+
 /** v1.50.0 — Hồ sơ thiệt hại thiên tai (services/damage_report.py): một đợt nước radar + mưa ERA5 + cây trồng + báo chí, ký Ed25519. */
 export type DamageEvent = { start: string; end: string; n_scenes: number; flag_pct: number | null; cover: string | null };
 export type DamageReport = { available: boolean; message?: string; kind?: string; location?: { lat: number; lon: number }; area_ha?: number | null;
