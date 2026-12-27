@@ -19,6 +19,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   thửa chưa có trong bộ đệm tháng tính một lượt hạn mức sàng lọc.
 - `/api/land-change`, `tests/test_canh_dat_tu_xa.py` (bắt đúng năm thửa đổi; cả vùng cùng đổi thì không báo; lượt quét chỉ báo
   một lần mỗi 30 ngày).
+- Sửa theo rà mã PR #144: chỉ BÁO khi có điều mới (xây dựng / mất cây trong 60 ngày gần nhất, hoặc năm ảnh mới nhất bất thường);
+  đổi khác ở năm cũ là lịch sử, không báo lại; tiêu đề nói đúng lý do báo (kèm tháng / năm) và chống báo lặp theo tiêu đề; thửa
+  tắt chuông vẫn được kiểm và lưu cảnh báo trong app (tắt tiếng); thiếu ảnh thì lượt sau thử lại (không khoá 30 ngày); cảnh báo
+  canh đất có trong "còn hiệu lực"; bản tiếng Anh cho khuyến nghị; Sentinel-2 dò ≤ 8 cảnh mỗi chuỗi và chỉ đọc NDBI khi NDVI đã
+  đổi (trước: tới 96 lượt gọi ảnh); vạch P90 đúng chỗ; chữ thay thế cho trình đọc màn hình.
 
 ## [1.48.0] — 2026-12-27
 

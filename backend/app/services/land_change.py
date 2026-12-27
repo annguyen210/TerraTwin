@@ -31,6 +31,7 @@ UNUSUAL_PCT = 90.0      # phân vị so với vùng quanh để gọi "đổi kh
 D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là thay đổi rõ
 D_NDBI = 0.08
 _TTL = 14 * 24 * 3600
+PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
 _V = 1
 
 
@@ -87,14 +88,26 @@ def recent(lat: float, lon: float, today: date | None = None) -> dict | None:
     from app.services import mpc
     today = today or date.today()
     out: dict = {}
-    for idx in ("NDVI", "NDBI"):
+
+    def pair(idx: str) -> dict | None:
         try:
-            now = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today, max_scenes=6)
-            ago = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today - timedelta(days=365), max_scenes=6)
+            now = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today, max_scenes=6, max_probe=PROBE)
+            ago = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today - timedelta(days=365), max_scenes=6, max_probe=PROBE)
         except Exception:  # noqa: BLE001
             return None
-        out[idx] = {"now": _mean(now), "year_ago": _mean(ago)}
-    nv, nb = out["NDVI"], out["NDBI"]
+        return {"now": _mean(now), "year_ago": _mean(ago)}
+    nv = pair("NDVI")
+    if nv is None:
+        return None
+    out["NDVI"] = nv
+    # rà mã PR #144: NDBI chỉ khi cây xanh đã đổi (xây dựng / san lấp gần như luôn kéo NDVI xuống) — bớt một nửa lượt gọi ảnh
+    if nv["now"] is not None and nv["year_ago"] is not None and abs(nv["now"] - nv["year_ago"]) >= D_NDBI:
+        nb = pair("NDBI")
+        if nb is None:
+            return None
+    else:
+        nb = {"now": 0.0, "year_ago": 0.0}
+    out["NDBI"] = nb
     if None in (nv["now"], nv["year_ago"], nb["now"], nb["year_ago"]):
         return {**out, "label": None, "text": tr("Chưa đủ ảnh Sentinel-2 không mây trong 60 ngày gần nhất / cùng kỳ năm trước để so.",
                                                "Not enough cloud-free Sentinel-2 images in the last 60 days / same period last year to compare.")}
@@ -132,17 +145,31 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     except Exception:  # noqa: BLE001
         y = None
     r = recent(lat, lon, today)
-    alert = bool((r and r.get("label") in ("built", "cleared")) or (y and y["years"] and y["years"][-1]["unusual"]))
-    if y and y["n_unusual"]:
+    # rà mã PR #144: BÁO khi có điều MỚI — thay đổi 60 ngày gần nhất (xây dựng / mất cây) hoặc năm ảnh MỚI NHẤT bất thường. Đổi
+    # khác ở năm cũ chỉ là lịch sử (hiện trên trang, không báo lại mỗi tháng). Tiêu đề nói ĐÚNG lý do báo; `reason` để chống lặp.
+    recent_hit = bool(r and r.get("label") in ("built", "cleared"))
+    latest = y["years"][-1] if y and y["years"] else None
+    alert = recent_hit or bool(latest and latest["unusual"])
+    reason = None
+    if recent_hit:
+        td = today or date.today()
+        reason = f"recent-{r['label']}-{td.isoformat()[:7]}"
+        head = tr(f"Tháng {td.month}/{td.year}: ", f"{td.isoformat()[:7]}: ") + r["text"]     # tháng trong tiêu đề → chống báo lặp
+    elif latest and latest["unusual"]:
+        reason = f"year-{latest['year']}"
+        head = tr(f"Năm {latest['year']}: thửa đổi khác nhiều hơn {round(latest['pct'])}% đất trong vòng {WIN_M / 1000:g} km — nên đi xem / hỏi người trông đất.",
+                  f"In {latest['year']}: the plot changed more than {round(latest['pct'])}% of land within {WIN_M / 1000:g} km — worth a visit / asking the caretaker.")
+    elif y and y["n_unusual"]:
         t = y["top"]
-        head = tr(f"Năm {t['year']}: thửa đổi khác nhiều hơn {round(t['pct'])}% đất trong vòng {WIN_M / 1000:g} km — nên đi xem / hỏi người trông đất.",
-                  f"In {t['year']}: the plot changed more than {round(t['pct'])}% of land within {WIN_M / 1000:g} km — worth a visit / asking the caretaker.")
+        head = tr(f"Năm {t['year']}: thửa từng đổi khác nhiều hơn {round(t['pct'])}% đất trong vòng {WIN_M / 1000:g} km (lịch sử, không phải mới đây).",
+                  f"In {t['year']}: the plot changed more than {round(t['pct'])}% of land within {WIN_M / 1000:g} km (history, not recent).")
     elif y:
         head = tr("Từ 2017 tới 2025 thửa không đổi khác bất thường so với đất xung quanh.",
                   "From 2017 to 2025 the plot did not change unusually compared with surrounding land.")
     else:
         head = tr("Chưa đọc được ảnh năm AlphaEarth cho điểm này.", "Couldn't read the AlphaEarth yearly imagery for this point.")
-    out = {"yearly": y, "recent": r, "alert": alert, "headline": head,
+    measured = bool(y) or bool(r and r.get("label"))           # có số đo thật (để lượt quét biết có nên chờ 30 ngày không)
+    out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",
                         f"AlphaEarth 2017–2025: 1 − cosine between consecutive years, percentile against land within {WIN_M / 1000:g} km "

@@ -7,6 +7,7 @@ import numpy as np
 
 from app.services import aef, land_change as lc, reqlang
 
+_REAL_ASSESS = lc.assess          # lấy lúc nạp tệp — conftest thay lc.assess bằng bản giả cho mọi test
 H = W = 41
 
 
@@ -49,7 +50,7 @@ def test_gan_day_xay_dung(monkeypatch):
     reqlang.set_lang("vi")
     today = date(2026, 12, 26)
     vals = {("NDVI", True): 0.25, ("NDVI", False): 0.55, ("NDBI", True): 0.10, ("NDBI", False): -0.05}
-    monkeypatch.setattr(mpc, "index_series", lambda lat, lon, idx, days, buffer_m, end, max_scenes: _series(vals[(idx, end == today)]))
+    monkeypatch.setattr(mpc, "index_series", lambda lat, lon, idx, days, buffer_m, end, max_scenes, **k: _series(vals[(idx, end == today)]))
     r = lc.recent(10.0, 106.0, today)
     assert r["label"] == "built" and "xây dựng" in r["text"]
 
@@ -85,7 +86,7 @@ def test_luot_quet_bao_dat_doi_khac_toi_da_mot_lan_moi_30_ngay(monkeypatch):
 
     def fake(lat, lon, today=None):
         calls.append((lat, lon))
-        return {"alert": True, "headline": "Năm 2025: thửa đổi khác nhiều hơn 96% đất trong vòng 0,6 km",
+        return {"alert": True, "measured": True, "headline": "Năm 2025: thửa đổi khác nhiều hơn 96% đất trong vòng 0,6 km",
                 "recent": {"text": "Bề mặt xây dựng TĂNG"}, "note": ""}
     monkeypatch.setattr(lc, "assess", fake)
     with SessionLocal() as db:
@@ -94,3 +95,70 @@ def test_luot_quet_bao_dat_doi_khac_toi_da_mot_lan_moi_30_ngay(monkeypatch):
         rows = db.execute(select(Alert).where(Alert.user_id == uid, Alert.module_id == "land_change")).scalars().all()
         assert len(calls) == 1 and len(rows) == 1
         assert rows[0].headline.startswith("Đất quê: Năm 2025") and db.get(Plot, p["id"]).change_checked_at is not None
+
+
+
+def _sweep_env(monkeypatch, assess_fn, alerts_on=True):
+    import uuid
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.services import radar, scan as scan_svc
+    c = TestClient(app)
+    r = c.post("/api/auth/register", json={"email": f"cd-{uuid.uuid4().hex[:8]}@vd.vn", "password": "matkhau-thu-9x", "name": "Canh"})
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    p = c.post("/api/plots", json={"name": "Vườn", "location": {"lat": 10.61, "lon": 105.51}}, headers=h).json()
+    if not alerts_on:
+        c.patch(f"/api/plots/{p['id']}/alerts", json={"on": False}, headers=h)
+    uid = c.get("/api/auth/me", headers=h).json()["id"]
+    monkeypatch.setattr(scan_svc, "scan", lambda loc, include_heavy=False: SimpleNamespace(
+        terrascore=SimpleNamespace(score=None, grade=None), alerts=[]))
+    monkeypatch.setattr(radar, "_deliver", lambda *a, **k: None)
+    monkeypatch.setattr(lc, "assess", assess_fn)
+    return uid, p["id"], radar
+
+
+def test_thua_tat_chuong_van_luu_canh_bao_tat_tieng(monkeypatch):
+    from sqlalchemy import select
+
+    from app.db import Alert, SessionLocal
+    uid, pid, radar = _sweep_env(monkeypatch, lambda lat, lon, today=None: {"alert": True, "measured": True, "headline": "Năm 2025: x", "note": ""},
+                                 alerts_on=False)
+    with SessionLocal() as db:
+        radar.sweep_user(uid, db)
+        a = db.execute(select(Alert).where(Alert.user_id == uid, Alert.module_id == "land_change")).scalars().one()
+        assert a.muted == 1
+
+
+def test_thieu_anh_thi_luot_sau_thu_lai_va_khong_bao_lap(monkeypatch):
+    from sqlalchemy import select
+
+    from app.db import Alert, Plot, SessionLocal
+    calls = []
+
+    def fake(lat, lon, today=None):
+        calls.append(1)
+        return {"alert": True, "measured": False, "headline": "Tháng 12/2026: Bề mặt xây dựng TĂNG", "note": ""}
+    uid, pid, radar = _sweep_env(monkeypatch, fake)
+    with SessionLocal() as db:
+        radar.sweep_user(uid, db)
+        radar.sweep_user(uid, db)
+        rows = db.execute(select(Alert).where(Alert.user_id == uid, Alert.module_id == "land_change")).scalars().all()
+        assert len(calls) == 2                               # chưa đo được → không khoá 30 ngày
+        assert len(rows) == 1                                # cùng tiêu đề (cùng tháng, cùng lý do) → không báo lặp
+        assert db.get(Plot, pid).change_checked_at is None
+
+
+def test_tieu_de_dung_ly_do_bao(monkeypatch):
+    """Rà mã PR #144: báo vì xây dựng gần đây → tiêu đề nói xây dựng, không nói 'không đổi khác'."""
+    reqlang.set_lang("vi")
+    monkeypatch.setattr(lc, "yearly", lambda lat, lon: {"years": [{"year": 2025, "change": 0.1, "pct": 40.0, "area_median": 0.1, "unusual": False}],
+                                                        "top": {"year": 2025, "pct": 40.0}, "n_unusual": 0})
+    monkeypatch.setattr(lc, "recent", lambda lat, lon, today=None: {"label": "built", "text": "Bề mặt xây dựng TĂNG và cây xanh GIẢM"})
+    from app.services import cache_store
+    monkeypatch.setattr(cache_store, "get", lambda k: None)
+    monkeypatch.setattr(cache_store, "put", lambda *a, **k: None)
+    out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))
+    assert out["alert"] and out["headline"].startswith("Tháng 12/2026") and "xây dựng" in out["headline"]

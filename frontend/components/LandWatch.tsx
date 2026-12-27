@@ -35,15 +35,23 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
         <>
           <p className={`lw-head${d.alert ? " alert" : ""}`}>{d.headline}</p>
           {y && y.years.length > 0 && (
-            <div className="lw-chart" role="img" aria-label={t("Mức đổi khác của thửa so với đất xung quanh, từng năm", "Plot change vs surrounding land, per year")}>
-              <span className="lw-p90" style={{ bottom: "90%" }}><i>P90</i></span>
+            <>
+            {/* rà mã PR #144: chữ thay thế đầy đủ cho trình đọc màn hình — mỗi năm một dòng, không chỉ dựa vào màu / title */}
+            <ul className="sr-only">{y.years.map((x) => (
+              <li key={x.year}>{t(`Năm ${x.year}: thửa đổi khác nhiều hơn ${Math.round(x.pct)}% đất xung quanh${x.unusual ? " — bất thường" : ""}.`,
+                                  `${x.year}: the plot changed more than ${Math.round(x.pct)}% of nearby land${x.unusual ? " — unusual" : ""}.`)}</li>))}</ul>
+            <div className="lw-chart" aria-hidden="true">
+              <div className="lw-plot">
+              <span className="lw-p90"><i>P90</i></span>
               {y.years.map((x) => (
                 <div key={x.year} className={`lw-col${x.unusual ? " hot" : ""}`} title={t(`${x.year}: đổi khác nhiều hơn ${Math.round(x.pct)}% đất quanh`, `${x.year}: changed more than ${Math.round(x.pct)}% of nearby land`)}>
                   <span className="lw-bar" style={{ height: `${Math.max(3, x.pct)}%` }} />
                   <small>{String(x.year).slice(2)}</small>
                 </div>
               ))}
+              </div>
             </div>
+            </>
           )}
           {r && (
             <p className={`lw-recent ${r.label ?? "na"}`}>{R && <R size={16} aria-hidden="true" />} <b>{t("60 ngày gần nhất:", "Last 60 days:")}</b> {r.text}

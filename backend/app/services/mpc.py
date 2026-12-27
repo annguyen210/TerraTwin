@@ -319,7 +319,7 @@ def _spread(items: list[dict], n: int) -> list[dict]:
 def index_series(lat: float, lon: float, index: str = "NDVI",
                  days: int = 90, buffer_m: float = 300.0,
                  end: date | None = None,
-                 max_scenes: int = MAX_SCENES) -> list[dict] | None:
+                 max_scenes: int = MAX_SCENES, max_probe: int = 0) -> list[dict] | None:
     """Chuỗi thống kê chỉ số quang học. Cùng dạng trả về với lớp Copernicus.
 
     Mỗi phần tử: date, mean, std, min, max, valid_px, total_px, coverage_pct,
@@ -350,7 +350,7 @@ def index_series(lat: float, lon: float, index: str = "NDVI",
         return []
 
     # MỘT lượt gọi mỗi cảnh: thống kê đã che mây từng điểm ảnh, kèm luôn % quang.
-    probe = _spread(_one_per_date(items), min(MAX_PROBE, len(items)))
+    probe = _spread(_one_per_date(items), min(max_probe or MAX_PROBE, len(items)))   # max_probe: canh đất (v1.49) dò ít hơn
     got = [g for g in jobs.gather([lambda it=it: (it, masked_stats(it["id"], box, index, has_offset(it)))
                                    for it in probe]) if g is not None]
     if not any(st is not None for _, st in got):

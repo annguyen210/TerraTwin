@@ -196,23 +196,40 @@ def _sweep_user(user_id: int, db: Session, on_progress=None, out_lang: str = "vi
         # GỬI NGAY khi quét xong TỪNG thửa (18/10/2026) — trước đây gom tới cuối lượt quét mọi thửa: người có 5 thửa
         # chờ ~3–4 phút cho cảnh báo của thửa đầu. Đo local: 1 thửa, quét 42,3 s → tin ntfy tới ngay sau đó.
         # Sổ tay thửa (23/12/2026): thửa người dùng TẮT "nhận cảnh báo" → cảnh báo vẫn lưu (hiện trong app), không gửi ra ngoài.
-        # v1.49.0 — canh đất từ xa: thửa đang bật cảnh báo, ≤ 1 lần / CHANGE_EVERY_DAYS; đổi khác bất thường → một cảnh báo.
-        if plot_on and n_change < CHANGE_PER_SWEEP and (p.change_checked_at is None or
-                                                        p.change_checked_at < datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=CHANGE_EVERY_DAYS)):
+        # v1.49.0 — canh đất từ xa: ≤ 1 lần / CHANGE_EVERY_DAYS mỗi thửa (cả thửa TẮT chuông — cảnh báo vẫn lưu trong app, chỉ
+        # không gửi ra ngoài, như mọi cảnh báo khác); đổi khác MỚI → một cảnh báo, cùng lý do thì không báo lại (rà mã PR #144).
+        nowu = datetime.now(timezone.utc).replace(tzinfo=None)
+        if n_change < CHANGE_PER_SWEEP and (p.change_checked_at is None or p.change_checked_at < nowu - timedelta(days=CHANGE_EVERY_DAYS)):
             n_change += 1
             try:
                 from app.services import land_change
                 ch = land_change.assess(p.lat, p.lon)
-                p.change_checked_at = datetime.now(timezone.utc).replace(tzinfo=None)
-                if ch.get("alert"):
-                    a = Alert(user_id=user_id, plot_id=p.id, module_id="land_change", risk_level="warning",
-                              headline=f"{p.name}: {ch['headline']}",
-                              headline_en=(f"{p.name}: {pairs[ch['headline']]}" if ch["headline"] in pairs else None),
-                              recommendation=(ch.get("recent") or {}).get("text") or ch.get("note", ""),
-                              muted=0)
+                if ch.get("measured"):               # thiếu ảnh / đọc hỏng → lượt sau thử lại, không khoá 30 ngày
+                    p.change_checked_at = nowu
+                head = f"{p.name}: {ch.get('headline', '')}"
+                # chống lặp theo TIÊU ĐỀ (mang sẵn lý do: năm ảnh, hoặc tháng phát hiện) — không dùng verify_note vì verify.py
+                # ghi đè cột đó sau 60 ngày
+                dup = ch.get("alert") and db.execute(
+                    select(Alert.id).where(Alert.user_id == user_id, Alert.plot_id == p.id, Alert.module_id == "land_change",
+                                           Alert.headline == head).limit(1)).first() is not None
+                if ch.get("alert") and not dup:
+                    rec = ch.get("note", "")
+                    a = Alert(user_id=user_id, plot_id=p.id, module_id="land_change", risk_level="warning", headline=head,
+                              headline_en=(f"{p.name}: {pairs[ch['headline']]}" if ch.get("headline") in pairs else None),
+                              recommendation=rec, recommendation_en=pairs.get(rec) if rec else None,
+                              muted=0 if plot_on else 1)
                     db.add(a)
                     created.append(a)
                     plot_new.append(a)
+                    # cảnh báo "còn hiệu lực" của lượt này phải có cả mô-đun canh đất (alert_current)
+                    import json as _json
+                    try:
+                        st = _json.loads(p.alert_state or "{}")
+                        st.setdefault("modules", {})["land_change"] = {"level": "warning", "headline": head,
+                                                                       **({"headline_en": a.headline_en} if a.headline_en else {})}
+                        p.alert_state = _json.dumps(st, ensure_ascii=False)
+                    except (ValueError, TypeError):
+                        pass
                 db.commit()
             except Exception:  # noqa: BLE001 — canh đất hỏng không được làm hỏng lượt quét
                 db.rollback()

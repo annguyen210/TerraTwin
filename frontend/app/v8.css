@@ -1249,9 +1249,11 @@ body { background: var(--sky-bot); }
 .lw-wait { margin: 0; font-size: var(--fs-sm); color: var(--dim); }
 .lw-head { margin: 0 0 12px; font-size: var(--fs-base); font-weight: 700; line-height: 1.45; }
 .lw-head.alert { color: var(--warn); }
-.lw-chart { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 130px;
-  margin: 4px 0 12px; padding: 0 0 18px; border-bottom: 1px solid var(--line); }
-.lw-p90 { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--warn) 70%, transparent); transform: translateY(-18px); }
+.lw-chart { margin: 4px 0 12px; padding: 0 0 18px; }
+/* rà mã PR #144: vạch P90 nằm TRONG cùng vùng mà cột co giãn theo (90% chiều cao cột), không bị lệch bởi phần nhãn năm */
+.lw-plot { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 112px;
+  border-bottom: 1px solid var(--line); }
+.lw-p90 { position: absolute; left: 0; right: 0; bottom: 90%; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--warn) 70%, transparent); }
 .lw-p90 i { position: absolute; right: 0; top: -15px; font-style: normal; font-size: 10px; font-weight: 800; color: var(--warn); }
 .lw-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
 .lw-bar { width: 100%; max-width: 34px; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--accent) 55%, transparent);
@@ -1265,3 +1267,4 @@ body { background: var(--sky-bot); }
 .lw-recent small { color: var(--dim); }
 .lw-watch { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .lw-bar { animation: none; } }
+
