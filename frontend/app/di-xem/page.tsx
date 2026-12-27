@@ -185,7 +185,7 @@ export default function SiteVisitPage() {
 
         <div className="dx-grid">
           <section className="dx-card">
-            <h2><Sun size={17} aria-hidden="true" /> {t("Hướng nắng", "Sun path")}</h2>
+            <h2 title={brief?.sun?.method}><Sun size={17} aria-hidden="true" /> {t("Hướng nắng", "Sun path")}</h2>
             {brief?.sun ? (
               <div className="dx-sunwrap">
                 <SunDial b={brief.sun} />
@@ -193,9 +193,7 @@ export default function SiteVisitPage() {
                   <p className="dx-kv"><span>{t("Hôm nay", "Today")}</span><b>{brief.sun.today.rise} → {brief.sun.today.set}</b></p>
                   <p className="dx-kv"><span>{t("Hạ chí (21/6)", "June solstice")}</span><b>{brief.sun.june.rise} → {brief.sun.june.set}</b></p>
                   <p className="dx-kv"><span>{t("Đông chí (21/12)", "December solstice")}</span><b>{brief.sun.december.rise} → {brief.sun.december.set}</b></p>
-                  <p className="dx-legend"><i className="day" />{t("hôm nay", "today")} <i className="jun" />{t("hè", "summer")} <i className="dec" />{t("đông", "winter")} <i className="pm" />{t("nắng 15 giờ", "3 pm sun")}</p>
-                  <p className="dx-txt">{brief.sun.afternoon}</p>
-                  <p className="dx-src">{brief.sun.method}</p>
+                  <p className="dx-legend" title={brief.sun.afternoon}><i className="day" />{t("hôm nay", "today")} <i className="jun" />{t("hè", "summer")} <i className="dec" />{t("đông", "winter")} <i className="pm" />{t("nắng 15 giờ", "3 pm sun")}</p>
                 </div>
               </div>
             ) : briefErr ? <p className="dx-txt">{t("Chưa tải được — máy chủ có thể đang ngủ, thử lại sau.", "Couldn't load — the server may be asleep, try later.")}</p>
@@ -203,30 +201,51 @@ export default function SiteVisitPage() {
           </section>
 
           <section className="dx-card">
-            <h2><MapPin size={17} aria-hidden="true" /> {t("Quanh mảnh đất", "Around the plot")}</h2>
+            <h2 title={brief?.amenities?.note}><MapPin size={17} aria-hidden="true" /> {t("Quanh mảnh đất", "Around the plot")}</h2>
             {brief?.amenities ? (
-              <>
-                <ul className="dx-amen">{brief.amenities.items.map((a) => {
-                  const I = KIND_ICON[a.kind as keyof typeof KIND_ICON] ?? MapPin;
-                  return <li key={a.kind}><I size={16} aria-hidden="true" /><span>{a.label}<small>{a.name}</small></span><b>{a.km != null ? fmtDist(a.km * 1000, en) : "—"}</b></li>;
-                })}</ul>
-                <p className="dx-src">{brief.amenities.note}</p>
-              </>
+              // v1.57.0 — thanh khoảng cách thay danh sách chữ: dài = xa, màu theo mức (≤ 1 km gần · ≤ 3 km vừa · xa hơn)
+              <ul className="dx-amen dx-bars">{brief.amenities.items.map((a, i) => {
+                const I = KIND_ICON[a.kind as keyof typeof KIND_ICON] ?? MapPin;
+                const w = a.km != null ? Math.max(4, Math.min(100, (a.km / Math.max(1, brief.amenities!.radius_km)) * 100)) : 100;
+                const lv = a.km == null ? "none" : a.km <= 1 ? "near" : a.km <= 3 ? "mid" : "far";
+                return (
+                  <li key={a.kind} className={`dx-bar ${lv}`} style={{ ["--w" as string]: `${w}%`, ["--i" as string]: i }} title={a.name || undefined}>
+                    <I size={16} aria-hidden="true" /><span>{a.label}</span><b>{a.km != null ? fmtDist(a.km * 1000, en) : t("không thấy", "none")}</b><i aria-hidden="true" />
+                  </li>
+                );
+              })}</ul>
             ) : brief ? <p className="dx-txt">{t("OpenStreetMap chưa trả lời — thử lại sau.", "OpenStreetMap didn't answer — try later.")}</p>
               : <Skeleton lines={4} label={t("Đang tìm tiện ích quanh đất…", "Finding nearby amenities…")} />}
           </section>
 
           <section className="dx-card">
             <h2><Waves size={17} aria-hidden="true" /> {t("Nước & địa hình", "Water & terrain")}</h2>
-            {brief?.water && <p className="dx-txt">{brief.water.text}</p>}
-            {brief?.terrain && <p className="dx-txt"><Mountain size={14} aria-hidden="true" /> {brief.terrain.meaning} ({brief.terrain.elevation_m} m)</p>}
+            {/* v1.57.0 — số to thay đoạn chữ: số đợt ngập radar + thước "thấp hơn bao nhiêu % vùng quanh" */}
+            <div className="dx-stats">
+              {brief?.water && (
+                <div className={`dx-stat ${brief.water.read ? ((brief.water.n_events ?? 0) > 0 ? "bad" : "ok") : "na"}`} title={brief.water.text}>
+                  <b>{brief.water.read ? (brief.water.n_events ?? 0) : "—"}</b>
+                  <small>{brief.water.read ? t(`đợt ngập radar${brief.water.last ? ` · gần nhất ${brief.water.last.split("-").reverse().join("/")}` : ""}`,
+                                               `radar flood events${brief.water.last ? ` · last ${brief.water.last}` : ""}`)
+                                           : t("radar chưa đọc thửa này", "radar not read yet")}</small>
+                </div>
+              )}
+              {brief?.terrain && (
+                <div className="dx-stat" title={brief.terrain.meaning}>
+                  <b><Mountain size={18} aria-hidden="true" /> {brief.terrain.elevation_m} m</b>
+                  <div className="dx-gauge" role="img" aria-label={t(`Thấp hơn ${brief.terrain.lower_than_pct}% vùng quanh`, `Lower than ${brief.terrain.lower_than_pct}% of the area`)}>
+                    <i style={{ left: `${100 - brief.terrain.lower_than_pct}%` }} />
+                  </div>
+                  <small>{t(`thấp hơn ${brief.terrain.lower_than_pct}% vùng quanh`, `lower than ${brief.terrain.lower_than_pct}% of the area`)}</small>
+                </div>
+              )}
+            </div>
             {!brief && !briefErr && <Skeleton lines={3} label={t("Đang đọc nước và địa hình…", "Reading water and terrain…")} />}
-            <p className="dx-ask">{t("Hỏi 2 hộ sát bên: nước lên tới đâu năm lũ lớn nhất? Bao lâu thì rút?", "Ask two neighbours: how high did water reach in the worst flood? How long until it drained?")}</p>
           </section>
         </div>
 
         <section className="dx-card dx-journal">
-          <h2><Camera size={17} aria-hidden="true" /> {t("Nhật ký xem đất", "Visit journal")} <small>{t("lưu trong máy này, kể cả khi mất sóng", "saved on this device, even offline")}</small></h2>
+          <h2 title={t("Lưu trong máy này, kể cả khi mất sóng", "Saved on this device, even offline")}><Camera size={17} aria-hidden="true" /> {t("Ảnh hiện trường có toạ độ", "Geotagged site photos")}</h2>
           <div className="dx-add">
             <input className="dx-note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)}
                    aria-label={t("Ghi chú cho nhật ký xem đất", "Note for the visit journal")}
@@ -237,9 +256,7 @@ export default function SiteVisitPage() {
             {entries.length > 0 && <button type="button" className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> {t("In báo cáo", "Print report")}</button>}
           </div>
           {saveErr && <p className="bat-err" role="alert">{saveErr}</p>}
-          {entries.length === 0 ? <p className="dx-txt">{t("Chưa có mục nào. Mỗi ảnh tự ghi giờ, toạ độ và khoảng cách tới mảnh đất lúc chụp.", "No entries yet. Each photo records the time, coordinates and distance to the plot when taken.")}</p> : (
-            <ul className="dx-entries">{entries.map((e) => <Entry key={e.id} e={e} en={en} onDel={() => deleteEntry(e.id).then(reload)} />)}</ul>
-          )}
+          {entries.length > 0 && <ul className="dx-entries">{entries.map((e) => <Entry key={e.id} e={e} en={en} onDel={() => deleteEntry(e.id).then(reload)} />)}</ul>}
         </section>
       </main>
     </AppShell>

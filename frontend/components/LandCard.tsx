@@ -88,8 +88,7 @@ export default function LandCard({ c }: { c: LC }) {
             <span className={`lcd-mk med${edge(bar.pos(n.p50))}`} style={{ left: `${bar.pos(n.p50)}%` }}><i>{t("trung vị", "median")} {fmtM2(n.p50, en)}</i></span>
             <span className={`lcd-mk ask ${n.stance}${edge(bar.pos(n.ask_ppm2))}`} style={{ left: `${bar.pos(n.ask_ppm2)}%` }}><i>{t("giá rao", "asking")} {fmtM2(n.ask_ppm2, en)}</i></span>
           </div>
-          <p className="lcd-bar-cap">{t(`${n.n} tin ${n.band_label} ở ${n.place} · vùng đậm = 50% tin ở giữa (P25–P75) · đồng/m²`,
-                                       `${n.n} listings, ${n.band_label}, ${n.place} · dark band = middle 50% (P25–P75) · VND/m²`)}</p>
+          <p className="lcd-bar-cap" title={t("Vùng đậm = 50% tin ở giữa (P25–P75), đồng/m²", "Dark band = middle 50% (P25–P75), VND/m²")}>{t(`${n.n} tin · ${n.place}`, `${n.n} listings · ${n.place}`)}</p>
           <p className="lcd-msg">{n.message}</p>
           {n.stance === "negotiate" && n.anchor_total != null && n.ask_total != null && n.range_total && (
             <div className="lcd-tot">
@@ -101,7 +100,7 @@ export default function LandCard({ c }: { c: LC }) {
           {n.reasons.length > 0 && n.stance !== "too_cheap" && (
             <p className="lcd-reasons"><b>{t("Lý do để trả giá:", "Reasons to negotiate:")}</b> {n.reasons.join(" · ")}</p>
           )}
-          <p className="lcd-note">{n.note}</p>
+
         </div>
       )}
 
@@ -112,7 +111,7 @@ export default function LandCard({ c }: { c: LC }) {
           <ol>{c.questions.map((q, i) => <li key={i}>{q}</li>)}</ol>
         </div>
       )}
-      <p className="lcd-foot">{c.note}</p>
+      <p className="lcd-foot" title={[c.note, n?.note].filter(Boolean).join(" · ")}>{t("Nguồn & giới hạn", "Sources & limits")} ⓘ</p>
     </section>
   );
 }

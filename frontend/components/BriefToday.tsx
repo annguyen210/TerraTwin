@@ -5,12 +5,15 @@
  * tiếng Việt của máy). Cùng nội dung được gửi mỗi sáng qua thông báo đẩy + email nếu bật bản tin.
  */
 import { useEffect, useState } from "react";
-import { Sun } from "lucide-react";
+import { AlertTriangle, CircleHelp, CloudRain, Droplets, OctagonAlert, SprayCan, Sprout, Sun, type LucideIcon } from "lucide-react";
 import { getBriefToday, type BriefToday as BT } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import SpeakButton from "@/components/SpeakButton";
 
 const DOT: Record<string, string> = { danger: "bad", warning: "warn", heavy_rain: "warn", no_spray: "mid", irrigate: "mid" };
+// v1.57.0 — biểu tượng theo LOẠI việc + thanh điểm ưu tiên (điểm công khai của services/brief_plan.py, 0–100) thay dòng chữ trơn
+const IC: Record<string, LucideIcon> = { danger: OctagonAlert, warning: AlertTriangle, heavy_rain: CloudRain, no_spray: SprayCan, irrigate: Droplets,
+  spray_ok: SprayCan, fert_ok: Sprout, no_forecast: CircleHelp, calm: Sun };
 
 const LV: Record<string, [string, string]> = { danger: ["nguy hiểm", "danger"], warning: ["cảnh báo", "warning"], heavy_rain: ["cần để ý", "watch"],
   no_spray: ["lưu ý", "note"], irrigate: ["lưu ý", "note"], no_forecast: ["chưa rõ", "unknown"] };
@@ -32,13 +35,19 @@ export default function BriefToday({ uid, version = "" }: { uid: number; version
         <SpeakButton lang={lang === "en" ? "en-GB" : "vi-VN"} text={`${b.title}. ${b.lines.map((ln) => {
           const lv = LV[ln.items[0]?.kind]; return `${ln.plot}${lv ? `, ${lv[lang === "en" ? 1 : 0]}` : ""}: ${ln.items.map((i) => i.text).join(" ")}`; }).join(". ")}`} />
       </header>
-      <ul className="bt-list">{b.lines.map((ln) => (
-        <li key={ln.plot_id}>
-          <span className={`bt-dot ${DOT[ln.items[0]?.kind] ?? "ok"}`} aria-hidden="true" />
-          <b>{ln.plot}{LV[ln.items[0]?.kind] && <span className="sr-only"> — {LV[ln.items[0].kind][lang === "en" ? 1 : 0]}</span>}</b>
-          <span>{ln.items.map((i) => i.text).join(" ")}</span>
-        </li>))}</ul>
-      <p className="bt-note">{b.note}</p>
+      <ul className="bt-list bt-rows" title={b.note}>{b.lines.map((ln, k) => {
+        const kind = ln.items[0]?.kind, I = IC[kind] ?? Sun, lv = DOT[kind] ?? "ok";
+        return (
+          <li key={ln.plot_id} className={`bt-row ${lv}`} style={{ ["--s" as string]: `${Math.max(6, Math.min(100, ln.top))}%`, ["--i" as string]: k }}>
+            <span className="bt-ic" aria-hidden="true"><I size={18} /></span>
+            <div className="bt-body">
+              <b>{ln.plot}{LV[kind] && <em className="bt-chip">{LV[kind][lang === "en" ? 1 : 0]}</em>}</b>
+              <span>{ln.items.map((i) => i.text).join(" ")}</span>
+            </div>
+            <span className="bt-score" title={t("Điểm ưu tiên (0–100)", "Priority score (0–100)")}><b>{ln.top}</b><i aria-hidden="true" /></span>
+          </li>
+        );
+      })}</ul>
     </section>
   );
 }

@@ -1294,7 +1294,10 @@ export function verifyDamageReport(report: unknown) {
 /** v1.49.0 — Canh đất từ xa: đổi khác theo năm (AlphaEarth, phân vị so với đất quanh) + 60 ngày gần nhất (Sentinel-2). */
 export type LandWatchResult = { alert: boolean; headline: string; method: string; note: string; attribution: string;
   yearly: { years: { year: number; change: number; pct: number; area_median: number; unusual: boolean }[]; n_unusual: number } | null;
-  recent: { label: "built" | "cleared" | "greener" | "stable" | null; text: string; d_ndvi?: number; d_ndbi?: number } | null };
+  recent: { label: "built" | "cleared" | "greener" | "stable" | null; text: string; d_ndvi?: number; d_ndbi?: number } | null;
+  // v1.56.0 — độ chính xác ĐÃ ĐO của lớp theo năm (cổng Hansen GFC); lớp gần đây chưa đo = null
+  accuracy?: { yearly: { passed: boolean; T?: number; recall?: number; hits?: number; n_pos?: number; false_alarm_per_year?: number;
+    false_alarms?: number; neg_years?: number; run_at?: string; labels?: string }; recent: null } };
 export function getLandChange(lat: number, lon: number) {
   return getJson<LandWatchResult>(`/api/land-change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được phần canh đất", 120_000);
 }

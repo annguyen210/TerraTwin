@@ -5,12 +5,24 @@
  * NDVI/NDBI). Thửa đã lưu + bật cảnh báo thì lượt rà soát tự kiểm lại mỗi 30 ngày và báo khi đổi khác bất thường.
  */
 import { useEffect, useState } from "react";
-import { Satellite, TreeDeciduous, Building2, Sprout, Minus } from "lucide-react";
+import { Satellite, TreeDeciduous, Building2, Sprout, Minus, ShieldCheck } from "lucide-react";
 import { getLandChange, type LandWatchResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { Skeleton } from "@/components/FeatureHero";
 
 const REC = { built: Building2, cleared: TreeDeciduous, greener: Sprout, stable: Minus } as const;
+
+/** Vòng số đo: cung = tỉ lệ, số to ở giữa. */
+function Ring({ pct, tone, big, label }: { pct: number; tone: "ok" | "bad"; big: string; label: string }) {
+  const c = 2 * Math.PI * 26, p = Math.max(0, Math.min(100, pct));
+  return (
+    <figure className={`lw-ring ${tone}`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" className="bg" />
+        <circle cx="32" cy="32" r="26" className="fg" strokeDasharray={`${(p / 100) * c} ${c}`} /></svg>
+      <figcaption><b>{big}</b><small>{label}</small></figcaption>
+    </figure>
+  );
+}
 
 export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
   const { t } = useLang();
@@ -30,9 +42,7 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
     <section className="lc2 lw">
       <h2 className="ph-h2"><Satellite size={18} aria-hidden="true" className="ui-ic" /> {t("Canh đất từ xa", "Remote land watch")}</h2>
       {!d && !err && (<>
-        <Skeleton lines={3} label={t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh", "Comparing 9 years of satellite imagery with surrounding land")} />
-        <p className="lw-wait">{t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh… (lần đầu ~20–40 giây)",
-                                  "Comparing 9 years of satellite imagery of the plot with surrounding land… (first time ~20–40 s)")}</p></>)}
+        <Skeleton lines={3} label={t("Đang so ảnh vệ tinh 9 năm của thửa với đất xung quanh (lần đầu ~20–40 giây)", "Comparing 9 years of satellite imagery with surrounding land (first time ~20–40 s)")} /></>)}
       {err && <p className="lw-wait">{t("Chưa tải được — thử lại sau.", "Couldn't load — try later.")}</p>}
       {d && (
         <>
@@ -56,13 +66,22 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
             </div>
             </>
           )}
-          {r && (
-            <p className={`lw-recent ${r.label ?? "na"}`}>{R && <R size={16} aria-hidden="true" />} <b>{t("60 ngày gần nhất:", "Last 60 days:")}</b> {r.text}
-              {r.d_ndvi != null && <small> (ΔNDVI {r.d_ndvi > 0 ? "+" : ""}{r.d_ndvi} · ΔNDBI {r.d_ndbi! > 0 ? "+" : ""}{r.d_ndbi})</small>}</p>
+          {/* v1.56.0 — độ chính xác ĐÃ ĐO (cổng đăng ký trước, nhãn độc lập Hansen GFC) thay đoạn giải thích */}
+          {d.accuracy?.yearly?.passed && d.accuracy.yearly.recall != null && (
+            <div className="lw-acc" title={t(`Đo ${d.accuracy.yearly.run_at?.slice(0, 10) ?? ""} trên ca có nhãn ${d.accuracy.yearly.labels ?? ""}; âm tính là rừng ổn định — chưa đo trên ruộng, khu dân cư.`,
+                                              `Measured ${d.accuracy.yearly.run_at?.slice(0, 10) ?? ""} on cases labelled by ${d.accuracy.yearly.labels ?? ""}; negatives are stable forest — not yet measured on farmland or towns.`)}>
+              <Ring pct={d.accuracy.yearly.recall * 100} tone="ok" big={`${Math.round(d.accuracy.yearly.recall * 100)}%`}
+                    label={t(`bắt được vụ mất cây thật (${d.accuracy.yearly.hits}/${d.accuracy.yearly.n_pos})`, `real tree-loss events caught (${d.accuracy.yearly.hits}/${d.accuracy.yearly.n_pos})`)} />
+              <Ring pct={(d.accuracy.yearly.false_alarm_per_year ?? 0) * 100} tone="bad" big={`${((d.accuracy.yearly.false_alarm_per_year ?? 0) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
+                    label={t(`báo nhầm mỗi năm (${d.accuracy.yearly.false_alarms}/${d.accuracy.yearly.neg_years})`, `false alarms per year (${d.accuracy.yearly.false_alarms}/${d.accuracy.yearly.neg_years})`)} />
+              <p className="lw-acc-src"><ShieldCheck size={14} aria-hidden="true" /> {t("Đo độc lập, đăng ký trước — Hansen GFC", "Independently measured, pre-registered — Hansen GFC")}</p>
+            </div>
           )}
-          <p className="lw-watch">{t("Lưu thửa và bật chuông cảnh báo: TerraTwin tự kiểm lại mỗi 30 ngày và báo khi đất đổi khác bất thường.",
-                                     "Save the plot and turn its alerts on: TerraTwin re-checks every 30 days and alerts you on unusual change.")}</p>
-          <p className="eu-src">{d.method} {d.note} {d.attribution}</p>
+          {r && (
+            <p className={`lw-recent ${r.label ?? "na"}`} title={r.d_ndvi != null ? `ΔNDVI ${r.d_ndvi} · ΔNDBI ${r.d_ndbi}` : undefined}>{R && <R size={16} aria-hidden="true" />} <b>{t("60 ngày:", "60 days:")}</b> {r.text}
+              <em className="lw-unmeasured">{t("chưa đo · không tự báo", "not measured · no auto-alert")}</em></p>
+          )}
+          <p className="eu-src" title={`${d.method} ${d.note}`}>{d.attribution}</p>
         </>
       )}
     </section>

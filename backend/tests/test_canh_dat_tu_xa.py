@@ -152,7 +152,7 @@ def test_thieu_anh_thi_luot_sau_thu_lai_va_khong_bao_lap(monkeypatch):
 
 
 def test_tieu_de_dung_ly_do_bao(monkeypatch):
-    """Rà mã PR #144: báo vì xây dựng gần đây → tiêu đề nói xây dựng, không nói 'không đổi khác'."""
+    """Rà mã PR #144: thay đổi gần đây là xây dựng → tiêu đề nói xây dựng. v1.56.0: lớp gần đây CHƯA đo độ chính xác → KHÔNG tự gửi."""
     reqlang.set_lang("vi")
     monkeypatch.setattr(lc, "yearly", lambda lat, lon: {"years": [{"year": 2025, "change": 0.1, "pct": 40.0, "area_median": 0.1, "unusual": False}],
                                                         "top": {"year": 2025, "pct": 40.0}, "n_unusual": 0})
@@ -161,4 +161,42 @@ def test_tieu_de_dung_ly_do_bao(monkeypatch):
     monkeypatch.setattr(cache_store, "get", lambda k: None)
     monkeypatch.setattr(cache_store, "put", lambda *a, **k: None)
     out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))
-    assert out["alert"] and out["headline"].startswith("Tháng 12/2026") and "xây dựng" in out["headline"]
+    assert out["headline"].startswith("Tháng 12/2026") and "xây dựng" in out["headline"]
+    assert out["alert"] is False and out["accuracy"]["recent"] is None
+
+
+def _yearly(pct):
+    return lambda lat, lon: {"years": [{"year": 2025, "change": 0.2, "pct": pct, "area_median": 0.1, "unusual": pct >= lc.UNUSUAL_PCT}],
+                             "top": {"year": 2025, "pct": pct}, "n_unusual": int(pct >= lc.UNUSUAL_PCT)}
+
+
+def test_canh_bao_theo_nam_chi_khi_cong_dat(monkeypatch):
+    """v1.56.0: năm mới nhất bất thường → chỉ tự gửi khi cổng đo (Hansen GFC) ĐẠT ở đúng ngưỡng đang dùng."""
+    reqlang.set_lang("vi")
+    from app.services import cache_store
+    monkeypatch.setattr(cache_store, "get", lambda k: None)
+    monkeypatch.setattr(cache_store, "put", lambda *a, **k: None)
+    monkeypatch.setattr(lc, "yearly", _yearly(96.0))
+    monkeypatch.setattr(lc, "recent", lambda lat, lon, today=None: None)
+    monkeypatch.setattr(lc, "gate", lambda: {"passed": True, "T": 90, "recall": 0.72, "false_alarm_per_year": 0.046})
+    out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))
+    assert out["alert"] and out["reason"] == "year-2025" and out["accuracy"]["yearly"]["recall"] == 0.72
+    monkeypatch.setattr(lc, "gate", lambda: {"passed": False})
+    assert _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))["alert"] is False
+
+
+def test_the_mo_hinh_canh_dat():
+    from app.services import model_cards
+    reqlang.set_lang("vi")
+    c = next(x for x in model_cards.cards() if x["id"] == "land_change")
+    assert c["status"] == "accepted" and all(m["passed"] for m in c["metrics"])
+    assert "CHƯA ĐO" in c["status_label"] and "23/32" in c["metrics"][0]["value"]
+
+
+def test_ket_qua_cong_da_commit_khop_nguong():
+    """Tệp kết quả cổng đã commit: ĐẠT, ngưỡng chọn = UNUSUAL_PCT, số đo đúng như ghi trong mô tả mô-đun."""
+    lc.gate.cache_clear()
+    g = lc.gate()
+    assert g["passed"] and g["T"] == lc.UNUSUAL_PCT
+    assert g["recall"] >= 0.60 and g["false_alarm_per_year"] <= 0.05
+    assert (g["hits"], g["n_pos"], g["false_alarms"], g["neg_years"]) == (23, 32, 13, 280)

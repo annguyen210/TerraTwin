@@ -528,6 +528,41 @@ def cards() -> list[dict]:
             "code": f"{REPO}/ops/alert_calibration.py",
         })
 
+    # v1.56.0 — CANH ĐẤT TỪ XA (lớp theo năm AlphaEarth), giao thức ed6f246 đăng ký trước, nhãn độc lập Hansen GFC v1.12.
+    lcr = _load("eval", "land_change_result.json")
+    if lcr:
+        ta = lcr.get("test_at_chosen") or {}
+        out.append({
+            "id": "land_change", "kind": tr("phát hiện thay đổi (không huấn luyện)", "change detection (no training)"),
+            "name": tr("Canh đất từ xa — đổi khác bất thường theo năm (AlphaEarth 2017–2025)",
+                       "Remote land watch — unusual yearly change (AlphaEarth 2017–2025)"),
+            "status": "accepted" if lcr.get("passed") else "rejected",
+            "status_label": tr("ĐẠT — được tự gửi cảnh báo (lớp gần đây Sentinel-2: CHƯA ĐO, không tự gửi)" if lcr.get("passed") else "TRƯỢT — không tự gửi cảnh báo",
+                               "PASSED — may auto-alert (recent Sentinel-2 layer: NOT MEASURED, no auto-alert)" if lcr.get("passed") else "FAILED — no auto-alerts"),
+            "task": tr("Thửa có đổi khác trong năm nhiều hơn P90 các điểm ảnh quanh ±600 m không (1 − cos giữa vectơ AlphaEarth hai năm liền).",
+                       "Did the plot change more in a year than P90 of pixels within ±600 m (1 − cosine between consecutive AlphaEarth vectors)."),
+            "data": tr("150 ca chọn ngẫu nhiên (hạt giống cố định) ở 12 vùng: 69 khối 3×3 điểm ảnh cùng mất tán cây một năm 2018–2024, 81 khối "
+                       "rừng ổn định 2001–2024 (tán ≥ 50 %) — nhãn Hansen/UMD GFC v1.12, độc lập với TerraTwin.",
+                       "150 randomly drawn cases (fixed seed) in 12 regions: 69 3×3-pixel blocks losing tree cover in one year 2018–2024, 81 "
+                       "blocks of forest stable 2001–2024 (cover ≥ 50 %) — Hansen/UMD GFC v1.12 labels, independent of TerraTwin."),
+            "split": tr(f"tách dev/test theo SHA-256 mã ca; ngưỡng chọn trên dev (P{lcr.get('chosen_T')}), chấm một lần trên test {str(lcr.get('run_at'))[:10]}",
+                        f"dev/test split by SHA-256 of the case id; threshold picked on dev (P{lcr.get('chosen_T')}), scored once on test {str(lcr.get('run_at'))[:10]}"),
+            "metrics": [
+                {"label": tr("Bắt được vụ mất cây (năm Y hoặc Y+1)", "Tree-loss events caught (year Y or Y+1)"),
+                 "value": f"{round(100 * (ta.get('recall') or 0))}% ({ta.get('hits')}/{ta.get('n_pos')})", "threshold": "≥ 60%",
+                 "passed": (ta.get("recall") or 0) >= 0.60},
+                {"label": tr("Báo nhầm mỗi năm–thửa trên rừng ổn định", "False alarms per plot-year on stable forest"),
+                 "value": f"{round(100 * (ta.get('false_alarm_per_year') or 0), 1)}% ({ta.get('false_alarms')}/{ta.get('neg_years')})",
+                 "threshold": "≤ 5%", "passed": (ta.get("false_alarm_per_year") or 1) <= 0.05}],
+            "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Âm tính chỉ là rừng ổn định: chưa đo báo nhầm trên ruộng, khu dân cư. "
+                         "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo.",
+                         "False alarms 4.6 % sit close to the 5 % bar — thin margin. Negatives are stable forest only: not measured on "
+                         "farmland or towns. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured."),
+            "not_for": tr("Không phải kết luận có người lấn chiếm — là lý do nên đi xem / hỏi người trông đất.",
+                          "Not a finding of encroachment — a reason to go and look / ask the caretaker."),
+            "code": f"{REPO}/ops/land_change_gate.py",
+        })
+
     # 3b'''' — Mục 6: khả năng ngập theo địa hình (học máy, nhãn radar), giao thức ad4fc55 — chạy một lần 25/11/2026.
     fsr = _load("eval", "flood_susceptibility_result.json")
     if fsr:

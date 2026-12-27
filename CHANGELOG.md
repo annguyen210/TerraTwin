@@ -3,6 +3,39 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.57.0] — 2026-12-27
+
+### Phụ lục điều kiện đặt cọc (`/dat-coc`) — điểm vênh thành điều khoản lấy lại tiền
+- Mỗi điểm TerraTwin tìm thấy thành MỘT điều khoản hoàn cọc / phạt cọc (Điều 328 Bộ luật Dân sự 2015, phần "thỏa thuận khác"):
+  sổ còn thế chấp chưa xoá → xoá trước ngày công chứng, quá hạn thì trả cọc + phạt cọc; đất ở ít hơn lời rao → ghi rõ diện tích đất
+  ở theo sổ, ít hơn thì hoàn cọc; sử dụng chung → đủ chữ ký mọi người có tên; người nhận cọc phải là người đứng tên (có tên đọc từ
+  sổ); thời hạn sắp hết / đã qua; đo đạc thực địa lệch > 5 %; quy hoạch (từ phiếu kiểm tin rao); lời rao về giấy tờ ("sổ chung", vi
+  bằng). Hai điều luôn có: xuất trình giấy tờ gốc, tra cứu tại Văn phòng đăng ký đất đai.
+- Giao diện "phòng soạn văn bản": bảng điều khiển (số điều khoản, số điểm nặng, điền hai bên / tiền cọc / ngày hẹn công chứng, công tắc
+  từng điều) + tờ A4 xem trực tiếp; **In / lưu PDF** (chỉ in tờ phụ lục), **tải Word**, **chép**. Ghi rõ: bản tham khảo, nhờ công
+  chứng viên / luật sư xem lại. Chạy trên máy, không gửi máy chủ.
+- Lối vào: nút "Soạn phụ lục đặt cọc từ N điểm này" ở `/so-do` (thay khối chữ "việc chỉ bạn làm được") và dưới phiếu kiểm tin rao.
+
+### Gọt chữ, thay bằng số và hình
+- `/di-xem`: tiện ích quanh đất thành **thanh khoảng cách** (màu theo gần / vừa / xa); nước & địa hình thành **số đợt ngập radar ghi
+  to** + **thước "thấp hơn bao nhiêu % vùng quanh"**; bỏ câu nắng chiều, ghi chú nguồn, câu khuyên hỏi hàng xóm (nguồn vào chú thích).
+- Bản tin sáng: mỗi thửa một hàng có **biểu tượng theo loại việc** (nguy hiểm, mưa lớn, đừng phun, tưới, bón…) và **thanh điểm ưu
+  tiên 0–100** đúng điểm máy chủ tính.
+- Phiếu kiểm đất: chú thích thanh giá và ghi chú dài vào chú thích "Nguồn & giới hạn".
+
+## [1.56.0] — 2026-12-27
+
+### "Canh đất từ xa" ĐÃ ĐO độ chính xác — cổng đăng ký trước, nhãn độc lập
+- **Bộ ca** (`ops/land_change_cases.py`, `data/eval/land_change_cases.json`): 150 ca ở 12 vùng, nhãn Hansen/UMD Global Forest Change
+  v1.12 (không do TerraTwin gán) — 69 khối 3×3 điểm ảnh cùng mất tán cây một năm 2018–2024, 81 khối rừng ổn định 2001–2024. Giao
+  thức (ngưỡng ứng viên P90/95/97/99, chọn trên dev, điều kiện đạt trên test) commit ed6f246 TRƯỚC khi chấm.
+- **Kết quả** (`ops/land_change_gate.py`): chọn P90 trên dev; trên test **bắt 72 % vụ mất cây thật (23/32)**, **báo nhầm 4,6 % mỗi
+  năm–thửa (13/280)** → ĐẠT (ngưỡng ≥ 60 % và ≤ 5 %; biên báo nhầm mỏng).
+- **Sản phẩm theo kết quả đo:** chỉ lớp theo năm (đã đạt) được TỰ GỬI cảnh báo; lớp 60 ngày gần đây Sentinel-2 và loại "xây dựng /
+  san lấp" chưa có nhãn độc lập → vẫn hiện trên trang với nhãn "chưa đo · không tự báo", không gửi cảnh báo.
+- Giao diện Canh đất: **hai vòng số đo** (bắt được 72 %, báo nhầm 4,6 %) thay đoạn giải thích phương pháp; thẻ mô hình mới ở
+  `/mo-hinh`. Giới hạn ghi thẳng: âm tính chỉ là rừng ổn định, chưa đo trên ruộng / khu dân cư.
+
 ## [1.55.0] — 2026-12-27
 
 ### Xem mẫu từng luồng (`/mau`) + sổ mẫu minh hoạ

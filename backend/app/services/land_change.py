@@ -13,12 +13,20 @@ Hai lớp, cả hai là SỐ ĐO thật, không phải mô hình tự huấn luy
    NDBI tăng + NDVI giảm → "có thể xây dựng / san lấp"; NDVI giảm mạnh → "mất cây xanh (chặt cây, thu hoạch, đất trống)";
    NDVI tăng mạnh → "cây xanh tăng". Ngưỡng ΔNDVI/ΔNDBI ghi trong hằng số ở dưới.
 
+ĐỘ CHÍNH XÁC ĐÃ ĐO (v1.56.0, 27/12/2026 — cổng đăng ký trước, ops/land_change_gate.py, nhãn độc lập Hansen GFC v1.12):
+   lớp theo năm ở P90, tập test 32 vụ mất cây thật + 35 rừng ổn định: bắt 72 % (23/32), báo nhầm 4,6 % mỗi năm–thửa (ngưỡng 5 %,
+   biên mỏng) → ĐẠT, được tự gửi cảnh báo. Lớp gần đây Sentinel-2 và loại "xây dựng / san lấp" CHƯA CÓ nhãn độc lập → chỉ hiện
+   trên trang, KHÔNG tự gửi cảnh báo. Âm tính chỉ là rừng ổn định — chưa đo báo nhầm trên ruộng / khu dân cư.
+
 Giới hạn nói thẳng: AlphaEarth là ẢNH NĂM (mới nhất 2025) — không thấy thay đổi tuần trước; Sentinel-2 bị mây che mùa mưa → có
 lúc "chưa đủ ảnh". Thay đổi bất thường = nên ĐI XEM / hỏi người trông đất, không phải kết luận có người lấn chiếm.
 """
 from __future__ import annotations
 
+import json
+import os
 from datetime import date, timedelta
+from functools import lru_cache
 
 import numpy as np
 
@@ -32,7 +40,22 @@ D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là tha
 D_NDBI = 0.08
 _TTL = 14 * 24 * 3600
 PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
-_V = 1
+_V = 2                  # v1.56.0: thêm "accuracy", cảnh báo chỉ theo lớp đã đạt cổng
+_RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
+
+
+@lru_cache(maxsize=1)
+def gate() -> dict:
+    """Kết quả cổng đã chấm (data/eval/land_change_result.json) — không có tệp / chưa đạt = KHÔNG tự gửi cảnh báo theo năm."""
+    try:
+        with open(_RESULT, encoding="utf-8") as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return {"passed": False}
+    t = r.get("test_at_chosen") or {}
+    return {"passed": bool(r.get("passed")) and t.get("T") == UNUSUAL_PCT, "T": t.get("T"), "recall": t.get("recall"), "hits": t.get("hits"),
+            "n_pos": t.get("n_pos"), "false_alarm_per_year": t.get("false_alarm_per_year"), "false_alarms": t.get("false_alarms"),
+            "neg_years": t.get("neg_years"), "run_at": r.get("run_at"), "labels": "Hansen/UMD Global Forest Change v1.12"}
 
 
 def _unit(g: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -149,9 +172,15 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     # khác ở năm cũ chỉ là lịch sử (hiện trên trang, không báo lại mỗi tháng). Tiêu đề nói ĐÚNG lý do báo; `reason` để chống lặp.
     recent_hit = bool(r and r.get("label") in ("built", "cleared"))
     latest = y["years"][-1] if y and y["years"] else None
-    alert = recent_hit or bool(latest and latest["unusual"])
+    g = gate()
+    # v1.56.0: TỰ GỬI cảnh báo chỉ theo lớp ĐÃ ĐẠT cổng (theo năm). Lớp gần đây Sentinel-2 chưa có nhãn độc lập → hiện, không gửi.
+    alert = bool(g["passed"] and latest and latest["unusual"])
     reason = None
-    if recent_hit:
+    if alert:
+        reason = f"year-{latest['year']}"
+        head = tr(f"Năm {latest['year']}: thửa đổi khác nhiều hơn {round(latest['pct'])}% đất trong vòng {WIN_M / 1000:g} km — nên đi xem / hỏi người trông đất.",
+                  f"In {latest['year']}: the plot changed more than {round(latest['pct'])}% of land within {WIN_M / 1000:g} km — worth a visit / asking the caretaker.")
+    elif recent_hit:
         td = today or date.today()
         reason = f"recent-{r['label']}-{td.isoformat()[:7]}"
         head = tr(f"Tháng {td.month}/{td.year}: ", f"{td.isoformat()[:7]}: ") + r["text"]     # tháng trong tiêu đề → chống báo lặp
@@ -170,6 +199,7 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
         head = tr("Chưa đọc được ảnh năm AlphaEarth cho điểm này.", "Couldn't read the AlphaEarth yearly imagery for this point.")
     measured = bool(y) or bool(r and r.get("label"))           # có số đo thật (để lượt quét biết có nên chờ 30 ngày không)
     out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
+           "accuracy": {"yearly": g, "recent": None},
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",
                         f"AlphaEarth 2017–2025: 1 − cosine between consecutive years, percentile against land within {WIN_M / 1000:g} km "
