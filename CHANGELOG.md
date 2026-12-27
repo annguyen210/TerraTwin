@@ -18,6 +18,12 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - **Nhật ký xem đất** — ảnh + ghi chú gắn giờ, toạ độ và khoảng cách tới mảnh đất lúc chụp, lưu TRONG MÁY (IndexedDB, chạy khi
   mất sóng, không gửi lên máy chủ), in thành báo cáo buổi xem đất.
 - `/api/site-brief`, `tests/test_di_xem_dat.py`.
+- Sửa theo rà mã PR #143: đường lớn đo tới ĐIỂM GẦN NHẤT của đường (hình học Overpass), không tới tâm; có cả relation; bỏ chỗ
+  ngoài bán kính 3 km; Overpass chậm có hạn 20 s, các phần chạy song song (không kéo sập cả trang); nước ghi đúng năm cảnh đầu
+  tiên + cảnh chưa đọc được, radar mù cảnh báo cả khi có đợt; giờ mọc/lặn làm tròn mang sang giờ; `lang` cho tiếng Anh.
+  "Đang đứng tại mảnh đất" chỉ khi vị trí ≤ 25 m VÀ GPS ±30 m; vị trí cũ > 30 s hoặc lỗi GPS → "chưa chắc" (không giữ số cũ);
+  la bàn bù góc xoay màn hình; vùng đọc tự động chỉ báo trạng thái; ô ghi chú có tên; lưu ảnh hỏng thì báo; trang `/di-xem`,
+  `/thuc-dia` mở lại được khi mất sóng (service worker lưu lần mở có mạng).
 
 ## [1.47.0] — 2026-12-26
 

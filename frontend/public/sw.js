@@ -5,8 +5,9 @@
    Chỉ cache vỏ ứng dụng (tài nguyên tĩnh) để mở nhanh và hiện được trang
    offline tử tế.
 */
-const CACHE = "terratwin-shell-v3";   // v3 (6/12/2026): trang offline hiện Gói sẵn sàng thiên tai; v2 (2/11/2026): bỏ manifest cũ
+const CACHE = "terratwin-shell-v4";   // v4 (27/12/2026): lưu trang thực địa /di-xem, /thuc-dia để mở lại khi mất sóng   // v3 (6/12/2026): trang offline hiện Gói sẵn sàng thiên tai; v2 (2/11/2026): bỏ manifest cũ
 const OFFLINE_URL = "/offline.html";
+const FIELD_PAGES = ["/di-xem", "/thuc-dia"];
 // P3 — đệm TILE bản đồ (cross-origin, ArcGIS World Imagery). Người dùng mở lại
 // quanh thửa đã lưu thì bản đồ hiện ngay, không tải lại từng ô — quan trọng với
 // sóng yếu. Bucket riêng, giữ trần ~300 ô để không phình vô hạn.
@@ -69,9 +70,15 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Điều hướng trang: thử mạng trước, hỏng thì hiện trang offline.
+  // v1.48.0: trang dùng NGOÀI THỰC ĐỊA (/di-xem, /thuc-dia) — lần mở có mạng được lưu lại (bỏ qua ?lat=…), mất sóng thì mở
+  // lại đúng trang đó để đọc nhật ký IndexedDB / in báo cáo, thay vì trang "mất mạng" chung (rà mã PR #143).
   if (req.mode === "navigate") {
+    const field = FIELD_PAGES.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"));
     event.respondWith(
-      fetch(req).catch(() => caches.match(OFFLINE_URL)),
+      fetch(req).then((res) => {
+        if (field && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(url.pathname, copy)); }
+        return res;
+      }).catch(() => (field ? caches.match(url.pathname).then((hit) => hit || caches.match(OFFLINE_URL)) : caches.match(OFFLINE_URL))),
     );
     return;
   }

@@ -38,7 +38,8 @@ def test_tien_ich_gop_mot_truy_van(monkeypatch):
         return {"elements": [
             {"type": "node", "lat": 10.781, "lon": 106.70, "tags": {"amenity": "school", "name": "Trường A"}},
             {"type": "node", "lat": 10.79, "lon": 106.70, "tags": {"amenity": "school", "name": "Trường xa"}},
-            {"type": "way", "center": {"lat": 10.782, "lon": 106.701}, "tags": {"highway": "primary", "name": "QL1"}},
+            {"type": "way", "geometry": [{"lat": 10.782, "lon": 106.701}, {"lat": 10.783, "lon": 106.702}], "tags": {"highway": "primary", "name": "QL1"}},
+            {"type": "node", "lat": 10.80, "lon": 106.725, "tags": {"amenity": "clinic", "name": "Ngoài 3 km"}},
             {"type": "node", "lat": 10.785, "lon": 106.70, "tags": {"shop": "supermarket"}}]}
     monkeypatch.setattr(osm, "_query", fake)
     reqlang.set_lang("vi")
@@ -57,3 +58,19 @@ def test_api_tung_phan_hong_khong_sap(monkeypatch):
     r = TestClient(app).get("/api/site-brief?lat=10.78&lon=106.70").json()
     assert r["amenities"] is None and r["water"] is None and r["sun"]["today"]["rise"]
     assert TestClient(app).get("/api/site-brief?lat=40&lon=100").status_code == 422
+
+
+
+def test_duong_dai_do_toi_diem_gan_nhat_khong_phai_tam(monkeypatch):
+    """Rà mã PR #143: con đường dài 4 km chạy cách thửa ~110 m — tâm đường ở xa, nhưng khoảng cách phải ~0,1 km."""
+    from app.services import osm
+    road = [{"lat": 10.781, "lon": 106.68 + i * 0.004} for i in range(11)]          # đường đông–tây, cách điểm 0,001° ≈ 110 m
+    monkeypatch.setattr(osm, "_query", lambda q: {"elements": [{"type": "way", "geometry": road, "tags": {"highway": "trunk", "name": "QL"}}]})
+    a = sv.amenities(10.78, 106.70)
+    road_km = {i["kind"]: i for i in a["items"]}["road"]["km"]
+    assert 0.09 <= road_km <= 0.13
+
+
+def test_gio_lam_tron_mang_sang_gio_sau():
+    r = sv._rise_set(21.03, 105.85, date(2026, 6, 21))
+    assert all(len(r[k]) == 5 and r[k][2] == ":" and int(r[k][3:]) < 60 for k in ("rise", "set", "noon"))

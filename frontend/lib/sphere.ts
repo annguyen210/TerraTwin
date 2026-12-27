@@ -24,10 +24,11 @@ export function compassName(deg: number, en = false): string {
   return (en ? EN : VI)[i];
 }
 
-/** Người đang đứng ở mảnh đất chưa: trong bán kính `r` m, có trừ sai số GPS (không kết luận "đã tới" khi GPS ±80 m). */
-export function arrival(distM: number, accM: number, r = 25): "here" | "near" | "far" | "unsure" {
-  if (accM > 60) return "unsure";
-  if (distM <= r + accM * 0.5) return "here";
+/** Người đang đứng ở mảnh đất chưa — THẬN TRỌNG (rà mã PR #143): chỉ "đã tới" khi cả vị trí ước lượng nằm trong bán kính `r`
+ *  VÀ GPS đủ chính xác (±30 m); GPS kém hơn ±60 m thì "chưa chắc"; vị trí cũ hơn 30 giây thì "chưa chắc". */
+export function arrival(distM: number, accM: number, ageMs = 0, r = 25): "here" | "near" | "far" | "unsure" {
+  if (accM > 60 || ageMs > 30_000) return "unsure";
+  if (distM <= r && accM <= 30) return "here";
   if (distM <= 150) return "near";
   return "far";
 }

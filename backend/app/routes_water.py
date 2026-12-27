@@ -46,11 +46,12 @@ def water_status(lang: str = "vi") -> dict:
 
 
 @router.get("/api/site-brief")
-def site_brief(lat: float, lon: float) -> dict:
+def site_brief(lat: float, lon: float, lang: str = "vi") -> dict:
     """v1.48.0 — Đi xem đất: đường mặt trời (NOAA), tiện ích gần nhất (OSM), địa hình, nước (chỉ bộ đệm). services/site_visit."""
     if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
         raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
     from app.services import site_visit
+    reqlang.set_lang(lang)
     return site_visit.brief(lat, lon)
 
 

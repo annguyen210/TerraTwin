@@ -81,8 +81,8 @@ export default function SiteVisitPage() {
     if (!plot || !("geolocation" in navigator)) { if (plot) setGpsErr(t("Máy không có GPS.", "This device has no GPS.")); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setFix({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, at: p.timestamp }); setGpsErr(null); },
-      (e) => setGpsErr(e.code === 1 ? t("Bạn chưa cho phép định vị — bật quyền vị trí cho trang này.", "Location permission denied — allow location for this page.")
-                                    : t("Chưa lấy được vị trí — ra chỗ thoáng trời.", "No position yet — move to open sky.")),
+      (e) => { setFix(null); setGpsErr(e.code === 1 ? t("Bạn chưa cho phép định vị — bật quyền vị trí cho trang này.", "Location permission denied — allow location for this page.")
+                                    : t("Chưa lấy được vị trí — ra chỗ thoáng trời.", "No position yet — move to open sky.")); },
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
     return () => navigator.geolocation.clearWatch(id);
   }, [plot, t]);
@@ -90,8 +90,10 @@ export default function SiteVisitPage() {
   // La bàn điện thoại (Android: deviceorientationabsolute; iOS: webkitCompassHeading).
   useEffect(() => {
     const on = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-      if (typeof e.webkitCompassHeading === "number") setHeading(e.webkitCompassHeading);
-      else if (e.absolute && typeof e.alpha === "number") setHeading((360 - e.alpha) % 360);
+      // màn hình xoay ngang thì "phía trên màn hình" lệch 90° so với trục máy (rà mã PR #143)
+      const scr = (typeof screen !== "undefined" && screen.orientation?.angle) || 0;
+      if (typeof e.webkitCompassHeading === "number") setHeading((e.webkitCompassHeading + scr) % 360);
+      else if (e.absolute && typeof e.alpha === "number") setHeading((360 - e.alpha + scr) % 360);
     };
     window.addEventListener("deviceorientationabsolute", on as EventListener);
     window.addEventListener("deviceorientation", on as EventListener);
@@ -101,33 +103,40 @@ export default function SiteVisitPage() {
   useEffect(() => {
     if (!plot) return;
     let live = true;
+    setBrief(null); setBriefErr(false);
     getSiteBrief(plot.lat, plot.lon).then((b) => { if (live) setBrief(b); }).catch(() => { if (live) setBriefErr(true); });
     return () => { live = false; };
-  }, [plot]);
+  }, [plot, lang]);
 
   const reload = useCallback(() => { if (key) listEntries(key).then(setEntries).catch(() => {}); }, [key]);
   useEffect(() => { reload(); }, [reload]);
 
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(id); }, []);
   const nav = useMemo(() => {
     if (!plot || !fix) return null;
     const d = distanceM(fix.lat, fix.lon, plot.lat, plot.lon);
     const brg = bearingDeg(fix.lat, fix.lon, plot.lat, plot.lon);
-    return { d, brg, state: arrival(d, fix.acc) };
-  }, [plot, fix]);
+    return { d, brg, state: arrival(d, fix.acc, Math.max(0, now - fix.at)) };
+  }, [plot, fix, now]);
 
   async function askCompass() {
     const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
     try { await DOE?.requestPermission?.(); } catch { /* iOS từ chối → giữ mũi tên theo hướng Bắc */ }
   }
 
+  const [saveErr, setSaveErr] = useState<string | null>(null);
   async function savePhoto(f: File | null) {
     if (!key || !plot) return;
-    setSaving(true);
+    setSaving(true); setSaveErr(null);
     try {
       await addEntry({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, plot: key, at: Date.now(),
         lat: fix?.lat ?? null, lon: fix?.lon ?? null, acc: fix?.acc ?? null, distM: nav ? Math.round(nav.d) : null, note: note.trim(), photo: f });
       setNote("");
       reload();
+    } catch {
+      setSaveErr(t("Không lưu được vào máy (bộ nhớ trình duyệt đầy hoặc bị chặn) — ảnh chưa được ghi, hãy chụp lại sau khi giải phóng bộ nhớ.",
+                   "Couldn't save on this device (browser storage full or blocked) — the photo was not recorded; free up space and retake."));
     } finally { setSaving(false); }
   }
 
@@ -157,10 +166,10 @@ export default function SiteVisitPage() {
           <p className="ws-hint">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Mở trang thửa", "Open plot page")}</Link></p>
         </header>
 
-        <section className={`dx-nav ${nav?.state ?? "wait"}`} aria-live="polite">
+        <section className={`dx-nav ${nav?.state ?? "wait"}`}>
           <div className="dx-arrow" style={{ ["--r" as string]: `${arrow}deg` }} aria-hidden="true"><Navigation size={64} strokeWidth={1.6} /></div>
           <div>
-            <p className="dx-state">{stateTxt}</p>
+            <p className="dx-state" aria-live="polite">{stateTxt}</p>
             {nav && <p className="dx-dist">{fmtDist(nav.d, en)}</p>}
             {nav && <p className="dx-sub">{t(`về phía ${compassName(nav.brg)} (${Math.round(nav.brg)}°)`, `to the ${compassName(nav.brg, true)} (${Math.round(nav.brg)}°)`)}
               {fix && ` · GPS ±${Math.round(fix.acc)} m`}{heading == null && ` · ${t("mũi tên theo hướng Bắc", "arrow relative to north")}`}</p>}
@@ -213,12 +222,14 @@ export default function SiteVisitPage() {
           <h2><Camera size={17} aria-hidden="true" /> {t("Nhật ký xem đất", "Visit journal")} <small>{t("lưu trong máy này, kể cả khi mất sóng", "saved on this device, even offline")}</small></h2>
           <div className="dx-add">
             <input className="dx-note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)}
+                   aria-label={t("Ghi chú cho nhật ký xem đất", "Note for the visit journal")}
                    placeholder={t("Ghi chú: mốc ranh, đường vào, hàng xóm nói gì…", "Note: boundary markers, access road, what neighbours said…")} />
             <input ref={fileIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { savePhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
             <button type="button" className="bat-btn" disabled={saving} onClick={() => fileIn.current?.click()}><Camera size={15} aria-hidden="true" /> {t("Chụp ảnh", "Take photo")}</button>
             <button type="button" className="bat-btn ghost" disabled={saving || !note.trim()} onClick={() => savePhoto(null)}>{t("Lưu ghi chú", "Save note")}</button>
             {entries.length > 0 && <button type="button" className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> {t("In báo cáo", "Print report")}</button>}
           </div>
+          {saveErr && <p className="bat-err" role="alert">{saveErr}</p>}
           {entries.length === 0 ? <p className="dx-txt">{t("Chưa có mục nào. Mỗi ảnh tự ghi giờ, toạ độ và khoảng cách tới mảnh đất lúc chụp.", "No entries yet. Each photo records the time, coordinates and distance to the plot when taken.")}</p> : (
             <ul className="dx-entries">{entries.map((e) => <Entry key={e.id} e={e} en={en} onDel={() => deleteEntry(e.id).then(reload)} />)}</ul>
           )}
