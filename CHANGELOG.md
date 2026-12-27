@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.52.0] — 2026-12-27
+
+### Giao diện cho 5 luồng mới (chủ dự án: "phải hiện đại, chuyên nghiệp, đừng như AI làm")
+- Ảnh chụp trang thật cho thấy `/di-xem`, `/thiet-hai` dồn sát mép trái, chờ chỉ là chữ "Đang tính…", đầu trang một dòng.
+- **Khung trang `.pd-page` căn giữa** (sửa luôn `/tai-cho`, `/thuc-dia` cùng lỗi).
+- **`FeatureHero`** — đầu trang tính năng: ô biểu tượng phát sáng theo màu luồng, nhãn, tiêu đề lớn, câu nói tính năng giải quyết
+  gì, 3 bước đánh số nối bằng đường (xếp dọc trên điện thoại); quả cầu sáng trôi chậm phía sau.
+- **`Skeleton`** — khung chờ có ánh sáng chạy thay cho chữ "Đang…" ở hướng nắng, tiện ích, nước & địa hình, danh sách đợt nước,
+  canh đất từ xa.
+- Thẻ thông tin `.dx-card` đậm hơn: viền màu mảnh ở đầu, biểu tượng trong ô màu.
+- Tôn trọng "giảm chuyển động"; chế độ sáng / tối theo token v8.
+
 ## [1.51.0] — 2026-12-27
 
 ### Luồng 5 — Bản tin sáng theo từng thửa (lý do mở TerraTwin mỗi ngày)
