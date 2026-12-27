@@ -1,0 +1,154 @@
+"""CANH ĐẤT TỪ XA (v1.49.0, 26/12/2026) — luồng 3: đất ở quê / ở xa, chủ sợ bị lấn chiếm, xây trái phép, san lấp, chặt cây.
+
+Hai lớp, cả hai là SỐ ĐO thật, không phải mô hình tự huấn luyện chưa qua cổng:
+
+1. THEO NĂM — AlphaEarth Foundations (Google DeepMind, 64 chiều / 10 m / mỗi năm 2017–2025, services/aef.py):
+   · mỗi năm đọc lưới vectơ quanh thửa (±WIN_M), chuẩn hoá từng điểm ảnh;
+   · mức đổi khác của một điểm ảnh giữa năm t−1 và t = 1 − cos(v_{t−1}, v_t);
+   · mức đổi khác của THỬA = trung vị trên ô thửa (±PLOT_PX điểm ảnh); so với PHÂN BỐ của mọi điểm ảnh xung quanh trong CÙNG
+     năm → phân vị. Ngưỡng "đổi khác bất thường" là phân vị (≥ P90 của chính vùng quanh thửa), không phải một hằng số đặt tay —
+     cả vùng cùng đổi (mùa vụ, khác biệt cảm biến giữa các năm) thì thửa không bị báo.
+2. GẦN ĐÂY — Sentinel-2 L2A đã lọc mây (services/mpc.index_series): NDVI (cây xanh) và NDBI (bề mặt xây dựng) trung bình 60
+   ngày gần nhất so với CÙNG KỲ năm trước (khử mùa vụ). Gọi tên loại thay đổi bằng luật công khai:
+   NDBI tăng + NDVI giảm → "có thể xây dựng / san lấp"; NDVI giảm mạnh → "mất cây xanh (chặt cây, thu hoạch, đất trống)";
+   NDVI tăng mạnh → "cây xanh tăng". Ngưỡng ΔNDVI/ΔNDBI ghi trong hằng số ở dưới.
+
+Giới hạn nói thẳng: AlphaEarth là ẢNH NĂM (mới nhất 2025) — không thấy thay đổi tuần trước; Sentinel-2 bị mây che mùa mưa → có
+lúc "chưa đủ ảnh". Thay đổi bất thường = nên ĐI XEM / hỏi người trông đất, không phải kết luận có người lấn chiếm.
+"""
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import numpy as np
+
+from app.services import cache_store
+from app.services.reqlang import tr
+
+WIN_M = 600.0           # nửa cạnh vùng so sánh quanh thửa
+PLOT_PX = 3             # ô thửa: (2·3+1)² = 49 điểm ảnh ≈ 70 × 70 m
+UNUSUAL_PCT = 90.0      # phân vị so với vùng quanh để gọi "đổi khác bất thường"
+D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là thay đổi rõ
+D_NDBI = 0.08
+_TTL = 14 * 24 * 3600
+_V = 1
+
+
+def _unit(g: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """[64,H,W] int8 → (vectơ đơn vị [H,W,64], mặt nạ hợp lệ [H,W])."""
+    from app.services import aef
+    ok = ~(g == aef.NODATA).any(axis=0)
+    v = aef.dequantize(g.astype(np.float32)).transpose(1, 2, 0)
+    n = np.linalg.norm(v, axis=2, keepdims=True)
+    return v / np.where(n == 0, 1, n), ok & (n[..., 0] > 0)
+
+
+def yearly(lat: float, lon: float) -> dict | None:
+    from app.services import aef
+    d = WIN_M / 111_320.0
+    dl = d / max(0.2, np.cos(np.radians(lat)))
+    prev = None
+    rows = []
+    for y in aef.YEARS:
+        try:
+            g, _b = aef.grid(lat - d, lon - dl, lat + d, lon + dl, y)
+        except Exception:  # noqa: BLE001
+            return None
+        v, ok = _unit(g)
+        if prev is not None:
+            pv, pok = prev
+            h, w = min(v.shape[0], pv.shape[0]), min(v.shape[1], pv.shape[1])
+            both = ok[:h, :w] & pok[:h, :w]
+            chg = 1.0 - np.clip((v[:h, :w] * pv[:h, :w]).sum(axis=2), -1, 1)
+            cy, cx = h // 2, w // 2
+            box = (slice(cy - PLOT_PX, cy + PLOT_PX + 1), slice(cx - PLOT_PX, cx + PLOT_PX + 1))
+            plot_ok = both[box]
+            if plot_ok.sum() >= 10 and both.sum() >= 200:
+                pc = float(np.median(chg[box][plot_ok]))
+                mask = both.copy()
+                mask[box] = False
+                ref = chg[mask]
+                pct = float((ref < pc).mean() * 100)
+                rows.append({"year": y, "change": round(pc, 4), "pct": round(pct, 1), "area_median": round(float(np.median(ref)), 4),
+                             "unusual": pct >= UNUSUAL_PCT})
+        prev = (v, ok)
+    if not rows:
+        return None
+    top = max(rows, key=lambda r: r["pct"])
+    return {"years": rows, "top": top, "n_unusual": sum(r["unusual"] for r in rows)}
+
+
+def _mean(series: list[dict] | None) -> float | None:
+    vals = [s["mean"] for s in (series or []) if s.get("mean") is not None and (s.get("coverage_pct") or 0) >= 50]
+    return round(float(np.median(vals)), 3) if vals else None
+
+
+def recent(lat: float, lon: float, today: date | None = None) -> dict | None:
+    from app.services import mpc
+    today = today or date.today()
+    out: dict = {}
+    for idx in ("NDVI", "NDBI"):
+        try:
+            now = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today, max_scenes=6)
+            ago = mpc.index_series(lat, lon, idx, days=60, buffer_m=60, end=today - timedelta(days=365), max_scenes=6)
+        except Exception:  # noqa: BLE001
+            return None
+        out[idx] = {"now": _mean(now), "year_ago": _mean(ago)}
+    nv, nb = out["NDVI"], out["NDBI"]
+    if None in (nv["now"], nv["year_ago"], nb["now"], nb["year_ago"]):
+        return {**out, "label": None, "text": tr("Chưa đủ ảnh Sentinel-2 không mây trong 60 ngày gần nhất / cùng kỳ năm trước để so.",
+                                               "Not enough cloud-free Sentinel-2 images in the last 60 days / same period last year to compare.")}
+    dv, db = nv["now"] - nv["year_ago"], nb["now"] - nb["year_ago"]
+    if db >= D_NDBI and dv <= -D_NDBI:
+        lab = "built"
+        txt = tr("Bề mặt xây dựng TĂNG và cây xanh GIẢM so với cùng kỳ năm trước — có thể đang xây dựng / san lấp.",
+                 "Built surface UP and vegetation DOWN versus the same period last year — possibly construction / land filling.")
+    elif dv <= -D_NDVI:
+        lab = "cleared"
+        txt = tr("Cây xanh GIẢM rõ so với cùng kỳ năm trước — chặt cây, thu hoạch hoặc để đất trống.",
+                 "Vegetation clearly DOWN versus the same period last year — tree cutting, harvest or bare land.")
+    elif dv >= D_NDVI:
+        lab = "greener"
+        txt = tr("Cây xanh TĂNG rõ so với cùng kỳ năm trước.", "Vegetation clearly UP versus the same period last year.")
+    else:
+        lab = "stable"
+        txt = tr("Không thấy thay đổi rõ so với cùng kỳ năm trước.", "No clear change versus the same period last year.")
+    return {**out, "d_ndvi": round(dv, 3), "d_ndbi": round(db, 3), "label": lab, "text": txt}
+
+
+def cache_key(lat: float, lon: float, today: date | None = None) -> str:
+    return cache_store.make_key("land_change", _V, round(lat, 4), round(lon, 4), (today or date.today()).isoformat()[:7])
+
+
+def assess(lat: float, lon: float, today: date | None = None) -> dict:
+    key = cache_key(lat, lon, today)
+    hit = cache_store.get(key)
+    if hit is not None:
+        return hit
+    y = None
+    try:
+        y = yearly(lat, lon)
+    except Exception:  # noqa: BLE001
+        y = None
+    r = recent(lat, lon, today)
+    alert = bool((r and r.get("label") in ("built", "cleared")) or (y and y["years"] and y["years"][-1]["unusual"]))
+    if y and y["n_unusual"]:
+        t = y["top"]
+        head = tr(f"Năm {t['year']}: thửa đổi khác nhiều hơn {round(t['pct'])}% đất trong vòng {WIN_M / 1000:g} km — nên đi xem / hỏi người trông đất.",
+                  f"In {t['year']}: the plot changed more than {round(t['pct'])}% of land within {WIN_M / 1000:g} km — worth a visit / asking the caretaker.")
+    elif y:
+        head = tr("Từ 2017 tới 2025 thửa không đổi khác bất thường so với đất xung quanh.",
+                  "From 2017 to 2025 the plot did not change unusually compared with surrounding land.")
+    else:
+        head = tr("Chưa đọc được ảnh năm AlphaEarth cho điểm này.", "Couldn't read the AlphaEarth yearly imagery for this point.")
+    out = {"yearly": y, "recent": r, "alert": alert, "headline": head,
+           "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
+                        f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",
+                        f"AlphaEarth 2017–2025: 1 − cosine between consecutive years, percentile against land within {WIN_M / 1000:g} km "
+                        f"(unusual ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI last 60 days vs the same period last year."),
+           "note": tr("Đổi khác bất thường = nên đi xem / hỏi người trông đất, KHÔNG phải kết luận có người lấn chiếm.",
+                      "Unusual change = go and look / ask the caretaker, NOT a finding that someone encroached."),
+           "attribution": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."}
+    if y or r:
+        cache_store.put(key, out, ttl_seconds=_TTL)
+    return out

@@ -23,6 +23,7 @@ import AppShell from "@/components/AppShell";
 import WaterHistory from "@/components/WaterHistory";
 import ListingCheck from "@/components/ListingCheck";
 import LandChangeAI from "@/components/LandChangeAI";
+import LandWatch from "@/components/LandWatch";
 import VerdictCheck from "@/components/VerdictCheck";
 import { recall, remember } from "@/lib/lastKnown";
 import { vnDayTime } from "@/lib/vnTime";
@@ -169,6 +170,7 @@ export default function PlotPassportPage() {
 
             <div role="tabpanel" id="panel-dat" aria-labelledby="tab-dat" hidden={tab !== "dat"}>
               <LandChangeAI lat={lat} lon={lon} />
+              {tab === "dat" && <LandWatch lat={lat} lon={lon} />}
               <VerdictCheck lat={lat} lon={lon} kind="land" what={["Loại đất & lớp phủ ở trên", "The land type & cover above"]} />
               {terr && (
                 <section className="lc2">

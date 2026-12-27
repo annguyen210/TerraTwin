@@ -1265,6 +1265,14 @@ export type ObservationRow = {
   created_at: string;
 };
 
+/** v1.49.0 — Canh đất từ xa: đổi khác theo năm (AlphaEarth, phân vị so với đất quanh) + 60 ngày gần nhất (Sentinel-2). */
+export type LandWatchResult = { alert: boolean; headline: string; method: string; note: string; attribution: string;
+  yearly: { years: { year: number; change: number; pct: number; area_median: number; unusual: boolean }[]; n_unusual: number } | null;
+  recent: { label: "built" | "cleared" | "greener" | "stable" | null; text: string; d_ndvi?: number; d_ndbi?: number } | null };
+export function getLandChange(lat: number, lon: number) {
+  return getJson<LandWatchResult>(`/api/land-change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được phần canh đất", 120_000);
+}
+
 /** v1.48.0 — Đi xem đất: đường mặt trời NOAA, tiện ích gần nhất (OSM), địa hình, nước (chỉ bộ đệm). */
 export type SunDay = { rise: string; set: string; rise_az: number; set_az: number; noon: string; noon_alt: number; pm_az: number; pm_alt: number };
 export type SiteBrief = { lat: number; lon: number;

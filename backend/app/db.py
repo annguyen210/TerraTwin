@@ -172,6 +172,8 @@ class Plot(Base):
     # Sổ tay thửa (23/12/2026): 0 = KHÔNG gửi cảnh báo của thửa này ra kênh ngoài (email/Zalo/Telegram/ntfy/Web Push).
     # Thửa vẫn được rà soát, cảnh báo vẫn lưu và hiện trong app — chỉ thôi làm phiền ở điện thoại/hộp thư.
     alerts_on: Mapped[int] = mapped_column(Integer, default=1)
+    # v1.49.0 — canh đất từ xa: lần kiểm "đất đổi khác" gần nhất (AlphaEarth + Sentinel-2), ≤ 1 lần / 30 ngày / thửa
+    change_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
     owner: Mapped[User] = relationship(back_populates="plots")
@@ -1107,6 +1109,7 @@ _ADDED_COLUMNS = [
     ("plots", "location_code", "VARCHAR(12) DEFAULT ''"),
     # Sổ tay thửa (23/12/2026) — bật/tắt gửi cảnh báo theo từng thửa; thửa cũ = bật (giữ hành vi cũ).
     ("plots", "alerts_on", "INTEGER DEFAULT 1"),
+    ("plots", "change_checked_at", "TIMESTAMP"),
     ("alerts", "muted", "INTEGER DEFAULT 0"),
     ("alerts", "headline_en", "TEXT"),
     ("alerts", "recommendation_en", "TEXT"),

@@ -46,6 +46,10 @@ _USER_LOCKS_GUARD = threading.Lock()
 
 
 
+CHANGE_PER_SWEEP = 2
+CHANGE_EVERY_DAYS = 30
+
+
 def _p_cal(m) -> float | None:
     """Xác suất đã hiệu chuẩn của mối (nếu có) — lưu vào cảnh báo để giám sát trôi (calibration_drift)."""
     v = getattr(m, "p_calibrated", None)
@@ -126,6 +130,7 @@ def _sweep_user(user_id: int, db: Session, on_progress=None, out_lang: str = "vi
     from app.services import reqlang
     pairs = reqlang.collect_pairs()      # câu tiếng Anh cho cảnh báo (xem reqlang._PAIRS)
     created: list[Alert] = []
+    n_change = 0                     # v1.49.0: canh đất từ xa — tối đa CHANGE_PER_SWEEP thửa mỗi lượt (máy chủ miễn phí)
     for i, p in enumerate(plots):
         if on_progress:
             on_progress(i, len(plots), p.name)
@@ -191,6 +196,26 @@ def _sweep_user(user_id: int, db: Session, on_progress=None, out_lang: str = "vi
         # GỬI NGAY khi quét xong TỪNG thửa (18/10/2026) — trước đây gom tới cuối lượt quét mọi thửa: người có 5 thửa
         # chờ ~3–4 phút cho cảnh báo của thửa đầu. Đo local: 1 thửa, quét 42,3 s → tin ntfy tới ngay sau đó.
         # Sổ tay thửa (23/12/2026): thửa người dùng TẮT "nhận cảnh báo" → cảnh báo vẫn lưu (hiện trong app), không gửi ra ngoài.
+        # v1.49.0 — canh đất từ xa: thửa đang bật cảnh báo, ≤ 1 lần / CHANGE_EVERY_DAYS; đổi khác bất thường → một cảnh báo.
+        if plot_on and n_change < CHANGE_PER_SWEEP and (p.change_checked_at is None or
+                                                        p.change_checked_at < datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=CHANGE_EVERY_DAYS)):
+            n_change += 1
+            try:
+                from app.services import land_change
+                ch = land_change.assess(p.lat, p.lon)
+                p.change_checked_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                if ch.get("alert"):
+                    a = Alert(user_id=user_id, plot_id=p.id, module_id="land_change", risk_level="warning",
+                              headline=f"{p.name}: {ch['headline']}",
+                              headline_en=(f"{p.name}: {pairs[ch['headline']]}" if ch["headline"] in pairs else None),
+                              recommendation=(ch.get("recent") or {}).get("text") or ch.get("note", ""),
+                              muted=0)
+                    db.add(a)
+                    created.append(a)
+                    plot_new.append(a)
+                db.commit()
+            except Exception:  # noqa: BLE001 — canh đất hỏng không được làm hỏng lượt quét
+                db.rollback()
         if plot_new and plot_on:
             _deliver(db, user_id, channels, plot_new, delivery)
     if on_progress:

@@ -114,6 +114,9 @@ def _khong_doc_worldcover_khu_nha_cua(monkeypatch, request):
     from app.modules import group_a
     monkeypatch.setattr(group_a, "_built_up", lambda loc: None)
     monkeypatch.setattr(group_a, "_fire_fuel", lambda loc: None)   # 26/12/2026: cháy rừng lọc theo loại đất — mặc định "không đọc được"
+    # v1.49.0: canh đất từ xa trong lượt quét — test không gọi AlphaEarth / Sentinel-2 thật
+    from app.services import land_change
+    monkeypatch.setattr(land_change, "assess", lambda lat, lon, today=None: {"alert": False, "headline": "", "recent": None, "yearly": None})
 
 
 @pytest.fixture(autouse=True)
