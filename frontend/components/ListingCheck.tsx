@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
-import { FileDown, FileSearch, ListOrdered, ScanText, ShieldAlert } from "lucide-react";
+import { FileDown, FileSearch, FileSignature, ListOrdered, ScanText, ShieldAlert } from "lucide-react";
+import { saveDeposit } from "@/lib/depositTerms";
 import { claimsThoCu } from "@/lib/soDo";
 import { saveBuyReport } from "@/lib/buyReport";
 import LandCard from "@/components/LandCard";
@@ -130,6 +131,18 @@ export default function ListingCheck({ lat, lon, areaPick = false, areaHa }: { l
           <span><b>{t("Có ảnh sổ đỏ? Chụp sổ — đối chiếu với tin này", "Have the certificate? Photograph it — compare with this listing")}</b>
             <small>{t("Bao nhiêu m² là đất ở thật, còn hạn, thế chấp, người bán có phải người đứng tên. Đọc ngay trên máy, ảnh không tải lên.",
                       "How much is really residential, term, mortgage, whether the seller is the holder. Read on your device, nothing uploaded.")}</small></span>
+        </Link>
+      )}
+      {r && text.trim() === checked.trim() && (
+        // v1.57.0 — điểm vênh của TIN (quy hoạch, lời rao về giấy tờ) → điều khoản hoàn cọc; /so-do thêm điều khoản từ sổ
+        <Link className="sd-cta" href="/dat-coc" onClick={() => {
+          const z = r.card?.flags.find((f) => f.area === "zoning" && f.level !== "green");
+          saveDeposit({ tin: { zoning: z ? (z.level as "red" | "amber") : null, lat, lon,
+            paper: [...new Set((r.paper?.items ?? []).filter((x) => x.severity !== "low").flatMap((x) => x.phrases))].slice(0, 4) } });
+        }}>
+          <FileSignature size={22} aria-hidden="true" />
+          <span><b>{t("Soạn phụ lục đặt cọc từ phiếu này", "Draft deposit clauses from this card")}</b>
+            <small>{t("Mỗi điểm vênh thành một điều kiện hoàn cọc — in hoặc tải Word, kèm giấy đặt cọc.", "Each finding becomes a refund condition — print or download Word, attach to the deposit.")}</small></span>
         </Link>
       )}
       {r && (r.claims.length === 0 ? (

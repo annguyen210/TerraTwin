@@ -5,7 +5,9 @@
  * thời hạn, sử dụng chung, diện tích sổ ↔ tin ↔ ranh vẽ, thế chấp, người bán ↔ người đứng tên). Ảnh và chữ không rời máy.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Camera, CheckCircle2, CircleHelp, ImagePlus, Lock, OctagonX, RotateCw, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Camera, CheckCircle2, CircleHelp, FileSignature, ImagePlus, Lock, OctagonX, RotateCw, Trash2 } from "lucide-react";
+import { saveDeposit } from "@/lib/depositTerms";
 import { useLang } from "@/lib/i18n";
 import { prepare, readText, stopOcr, type OcrProgress } from "@/lib/ocr";
 import { sampleSoDo } from "@/lib/sampleSoDo";
@@ -283,17 +285,15 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
             </ul>
           </>
         )}
-        <div className="sd-next">
-          <b>{t("Việc chỉ bạn làm được", "What only you can do")}</b>
-          <ol>
-            <li>{t("Mang bản photo sổ tới văn phòng đăng ký đất đai nơi có đất, xin cung cấp thông tin thửa: thế chấp, tranh chấp, kê biên, quy hoạch MỚI NHẤT — sổ giấy không ghi những thứ phát sinh sau.",
-                   "Take a copy to the local land registration office and request the parcel record: the LATEST mortgages, disputes, seizures and zoning — the paper does not show what happened since.")}</li>
-            <li>{t("Xem sổ GỐC (không phải ảnh, không phải photo), đối chiếu căn cước của người đứng tên.", "See the ORIGINAL certificate (not a photo or copy) and the named holder's ID card.")}</li>
-            <li>{t("Đừng đăng ảnh sổ lên mạng — số seri và tên chủ đủ để làm giả giấy tờ.", "Never post the certificate online — the serial and name are enough to forge papers.")}</li>
-          </ol>
-          <p className="sd-meta">{t("TerraTwin không tra được sổ địa chính: kết luận chỉ nói chữ trên ảnh nói gì và chỗ nào vênh với tin rao.",
-                                   "TerraTwin cannot query the cadastre: this only says what the paper says and where it contradicts the listing.")}</p>
-        </div>
+        {hasData && (
+          // v1.57.0 — thay danh sách việc nên làm bằng MỘT việc làm được ngay: các điểm vênh → điều khoản hoàn cọc
+          <Link className="bat-btn sd-dc" href="/dat-coc" onClick={() => saveDeposit({ so: { fields: fl, listingAreaM2: parseFloat(lArea.replace(",", ".")) || null,
+            listingThoCu: thoCu, measuredAreaM2, seller, resM2: v.resM2, totalM2: v.totalM2 } })}>
+            <FileSignature size={17} aria-hidden="true" /> {t(`Soạn phụ lục đặt cọc từ ${v.checks.filter((c) => c.level !== "ok").length} điểm này`, `Draft deposit clauses from these ${v.checks.filter((c) => c.level !== "ok").length} points`)}
+          </Link>
+        )}
+        <p className="sd-meta sd-cad">{t("TerraTwin không tra được sổ địa chính — thế chấp, tranh chấp mới nhất chỉ văn phòng đăng ký đất đai trả lời; phụ lục có sẵn điều khoản hoàn cọc cho việc đó.",
+                                   "TerraTwin cannot query the cadastre — only the land registry knows the latest mortgages and disputes; the clauses include a refund for that.")}</p>
       </section>
     </div>
   );

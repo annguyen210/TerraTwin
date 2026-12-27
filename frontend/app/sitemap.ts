@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/dung-thu`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/mau`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/so-do`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/dat-coc`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/kiem`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/so-sanh`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/chi-so-bao-hiem`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
