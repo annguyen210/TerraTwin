@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.53.0] — 2026-12-27
+
+### "Bạn cần gì hôm nay?" — một cửa vào cho mọi luồng
+- **5 thẻ ý định thay 3 nút tab nhỏ** ở ô tìm trang đầu (`components/IntentPicker.tsx`): Mua đất · Đi xem đất · Canh đất từ xa ·
+  Làm nông · Sau lũ. Mỗi thẻ nói người dùng NHẬN được gì (không nói tên tính năng); thẻ đang chọn sáng theo màu của luồng, có dấu chọn.
+- **Chọn thửa một lần là vào đúng luồng:** Mua đất → tab kiểm tin rao (phiếu kiểm đất); Canh đất → tab canh đất; Làm nông → kế
+  hoạch thửa; Đi xem đất → `/di-xem`; Sau lũ → `/thiet-hai`. Câu gợi ý dưới thẻ đổi theo ý định. Áp cả khi mở thửa từ "Thửa của bạn".
+- **Phím tắt ứng dụng đã cài** (nhấn giữ biểu tượng TerraTwin trên điện thoại): Kiểm đất · Đi xem đất · Canh đất · Sau lũ · Kiểm hồ
+  sơ — mở trang đầu với ý định chọn sẵn (`/?y=visit|watch|flood`).
+- Điện thoại: lưới 2 cột, ẩn dòng phụ cho gọn; tôn trọng "giảm chuyển động".
+
 ## [1.52.0] — 2026-12-27
 
 ### Giao diện cho 5 luồng mới (chủ dự án: "phải hiện đại, chuyên nghiệp, đừng như AI làm")

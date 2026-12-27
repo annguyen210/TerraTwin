@@ -1352,3 +1352,27 @@ body { background: var(--sky-bot); }
 .dx-card h2 svg { padding: 6px; width: 30px; height: 30px; border-radius: 10px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 @media (prefers-reduced-motion: reduce) { .fh-orb, .sk, .fh-steps li { animation: none !important; } }
+
+/* ═══ v1.53.0 — "BẠN CẦN GÌ HÔM NAY?" (IntentPicker) ═══ */
+.ip { margin: 0 0 10px; }
+.ip-q { margin: 0 0 10px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.ip-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ip-card { --t: var(--accent); position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; padding: 12px 12px 14px; text-align: left;
+  border-radius: 16px; border: 1px solid var(--line); cursor: pointer; color: var(--text); font: inherit;
+  background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .2s var(--ease-out), border-color .2s, box-shadow .25s, background .25s; animation: v8-in .45s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms); }
+.ip-water { --t: var(--water, var(--accent)); } .ip-ok { --t: var(--ok); } .ip-gold { --t: var(--gold, #c9952c); } .ip-bad { --t: var(--bad); }
+.ip-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--t) 50%, var(--line)); }
+.ip-card:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--t) 40%, transparent); }
+.ip-card.on { border-color: var(--t); background: linear-gradient(160deg, color-mix(in srgb, var(--t) 18%, var(--panel)), color-mix(in srgb, var(--panel) 92%, transparent));
+  box-shadow: 0 0 0 1px var(--t), 0 14px 34px -16px color-mix(in srgb, var(--t) 70%, transparent); }
+.ip-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+.ip-card.on .ip-ic { color: #fff; background: var(--t); }
+.ip-txt { display: grid; gap: 3px; } .ip-txt b { font-size: 14px; line-height: 1.25; } .ip-txt small { font-size: 11.5px; line-height: 1.4; color: var(--dim); }
+.ip-check { position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-2); transition: all .2s; }
+.ip-card.on .ip-check { border-color: var(--t); background: var(--t) radial-gradient(circle, #fff 0 3px, transparent 3.5px); }
+.ip-hint { margin: 2px 0 8px; font-size: 12.5px; color: var(--dim); }
+@media (max-width: 900px) { .ip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ip-grid { grid-template-columns: 1fr 1fr; } .ip-card:last-child { grid-column: 1 / -1; } .ip-txt small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ip-card { animation: none; transition: none; } }

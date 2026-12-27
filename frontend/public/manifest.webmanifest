@@ -6,13 +6,20 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0e1720",
   "theme_color": "#0e1720",
   "lang": "vi",
   "dir": "ltr",
-  "categories": ["productivity", "utilities", "business"],
+  "categories": [
+    "productivity",
+    "utilities",
+    "business"
+  ],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -39,20 +46,62 @@
       "short_name": "Kiểm đất",
       "description": "Chọn vị trí mảnh đất định mua, xem lịch sử ngập và kiểm tin rao",
       "url": "/buyer",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Đi xem đất — mũi tên GPS tới đúng thửa",
+      "short_name": "Đi xem đất",
+      "url": "/?y=visit",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Canh đất từ xa",
+      "short_name": "Canh đất",
+      "url": "/?y=watch",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Sau lũ — hồ sơ thiệt hại ký số",
+      "short_name": "Sau lũ",
+      "url": "/?y=flood",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Kiểm một hồ sơ đất số",
       "short_name": "Kiểm hồ sơ",
       "description": "Dán mã hoặc quét QR để kiểm hồ sơ đã ký",
       "url": "/kiem",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Dùng thử 10 phút và góp ý",
-      "short_name": "Dùng thử",
-      "url": "/dung-thu",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

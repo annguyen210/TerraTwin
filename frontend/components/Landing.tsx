@@ -30,6 +30,7 @@ import { eudrPublicStats, getScorecard, trackEvent, type AuthUser, type ModuleIn
 import { useLang } from "@/lib/i18n";
 import { DEMO_LISTING, DEMO_PLOT } from "@/lib/demo";
 import { saveListingDraft } from "@/lib/listingDraft";
+import IntentPicker, { intentHint, type Intent } from "./IntentPicker";
 
 // Chỉ người ĐÃ đăng nhập mới thấy "Thửa của tôi" — khách mới không phải tải mã của nó (Lighthouse TBT).
 const MyLand = dynamic(() => import("./MyLand"));
@@ -193,7 +194,25 @@ export default function Landing({
   const [ps, setPs] = useState<{ log_size: number; plot_dossiers: number; lot_certificates: number } | null>(null);
   // Số ngày tới hạn EUDR tính Ở TRÌNH DUYỆT theo ngày thật — trước đây tính lúc build trang tĩnh nên hiện 0/54/73 lẫn lộn.
   const [days, setDays] = useState<number | null>(null);
-  const [want, setWant] = useState<Chapter>("plan");
+  const [want, setWant] = useState<Chapter>("verify");        // khớp ý định mặc định "Mua đất" (v1.53.0)
+  // v1.53.0 — ý định của người dùng (5 thẻ). Mua đất / canh đất / làm nông mở khu thửa ở đúng tab; đi xem đất, sau lũ mở trang riêng.
+  const [intent, setIntent] = useState<Intent>("buy");
+  const CH: Record<Intent, Chapter> = { buy: "verify", visit: "plan", watch: "mine", farm: "plan", flood: "plan" };
+  function pickIntent(v: Intent) { setIntent(v); setWant(CH[v]); }
+  // ?y=visit|watch|farm|flood|buy — phím tắt của ứng dụng đã cài (manifest "shortcuts") chọn sẵn ý định
+  useEffect(() => {
+    const y = new URLSearchParams(window.location.search).get("y");
+    if (y && ["buy", "visit", "watch", "farm", "flood"].includes(y)) {
+      pickIntent(y as Intent);
+      document.getElementById("tim-thua")?.scrollIntoView({ block: "start" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function go(la: number, lo: number, lab?: string, area?: boolean) {
+    if (intent === "visit") { window.location.href = `/di-xem?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
+    if (intent === "flood") { window.location.href = `/thiet-hai?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}`; return; }
+    onStart(la, lo, lab, want, area);
+  }
   const [role, setRole] = useState(ROLES[1].id);
   // C9 (A–Z 26/12/2026): tiện ích trình duyệt "Kiểm bằng TerraTwin" mở /#tin=<nội dung tin rao>. Phần sau # KHÔNG gửi lên máy
   // chủ (không vào log); đọc một lần rồi xoá khỏi thanh địa chỉ, điền vào ô tìm như khi người dùng tự dán tin.
@@ -203,7 +222,7 @@ export default function Landing({
     if (!h.startsWith("#tin=")) return;
     try {
       const txt = decodeURIComponent(h.slice(5)).slice(0, 5000);
-      if (txt.trim().length >= 20) { setFromExt(txt); setWant("verify"); }
+      if (txt.trim().length >= 20) { setFromExt(txt); setWant("verify"); setIntent("buy"); }
     } catch { /* chuỗi hỏng — bỏ qua */ }
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }, []);
@@ -283,19 +302,16 @@ export default function Landing({
             )}
           </div>
           <div className="hx-search" id="tim-thua">
-            <div className="hx-want" role="group" aria-label={t("Mở thửa ở tab", "Open the plot on tab")}>
-              {([["plan", "Hồ sơ", "Dossier"], ["mine", "Canh đất", "Watch"], ["verify", "Kiểm chứng", "Verify"]] as const).map(([k, vi, en]) => (
-                <button key={k} type="button" className={want === k ? "on" : ""} aria-pressed={want === k} onClick={() => setWant(k)}>{t(vi, en)}</button>
-              ))}
-            </div>
+            <IntentPicker value={intent} onChange={pickIntent} />
+            <p className="ip-hint">{intentHint(intent, lang === "en")}</p>
             <Start key={fromExt ? "ext" : "q"} initialQuery={fromExt ?? undefined}
-                   onPick={(la, lo, lab, area) => onStart(la, lo, lab, want, area)} onStory={onStory} onListing={() => setWant("verify")} />
+                   onPick={(la, lo, lab, area) => go(la, lo, lab, area)} onStory={onStory} onListing={() => pickIntent("buy")} />
           </div>
           <p className="hx-credit">{t("Nền: Sentinel-2 3/2/2026 · mây 2,1% · Copernicus / Planetary Computer", "Backdrop: Sentinel-2 3/2/2026 · cloud 2.1% · Copernicus / Planetary Computer")}</p>
         </section>
 
         {/* Người quay lại: bảng thửa của mình ngay dưới hero, trải hết chiều ngang */}
-        {user && <section className="hx-sec hx-mine"><MyLand user={user} onOpen={(la, lo, lab) => onStart(la, lo, lab, want)} /></section>}
+        {user && <section className="hx-sec hx-mine"><MyLand user={user} onOpen={(la, lo, lab) => go(la, lo, lab)} /></section>}
 
         {/* ── 2. BA BƯỚC ── */}
         <section className="hx-sec" aria-labelledby="hx-how">
