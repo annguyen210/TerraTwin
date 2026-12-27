@@ -117,7 +117,8 @@ def recent(lat: float, lon: float, today: date | None = None) -> dict | None:
 
 
 def cache_key(lat: float, lon: float, today: date | None = None) -> str:
-    return cache_store.make_key("land_change", _V, round(lat, 4), round(lon, 4), (today or date.today()).isoformat()[:7])
+    from app.services import reqlang
+    return cache_store.make_key("land_change", _V, round(lat, 4), round(lon, 4), (today or date.today()).isoformat()[:7], reqlang.cur_lang())
 
 
 def assess(lat: float, lon: float, today: date | None = None) -> dict:

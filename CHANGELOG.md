@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.49.0] — 2026-12-27
+
+### Luồng 3 — Canh đất từ xa (đất ở quê / ở xa, sợ lấn chiếm, xây trái phép, san lấp)
+- **Đổi khác theo năm — AlphaEarth 2017–2025** (`services/land_change.py`): mỗi năm đọc lưới vectơ 64 chiều / 10 m quanh thửa
+  (±600 m); mức đổi khác của từng điểm ảnh = 1 − cos(vectơ năm trước, năm này); mức của THỬA (trung vị ô ~70 × 70 m) so với PHÂN
+  BỐ của mọi điểm ảnh xung quanh trong cùng năm → phân vị. "Bất thường" = ≥ P90 của chính vùng quanh thửa (không phải hằng số
+  đặt tay) — cả vùng cùng đổi (mùa vụ, khác cảm biến giữa các năm) thì thửa không bị báo.
+- **Gần đây — Sentinel-2** (đã lọc mây): NDVI và NDBI 60 ngày gần nhất so CÙNG KỲ năm trước (khử mùa vụ) → "có thể xây dựng /
+  san lấp", "mất cây xanh", "cây xanh tăng" hoặc "không đổi rõ"; thiếu ảnh không mây thì nói thẳng.
+- **Báo tự động:** thửa đã lưu + bật chuông cảnh báo được lượt rà soát định kỳ kiểm lại ≤ 1 lần / 30 ngày (tối đa 2 thửa mỗi
+  lượt — máy chủ miễn phí); đổi khác bất thường → cảnh báo `land_change` qua các kênh đã bật.
+- **Giao diện:** khối "Canh đất từ xa" ở tab Đất & địa hình — cột mỗi năm (% đất quanh mà thửa đổi khác hơn) với vạch P90, dòng
+  60 ngày gần nhất kèm ΔNDVI/ΔNDBI, cách tính + ghi công AlphaEarth. Chỉ chạy khi mở tab (không tải nặng mỗi lần mở thửa);
+  thửa chưa có trong bộ đệm tháng tính một lượt hạn mức sàng lọc.
+- `/api/land-change`, `tests/test_canh_dat_tu_xa.py` (bắt đúng năm thửa đổi; cả vùng cùng đổi thì không báo; lượt quét chỉ báo
+  một lần mỗi 30 ngày).
+
 ## [1.48.0] — 2026-12-27
 
 ### Luồng 2 — Đi xem đất (người mua đứng tại mảnh đất)

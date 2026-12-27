@@ -46,13 +46,15 @@ def water_status(lang: str = "vi") -> dict:
 
 
 @router.get("/api/land-change")
-def land_change_api(lat: float, lon: float, request: Request, user: User | None = Depends(auth.optional_user)) -> dict:
+def land_change_api(lat: float, lon: float, request: Request, lang: str = "vi",
+                    user: User | None = Depends(auth.optional_user)) -> dict:
     """v1.49.0 — Canh đất từ xa: đổi khác theo năm (AlphaEarth, phân vị so với đất quanh) + gần đây (Sentinel-2 cùng kỳ năm
     trước). Bộ đệm theo tháng. services/land_change."""
     if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
         raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
     from app.routes_eudr import enforce_quota
     from app.services import cache_store, land_change
+    reqlang.set_lang(lang)
     # tải vài MB vectơ AlphaEarth + ảnh Sentinel-2 cho thửa CHƯA có trong bộ đệm tháng → tính một lượt hạn mức sàng lọc
     if cache_store.get(land_change.cache_key(lat, lon)) is None:
         enforce_quota("screen", request, user)
