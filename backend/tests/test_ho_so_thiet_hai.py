@@ -23,7 +23,7 @@ def _stub(monkeypatch):
     monkeypatch.setattr(mpc, "index_series", lambda *a, **k: next(seq))
     monkeypatch.setattr(flood_reports, "locate", lambda la, lo: {"district_key": "x", "province": "An Giang"})
     monkeypatch.setattr(flood_reports, "match_event", lambda s, loc: {"level": "district", "n_reports": 1,
-                                                                       "reports": [{"title": "Lũ lớn", "source": "VnExpress", "date": "2024-09-12", "url": "u"}]})
+                                                                       "reports": [{"summary": "Lũ lớn", "publisher": "VnExpress", "published": "2024-09-12", "url": "u"}]})
 
 
 def test_ho_so_gom_du_bang_chung(monkeypatch):
@@ -34,6 +34,8 @@ def test_ho_so_gom_du_bang_chung(monkeypatch):
     assert r["rain"]["total_mm"] == 220.7 and r["rain"]["max_mm"] == 148.5
     assert r["crop"]["drop_pct"] == 50 and "thu hoạch" in r["crop"]["text"]          # nói cả khả năng thu hoạch, không đổ hết cho lũ
     assert r["press"]["n"] == 1 and "TÀI LIỆU KÈM THEO" in r["limits"]
+    assert r["press"]["reports"][0] == {"title": "Lũ lớn", "source": "VnExpress", "date": "2024-09-12", "url": "u"}
+    assert "ÍT NHẤT 64%" in r["event"]["text"] and "ít nhất ~1.28 ha" in r["event"]["text"]
 
 
 def test_dot_qua_moi_noi_thang_chua_du(monkeypatch):
@@ -68,3 +70,29 @@ def test_liet_ke_dot_moi_nhat_truoc(monkeypatch):
     from app.main import app
     r = TestClient(app).get(f"/api/damage-report/events?lat={LAT}&lon={LON}").json()
     assert r["read"] and r["events"][0]["start"] == "2024-09-10"
+
+
+
+def test_tai_ve_kieu_javascript_van_hop_le_va_sua_bam_bi_bat(monkeypatch):
+    """Rà mã PR #145: JSON.stringify ghi 2.0 thành 2 — hồ sơ không sửa vẫn phải hợp lệ; sửa sha256 phải bị bắt."""
+    import json
+    _stub(monkeypatch)
+    from app.main import app
+    c = TestClient(app)
+    tok = c.post("/api/auth/register", json={"email": f"th2-{uuid.uuid4().hex[:8]}@vd.vn", "password": "matkhau-thu-9x", "name": "TH"}).json()["access_token"]
+    rep = c.post("/api/damage-report", json={"lat": LAT, "lon": LON, "area_ha": 2.0}, headers={"Authorization": f"Bearer {tok}"}).json()
+
+    def js(v):                                   # giống JSON.stringify: số nguyên dạng thực mất ".0"
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        if isinstance(v, dict):
+            return {k: js(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [js(x) for x in v]
+        return v
+    roundtrip = json.loads(json.dumps(js(rep)))
+    assert c.post("/api/damage-report/verify", json={"report": roundtrip}).json()["valid"] is True
+    roundtrip["sha256"] = "0" * 64
+    assert c.post("/api/damage-report/verify", json={"report": roundtrip}).json()["valid"] is False
+    bad = {**rep, "signature": ["x"]}
+    assert c.post("/api/damage-report/verify", json={"report": bad}).json()["valid"] is False

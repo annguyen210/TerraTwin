@@ -17,6 +17,7 @@ export default function DamagePage() {
   const [plot, setPlot] = useState<{ lat: number; lon: number } | null>(null);
   const [events, setEvents] = useState<DamageEvent[] | null>(null);
   const [read, setRead] = useState(true);
+  const [evErr, setEvErr] = useState(false);
   const [start, setStart] = useState("");
   const [area, setArea] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,11 +35,12 @@ export default function DamagePage() {
   useEffect(() => {
     if (!plot) return;
     let live = true;
+    setEvErr(false);
     getDamageEvents(plot.lat, plot.lon).then((d) => {
       if (!live) return;
       setRead(d.read); setEvents(d.events);
       setStart((s) => s || d.events[0]?.start || "");
-    }).catch(() => { if (live) setEvents([]); });
+    }).catch(() => { if (live) { setEvErr(true); setEvents(null); } });     // lỗi tải ≠ "không có đợt" (rà mã PR #145)
     return () => { live = false; };
   }, [plot, lang]);
 
@@ -80,7 +82,8 @@ export default function DamagePage() {
         ) : (
           <section className="th-form dx-card">
             <p className="dx-meta">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Trang thửa", "Plot page")}</Link></p>
-            {events === null ? <p className="dx-txt">{t("Đang đọc các đợt nước…", "Reading water events…")}</p>
+            {evErr ? <p className="bat-err" role="alert">{t("Chưa tải được danh sách đợt nước (máy chủ đang ngủ hoặc lỗi mạng) — thử lại sau.", "Couldn't load the water events (server asleep or network error) — try again later.")}</p>
+              : events === null ? <p className="dx-txt">{t("Đang đọc các đợt nước…", "Reading water events…")}</p>
               : !read ? <p className="dx-txt">{t("Chưa đọc lịch sử nước radar của thửa này — mở trang thửa, đọc lịch sử nước (1–2 phút) rồi quay lại.", "The plot's radar water history isn't read yet — open the plot page, read it (1–2 min), then come back.")}</p>
               : events.length === 0 ? <p className="dx-txt">{t("Radar chưa ghi đợt nước nào ở thửa này.", "The radar recorded no water event on this plot.")}</p>
               : (
@@ -105,6 +108,8 @@ export default function DamagePage() {
         {rep && rep.available === false && <p className="doc-note">{rep.message}</p>}
         {rep && rep.available && (
           <article className="th-rep">
+            <p className="th-loc">{t("Thửa tại", "Plot at")} {rep.location?.lat}, {rep.location?.lon}{rep.area_ha ? ` · ${rep.area_ha} ha` : ""}
+              {" · "}{t("đợt", "event")} {dmy(rep.event.start)} → {dmy(rep.event.end)}</p>
             <div className="th-grid">
               <section className="dx-card"><h2><Waves size={17} aria-hidden="true" /> {t("Radar Sentinel-1", "Sentinel-1 radar")}</h2><p className="dx-txt">{rep.event.text}</p>
                 {rep.blind_note && <p className="dx-src">{rep.blind_note}</p>}</section>

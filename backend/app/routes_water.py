@@ -60,7 +60,9 @@ def damage_report_api(body: DamageIn, request: Request, lang: str = "vi", user: 
     from app.routes_eudr import enforce_quota
     from app.services import damage_report as dr
     reqlang.set_lang(lang)
-    enforce_quota("screen", request, user)
+    _h, ev = dr._events(body.lat, body.lon)                  # chỉ bộ đệm — kiểm có đợt trước khi trừ hạn mức (rà mã PR #145)
+    if ev and (body.start is None or any(e["start"] == body.start for e in ev)):
+        enforce_quota("screen", request, user)
     rep = dr.build(body.lat, body.lon, body.start, body.area_ha)
     return dr.sign(db, rep) if rep.get("available") else rep
 

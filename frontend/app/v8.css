@@ -1282,3 +1282,4 @@ body { background: var(--sky-bot); }
   font: 12px/1.4 var(--font-mono-stack); resize: vertical; }
 .wh-dmg { margin: 8px 0; font-size: var(--fs-sm); font-weight: 700; } .wh-dmg a { color: var(--accent); }
 @media print { .th-form, .th-verify, .dx-add { display: none !important; } }
+.th-loc { margin: 0 0 10px; font-weight: 700; font-size: var(--fs-sm); }

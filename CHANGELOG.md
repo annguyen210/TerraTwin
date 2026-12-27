@@ -17,6 +17,12 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   — sửa bất kỳ con số nào là chữ ký hỏng. Ghi rõ giới hạn: tài liệu KÈM THEO, không thay biên bản của xã hay giám định bảo hiểm.
 - Lập hồ sơ cần đăng nhập + một lượt hạn mức sàng lọc. `/api/damage-report`, `/api/damage-report/verify`,
   `/api/damage-report/events`, `tests/test_ho_so_thiet_hai.py`.
+- Sửa theo rà mã PR #145: chuẩn hoá số trước khi ký / kiểm (JSON tải về ghi 2.0 thành 2 — trước đây hồ sơ KHÔNG sửa vẫn báo chữ
+  ký sai); kiểm cả mã băm sha256 ghi trong hồ sơ; dữ liệu sai dạng → "không hợp lệ" thay vì lỗi máy chủ; % khung đo là NẤC ngưỡng
+  (10 / 25 / 50%) → ghi "ít nhất", diện tích ngập là cận dưới; bài báo đúng tên trường (đầu báo, ngày, tóm tắt); chú thích radar mù
+  lấy từ bản đã annotate; cửa sổ ảnh "sau đợt" không lùi về trước ngày +15, dò ≤ 8 cảnh; NDVI trước đợt quá thấp thì nói thẳng
+  không tính %; chỉ trừ hạn mức khi thật sự có đợt để lập; lỗi tải danh sách đợt không hiện thành "không có đợt"; bản in có toạ độ
+  thửa và ngày đợt.
 
 ## [1.49.0] — 2026-12-27
 

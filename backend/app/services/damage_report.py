@@ -35,6 +35,10 @@ def _events(lat: float, lon: float) -> tuple[dict | None, list[dict]]:
     h = cache_store.get(wh.cache_key(lat, lon))
     if not h or not h.get("available"):
         return h, []
+    try:
+        h = wh._annotate(h, lat, lon)          # chú thích radar mù (nhà cửa / tán cây) chỉ có ở bản đã annotate — rà mã PR #145
+    except Exception:  # noqa: BLE001
+        pass
     return h, list(h.get("events") or [])
 
 
@@ -72,9 +76,14 @@ def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
     def med(series):
         v = sorted(s["mean"] for s in (series or []) if s.get("mean") is not None and (s.get("coverage_pct") or 0) >= 50)
         return v[len(v) // 2] if v else None
+    e_after = min(a1, today)
+    if (e_after - a0).days < 3:              # rà mã PR #145: không để cửa sổ "sau" lùi về trước ngày +15
+        return {"available": False, "text": tr(f"Cần chờ thêm vài ngày (sau {a0:%d/%m/%Y}) mới đủ ảnh sau khi nước rút.",
+                                               f"Wait a few more days (after {a0.isoformat()}) for post-flood images.")}
     try:
-        before = med(mpc.index_series(lat, lon, "NDVI", days=NDVI_BEFORE_DAYS, buffer_m=60, end=start - timedelta(days=1), max_scenes=6))
-        after = med(mpc.index_series(lat, lon, "NDVI", days=(min(a1, today) - a0).days or 1, buffer_m=60, end=min(a1, today), max_scenes=6))
+        before = med(mpc.index_series(lat, lon, "NDVI", days=NDVI_BEFORE_DAYS, buffer_m=60, end=start - timedelta(days=1),
+                                      max_scenes=6, max_probe=8))
+        after = med(mpc.index_series(lat, lon, "NDVI", days=(e_after - a0).days, buffer_m=60, end=e_after, max_scenes=6, max_probe=8))
     except Exception:  # noqa: BLE001
         before = after = None
     if before is None or after is None:
@@ -83,7 +92,9 @@ def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
     drop = round(100 * (before - after) / before) if before > 0.05 else None
     return {"available": True, "before": round(before, 3), "after": round(after, 3), "drop_pct": drop,
             "text": (tr(f"Chỉ số cây xanh NDVI: {before:.2f} trước đợt → {after:.2f} sau khi nước rút", f"NDVI: {before:.2f} before → {after:.2f} after")
-                     + (tr(f" (giảm {drop}%).", f" ({drop}% lower).") if drop is not None and drop > 0 else tr(" (không giảm).", " (no drop)."))
+                     + (tr(f" (giảm {drop}%).", f" ({drop}% lower).") if drop is not None and drop > 0
+                        else tr(" (NDVI trước đợt quá thấp — không tính %).", " (pre-event NDVI too low — no % computed).") if drop is None
+                        else tr(" (không giảm).", " (no drop)."))
                      + tr(" Cây giảm có thể do ngập, cũng có thể do thu hoạch đúng lúc — ghi cả lịch vụ khi nộp.",
                           " A drop can be flooding or a timely harvest — state the crop calendar when submitting."))}
 
@@ -107,12 +118,13 @@ def build(lat: float, lon: float, start: str | None = None, area_ha: float | Non
     radar = {"start": e["start"], "end": e.get("end") or e["start"], "n_scenes": e.get("n_scenes", 1), "cover": e.get("peak_cover"),
              "flag_pct": pct, "peak_date": e.get("flag_date"),
              "text": tr(f"Radar Sentinel-1 thấy nước phủ từ {s:%d/%m/%Y} tới {en:%d/%m/%Y} ({e.get('n_scenes', 1)} cảnh chụp)"
-                        + (f", lúc nặng nhất {pct:.0f}% khung đo ~100 m quanh điểm bị nước phủ." if isinstance(pct, (int, float)) else "."),
+                        + (f", lúc nặng nhất ÍT NHẤT {pct:.0f}% khung đo ~100 m quanh điểm bị nước phủ." if isinstance(pct, (int, float)) else "."),
                         f"Sentinel-1 radar saw water from {s.isoformat()} to {en.isoformat()} ({e.get('n_scenes', 1)} scenes)"
-                        + (f", at its worst {pct:.0f}% of the ~100 m frame around the point was covered." if isinstance(pct, (int, float)) else "."))}
+                        + (f", at its worst AT LEAST {pct:.0f}% of the ~100 m frame around the point was covered." if isinstance(pct, (int, float)) else "."))}
     if area_ha and isinstance(pct, (int, float)):
         radar["affected_ha"] = round(area_ha * pct / 100, 2)
-        radar["text"] += tr(f" Với thửa {area_ha:g} ha → ước ~{radar['affected_ha']:g} ha bị ngập.", f" For a {area_ha:g} ha plot → ~{radar['affected_ha']:g} ha flooded (estimate).")
+        radar["text"] += tr(f" Với thửa {area_ha:g} ha → ước ít nhất ~{radar['affected_ha']:g} ha bị ngập (radar đo theo nấc 10 / 25 / 50%).",
+                            f" For a {area_ha:g} ha plot → at least ~{radar['affected_ha']:g} ha flooded (radar measures in 10 / 25 / 50% steps).")
     blind = h.get("urban") or h.get("canopy")
     press = None
     try:
@@ -120,7 +132,8 @@ def build(lat: float, lon: float, start: str | None = None, area_ha: float | Non
         m = flood_reports.match_event(e["start"], loc) if loc else None
         if m:
             press = {"level": m["level"], "n": m["n_reports"],
-                     "reports": [{"title": r.get("title"), "source": r.get("source"), "date": r.get("date"), "url": r.get("url")} for r in m["reports"][:5]]}
+                     "reports": [{"title": r.get("summary") or r.get("publisher"), "source": r.get("publisher"), "date": r.get("published"),
+                                  "url": r.get("url")} for r in m["reports"][:5]]}
     except Exception:  # noqa: BLE001
         press = None
     return {
@@ -140,8 +153,20 @@ def build(lat: float, lon: float, start: str | None = None, area_ha: float | Non
     }
 
 
+def _norm(v):
+    """Số thực nguyên (2.0) → số nguyên (2): JavaScript ghi 2.0 thành "2" khi tải JSON về — không chuẩn hoá thì hồ sơ KHÔNG
+    sửa gì vẫn báo chữ ký sai (rà mã PR #145)."""
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, dict):
+        return {k: _norm(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_norm(x) for x in v]
+    return v
+
+
 def canonical(rep: dict) -> bytes:
-    body = {k: v for k, v in rep.items() if k not in ("signature", "key_id", "sha256")}
+    body = _norm({k: v for k, v in rep.items() if k not in ("signature", "key_id", "sha256")})
     return json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -153,7 +178,14 @@ def sign(db, rep: dict) -> dict:
 
 
 def verify(db, rep: dict) -> bool:
+    """Chữ ký đúng VÀ mã băm ghi trong hồ sơ khớp nội dung (rà mã PR #145: trước chỉ kiểm chữ ký). Sai dạng → không hợp lệ."""
     from app.services import signing
-    if not rep.get("signature") or not rep.get("key_id"):
+    if not isinstance(rep, dict) or not isinstance(rep.get("signature"), str) or not isinstance(rep.get("key_id"), str):
         return False
-    return signing.verify(db, canonical(rep), rep["signature"], rep["key_id"])
+    try:
+        msg = canonical(rep)
+        if rep.get("sha256") is not None and rep.get("sha256") != hashlib.sha256(msg).hexdigest():
+            return False
+        return signing.verify(db, msg, rep["signature"], rep["key_id"])
+    except Exception:  # noqa: BLE001
+        return False
