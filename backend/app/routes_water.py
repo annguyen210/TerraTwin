@@ -45,6 +45,54 @@ def water_status(lang: str = "vi") -> dict:
             "merge_gap_days": water_history.MERGE_GAP_DAYS, "collection": water_history.COLLECTION}}
 
 
+class DamageIn(BaseModel):
+    lat: float = Field(ge=8.0, le=24.0)
+    lon: float = Field(ge=102.0, le=110.0)
+    start: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    area_ha: float | None = Field(default=None, gt=0, le=10_000)
+
+
+@router.post("/api/damage-report")
+def damage_report_api(body: DamageIn, request: Request, lang: str = "vi", user: User = Depends(auth.current_user),
+                      db: Session = Depends(get_session)) -> dict:
+    """v1.50.0 — Hồ sơ thiệt hại thiên tai cho MỘT đợt nước của thửa (radar + mưa ERA5 + cây trồng trước–sau + báo chí), ký Ed25519.
+    Đòi đăng nhập (hồ sơ ký số) + một lượt hạn mức sàng lọc (gọi Sentinel-2 + ERA5). services/damage_report."""
+    from app.routes_eudr import enforce_quota
+    from app.services import damage_report as dr
+    reqlang.set_lang(lang)
+    enforce_quota("screen", request, user)
+    rep = dr.build(body.lat, body.lon, body.start, body.area_ha)
+    return dr.sign(db, rep) if rep.get("available") else rep
+
+
+@router.get("/api/damage-report/events")
+def damage_events(lat: float, lon: float, lang: str = "vi") -> dict:
+    """Các đợt nước radar ĐÃ đọc của thửa (chỉ bộ đệm, không khởi chạy việc đọc) — để chọn đợt lập hồ sơ thiệt hại."""
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.0):
+        raise HTTPException(422, tr("Toạ độ ngoài Việt Nam.", "Coordinates outside Vietnam."))
+    from app.services import damage_report as dr
+    reqlang.set_lang(lang)
+    h, ev = dr._events(lat, lon)
+    return {"read": h is not None and bool(h.get("available")),
+            "events": [{"start": e["start"], "end": e.get("end") or e["start"], "n_scenes": e.get("n_scenes", 1),
+                        "flag_pct": e.get("flag_pct"), "cover": e.get("peak_cover")} for e in reversed(ev)]}
+
+
+class DamageVerifyIn(BaseModel):
+    report: dict
+
+
+@router.post("/api/damage-report/verify")
+def damage_report_verify(body: DamageVerifyIn, db: Session = Depends(get_session)) -> dict:
+    """Kiểm chữ ký một hồ sơ thiệt hại (công khai — ai nhận hồ sơ cũng tự kiểm được: UBND xã, công ty bảo hiểm)."""
+    from app.services import damage_report as dr
+    ok = dr.verify(db, body.report)
+    return {"valid": ok, "key_id": body.report.get("key_id"),
+            "message": tr("Chữ ký hợp lệ — nội dung đúng như lúc TerraTwin phát hành.", "Valid signature — content is exactly as TerraTwin issued it.")
+            if ok else tr("Chữ ký KHÔNG hợp lệ — hồ sơ đã bị sửa hoặc không do TerraTwin phát hành.",
+                          "INVALID signature — the report was altered or not issued by TerraTwin.")}
+
+
 @router.get("/api/land-change")
 def land_change_api(lat: float, lon: float, request: Request, lang: str = "vi",
                     user: User | None = Depends(auth.optional_user)) -> dict:

@@ -3,6 +3,21 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.50.0] — 2026-12-27
+
+### Luồng 4 — Bằng chứng thiệt hại thiên tai (nông dân / chủ đất sau lũ, ngập)
+- **Trang `/thiet-hai`** (lối vào ở khối lịch sử nước khi radar đã ghi đợt nào): chọn một đợt nước, nhập diện tích thửa (không bắt
+  buộc) → hồ sơ gom SỐ ĐO độc lập cho đúng đợt đó (`services/damage_report.py`):
+  · **Radar Sentinel-1** — ngày bắt đầu / kết thúc, số cảnh chụp thấy nước, % khung đo ~100 m bị phủ lúc nặng nhất; × diện tích →
+    diện tích ước bị ngập.
+  · **Mưa ERA5** — tổng và ngày mưa lớn nhất từ 7 ngày trước đợt tới hết đợt (đợt quá mới thì nói rõ ERA5 trễ ~5 ngày).
+  · **Cây trồng** — NDVI Sentinel-2 30 ngày trước đợt so với 15–45 ngày sau khi nước rút → % sụt; ghi rõ sụt có thể do thu hoạch.
+  · **Báo chí** — bài trong sổ lũ công khai nêu đúng huyện / tỉnh trong cửa sổ của đợt.
+- **Ký Ed25519** (khoá TerraTwin, như Hồ sơ đất số): tải JSON đã ký, in; ô **kiểm chữ ký** công khai cho UBND xã / công ty bảo hiểm
+  — sửa bất kỳ con số nào là chữ ký hỏng. Ghi rõ giới hạn: tài liệu KÈM THEO, không thay biên bản của xã hay giám định bảo hiểm.
+- Lập hồ sơ cần đăng nhập + một lượt hạn mức sàng lọc. `/api/damage-report`, `/api/damage-report/verify`,
+  `/api/damage-report/events`, `tests/test_ho_so_thiet_hai.py`.
+
 ## [1.49.0] — 2026-12-27
 
 ### Luồng 3 — Canh đất từ xa (đất ở quê / ở xa, sợ lấn chiếm, xây trái phép, san lấp)

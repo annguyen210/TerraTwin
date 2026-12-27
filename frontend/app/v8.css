@@ -1268,3 +1268,17 @@ body { background: var(--sky-bot); }
 .lw-watch { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .lw-bar { animation: none; } }
 
+
+/* ═══ v1.50.0 — HỒ SƠ THIỆT HẠI (/thiet-hai) ═══ */
+.th-page { max-width: 1080px; }
+.th-form { margin-bottom: 12px; }
+.th-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.th-row label { display: grid; gap: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--dim); }
+.th-row select, .th-row input { height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font: inherit; }
+.th-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.th-press { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-sm); } .th-press small { color: var(--dim); }
+.th-sig, .th-verify { margin-top: 12px; }
+.th-ta { width: 100%; margin: 0 0 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text);
+  font: 12px/1.4 var(--font-mono-stack); resize: vertical; }
+.wh-dmg { margin: 8px 0; font-size: var(--fs-sm); font-weight: 700; } .wh-dmg a { color: var(--accent); }
+@media print { .th-form, .th-verify, .dx-add { display: none !important; } }

@@ -1,0 +1,140 @@
+"use client";
+/**
+ * BẰNG CHỨNG THIỆT HẠI THIÊN TAI — /thiet-hai?lat=…&lon=…[&start=…] (v1.50.0, luồng 4).
+ * Chọn một đợt nước radar của thửa → hồ sơ ký Ed25519 gồm radar (đợt, số cảnh, % khung đo bị phủ, diện tích ước), mưa ERA5, cây
+ * trồng trước–sau (Sentinel-2 NDVI), báo chí đúng huyện. Tải JSON đã ký, in; bên nhận (UBND xã, bảo hiểm) dán JSON để kiểm chữ ký.
+ */
+import AppShell from "@/components/AppShell";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { CloudRain, Download, FileCheck2, Leaf, Newspaper, Printer, ShieldCheck, Waves } from "lucide-react";
+import { createDamageReport, getDamageEvents, getToken, verifyDamageReport, type DamageEvent, type DamageReport } from "@/lib/api";
+import { useLang } from "@/lib/i18n";
+import { dmy } from "@/lib/vnTime";
+
+export default function DamagePage() {
+  const { t, lang } = useLang();
+  const [plot, setPlot] = useState<{ lat: number; lon: number } | null>(null);
+  const [events, setEvents] = useState<DamageEvent[] | null>(null);
+  const [read, setRead] = useState(true);
+  const [start, setStart] = useState("");
+  const [area, setArea] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [rep, setRep] = useState<DamageReport | null>(null);
+  const [vText, setVText] = useState("");
+  const [vRes, setVRes] = useState<{ valid: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const lat = parseFloat(q.get("lat") ?? ""), lon = parseFloat(q.get("lon") ?? "");
+    if (Number.isFinite(lat) && Number.isFinite(lon)) setPlot({ lat, lon });
+    setStart(q.get("start") ?? "");
+  }, []);
+  useEffect(() => {
+    if (!plot) return;
+    let live = true;
+    getDamageEvents(plot.lat, plot.lon).then((d) => {
+      if (!live) return;
+      setRead(d.read); setEvents(d.events);
+      setStart((s) => s || d.events[0]?.start || "");
+    }).catch(() => { if (live) setEvents([]); });
+    return () => { live = false; };
+  }, [plot, lang]);
+
+  async function build() {
+    if (!plot) return;
+    setBusy(true); setErr(null); setRep(null);
+    try {
+      const a = parseFloat(area.replace(",", "."));
+      setRep(await createDamageReport(plot.lat, plot.lon, start || null, Number.isFinite(a) && a > 0 ? a : null));
+    } catch (e) { setErr(e instanceof Error ? e.message : t("Không lập được hồ sơ.", "Couldn't build the report.")); }
+    finally { setBusy(false); }
+  }
+  function download() {
+    if (!rep) return;
+    const b = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u; a.download = `ho-so-thiet-hai-${rep.event?.start ?? "dot"}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+  }
+  async function verify() {
+    setVRes(null);
+    try { setVRes(await verifyDamageReport(JSON.parse(vText))); }
+    catch { setVRes({ valid: false, message: t("Không đọc được JSON — dán nguyên nội dung tệp hồ sơ.", "Couldn't parse the JSON — paste the whole report file.") }); }
+  }
+
+  return (
+    <AppShell>
+      <main className="pd-page th-page">
+        <header className="pd-head">
+          <p className="eu-eyebrow">{t("Sau lũ, ngập", "After a flood")}</p>
+          <h1><FileCheck2 size={24} aria-hidden="true" className="ui-ic" /> {t("Hồ sơ thiệt hại thiên tai", "Disaster damage report")}</h1>
+          <p className="ws-hint">{t("Số đo độc lập cho ĐÚNG đợt lũ — radar vệ tinh, mưa, cây trồng trước–sau, báo chí — ký số để không sửa được. Dùng làm tài liệu kèm theo khi xin hỗ trợ thiệt hại hoặc đòi bảo hiểm chi trả.",
+                                    "Independent measurements for THAT flood — satellite radar, rainfall, crops before/after, news — digitally signed so they can't be altered. Use it as a supporting document for aid or insurance claims.")}</p>
+        </header>
+
+        {!plot ? (
+          <p className="ws-hint">{t("Mở trang này từ một thửa (nút “Hồ sơ thiệt hại” ở lịch sử nước).", "Open this page from a plot (the “Damage report” button in the water history).")} <Link href="/">{t("Chọn thửa", "Pick a plot")}</Link></p>
+        ) : (
+          <section className="th-form dx-card">
+            <p className="dx-meta">{plot.lat.toFixed(5)}, {plot.lon.toFixed(5)} · <Link href={`/plot/${plot.lat.toFixed(5)},${plot.lon.toFixed(5)}`}>{t("Trang thửa", "Plot page")}</Link></p>
+            {events === null ? <p className="dx-txt">{t("Đang đọc các đợt nước…", "Reading water events…")}</p>
+              : !read ? <p className="dx-txt">{t("Chưa đọc lịch sử nước radar của thửa này — mở trang thửa, đọc lịch sử nước (1–2 phút) rồi quay lại.", "The plot's radar water history isn't read yet — open the plot page, read it (1–2 min), then come back.")}</p>
+              : events.length === 0 ? <p className="dx-txt">{t("Radar chưa ghi đợt nước nào ở thửa này.", "The radar recorded no water event on this plot.")}</p>
+              : (
+                <div className="th-row">
+                  <label>{t("Đợt nước", "Water event")}
+                    <select value={start} onChange={(e) => setStart(e.target.value)}>
+                      {events.map((e) => <option key={e.start} value={e.start}>{dmy(e.start)} → {dmy(e.end)}{e.flag_pct != null ? ` · ${Math.round(e.flag_pct)}%` : ""}</option>)}
+                    </select>
+                  </label>
+                  <label>{t("Diện tích thửa (ha, không bắt buộc)", "Plot area (ha, optional)")}
+                    <input inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} placeholder="0,5" />
+                  </label>
+                  {getToken()
+                    ? <button type="button" className="bat-btn" disabled={busy} onClick={build}>{busy ? t("Đang gom bằng chứng…", "Gathering evidence…") : t("Lập hồ sơ ký số", "Build signed report")}</button>
+                    : <Link className="bat-btn" href="/tai-khoan">{t("Đăng nhập để lập hồ sơ", "Sign in to build")}</Link>}
+                </div>
+              )}
+            {err && <p className="bat-err" role="alert">{err}</p>}
+          </section>
+        )}
+
+        {rep && rep.available === false && <p className="doc-note">{rep.message}</p>}
+        {rep && rep.available && (
+          <article className="th-rep">
+            <div className="th-grid">
+              <section className="dx-card"><h2><Waves size={17} aria-hidden="true" /> {t("Radar Sentinel-1", "Sentinel-1 radar")}</h2><p className="dx-txt">{rep.event.text}</p>
+                {rep.blind_note && <p className="dx-src">{rep.blind_note}</p>}</section>
+              <section className="dx-card"><h2><CloudRain size={17} aria-hidden="true" /> {t("Mưa ERA5", "ERA5 rainfall")}</h2><p className="dx-txt">{rep.rain.text}</p></section>
+              <section className="dx-card"><h2><Leaf size={17} aria-hidden="true" /> {t("Cây trồng trước – sau", "Crops before / after")}</h2><p className="dx-txt">{rep.crop.text}</p></section>
+              <section className="dx-card"><h2><Newspaper size={17} aria-hidden="true" /> {t("Báo chí", "News")}</h2>
+                {rep.press?.reports?.length ? <ul className="th-press">{rep.press.reports.map((r, i) => (
+                  <li key={i}>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title} <small>{r.source} · {r.date ? dmy(r.date) : ""}</small></li>))}</ul>
+                  : <p className="dx-txt">{t("Sổ lũ công khai chưa có bài nêu đúng khu vực trong đợt này.", "The public flood register has no article naming this area for this event.")}</p>}</section>
+            </div>
+            <section className="dx-card th-sig">
+              <h2><ShieldCheck size={17} aria-hidden="true" /> {t("Ký số", "Signature")}</h2>
+              <p className="dx-meta">Ed25519 · key {rep.key_id} · SHA-256 {rep.sha256?.slice(0, 16)}… · {rep.issued_at}</p>
+              <p className="dx-src">{rep.limits}</p>
+              <div className="dx-add">
+                <button type="button" className="bat-btn" onClick={download}><Download size={15} aria-hidden="true" /> {t("Tải hồ sơ đã ký (JSON)", "Download signed report (JSON)")}</button>
+                <button type="button" className="bat-btn ghost" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> {t("In", "Print")}</button>
+              </div>
+            </section>
+          </article>
+        )}
+
+        <section className="dx-card th-verify">
+          <h2><ShieldCheck size={17} aria-hidden="true" /> {t("Kiểm một hồ sơ nhận được", "Verify a report you received")}</h2>
+          <p className="dx-txt">{t("Cho UBND xã, công ty bảo hiểm: dán nội dung tệp JSON — sửa bất kỳ con số nào là chữ ký hỏng.", "For communes and insurers: paste the JSON file — changing any number breaks the signature.")}</p>
+          <textarea className="th-ta" rows={4} value={vText} onChange={(e) => setVText(e.target.value)} aria-label={t("Nội dung hồ sơ JSON", "Report JSON")} />
+          <button type="button" className="bat-btn ghost" disabled={!vText.trim()} onClick={verify}>{t("Kiểm chữ ký", "Verify signature")}</button>
+          {vRes && <p className={vRes.valid ? "gf-ok" : "bat-err"} role="status">{vRes.message}</p>}
+        </section>
+      </main>
+    </AppShell>
+  );
+}

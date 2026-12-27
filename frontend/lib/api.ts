@@ -1265,6 +1265,25 @@ export type ObservationRow = {
   created_at: string;
 };
 
+/** v1.50.0 — Hồ sơ thiệt hại thiên tai (services/damage_report.py): một đợt nước radar + mưa ERA5 + cây trồng + báo chí, ký Ed25519. */
+export type DamageEvent = { start: string; end: string; n_scenes: number; flag_pct: number | null; cover: string | null };
+export type DamageReport = { available: boolean; message?: string; kind?: string; location?: { lat: number; lon: number }; area_ha?: number | null;
+  event: { start: string; end: string; n_scenes: number; flag_pct: number | null; affected_ha?: number; text: string };
+  rain: { available: boolean; text: string; total_mm?: number; max_mm?: number };
+  crop: { available: boolean; text: string; drop_pct?: number | null };
+  press: { level: string; n: number; reports: { title: string; source: string; date: string; url?: string }[] } | null;
+  blind_note: string | null; limits: string; sources: string[]; issued_at: string; sha256?: string; signature?: string; key_id?: string };
+export function getDamageEvents(lat: number, lon: number) {
+  return getJson<{ read: boolean; events: DamageEvent[] }>(`/api/damage-report/events?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được các đợt nước");
+}
+export function createDamageReport(lat: number, lon: number, start: string | null, areaHa: number | null) {
+  return authed<DamageReport>(`/api/damage-report?lang=${curLang()}`, { method: "POST", body: JSON.stringify({ lat, lon, start, area_ha: areaHa }) },
+    "Không lập được hồ sơ thiệt hại");
+}
+export function verifyDamageReport(report: unknown) {
+  return postJson<{ valid: boolean; message: string; key_id?: string }>(`/api/damage-report/verify?lang=${curLang()}`, { report }, "Không kiểm được chữ ký");
+}
+
 /** v1.49.0 — Canh đất từ xa: đổi khác theo năm (AlphaEarth, phân vị so với đất quanh) + 60 ngày gần nhất (Sentinel-2). */
 export type LandWatchResult = { alert: boolean; headline: string; method: string; note: string; attribution: string;
   yearly: { years: { year: number; change: number; pct: number; area_median: number; unusual: boolean }[]; n_unusual: number } | null;

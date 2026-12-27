@@ -434,6 +434,10 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
           {r.plain_points && r.plain_points.length > 0 && (
             <ul className="wh-points">{r.plain_points.map((x, k) => <li key={k}>{x}</li>)}</ul>
           )}
+          {r.events.length > 0 && (
+            <p className="wh-dmg"><a href={`/thiet-hai?lat=${lat}&lon=${lon}&start=${r.events[r.events.length - 1].start}`}>
+              {t("Bị thiệt hại trong một đợt lũ? Lập hồ sơ ký số làm bằng chứng →", "Damaged in a flood? Build a signed evidence report →")}</a></p>
+          )}
           {r.press && r.events.length > 0 && !invite && (
             <p className={`wh-press-sum${r.press.n_district ? " has" : ""}`}><Newspaper size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {r.press.text} <small>{r.press.limits}</small></p>
           )}
