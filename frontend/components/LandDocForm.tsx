@@ -8,7 +8,9 @@
  */
 
 import { useState } from "react";
-import { Camera, FileSearch } from "lucide-react";
+import { Camera, FileSearch, ScanText } from "lucide-react";
+import { prepare, readText } from "@/lib/ocr";
+import { parseSoDo } from "@/lib/soDo";
 import { landdocCheck, landdocExtract, type LandDocCheck, type LandDocFields, type LandDocInput } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
@@ -45,6 +47,26 @@ export default function LandDocForm({ areaHa, producer, onChange }: {
     } finally { setBusy(false); }
   }
 
+  // v1.54.0 — ĐỌC TRÊN MÁY khi máy chủ không có khoá AI đọc ảnh: Tesseract + bộ tách trường lib/soDo.ts, ảnh không tải lên.
+  async function readLocal(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setMsg(t("Đang đọc trên máy (lần đầu tải bộ đọc chữ ~4 MB)…", "Reading on device (first time loads a ~4 MB reader)…"));
+    try {
+      const { text } = await readText(await prepare(file));
+      const p = parseSoDo(text), x = p.fields, u = x.uses.find((y) => y.code) ?? x.uses[0];
+      const nf: LandDocFields = { ...f, so_thua: x.so_thua ?? f.so_thua, to_ban_do: x.to_ban_do ?? f.to_ban_do,
+        dien_tich_m2: x.dien_tich_m2 ?? f.dien_tich_m2, ma_muc_dich: u?.code ?? f.ma_muc_dich, muc_dich: u?.name ?? f.muc_dich,
+        thoi_han: x.han[0] ?? (x.lau_dai ? "lâu dài" : f.thoi_han), dia_chi_thua: x.dia_chi ?? f.dia_chi_thua,
+        so_phat_hanh: x.so_phat_hanh ?? f.so_phat_hanh, ten_chu: x.chu[0] ?? f.ten_chu };
+      const buf = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      setF(nf); setSha([...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("")); setSource("ocr_device");
+      setChk(null); onChange(null);
+      setMsg(p.looks_like ? t("Đã đọc trên máy — KIỂM LẠI từng trường với sổ trước khi đối chiếu.", "Read on device — CHECK every field against the certificate before cross-checking.")
+                          : t("Ảnh không giống giấy chứng nhận — chụp lại thẳng, gần hơn, hoặc nhập tay.", "That doesn't look like a certificate — retake straighter and closer, or type it in."));
+    } catch (e) { setMsg(`${(e as Error).message} ${t("Bạn vẫn nhập tay được bên dưới.", "You can still type it in below.")}`); }
+    finally { setBusy(false); }
+  }
+
   async function check() {
     setBusy(true); setMsg(null);
     try {
@@ -61,7 +83,11 @@ export default function LandDocForm({ areaHa, producer, onChange }: {
           <Camera size={15} aria-hidden="true" className="ui-ic" /> {busy ? t("Đang đọc…", "Reading…") : t("Chụp / chọn ảnh sổ (AI đọc)", "Photo of the certificate (AI reads it)")}
           <input type="file" hidden accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(e) => read(e.target.files?.[0])} />
         </label>
-        <small>{t("Cần đăng nhập và khoá AI trên máy chủ. Ảnh không lưu, chỉ lưu mã băm.", "Needs sign-in and an AI key on the server. The photo is not stored, only its hash.")}</small>
+        <label className="bat-btn ghost">
+          <ScanText size={15} aria-hidden="true" className="ui-ic" /> {t("Đọc trên máy (không cần AI)", "Read on device (no AI)")}
+          <input type="file" hidden accept="image/*" capture="environment" disabled={busy} onChange={(e) => { void readLocal(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        <small>{t("AI máy chủ cần đăng nhập và khoá AI; đọc trên máy thì ảnh không rời điện thoại. Chỉ mã băm của ảnh đi vào hồ sơ.", "Server AI needs sign-in and an AI key; on-device reading keeps the photo on your phone. Only the photo's hash goes into the record.")}</small>
       </div>
       {msg && <p className="doc-note">{msg}</p>}
       <div className="eu-fields">

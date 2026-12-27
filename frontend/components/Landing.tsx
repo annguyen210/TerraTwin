@@ -303,7 +303,8 @@ export default function Landing({
           </div>
           <div className="hx-search" id="tim-thua">
             <IntentPicker value={intent} onChange={pickIntent} />
-            <p className="ip-sel" aria-live="polite">{intentSub(intent, lang === "en")}</p>
+            <p className="ip-sel" aria-live="polite">{intentSub(intent, lang === "en")}
+              {intent === "buy" && <> · <Link href="/so-do">{t("Đã có ảnh sổ đỏ? Chụp sổ đối chiếu →", "Have the certificate? Scan it →")}</Link></>}</p>
             <p className="ip-hint">{intentHint(intent, lang === "en")}</p>
             <Start key={fromExt ? "ext" : "q"} initialQuery={fromExt ?? undefined}
                    onPick={(la, lo, lab, area) => go(la, lo, lab, area)} onStory={onStory} onListing={() => pickIntent("buy")} />

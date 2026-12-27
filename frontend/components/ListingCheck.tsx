@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clearListingDraft, takeListingDraft } from "@/lib/listingDraft";
 import { DEMO_PLOT, isDemoListing } from "@/lib/demo";
-import { FileDown, FileSearch, ListOrdered, ShieldAlert } from "lucide-react";
+import { FileDown, FileSearch, ListOrdered, ScanText, ShieldAlert } from "lucide-react";
+import { claimsThoCu } from "@/lib/soDo";
 import { saveBuyReport } from "@/lib/buyReport";
 import LandCard from "@/components/LandCard";
 import { issueDossier, listingCheck, waterPoll, waterStart, type BuySteps, type ListingCheckResult, type PaperRisks, type ZoningPortal } from "@/lib/api";
@@ -121,6 +122,15 @@ export default function ListingCheck({ lat, lon, areaPick = false }: { lat: numb
       </div>
       {err && <p className="bat-err">{err}</p>}
       {r?.card && <LandCard c={r.card} />}
+      {r && (
+        // v1.54.0 — bước tiếp theo của người mua: chụp sổ đỏ, đối chiếu với CHÍNH tin này (diện tích tin, có nói thổ cư không)
+        <Link className="sd-cta" href={`/so-do?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${r.price?.read.area_m2 ? `&dt=${r.price.read.area_m2}` : ""}${claimsThoCu(checked) ? "&tc=1" : ""}`}>
+          <ScanText size={22} aria-hidden="true" />
+          <span><b>{t("Có ảnh sổ đỏ? Chụp sổ — đối chiếu với tin này", "Have the certificate? Photograph it — compare with this listing")}</b>
+            <small>{t("Bao nhiêu m² là đất ở thật, còn hạn, thế chấp, người bán có phải người đứng tên. Đọc ngay trên máy, ảnh không tải lên.",
+                      "How much is really residential, term, mortgage, whether the seller is the holder. Read on your device, nothing uploaded.")}</small></span>
+        </Link>
+      )}
       {r && (r.claims.length === 0 ? (
         <p className="doc-note">{t("Không thấy câu khẳng định nào kiểm được (ngập, cao ráo, gần sông/biển, bằng phẳng, sạt lở, thổ cư, nước ngọt, vị trí huyện/tỉnh).",
                                    "No checkable claims found (flooding, high ground, near river/sea, flat, landslides, residential, fresh water, district/province).")}</p>

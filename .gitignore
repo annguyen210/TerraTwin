@@ -76,3 +76,5 @@ frontend/.x.mjs
 .coverage
 coverage.xml
 sbom/
+# Tesseract.js (đọc sổ đỏ trên máy) chép từ node_modules lúc cài (scripts/copy-tesseract.mjs) — GIỮ vie.traineddata trong kho
+frontend/public/ocr/*.js

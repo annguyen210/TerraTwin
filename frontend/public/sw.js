@@ -5,9 +5,10 @@
    Chỉ cache vỏ ứng dụng (tài nguyên tĩnh) để mở nhanh và hiện được trang
    offline tử tế.
 */
-const CACHE = "terratwin-shell-v4";   // v4 (27/12/2026): lưu trang thực địa /di-xem, /thuc-dia để mở lại khi mất sóng   // v3 (6/12/2026): trang offline hiện Gói sẵn sàng thiên tai; v2 (2/11/2026): bỏ manifest cũ
+const CACHE = "terratwin-shell-v5";   // v5 (27/12/2026): thêm /so-do (chụp sổ đỏ tại chỗ khi đi xem đất)
+// v4 (27/12/2026): lưu trang thực địa /di-xem, /thuc-dia để mở lại khi mất sóng   // v3 (6/12/2026): trang offline hiện Gói sẵn sàng thiên tai; v2 (2/11/2026): bỏ manifest cũ
 const OFFLINE_URL = "/offline.html";
-const FIELD_PAGES = ["/di-xem", "/thuc-dia"];
+const FIELD_PAGES = ["/di-xem", "/thuc-dia", "/so-do"];
 // P3 — đệm TILE bản đồ (cross-origin, ArcGIS World Imagery). Người dùng mở lại
 // quanh thửa đã lưu thì bản đồ hiện ngay, không tải lại từng ô — quan trọng với
 // sóng yếu. Bucket riêng, giữ trần ~300 ô để không phình vô hạn.
@@ -16,8 +17,10 @@ const TILE_MAX = 300;
 const TILE_HOSTS = ["server.arcgisonline.com"];
 // Kiểm ảnh ruộng NGAY TRÊN MÁY (25/11/2026): mô hình + runtime AI lưu sau lần dùng đầu → chạy được khi mất sóng.
 // Tên tệp cố định theo phiên bản (đổi mô hình → đổi tên tệp), nên cache-first an toàn. Không phải dữ liệu cảnh báo.
-const AI_CACHE = "terratwin-ai-v1";
-const AI_PATHS = ["/models/", "/ort/", "/fieldcheck.js"];
+// v2 (27/12/2026): thêm bộ đọc chữ /ocr/ (Tesseract.js, đọc sổ đỏ). Tên tệp /ocr/ KHÔNG mang phiên bản → nâng tesseract.js
+// thì PHẢI tăng số AI_CACHE, nếu không máy cũ giữ worker cũ lệch bộ máy mới.
+const AI_CACHE = "terratwin-ai-v2";
+const AI_PATHS = ["/models/", "/ort/", "/ocr/", "/fieldcheck.js"];
 
 async function _cap(cacheName, max) {
   const c = await caches.open(cacheName);

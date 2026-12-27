@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-20",
+ "updated": "2026-12-27",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -492,7 +492,7 @@
    "category": "Quy hoạch động & Tối ưu",
    "item": "Dynamic Programming (Knapsack, LIS, LCS, Edit Distance, Matrix Chain)",
    "status": "used",
-   "note": "Khoảng cách Levenshtein (quy hoạch động) bắt lỗi gõ địa danh — services/gazetteer.py."
+   "note": "Khoảng cách Levenshtein (quy hoạch động) bắt lỗi gõ địa danh — services/gazetteer.py. v1.54.0: quy hoạch động Sellers tìm nhãn sổ đỏ trong chữ OCR lỗi — frontend/lib/soDo.ts."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -604,7 +604,7 @@
    "category": "Xử lý chuỗi & Nén dữ liệu",
    "item": "Levenshtein Distance",
    "status": "used",
-   "note": "Bắt lỗi gõ địa danh (cap 3, dừng sớm) — services/gazetteer.py."
+   "note": "Bắt lỗi gõ địa danh (cap 3, dừng sớm) — services/gazetteer.py. v1.54.0: tìm nhãn sổ đỏ gần đúng trong chữ OCR (Sellers 1980 — khoảng cách sửa, khớp bắt đầu ở bất kỳ đâu, ≤ ⌊độ dài/5⌋ lỗi) — frontend/lib/soDo.ts, bài kiểm frontend/scripts/test-sodo.mjs."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -2240,7 +2240,7 @@
    "category": "OCR, Face & Tracking",
    "item": "PaddleOCR",
    "status": "no",
-   "note": "Thay bằng mô hình thị giác-ngôn ngữ đọc sổ đỏ (services/landdoc.py) — hiểu bố cục tốt hơn OCR thuần.",
+   "note": "Đọc sổ đỏ hoàn toàn trên máy dùng Tesseract.js (WASM, ~4,5 MB, frontend/lib/ocr.ts, v1.54.0) — chạy được trên điện thoại; thư viện này cần máy chủ Python/GPU nên không dùng. Phía máy chủ vẫn có mô hình thị giác-ngôn ngữ (services/landdoc.py).",
    "roadmap": {
     "kind": "replaced",
     "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
@@ -2252,7 +2252,7 @@
    "category": "OCR, Face & Tracking",
    "item": "EasyOCR",
    "status": "no",
-   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ.",
+   "note": "Đọc sổ đỏ hoàn toàn trên máy dùng Tesseract.js (WASM, ~4,5 MB, frontend/lib/ocr.ts, v1.54.0) — chạy được trên điện thoại; thư viện này cần máy chủ Python/GPU nên không dùng. Phía máy chủ vẫn có mô hình thị giác-ngôn ngữ (services/landdoc.py).",
    "roadmap": {
     "kind": "replaced",
     "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
@@ -2264,7 +2264,7 @@
    "category": "OCR, Face & Tracking",
    "item": "TrOCR",
    "status": "no",
-   "note": "Như trên — dùng mô hình thị giác-ngôn ngữ.",
+   "note": "Đọc sổ đỏ hoàn toàn trên máy dùng Tesseract.js (WASM, ~4,5 MB, frontend/lib/ocr.ts, v1.54.0) — chạy được trên điện thoại; thư viện này cần máy chủ Python/GPU nên không dùng. Phía máy chủ vẫn có mô hình thị giác-ngôn ngữ (services/landdoc.py).",
    "roadmap": {
     "kind": "replaced",
     "when": "Mô hình thị giác-ngôn ngữ đang đọc sổ đỏ; OCR thuần chỉ khi cần đọc hoàn toàn không có mạng."
@@ -2332,7 +2332,7 @@
    "category": "Xử lý Chuỗi, Đồ thị & Âm thanh",
    "item": "LSTM",
    "status": "used",
-   "note": "LSTM 1 lớp ẩn 32, cửa sổ 24 tháng trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng."
+   "note": "LSTM 1 lớp ẩn 32, cửa sổ 24 tháng trong bảng đấu dự báo mưa tháng đăng ký trước (ops/rain_forecast_arena.py, 17 điểm ERA5 1991–2025, chạy ngoài máy chủ, kết quả ở /mo-hinh) — không mô hình nào thắng trung bình khí hậu nên sản phẩm không dùng. v1.54.0: bộ nhận dạng chữ LSTM của Tesseract (tessdata_fast tiếng Việt) đọc sổ đỏ trên máy — frontend/lib/ocr.ts."
   },
   {
    "part": "PHẦN III: TRÍ TUỆ NHÂN TẠO (AI / ML / DL / GENAI)",
@@ -3348,7 +3348,7 @@
    "category": "Frontend Engineering",
    "item": "Service Workers (PWA)",
    "status": "used",
-   "note": "Service Worker: cài như app, lưu mô hình AI để chạy khi mất mạng — public/sw.js; Web Worker của MapLibre. 6/12/2026: Gói sẵn sàng thiên tai — lúc còn sóng lưu vài KB cho nơi ở, mất mạng thì trang offline (public/offline.html) tự hiện chỗ đất cao, dấu hiệu nguy hiểm, số khẩn cấp; kèm phiếu in dán tường cho nhà không có điện thoại thông minh (app/san-sang/page.tsx)."
+   "note": "Service Worker: cài như app, lưu mô hình AI để chạy khi mất mạng — public/sw.js; Web Worker của MapLibre. 6/12/2026: Gói sẵn sàng thiên tai — lúc còn sóng lưu vài KB cho nơi ở, mất mạng thì trang offline (public/offline.html) tự hiện chỗ đất cao, dấu hiệu nguy hiểm, số khẩn cấp; kèm phiếu in dán tường cho nhà không có điện thoại thông minh (app/san-sang/page.tsx). v1.54.0: lưu bộ đọc chữ /ocr/ và trang /so-do để chụp sổ khi mất sóng."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
@@ -3356,7 +3356,7 @@
    "category": "Frontend Engineering",
    "item": "WebAssembly (WASM)",
    "status": "used",
-   "note": "onnxruntime-web (WASM) chạy AI kiểm ảnh ruộng trên điện thoại — public/fieldcheck.js."
+   "note": "onnxruntime-web (WASM) chạy AI kiểm ảnh ruộng trên điện thoại — public/fieldcheck.js. v1.54.0: Tesseract.js (LSTM tiếng Việt, WASM SIMD) đọc sổ đỏ ngay trên điện thoại, ảnh không tải lên — frontend/lib/ocr.ts."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",

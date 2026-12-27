@@ -3,6 +3,29 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.54.0] — 2026-12-27
+
+### Chụp sổ đỏ — đọc ngay trên máy, đối chiếu với tin rao (`/so-do`)
+- **Đọc chữ trong trình duyệt** (`lib/ocr.ts`): Tesseract.js 7 (WebAssembly, LSTM tiếng Việt `tessdata_fast` 531 KB, Apache-2.0),
+  tự host ở `public/ocr/` (CSP không cho CDN). Ảnh và chữ KHÔNG rời máy. Tiền xử lý: xoay theo EXIF, đưa cạnh dài về ~2000 px,
+  **lọc kênh đỏ** (nền hồng và con dấu đỏ biến mất, mực đen/xanh giữ lại), **nhị phân Sauvola bằng ảnh tích phân** (chịu bóng tay
+  và sáng không đều). Bộ máy ~4 MB chỉ tải ở lần bấm đầu, service worker giữ lại → lần sau đọc được khi mất sóng.
+- **Tách trường từ chữ OCR lỗi** (`lib/soDo.ts`): gấp chữ bỏ dấu giữ nguyên chỉ số, tìm nhãn gần đúng bằng **quy hoạch động Sellers**
+  (chịu ⌊độ dài/5⌋ lỗi — "thira dat so" vẫn là "thửa đất số"), sửa số (o→0, l→1, "rn2"→m²), số kiểu Việt "1.250,5". Đọc được cả
+  mẫu cũ (mục đích sử dụng) lẫn mẫu theo Luật Đất đai 2024 (loại đất, ký hiệu trong ngoặc). Lấy địa chỉ THỬA, không lấy địa chỉ
+  thường trú của chủ. Trường nào không thấy để trống — không đoán.
+- **Đối chiếu cho người mua:** bao nhiêu m² là ĐẤT Ở THẬT (sổ ghi "đất ở 100 m², cây lâu năm 250 m²" mà tin rao "350 m² full thổ cư"
+  → DỪNG), đất nông nghiệp / lúa / rừng phòng hộ, thời hạn đã qua hoặc sắp hết, sử dụng chung (cần đủ chữ ký), diện tích sổ ↔ tin
+  rao ↔ ranh vẽ trên bản đồ, **thế chấp chưa thấy dòng xoá**, sổ đã sang tên, người bán ↔ người đứng tên. Ba mức: Dừng / Cần hỏi
+  thêm / Chữ trên sổ khớp — kèm 3 việc chỉ người mua làm được (văn phòng đăng ký đất đai, sổ gốc, không đăng ảnh sổ).
+- Giao diện 3 bước: chụp tới 4 trang (ảnh nhỏ là thứ máy thấy sau khi lọc, nút xoay 90°, độ tin cậy từng trang) → kiểm từng ô
+  (mỗi ô ghi "đọc từ ảnh" / "gần đúng — kiểm lại" / "không thấy — điền tay" / "bạn sửa", sửa là kết luận tính lại ngay) → kết luận.
+- **Lối vào:** thẻ "Có ảnh sổ đỏ? Chụp sổ — đối chiếu với tin này" dưới phiếu kiểm tin rao (mang theo diện tích tin và cờ "thổ cư");
+  dòng gợi ý của ý định "Mua đất" ở trang đầu.
+- **EUDR:** form sổ đỏ có thêm nút "Đọc trên máy (không cần AI)" — trước đây chỉ đọc được khi máy chủ có khoá AI đọc ảnh.
+- Bài kiểm `scripts/test-sodo.mjs` (chữ OCR giả lập: mẫu cũ sạch, mẫu cũ lỗi OCR, mẫu 2024, trang thế chấp, ảnh không phải sổ).
+  **Chưa đo độ chính xác trên ảnh sổ thật** — vì vậy mỗi ô đều ghi nguồn và người dùng phải kiểm lại trước khi tin kết luận.
+
 ## [1.53.0] — 2026-12-27
 
 ### "Bạn cần gì hôm nay?" — một cửa vào cho mọi luồng
