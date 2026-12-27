@@ -1376,3 +1376,14 @@ body { background: var(--sky-bot); }
 @media (max-width: 900px) { .ip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ip-grid { grid-template-columns: 1fr 1fr; } .ip-card:last-child { grid-column: 1 / -1; } .ip-txt small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ip-card { animation: none; transition: none; } }
+
+/* v1.53.0 — trong ô tìm hẹp của trang đầu: lưới 2 cột, thẻ nằm ngang (biểu tượng + tên), mô tả của thẻ đang chọn hiện ở dưới */
+.hx-search .ip-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+.hx-search .ip-card { grid-template-rows: none; grid-template-columns: auto 1fr; align-items: center; gap: 9px; padding: 9px 30px 9px 9px; border-radius: 13px; }
+.hx-search .ip-card:last-child { grid-column: 1 / -1; }
+.hx-search .ip-ic { width: 32px; height: 32px; border-radius: 10px; }
+.hx-search .ip-txt small { display: none; }
+.hx-search .ip-txt b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-search .ip-check { top: 50%; transform: translateY(-50%); }
+.ip-sel { margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; line-height: 1.45; color: var(--text);
+  background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }

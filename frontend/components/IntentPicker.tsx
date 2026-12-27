@@ -40,6 +40,12 @@ export default function IntentPicker({ value, onChange }: { value: Intent; onCha
   );
 }
 
+/** Dòng "bạn nhận được gì" của ý định đang chọn — hiện đầy đủ dưới lưới thẻ (thẻ trong ô hẹp chỉ có tên). */
+export function intentSub(v: Intent, en: boolean): string {
+  const it = ITEMS.find((x) => x.id === v)!;
+  return (en ? it.en : it.vi)[1];
+}
+
 /** Câu gợi ý cho ô tìm theo ý định đang chọn. */
 export function intentHint(v: Intent, en: boolean): string {
   const m: Record<Intent, [string, string]> = {

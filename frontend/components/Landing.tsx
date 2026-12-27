@@ -30,7 +30,7 @@ import { eudrPublicStats, getScorecard, trackEvent, type AuthUser, type ModuleIn
 import { useLang } from "@/lib/i18n";
 import { DEMO_LISTING, DEMO_PLOT } from "@/lib/demo";
 import { saveListingDraft } from "@/lib/listingDraft";
-import IntentPicker, { intentHint, type Intent } from "./IntentPicker";
+import IntentPicker, { intentHint, intentSub, type Intent } from "./IntentPicker";
 
 // Chỉ người ĐÃ đăng nhập mới thấy "Thửa của tôi" — khách mới không phải tải mã của nó (Lighthouse TBT).
 const MyLand = dynamic(() => import("./MyLand"));
@@ -303,6 +303,7 @@ export default function Landing({
           </div>
           <div className="hx-search" id="tim-thua">
             <IntentPicker value={intent} onChange={pickIntent} />
+            <p className="ip-sel" aria-live="polite">{intentSub(intent, lang === "en")}</p>
             <p className="ip-hint">{intentHint(intent, lang === "en")}</p>
             <Start key={fromExt ? "ext" : "q"} initialQuery={fromExt ?? undefined}
                    onPick={(la, lo, lab, area) => go(la, lo, lab, area)} onStory={onStory} onListing={() => pickIntent("buy")} />
