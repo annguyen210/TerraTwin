@@ -1,0 +1,1375 @@
+{
+ "source": "Hansen/UMD Global Forest Change v1.12 — năm mất tán cây 2001–2024 (30 m, lớp Global Forest Watch dùng)",
+ "seed": 20261227,
+ "window_px": 360,
+ "min_km": 1.5,
+ "neg_block_px": 11,
+ "regions": [
+  "Tuyên Quang",
+  "Yên Bái",
+  "Nghệ An",
+  "Quảng Nam",
+  "Gia Lai",
+  "Đắk Nông",
+  "Bình Phước"
+ ],
+ "neg_regions": [
+  "Cúc Phương",
+  "Pù Mát",
+  "Bạch Mã",
+  "Chư Yang Sin",
+  "Cát Tiên"
+ ],
+ "cases": [
+  {
+   "id": "pos-Tuyên Quang-21.84463,105.23937",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.84463,
+   "lon": 105.23937,
+   "loss_year": 2022,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.80913,105.17687",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.80913,
+   "lon": 105.17687,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.76362,105.17113",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.76362,
+   "lon": 105.17113,
+   "loss_year": 2024,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.83113,105.20163",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.83113,
+   "lon": 105.20163,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.82912,105.24038",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.82912,
+   "lon": 105.24038,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.80187,105.15937",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.80187,
+   "lon": 105.15937,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.78538,105.23238",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.78538,
+   "lon": 105.23238,
+   "loss_year": 2024,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.75887,105.24313",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.75887,
+   "lon": 105.24313,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.78637,105.16887",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.78637,
+   "lon": 105.16887,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Tuyên Quang-21.79612,105.20488",
+   "kind": "pos",
+   "region": "Tuyên Quang",
+   "lat": 21.79612,
+   "lon": 105.20488,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Yên Bái-21.74263,104.63412",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.74263,
+   "lon": 104.63412,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.65938,104.63487",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.65938,
+   "lon": 104.63487,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.69562,104.57537",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.69562,
+   "lon": 104.57537,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.70237,104.60062",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.70237,
+   "lon": 104.60062,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.69013,104.62937",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.69013,
+   "lon": 104.62937,
+   "loss_year": 2023,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.67837,104.58612",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.67837,
+   "lon": 104.58612,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.69362,104.55988",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.69362,
+   "lon": 104.55988,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Yên Bái-21.67263,104.56588",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.67263,
+   "lon": 104.56588,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Yên Bái-21.72787,104.61062",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.72787,
+   "lon": 104.61062,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Yên Bái-21.74038,104.60138",
+   "kind": "pos",
+   "region": "Yên Bái",
+   "lat": 21.74038,
+   "lon": 104.60138,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Yên Bái-21.72637,104.59363",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.72637,
+   "lon": 104.59363,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Yên Bái-21.73763,104.55688",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.73763,
+   "lon": 104.55688,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Yên Bái-21.66188,104.58237",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.66188,
+   "lon": 104.58237,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Yên Bái-21.73913,104.57637",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.73913,
+   "lon": 104.57637,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Yên Bái-21.72337,104.56888",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.72337,
+   "lon": 104.56888,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Yên Bái-21.65962,104.55988",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.65962,
+   "lon": 104.55988,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Yên Bái-21.71663,104.58237",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.71663,
+   "lon": 104.58237,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Yên Bái-21.70988,104.55912",
+   "kind": "neg",
+   "region": "Yên Bái",
+   "lat": 21.70988,
+   "lon": 104.55912,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "pos-Nghệ An-19.19162,104.89363",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.19162,
+   "lon": 104.89363,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.18163,104.91712",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.18163,
+   "lon": 104.91712,
+   "loss_year": 2022,
+   "split": "test"
+  },
+  {
+   "id": "pos-Nghệ An-19.23513,104.87687",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.23513,
+   "lon": 104.87687,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.21888,104.92437",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.21888,
+   "lon": 104.92437,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.23888,104.92038",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.23888,
+   "lon": 104.92038,
+   "loss_year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "pos-Nghệ An-19.16688,104.88237",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.16688,
+   "lon": 104.88237,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.19712,104.94062",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.19712,
+   "lon": 104.94062,
+   "loss_year": 2023,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.23262,104.89963",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.23262,
+   "lon": 104.89963,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.20938,104.86538",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.20938,
+   "lon": 104.86538,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Nghệ An-19.21238,104.88138",
+   "kind": "pos",
+   "region": "Nghệ An",
+   "lat": 19.21238,
+   "lon": 104.88138,
+   "loss_year": 2021,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Nghệ An-19.15662,104.91112",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.15662,
+   "lon": 104.91112,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Nghệ An-19.17837,104.86912",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.17837,
+   "lon": 104.86912,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.21213,104.90963",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.21213,
+   "lon": 104.90963,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.17837,104.93138",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.17837,
+   "lon": 104.93138,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.15662,104.92912",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.15662,
+   "lon": 104.92912,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.17462,104.89912",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.17462,
+   "lon": 104.89912,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Nghệ An-19.16412,104.85712",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.16412,
+   "lon": 104.85712,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Nghệ An-19.18062,104.88338",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.18062,
+   "lon": 104.88338,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.21138,104.93738",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.21138,
+   "lon": 104.93738,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Nghệ An-19.24288,104.86388",
+   "kind": "neg",
+   "region": "Nghệ An",
+   "lat": 19.24288,
+   "lon": 104.86388,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Quảng Nam-15.59088,108.12188",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.59088,
+   "lon": 108.12188,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Quảng Nam-15.60363,108.07563",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.60363,
+   "lon": 108.07563,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.63113,108.11137",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.63113,
+   "lon": 108.11137,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Quảng Nam-15.58212,108.13388",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.58212,
+   "lon": 108.13388,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.58087,108.06663",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.58087,
+   "lon": 108.06663,
+   "loss_year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.61712,108.10913",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.61712,
+   "lon": 108.10913,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Quảng Nam-15.63788,108.13062",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.63788,
+   "lon": 108.13062,
+   "loss_year": 2023,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.57337,108.12162",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.57337,
+   "lon": 108.12162,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.56588,108.14387",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.56588,
+   "lon": 108.14387,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Quảng Nam-15.56387,108.09037",
+   "kind": "pos",
+   "region": "Quảng Nam",
+   "lat": 15.56387,
+   "lon": 108.09037,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "neg-Quảng Nam-15.61812,108.08688",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.61812,
+   "lon": 108.08688,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.63462,108.08537",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.63462,
+   "lon": 108.08537,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.63237,108.05612",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.63237,
+   "lon": 108.05612,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Quảng Nam-15.62862,108.07112",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.62862,
+   "lon": 108.07112,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.64363,108.09588",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.64363,
+   "lon": 108.09588,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.64213,108.06888",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.64213,
+   "lon": 108.06888,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.61212,108.05837",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.61212,
+   "lon": 108.05837,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Quảng Nam-15.62637,108.09812",
+   "kind": "neg",
+   "region": "Quảng Nam",
+   "lat": 15.62637,
+   "lon": 108.09812,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "pos-Gia Lai-14.06938,108.22312",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.06938,
+   "lon": 108.22312,
+   "loss_year": 2024,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Gia Lai-14.03763,108.16612",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.03763,
+   "lon": 108.16612,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Gia Lai-14.01812,108.15963",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.01812,
+   "lon": 108.15963,
+   "loss_year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "pos-Gia Lai-14.05037,108.22137",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.05037,
+   "lon": 108.22137,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Gia Lai-14.06813,108.18963",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.06813,
+   "lon": 108.18963,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Gia Lai-14.06312,108.23738",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.06312,
+   "lon": 108.23738,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Gia Lai-14.04838,108.19938",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.04838,
+   "lon": 108.19938,
+   "loss_year": 2024,
+   "split": "test"
+  },
+  {
+   "id": "pos-Gia Lai-14.09463,108.20462",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.09463,
+   "lon": 108.20462,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Gia Lai-14.08362,108.22862",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.08362,
+   "lon": 108.22862,
+   "loss_year": 2024,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Gia Lai-14.08038,108.21112",
+   "kind": "pos",
+   "region": "Gia Lai",
+   "lat": 14.08038,
+   "lon": 108.21112,
+   "loss_year": 2023,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Gia Lai-14.04737,108.23812",
+   "kind": "neg",
+   "region": "Gia Lai",
+   "lat": 14.04737,
+   "lon": 108.23812,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Gia Lai-14.07362,108.17663",
+   "kind": "neg",
+   "region": "Gia Lai",
+   "lat": 14.07362,
+   "lon": 108.17663,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.20613,107.64262",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.20613,
+   "lon": 107.64262,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.24387,107.58413",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.24387,
+   "lon": 107.58413,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.18763,107.57712",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.18763,
+   "lon": 107.57712,
+   "loss_year": 2021,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.19787,107.62013",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.19787,
+   "lon": 107.62013,
+   "loss_year": 2023,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.18262,107.59913",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.18262,
+   "lon": 107.59913,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Đắk Nông-12.19612,107.59888",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.19612,
+   "lon": 107.59888,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.23388,107.55912",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.23388,
+   "lon": 107.55912,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Đắk Nông-12.23912,107.62313",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.23912,
+   "lon": 107.62313,
+   "loss_year": 2023,
+   "split": "test"
+  },
+  {
+   "id": "pos-Đắk Nông-12.17462,107.63313",
+   "kind": "pos",
+   "region": "Đắk Nông",
+   "lat": 12.17462,
+   "lon": 107.63313,
+   "loss_year": 2023,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.78562,106.91163",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.78562,
+   "lon": 106.91163,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.82713,106.93688",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.82713,
+   "lon": 106.93688,
+   "loss_year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "pos-Bình Phước-11.81438,106.89812",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.81438,
+   "lon": 106.89812,
+   "loss_year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "pos-Bình Phước-11.81563,106.91938",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.81563,
+   "lon": 106.91938,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.84112,106.88662",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.84112,
+   "lon": 106.88662,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.78688,106.89763",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.78688,
+   "lon": 106.89763,
+   "loss_year": 2024,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.84362,106.86213",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.84362,
+   "lon": 106.86213,
+   "loss_year": 2022,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.77437,106.87262",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.77437,
+   "lon": 106.87262,
+   "loss_year": 2018,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.76987,106.93412",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.76987,
+   "lon": 106.93412,
+   "loss_year": 2019,
+   "split": "dev"
+  },
+  {
+   "id": "pos-Bình Phước-11.82437,106.86862",
+   "kind": "pos",
+   "region": "Bình Phước",
+   "lat": 11.82437,
+   "lon": 106.86862,
+   "loss_year": 2020,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bình Phước-11.79337,106.87363",
+   "kind": "neg",
+   "region": "Bình Phước",
+   "lat": 11.79337,
+   "lon": 106.87363,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bình Phước-11.80837,106.88412",
+   "kind": "neg",
+   "region": "Bình Phước",
+   "lat": 11.80837,
+   "lon": 106.88412,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bình Phước-11.83387,106.89987",
+   "kind": "neg",
+   "region": "Bình Phước",
+   "lat": 11.83387,
+   "lon": 106.89987,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.31537,105.61463",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.31537,
+   "lon": 105.61463,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.28388,105.63038",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.28388,
+   "lon": 105.63038,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.31162,105.58688",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.31162,
+   "lon": 105.58688,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.30937,105.56737",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.30937,
+   "lon": 105.56737,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.34013,105.56963",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.34013,
+   "lon": 105.56963,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.30187,105.60188",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.30187,
+   "lon": 105.60188,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.30262,105.62512",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.30262,
+   "lon": 105.62512,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.32737,105.57563",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.32737,
+   "lon": 105.57563,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Cúc Phương-20.33188,105.60563",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.33188,
+   "lon": 105.60563,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cúc Phương-20.31837,105.63038",
+   "kind": "neg",
+   "region": "Cúc Phương",
+   "lat": 20.31837,
+   "lon": 105.63038,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.91412,104.66163",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.91412,
+   "lon": 104.66163,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Pù Mát-18.94787,104.73587",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.94787,
+   "lon": 104.73587,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Pù Mát-18.92687,104.72912",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.92687,
+   "lon": 104.72912,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.96288,104.73738",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.96288,
+   "lon": 104.73738,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.90662,104.72088",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.90662,
+   "lon": 104.72088,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.99138,104.69312",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.99138,
+   "lon": 104.69312,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Pù Mát-18.96438,104.71712",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.96438,
+   "lon": 104.71712,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.93287,104.70212",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.93287,
+   "lon": 104.70212,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Pù Mát-18.94562,104.66688",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.94562,
+   "lon": 104.66688,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Pù Mát-18.97263,104.65937",
+   "kind": "neg",
+   "region": "Pù Mát",
+   "lat": 18.97263,
+   "lon": 104.65937,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.24213,107.83688",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.24213,
+   "lon": 107.83688,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.17012,107.89087",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.17012,
+   "lon": 107.89087,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bạch Mã-16.17237,107.84737",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.17237,
+   "lon": 107.84737,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.16037,107.83237",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.16037,
+   "lon": 107.83237,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bạch Mã-16.16787,107.81212",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.16787,
+   "lon": 107.81212,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.18812,107.81512",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.18812,
+   "lon": 107.81512,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.21438,107.87063",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.21438,
+   "lon": 107.87063,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bạch Mã-16.17687,107.87138",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.17687,
+   "lon": 107.87138,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Bạch Mã-16.20613,107.89012",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.20613,
+   "lon": 107.89012,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Bạch Mã-16.21288,107.85263",
+   "kind": "neg",
+   "region": "Bạch Mã",
+   "lat": 16.21288,
+   "lon": 107.85263,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.37262,108.39312",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.37262,
+   "lon": 108.39312,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.38312,108.37512",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.38312,
+   "lon": 108.37512,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.42812,108.43287",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.42812,
+   "lon": 108.43287,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.35687,108.38487",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.35687,
+   "lon": 108.38487,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.38462,108.42238",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.38462,
+   "lon": 108.42238,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.37337,108.36463",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.37337,
+   "lon": 108.36463,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.42138,108.42087",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.42138,
+   "lon": 108.42087,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.41538,108.38338",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.41538,
+   "lon": 108.38338,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.43487,108.41187",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.43487,
+   "lon": 108.41187,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Chư Yang Sin-12.40863,108.36912",
+   "kind": "neg",
+   "region": "Chư Yang Sin",
+   "lat": 12.40863,
+   "lon": 108.36912,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Cát Tiên-11.46963,107.32412",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.46963,
+   "lon": 107.32412,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.48462,107.33088",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.48462,
+   "lon": 107.33088,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.41263,107.34963",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.41263,
+   "lon": 107.34963,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.46063,107.38563",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.46063,
+   "lon": 107.38563,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.43362,107.39012",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.43362,
+   "lon": 107.39012,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Cát Tiên-11.42837,107.33837",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.42837,
+   "lon": 107.33837,
+   "loss_year": null,
+   "split": "test"
+  },
+  {
+   "id": "neg-Cát Tiên-11.45162,107.30912",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.45162,
+   "lon": 107.30912,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.43437,107.37587",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.43437,
+   "lon": 107.37587,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.43962,107.31812",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.43962,
+   "lon": 107.31812,
+   "loss_year": null,
+   "split": "dev"
+  },
+  {
+   "id": "neg-Cát Tiên-11.45087,107.37287",
+   "kind": "neg",
+   "region": "Cát Tiên",
+   "lat": 11.45087,
+   "lon": 107.37287,
+   "loss_year": null,
+   "split": "dev"
+  }
+ ]
+}

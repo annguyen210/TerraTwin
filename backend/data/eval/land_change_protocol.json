@@ -1,0 +1,18 @@
+{
+ "name": "Cổng 'Canh đất từ xa' — lớp theo năm AlphaEarth (services/land_change.yearly)",
+ "registered": "2026-12-27",
+ "cases_file": "backend/data/eval/land_change_cases.json",
+ "cases_sha256": "8c0ad0d6ec1eb139c23c90ff404b64e98e3f50f100ad54fdb4de21e29fdb9d65",
+ "labels": "Hansen/UMD Global Forest Change v1.12 — độc lập với TerraTwin. Dương tính: khối 3×3 điểm ảnh cùng mất tán cây năm Y (2018–2024). Âm tính: khối 11×11 không mất tán cây 2001–2024, tán cây 2000 ≥ 50 %.",
+ "prediction": "Với ngưỡng phân vị T: một năm 'bất thường' khi pct ≥ T (pct = phân vị mức đổi khác của ô thửa so với các điểm ảnh quanh ±600 m cùng năm).",
+ "metrics": {
+  "recall": "Tỉ lệ ca dương tính có năm bất thường ở năm Y hoặc Y+1 (ảnh năm của AlphaEarth có thể chưa thấy lần chặt cuối năm). Ca không đọc được ảnh tính là BỎ SÓT.",
+  "false_alarm_per_year": "Trên ca âm tính: số (ca, năm) bất thường / tổng (ca, năm) đọc được, năm 2018–2025. Ca không đọc được ảnh bị loại và báo riêng."
+ },
+ "thresholds": [90, 95, 97, 99],
+ "selection": "Trên tập dev: chọn T nhỏ nhất có báo nhầm mỗi năm ≤ 5 %. Không T nào đạt → TRƯỢT.",
+ "pass": "Trên tập test, ở T đã chọn: recall ≥ 60 % VÀ báo nhầm mỗi năm ≤ 5 %.",
+ "action_if_pass": "UNUSUAL_PCT = T đã chọn; lượt quét được gửi cảnh báo 'đổi khác bất thường theo năm'; thẻ hiện recall / báo nhầm đo được.",
+ "action_if_fail": "Lượt quét KHÔNG gửi cảnh báo dựa trên lớp theo năm; giao diện ghi 'chưa đạt cổng'.",
+ "not_measured": "Loại 'xây dựng / san lấp' và lớp gần đây Sentinel-2 (NDVI/NDBI cùng kỳ) — không có nhãn độc lập trong bộ này. Âm tính chỉ là rừng ổn định, không đo báo nhầm trên ruộng / khu dân cư."
+}
