@@ -1499,8 +1499,9 @@ body { background: var(--sky-bot); }
 .dc-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 46vh; overflow: auto; }
 .dc-term button { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px;
   border: 1px solid var(--line); border-left: 4px solid var(--line); background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit;
-  transition: background .2s, border-color .2s, opacity .2s; opacity: .55; }
-.dc-term.on button { opacity: 1; background: color-mix(in srgb, var(--text) 4%, transparent); }
+  transition: background .2s, border-color .2s; border-left-style: dashed; }
+.dc-term:not(.on) .dc-tt b { color: var(--dim); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--dim) 60%, transparent); }
+.dc-term.on button { border-left-style: solid; background: color-mix(in srgb, var(--text) 4%, transparent); }
 .dc-term.lv-bad button { border-left-color: var(--bad); } .dc-term.lv-warn button { border-left-color: var(--gold, #c9952c); } .dc-term.lv-base button { border-left-color: var(--accent); }
 .dc-term button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dc-tt { display: grid; gap: 1px; } .dc-tt b { font-size: 13px; } .dc-tt small { font-size: 11px; color: var(--dim); }
@@ -1526,10 +1527,12 @@ body { background: var(--sky-bot); }
 .sd-dc { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }
 @media (max-width: 980px) { .dc-studio { grid-template-columns: 1fr; } .dc-ctl { position: static; } .dc-paper { padding: 32px 22px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .dc-ctl, .dc-paper, .dc-arts li { animation: none; } }
+/* In: CHỈ khi trang có .dc-page (v8.css nạp ở mọi trang — rà mã PR #150); ẩn bằng display:none để tờ giấy chảy, chia trang tự nhiên */
 @media print {
-  body * { visibility: hidden !important; }
-  .dc-paper, .dc-paper * { visibility: visible !important; }
-  .dc-paper { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; border-radius: 0; padding: 0; background: #fff; }
+  body:has(.dc-page) *:not(:has(.dc-paper)):not(.dc-paper):not(.dc-paper *) { display: none !important; }
+  body:has(.dc-page) .dc-studio { display: block !important; margin: 0; }
+  body:has(.dc-page) .dc-page { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .dc-paper { box-shadow: none; border-radius: 0; padding: 0; background: #fff; animation: none; }
   .dc-draft { color: #555; }
 }
 

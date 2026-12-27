@@ -44,4 +44,27 @@ assert.doesNotMatch(txt, /Đo đạc thực địa/);
 assert.match(txt, new RegExp(`Điều ${on.filter((x) => x.on).length + 1}\\. Hiệu lực`));
 assert.match(txt, /100\.000\.000 đồng/);
 
+// (rà mã PR #150) đất ở + cây lâu năm KHÔNG có diện tích từng loại → vẫn có điều khoản, để trống chỗ điền
+const mixNoArea = parseSoDo(`Diện tích: 300 m²
+Mục đích sử dụng: Đất ở tại nông thôn; Đất trồng cây lâu năm
+Thời hạn sử dụng: Đất ở: Lâu dài; Đất trồng cây lâu năm: đến ngày 01/06/2028`).fields;
+const vm = assess(mixNoArea, { today: new Date("2026-12-27") }, t);
+const tm = buildTerms({ so: { fields: mixNoArea, listingAreaM2: null, listingThoCu: false, measuredAreaM2: null, seller: "", resM2: vm.resM2, totalM2: vm.totalM2 } }, "");
+assert.match(tm.find((x) => x.id === "dat-o").text, /đất ở …… m²/);
+assert.ok(tm.some((x) => x.id === "thoi-han"), "lâu dài + phần có hạn 2028 → vẫn có điều khoản thời hạn");
+// rừng phòng hộ → điều khoản hạn chế chuyển nhượng, KHÔNG phải chuyển mục đích
+const rung = parseSoDo(`Diện tích: 5000 m²
+Mục đích sử dụng: Đất rừng phòng hộ`).fields;
+const tr2 = buildTerms({ so: { fields: rung, listingAreaM2: null, listingThoCu: true, measuredAreaM2: null, seller: "", resM2: 0, totalM2: 5000 } }, "");
+assert.ok(tr2.some((x) => x.id === "rung") && !tr2.some((x) => x.id === "dat-o"));
+// sổ đã sang tên → không ghi tên trang đầu
+const sang = parseSoDo(SO + `
+Chuyển nhượng cho bà LÊ THỊ HOA`).fields;
+const ts = buildTerms({ so: { ...so, fields: sang } }, "");
+assert.doesNotMatch(ts.find((x) => x.id === "nguoi-ban").text, /NGUYỄN VĂN MẪU/);
+assert.match(ts.find((x) => x.id === "nguoi-ban").text, /MỚI NHẤT/);
+// tin rao ghi nhiều hơn sổ + ranh vẽ lệch → ghi ra trong điều khoản
+const tg = buildTerms({ so: { ...so, listingAreaM2: 320, measuredAreaM2: 400 } }, "");
+assert.match(tg.find((x) => x.id === "do-dac").text, /tin rao ghi 320 m², ranh vẽ trên bản đồ khoảng 400 m²/);
+
 console.log("test-dat-coc: OK");

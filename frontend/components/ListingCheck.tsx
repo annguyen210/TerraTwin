@@ -138,7 +138,7 @@ export default function ListingCheck({ lat, lon, areaPick = false, areaHa }: { l
         <Link className="sd-cta" href="/dat-coc" onClick={() => {
           const z = r.card?.flags.find((f) => f.area === "zoning" && f.level !== "green");
           saveDeposit({ tin: { zoning: z ? (z.level as "red" | "amber") : null, lat, lon,
-            paper: [...new Set((r.paper?.items ?? []).filter((x) => x.severity !== "low").flatMap((x) => x.phrases))].slice(0, 4) } });
+            paper: [...new Set((r.paper?.items ?? []).filter((x) => x.severity !== "low").flatMap((x) => x.phrases))].slice(0, 4) } }, key);
         }}>
           <FileSignature size={22} aria-hidden="true" />
           <span><b>{t("Soạn phụ lục đặt cọc từ phiếu này", "Draft deposit clauses from this card")}</b>

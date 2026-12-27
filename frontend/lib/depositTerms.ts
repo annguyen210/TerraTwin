@@ -14,15 +14,19 @@ export type Term = { id: string; src: TermSource; level: "bad" | "warn" | "base"
 
 /** Dữ liệu chuyển sang /dat-coc (sessionStorage) — từ /so-do và/hoặc phiếu kiểm tin rao. */
 export type DepositInput = {
+  key?: string | null;          // thửa (lat,lon) của dữ liệu — khác thửa thì KHÔNG trộn (rà mã PR #150)
   so?: { fields: SoDoFields; listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null; seller: string; resM2: number | null; totalM2: number | null } | null;
   tin?: { zoning: "red" | "amber" | null; paper: string[]; lat: number; lon: number; place?: string | null } | null;
 };
 
 const KEY = "tt-dat-coc";
-export function saveDeposit(patch: DepositInput): void {
+/** Ghi dữ liệu cho /dat-coc. Chỉ GỘP với dữ liệu cũ khi cùng một thửa đã biết; còn lại THAY hẳn — không trộn sổ thửa này với
+ *  tin rao thửa khác (rà mã PR #150). */
+export function saveDeposit(patch: DepositInput, key: string | null): void {
   try {
     const cur = loadDeposit();
-    sessionStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch }));
+    const next = key && cur.key === key ? { ...cur, ...patch, key } : { ...patch, key };
+    sessionStorage.setItem(KEY, JSON.stringify(next));
   } catch { /* chế độ riêng tư */ }
 }
 export function loadDeposit(): DepositInput {
@@ -52,25 +56,37 @@ export function buildTerms(inp: DepositInput, hanCongChung: string): Term[] {
     const s = inp.so;
     const res = f.uses.filter((u) => u.group === "residential");
     const other = [...new Set(f.uses.filter((u) => u.group !== "residential").map((u) => u.name.toLowerCase()))].join(", ");
+    const forest = f.uses.some((u) => u.group === "forest_protect");
     if (f.the_chap.dang_ky > f.the_chap.xoa) {
       out.push({ id: "the-chap", src: "so", level: "bad", on: true, title: "Xoá thế chấp trước công chứng",
         text: `Giấy chứng nhận đang ghi đăng ký thế chấp chưa có dòng xoá. Bên B cam kết hoàn tất thủ tục xoá đăng ký thế chấp và xuất trình Giấy chứng nhận đã ghi xoá thế chấp trước ${han}. Quá hạn mà chưa xoá: ${PHAT}` });
     }
-    if (res.length === 0 && f.uses.length && s.listingThoCu) {
-      out.push({ id: "dat-o", src: "so", level: "bad", on: true, title: "Thửa đất chưa phải đất ở",
-        text: `Theo Giấy chứng nhận, thửa đất là ${other}, không có đất ở, khác với nội dung rao bán “thổ cư”. Giá chuyển nhượng đã thoả thuận chỉ áp dụng nếu trước ${han} Bên B xuất trình quyết định cho phép chuyển mục đích sang đất ở của cơ quan nhà nước có thẩm quyền và chứng từ đã nộp tiền sử dụng đất. Không có: ${HOAN}` });
-    } else if (res.length && other && s.resM2 != null && s.totalM2) {
-      out.push({ id: "dat-o", src: "so", level: s.listingThoCu ? "bad" : "warn", on: true, title: `Đất ở chỉ ${n0(s.resM2)} / ${n0(s.totalM2)} m²`,
-        text: `Hai bên xác nhận: theo Giấy chứng nhận, diện tích đất ở là ${n0(s.resM2)} m²; phần còn lại ${n0(s.totalM2 - s.resM2)} m² là ${other}${s.listingThoCu ? ", không phải toàn bộ là “thổ cư” như nội dung rao bán" : ""}. Giá chuyển nhượng được thoả thuận trên cơ sở này. Nếu tra cứu cho thấy diện tích đất ở nhỏ hơn ${n0(s.resM2)} m²: ${HOAN}` });
+    if (forest) {
+      // rừng phòng hộ / đặc dụng: KHÔNG phải chuyện chuyển mục đích — bị hạn chế chuyển nhượng (rà mã PR #150)
+      out.push({ id: "rung", src: "so", level: "bad", on: true, title: "Đất rừng phòng hộ / đặc dụng",
+        text: `Theo Giấy chứng nhận, thửa đất có ${other}, loại đất bị hạn chế chuyển nhượng. Trước ${han}, Bên B xuất trình văn bản của cơ quan nhà nước có thẩm quyền xác nhận thửa đất được phép chuyển nhượng cho Bên A. Không có: ${HOAN}` });
+    } else if (res.length === 0 && f.uses.length) {
+      out.push({ id: "dat-o", src: "so", level: s.listingThoCu ? "bad" : "warn", on: true, title: "Thửa đất chưa phải đất ở",
+        text: s.listingThoCu
+          ? `Theo Giấy chứng nhận, thửa đất là ${other}, không có đất ở, khác với nội dung rao bán “thổ cư”. Giá chuyển nhượng đã thoả thuận chỉ áp dụng nếu trước ${han} Bên B xuất trình quyết định cho phép chuyển mục đích sang đất ở của cơ quan nhà nước có thẩm quyền và chứng từ đã nộp tiền sử dụng đất. Không có: ${HOAN}`
+          : `Hai bên xác nhận: theo Giấy chứng nhận, thửa đất là ${other}, chưa phải đất ở; giá chuyển nhượng không tính theo giá đất ở. Nếu Bên B đã hứa lo chuyển mục đích sang đất ở, việc đó phải xong trước ${han}; không xong: ${HOAN}` });
+    } else if (res.length && other) {
+      const known = s.resM2 != null && s.totalM2;
+      out.push({ id: "dat-o", src: "so", level: s.listingThoCu ? "bad" : "warn", on: true,
+        title: known ? `Đất ở chỉ ${n0(s.resM2!)} / ${n0(s.totalM2!)} m²` : "Chỉ một phần là đất ở",
+        text: known
+          ? `Hai bên xác nhận: theo Giấy chứng nhận, diện tích đất ở là ${n0(s.resM2!)} m²; phần còn lại ${n0(s.totalM2! - s.resM2!)} m² là ${other}${s.listingThoCu ? ", không phải toàn bộ là “thổ cư” như nội dung rao bán" : ""}. Giá chuyển nhượng được thoả thuận trên cơ sở này. Nếu tra cứu cho thấy diện tích đất ở nhỏ hơn ${n0(s.resM2!)} m²: ${HOAN}`
+          : `Hai bên xác nhận: theo Giấy chứng nhận, thửa đất gồm đất ở …… m² và ${other} …… m²${s.listingThoCu ? ", không phải toàn bộ là “thổ cư” như nội dung rao bán" : ""}. Giá chuyển nhượng được thoả thuận trên cơ sở diện tích đất ở này. Nếu tra cứu cho thấy diện tích đất ở nhỏ hơn số đã ghi: ${HOAN}` });
     }
     if (f.hinh_thuc === "chung") {
       out.push({ id: "chung", src: "so", level: "warn", on: true, title: "Đủ chữ ký người sử dụng chung",
         text: `Thửa đất thuộc quyền sử dụng chung. Hợp đồng chuyển nhượng phải có chữ ký của tất cả những người có tên trên Giấy chứng nhận, hoặc người được họ uỷ quyền bằng văn bản công chứng. Thiếu bất kỳ chữ ký nào tại buổi công chứng: ${HOAN}` });
     }
-    const holder = f.chu.length ? f.chu.join(", ") : null;
-    out.push({ id: "nguoi-ban", src: "so", level: s.seller && holder ? "warn" : "base", on: true, title: "Người nhận cọc là người đứng tên",
-      text: `Người nhận tiền đặt cọc phải là người đứng tên trên Giấy chứng nhận${holder ? ` (${holder})` : ""}${f.chuyen_nhuong ? " theo nội dung đăng ký biến động mới nhất" : ""}, hoặc người được uỷ quyền bằng văn bản công chứng còn hiệu lực có nội dung nhận đặt cọc và chuyển nhượng. Không đúng: ${HOAN}` });
-    if (f.han.length && !f.lau_dai) {
+    // Sổ đã sang tên: tên ở trang đầu KHÔNG còn là người có quyền bán — không ghi tên, ghi "người nhận chuyển nhượng mới nhất"
+    const holder = !f.chuyen_nhuong && f.chu.length ? f.chu.join(", ") : null;
+    out.push({ id: "nguoi-ban", src: "so", level: f.chuyen_nhuong || (s.seller && holder) ? "warn" : "base", on: true, title: "Người nhận cọc là người đứng tên",
+      text: `Người nhận tiền đặt cọc phải là ${f.chuyen_nhuong ? "người nhận chuyển nhượng được ghi MỚI NHẤT tại trang những thay đổi sau khi cấp Giấy chứng nhận" : `người đứng tên trên Giấy chứng nhận${holder ? ` (${holder})` : ""}`}, hoặc người được uỷ quyền bằng văn bản công chứng còn hiệu lực có nội dung nhận đặt cọc và chuyển nhượng. Không đúng: ${HOAN}` });
+    if (f.han.length) {                         // đất ở lâu dài + phần có hạn trên cùng sổ: phần có hạn vẫn phải soi (rà mã PR #150)
       const end = new Date(f.han[0] + "T00:00:00");
       if (end.getTime() < Date.now() + 5 * 365.25 * 864e5) {
         out.push({ id: "thoi-han", src: "so", level: "warn", on: true, title: `Thời hạn sử dụng ${dmy(f.han[0])}`,
@@ -79,8 +95,12 @@ export function buildTerms(inp: DepositInput, hanCongChung: string): Term[] {
     }
     const tot = s.totalM2 ?? f.dien_tich_m2;
     if (tot) {
-      out.push({ id: "do-dac", src: "so", level: s.listingAreaM2 && Math.abs(s.listingAreaM2 - tot) / tot > 0.03 ? "warn" : "base", on: true, title: "Đo đạc thực địa",
-        text: `Trước ${han}, hai bên cùng thuê đơn vị đo đạc có giấy phép đo thực địa thửa đất. Nếu diện tích thực tế nhỏ hơn ${n0(tot)} m² ghi trên Giấy chứng nhận quá 5 %, giá chuyển nhượng giảm tương ứng theo đơn giá trên mỗi m², hoặc Bên A được chọn chấm dứt: ${HOAN}` });
+      // Lệch diện tích được GHI RA trong điều khoản, không chỉ tô màu (rà mã PR #150)
+      const lst = s.listingAreaM2 && Math.abs(s.listingAreaM2 - tot) / tot > 0.03 ? s.listingAreaM2 : null;
+      const map = s.measuredAreaM2 && Math.abs(s.measuredAreaM2 - tot) / tot > 0.15 ? s.measuredAreaM2 : null;
+      const gap = [lst ? `tin rao ghi ${n0(lst)} m²` : "", map ? `ranh vẽ trên bản đồ khoảng ${n0(map)} m²` : ""].filter(Boolean).join(", ");
+      out.push({ id: "do-dac", src: "so", level: gap ? "warn" : "base", on: true, title: gap ? `Diện tích lệch: sổ ${n0(tot)} m²` : "Đo đạc thực địa",
+        text: `${gap ? `Giấy chứng nhận ghi ${n0(tot)} m² trong khi ${gap}. Hai bên xác nhận diện tích chuyển nhượng là diện tích trên Giấy chứng nhận, và giá đã thoả thuận tính trên diện tích này. ` : ""}Trước ${han}, hai bên cùng thuê đơn vị đo đạc có giấy phép đo thực địa thửa đất. Nếu diện tích thực tế nhỏ hơn ${n0(tot)} m² ghi trên Giấy chứng nhận quá 5 %, giá chuyển nhượng giảm tương ứng theo đơn giá trên mỗi m², hoặc Bên A được chọn chấm dứt: ${HOAN}` });
     }
   }
   if (inp.tin?.zoning) {

@@ -11,7 +11,7 @@ import { saveDeposit } from "@/lib/depositTerms";
 import { useLang } from "@/lib/i18n";
 import { prepare, readText, stopOcr, type OcrProgress } from "@/lib/ocr";
 import { sampleSoDo } from "@/lib/sampleSoDo";
-import { assess, fold, parseSoDo, type FieldKey, type LandUse, type Parsed, type SoDoFields } from "@/lib/soDo";
+import { assess, fold, parseSoDo, viNumber, type FieldKey, type LandUse, type Parsed, type SoDoFields } from "@/lib/soDo";
 
 type Page = { id: number; file: File; rot: number; thumb: string | null; text: string | null; conf: number | null; err?: string };
 const CODES: [string, string, LandUse["group"]][] = [
@@ -31,8 +31,8 @@ function realDate(d: number, m: number, y: number): string | null {
 }
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
-export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false }: {
-  listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null; autoSample?: boolean;
+export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false, plotKey = null }: {
+  listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null; autoSample?: boolean; plotKey?: string | null;
 }) {
   const { t } = useLang();
   const [pages, setPages] = useState<Page[]>([]);
@@ -146,7 +146,7 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
   }
 
   const v = useMemo(() => assess(fl, {
-    listingAreaM2: parseFloat(lArea.replace(",", ".")) || null, listingThoCu: thoCu, measuredAreaM2, seller,
+    listingAreaM2: viNumber(lArea.trim()) || null, listingThoCu: thoCu, measuredAreaM2, seller,
   }, t), [fl, lArea, thoCu, measuredAreaM2, seller, t]);
   // Ảnh không giống giấy chứng nhận (và chưa sửa tay ô nào) → KHÔNG hiện kết luận từ chữ đọc nhầm (rà mã PR #149)
   const hasData = (pages.some((p) => p.text) && looks !== false) || touched.size > 0;
@@ -219,7 +219,7 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
           <label className="sd-f"><span>{t("Tờ bản đồ số", "Map sheet no.")} {hasData && src("to_ban_do", !!fl.to_ban_do)}</span>
             <input className="bat-input" inputMode="numeric" value={fl.to_ban_do ?? ""} onChange={(e) => edit("to_ban_do", e.target.value || null, "to_ban_do")} /></label>
           <label className="sd-f"><span>{t("Diện tích (m²)", "Area (m²)")} {hasData && src("dien_tich_m2", fl.dien_tich_m2 != null)}</span>
-            <input className="bat-input" inputMode="decimal" value={fl.dien_tich_m2 ?? ""} onChange={(e) => edit("dien_tich_m2", parseFloat(e.target.value.replace(",", ".")) || null, "dien_tich_m2")} /></label>
+            <input className="bat-input" inputMode="decimal" value={fl.dien_tich_m2 ?? ""} onChange={(e) => edit("dien_tich_m2", viNumber(e.target.value.trim()) || null, "dien_tich_m2")} /></label>
           <label className="sd-f"><span>{t("Hình thức sử dụng", "Ownership")} {hasData && src("hinh_thuc", !!fl.hinh_thuc)}</span>
             <select className="bat-input" value={fl.hinh_thuc ?? ""} onChange={(e) => edit("hinh_thuc", (e.target.value || null) as SoDoFields["hinh_thuc"], "hinh_thuc")}>
               <option value="">{t("— không rõ —", "— unknown —")}</option><option value="rieng">{t("Riêng", "Sole")}</option><option value="chung">{t("Chung", "Shared")}</option>
@@ -236,7 +236,7 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
                     {CODES.map(([c, n]) => <option key={c} value={c}>{c} · {n}</option>)}
                   </select>
                   <input className="bat-input" inputMode="decimal" placeholder="m²" aria-label={t("Diện tích loại đất này (m²)", "Area of this type (m²)")}
-                         value={u.area_m2 ?? ""} onChange={(e) => editUse(i, { area_m2: parseFloat(e.target.value.replace(",", ".")) || null })} />
+                         value={u.area_m2 ?? ""} onChange={(e) => editUse(i, { area_m2: viNumber(e.target.value.trim()) || null })} />
                   <button type="button" className="sd-x" onClick={() => edit("uses", fl.uses.filter((_, j) => j !== i), "uses")} aria-label={t("Bỏ", "Remove")}><Trash2 size={14} /></button>
                 </div>
               ))}
@@ -287,8 +287,8 @@ export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, 
         )}
         {hasData && (
           // v1.57.0 — thay danh sách việc nên làm bằng MỘT việc làm được ngay: các điểm vênh → điều khoản hoàn cọc
-          <Link className="bat-btn sd-dc" href="/dat-coc" onClick={() => saveDeposit({ so: { fields: fl, listingAreaM2: parseFloat(lArea.replace(",", ".")) || null,
-            listingThoCu: thoCu, measuredAreaM2, seller, resM2: v.resM2, totalM2: v.totalM2 } })}>
+          <Link className="bat-btn sd-dc" href="/dat-coc" onClick={() => saveDeposit({ so: { fields: fl, listingAreaM2: viNumber(lArea.trim()) || null,
+            listingThoCu: thoCu, measuredAreaM2, seller, resM2: v.resM2, totalM2: v.totalM2 } }, plotKey)}>
             <FileSignature size={17} aria-hidden="true" /> {t(`Soạn phụ lục đặt cọc từ ${v.checks.filter((c) => c.level !== "ok").length} điểm này`, `Draft deposit clauses from these ${v.checks.filter((c) => c.level !== "ok").length} points`)}
           </Link>
         )}

@@ -80,7 +80,7 @@ def main() -> None:
     if os.path.exists(ROWS):
         for line in open(ROWS, encoding="utf-8"):
             r = json.loads(line)
-            if r.get("years") or r.get("error") is None:
+            if r.get("years"):                    # rỗng (yearly() nuốt lỗi đọc ảnh rồi trả None) → chạy lại (rà mã PR #150)
                 done[r["id"]] = r
     todo = [c for c in cases if c["id"] not in done]
     print(f"{len(cases)} ca, đã có {len(done)}, chạy {len(todo)}", flush=True)
@@ -95,7 +95,8 @@ def main() -> None:
     chosen = next((s["T"] for s in dev_scores if s["false_alarm_per_year"] is not None and s["false_alarm_per_year"] <= 0.05), None)
     test_scores = [score(test, done, T) for T in proto["thresholds"]]
     t_at = next((s for s in test_scores if s["T"] == chosen), None)
-    passed = bool(t_at and t_at["recall"] is not None and t_at["recall"] >= 0.60 and t_at["false_alarm_per_year"] <= 0.05)
+    passed = bool(t_at and t_at["recall"] is not None and t_at["false_alarm_per_year"] is not None
+                  and t_at["recall"] >= 0.60 and t_at["false_alarm_per_year"] <= 0.05)
     res = {"protocol_sha256": hashlib.sha256(open(PROTO, "rb").read()).hexdigest(), "cases_sha256": sha,
            "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "unread_cases": sum(1 for c in cases if not done.get(c["id"], {}).get("years")),
            "dev": dev_scores, "chosen_T": chosen, "test": test_scores, "test_at_chosen": t_at, "passed": passed}
