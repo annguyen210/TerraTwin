@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.51.0] — 2026-12-27
+
+### Luồng 5 — Bản tin sáng theo từng thửa (lý do mở TerraTwin mỗi ngày)
+- **Việc cần làm hôm nay, không chỉ đếm:** bản cũ chỉ báo "Đang canh 3 thửa, 2 cảnh báo". Bản mới (`services/brief_plan.py`) cho
+  mỗi thửa đang bật chuông (tối đa 5) gom: cảnh báo còn hiệu lực, mưa 48 giờ tới (≥ 50 mm là mưa lớn — khơi rãnh, kê cao đồ đạc),
+  việc đồng hôm nay (đừng phun / phun được, cần tưới, bón được). Mỗi mục một điểm ưu tiên CÔNG KHAI (nguy hiểm 100 > cảnh báo 70 >
+  mưa lớn 60 > đừng phun 30 > tưới 25 > phun 10 > bón 8); mỗi thửa giữ 2 mục cao nhất, thửa gấp lên trước. Nhật ký thửa 24 giờ qua
+  ("Từ hôm qua: …") vẫn nêu trước.
+- **Gửi cả email** (máy chủ thật đã gửi được) cùng thông báo đẩy — bản đầy đủ mọi thửa; chỉ khi email đã xác thực và đồng ý nhận
+  cảnh báo. Nút bật bản tin hiện khi có thông báo đẩy HOẶC kênh email.
+- **Thẻ "Bản tin sáng hôm nay"** ở mục Thửa của bạn — chấm màu theo mức, nút **đọc to** bằng giọng tiếng Việt của máy.
+- `/api/brief/today`, `tests/test_ban_tin_theo_thua.py`; bộ kiểm không gọi dự báo thời tiết thật (kết quả không phụ thuộc trời hôm
+  chạy).
+
 ## [1.50.0] — 2026-12-27
 
 ### Luồng 4 — Bằng chứng thiệt hại thiên tai (nông dân / chủ đất sau lũ, ngập)
