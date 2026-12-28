@@ -1302,7 +1302,9 @@ export type LandWatchResult = { alert: boolean; headline: string; method: string
   accuracy?: { yearly: { passed: boolean; T?: number; recall?: number; hits?: number; n_pos?: number; false_alarm_per_year?: number;
     false_alarms?: number; neg_years?: number; run_at?: string; labels?: string }; recent: null;
     by_class?: Record<string, { n: number; read: number; false_alarms: number; rate: number; passed: boolean }>; plot_class?: string | null;
-    crop_threshold?: { T: number; false_alarms: number; read: number; rate: number; passed: boolean } | null };
+    crop_threshold?: { T: number; false_alarms: number; read: number; rate: number; passed: boolean } | null;
+    crop_sensitivity?: { T: number; hits: number; n: number; recall: number; passed: boolean;
+                         p90?: { hits: number; n: number; recall: number }; run_at?: string; labels?: string } | null };
   alert_blocked?: string | null };
 export function getLandChange(lat: number, lon: number) {
   return getJson<LandWatchResult>(`/api/land-change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được phần canh đất", 120_000);

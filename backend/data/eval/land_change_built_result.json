@@ -1,0 +1,53 @@
+{
+ "protocol_sha256": "e3704ff469cb2896e831df2d6dfe2833129ff894bb714bb73176be9bbbfe9cb3",
+ "run_at": "2026-12-28T16:24:06+00:00",
+ "n": 64,
+ "read": 64,
+ "by_threshold": {
+  "90": {
+   "hits": 24,
+   "n": 64,
+   "recall": 0.375,
+   "wilson95": [
+    0.267,
+    0.497
+   ]
+  },
+  "97": {
+   "hits": 14,
+   "n": 64,
+   "recall": 0.219,
+   "wilson95": [
+    0.135,
+    0.334
+   ]
+  }
+ },
+ "by_year": {
+  "2019": {
+   "n": 19,
+   "hits_p97": 3,
+   "hits_p90": 5
+  },
+  "2020": {
+   "n": 16,
+   "hits_p97": 5,
+   "hits_p90": 9
+  },
+  "2021": {
+   "n": 18,
+   "hits_p97": 2,
+   "hits_p90": 3
+  },
+  "2022": {
+   "n": 11,
+   "hits_p97": 4,
+   "hits_p90": 7
+  }
+ },
+ "worldcover_check": {
+  "agree": 12,
+  "checked": 64
+ },
+ "passed": false
+}

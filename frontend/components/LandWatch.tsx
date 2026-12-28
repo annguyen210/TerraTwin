@@ -92,14 +92,27 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
                 const pc = d.accuracy?.plot_class, bc = pc ? d.accuracy?.by_class?.[pc] : undefined;
                 const ct = pc === "crop" ? d.accuracy?.crop_threshold : null;
                 // v1.59.0 — ruộng đã có ngưỡng RIÊNG đạt cổng: hiện báo nhầm ĐO ở ngưỡng đó (thay cho số ở P90)
-                if (ct) return <Ring pct={ct.rate * 100} tone="ok" big={`${(ct.rate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
-                                     label={t(`báo nhầm trên ruộng ở ngưỡng riêng P${ct.T} (${ct.false_alarms}/${ct.read}) — tự báo`, `false alarms on cropland at its own P${ct.T} threshold (${ct.false_alarms}/${ct.read}) — auto-alert`)} />;
+                // v1.60.0 — thêm ĐỘ NHẠY đã đo trên ruộng bị san lấp / xây mới (nhãn Impact Observatory theo năm)
+                const cs = pc === "crop" ? d.accuracy?.crop_sensitivity : null;
+                if (ct) return (
+                  <>
+                    <Ring pct={ct.rate * 100} tone="ok" big={`${(ct.rate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
+                          label={t(`báo nhầm trên ruộng ở ngưỡng riêng P${ct.T} (${ct.false_alarms}/${ct.read}) — tự báo`, `false alarms on cropland at its own P${ct.T} threshold (${ct.false_alarms}/${ct.read}) — auto-alert`)} />
+                    {cs && <Ring pct={cs.recall * 100} tone={cs.passed ? "ok" : "bad"} big={`${Math.round(cs.recall * 100)}%`}
+                                 label={t(`bắt được ruộng bị san lấp / xây mới (${cs.hits}/${cs.n})`, `filled / built-over fields caught (${cs.hits}/${cs.n})`)} />}
+                    {cs && !cs.passed && (
+                      <p className="lw-blocked lw-span">{t(
+                        `Đừng chỉ chờ cảnh báo: đo trên ${cs.n} thửa ruộng bị san lấp / xây thật ở 8 vùng ven đô, TerraTwin chỉ bắt được ${cs.hits} ca — nhất là khi cả khu xung quanh cùng được xây. Nên có người xem đất tận nơi mỗi mùa, hoặc gửi ảnh chụp hiện trường để lưu bằng chứng.`,
+                        `Don't rely on alerts alone: on ${cs.n} real filled / built-over fields in 8 peri-urban areas, TerraTwin caught only ${cs.hits} — especially when the whole area is being built at once. Have someone check the land in person each season, or send on-site photos as evidence.`)}</p>
+                    )}
+                  </>
+                );
                 if (!bc) return null;
                 return <Ring pct={bc.rate * 100} tone="bad" big={`${Math.round(bc.rate * 100)}%`}
                              label={pc === "crop" ? t(`báo nhầm trên ruộng (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "tự báo" : "không tự báo"}`, `false alarms on cropland (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "auto-alert" : "no auto-alert"}`)
                                                   : t(`báo nhầm ở khu dân cư (${bc.false_alarms}/${bc.read})`, `false alarms in built-up areas (${bc.false_alarms}/${bc.read})`)} />;
               })()}
-              <p className="lw-acc-src"><ShieldCheck size={14} aria-hidden="true" /> {t("Đo độc lập, đăng ký trước — Hansen GFC, ESA WorldCover", "Independently measured, pre-registered — Hansen GFC, ESA WorldCover")}</p>
+              <p className="lw-acc-src"><ShieldCheck size={14} aria-hidden="true" /> {t("Đo độc lập, đăng ký trước — Hansen GFC, ESA WorldCover, Impact Observatory", "Independently measured, pre-registered — Hansen GFC, ESA WorldCover, Impact Observatory")}</p>
             </div>
           )}
           {r && (

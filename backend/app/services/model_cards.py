@@ -55,6 +55,10 @@ def _land_change_label(lcr: dict) -> str:
         s += tr(f"; ruộng tự gửi ở ngưỡng riêng P{cg['T']:g}", f"; cropland auto-alerts at its own P{cg['T']:g}")
     if bad:
         s += tr(f"; TRƯỢT ở {', '.join(name[k] for k in bad)} — không tự gửi", f"; FAILED on {', '.join(name[k] for k in bad)} — no auto-alert")
+    bg = land_change.built_gate()
+    if bg and not bg.get("passed"):
+        s += tr(f"; ruộng bị san lấp / xây: chỉ bắt {bg['hits']}/{bg['n']} — đừng chỉ chờ cảnh báo",
+                f"; filled / built-over fields: caught only {bg['hits']}/{bg['n']} — don't rely on alerts alone")
     return s + tr("; lớp 60 ngày Sentinel-2: chưa đo", "; 60-day Sentinel-2 layer: not measured")
 
 
@@ -583,12 +587,20 @@ def cards() -> list[dict]:
                              f"False alarms 2021 — cropland, own threshold P{c.get('T')} (60 new cells, 7 other regions)"),
                  "value": f"{round(100 * ((c.get('test') or {}).get('rate') or 0), 1)}% ({(c.get('test') or {}).get('false_alarms')}/{(c.get('test') or {}).get('read')})",
                  "threshold": "≤ 5%", "passed": bool(c.get("passed"))}
-                for c in [_load("eval", "land_change_crop_result.json")] if c],
+                for c in [_load("eval", "land_change_crop_result.json")] if c] + [
+                # v1.60.0 — ĐỘ NHẠY trên ruộng bị san lấp / xây mới (nhãn Impact Observatory theo năm, 64 ca, 8 vùng ven đô)
+                {"label": tr(f"Bắt ruộng bị san lấp / xây mới — P{k} ({b['by_threshold'][k]['n']} ca, nhãn Impact Observatory)",
+                             f"Cropland filled / built over caught — P{k} ({b['by_threshold'][k]['n']} cases, Impact Observatory labels)"),
+                 "value": f"{round(100 * (b['by_threshold'][k].get('recall') or 0))}% ({b['by_threshold'][k].get('hits')}/{b['by_threshold'][k].get('n')})",
+                 "threshold": "≥ 60%", "passed": (b['by_threshold'][k].get('recall') or 0) >= 0.6}
+                for b in [_load("eval", "land_change_built_result.json")] if b for k in ("97", "90") if k in (b.get("by_threshold") or {})],
             "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Ruộng / khu dân cư chỉ đo năm 2021 (nhãn WorldCover 2020+2021, ô ≥ 90 % một loại); đất hỗn hợp chưa đo → không tự gửi. "
-                         "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo. Các ca cách nhau ≥ 1,5 km "
+                         "Độ nhạy trên ruộng bị san lấp / xây đo trên 64 ca nhãn Impact Observatory (bản đồ năm do mô hình làm, không phải người xác nhận); "
+                         "phân biệt LOẠI thay đổi (xây hay đổi cây trồng) và lớp 60 ngày gần đây (Sentinel-2) chưa đo. Các ca cách nhau ≥ 1,5 km "
                          "theo đường thẳng nên vùng so sánh ±600 m của hai ca gần nhau có thể chồng một phần — ca không hoàn toàn độc lập.",
                          "False alarms 4.6 % sit close to the 5 % bar — thin margin. Cropland / built-up measured for 2021 only (WorldCover 2020+2021 labels, cells ≥ 90 % one class); "
-                         "mixed land not measured → no auto-alert. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured. Cases are ≥ 1.5 km "
+                         "mixed land not measured → no auto-alert. Sensitivity on filled / built-over cropland measured on 64 Impact Observatory-labelled cases (model-made yearly maps, not human-checked); "
+                         "telling the TYPE of change apart and the recent 60-day Sentinel-2 layer are not measured. Cases are ≥ 1.5 km "
                          "apart in straight line, so the ±600 m comparison squares of close cases can partly overlap — cases are not fully independent."),
             "not_for": tr("Không phải kết luận có người lấn chiếm — là lý do nên đi xem / hỏi người trông đất.",
                           "Not a finding of encroachment — a reason to go and look / ask the caretaker."),

@@ -48,6 +48,7 @@ _V = 4                  # v1.59.0: ngưỡng riêng ruộng + nhóm đất phả
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
 _RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
 _RESULT_CROP = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_crop_result.json")
+_RESULT_BUILT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_built_result.json")
 
 
 @lru_cache(maxsize=1)
@@ -62,6 +63,24 @@ def crop_gate() -> dict:
         return {}
     t = r.get("test") or {}
     return {"T": float(r["T"]), "false_alarms": t.get("false_alarms"), "read": t.get("read"), "rate": t.get("rate"), "passed": True}
+
+
+@lru_cache(maxsize=1)
+def built_gate() -> dict:
+    """v1.60.0 — ĐỘ NHẠY trên ruộng bị san lấp / xây mới (cổng ops/land_change_built_gate.py, nhãn Impact Observatory theo năm,
+    64 ca ở 8 vùng ven đô). Trả số đo ở P97 (ngưỡng ruộng) và P90 — dù đạt hay trượt, để giao diện nói thật. Không có tệp → {}."""
+    try:
+        with open(_RESULT_BUILT, encoding="utf-8") as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    bt = r.get("by_threshold") or {}
+    p97, p90 = bt.get("97") or {}, bt.get("90") or {}
+    if not p97.get("n"):
+        return {}
+    return {"T": 97.0, "hits": p97.get("hits"), "n": p97.get("n"), "recall": p97.get("recall"), "passed": bool(r.get("passed")),
+            "p90": {"hits": p90.get("hits"), "n": p90.get("n"), "recall": p90.get("recall")}, "run_at": r.get("run_at"),
+            "labels": "Impact Observatory 10 m Annual LULC"}
 
 
 @lru_cache(maxsize=1)
@@ -294,7 +313,8 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     if retry_class:
         measured = False
     out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
-           "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp, "crop_threshold": cg or None},
+           "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp, "crop_threshold": cg or None,
+                        "crop_sensitivity": built_gate() or None},
            "alert_blocked": (grp or "unknown") if blocked else None,
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",

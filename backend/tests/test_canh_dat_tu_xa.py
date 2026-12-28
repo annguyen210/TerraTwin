@@ -263,3 +263,16 @@ def test_nhom_dat_phai_thuan(monkeypatch):
     assert lc.plot_group(10.0, 106.0) == "mixed"
     monkeypatch.setattr(landuse, "fetch_raw", lambda lat, lon, radius_m=35.0: {"hist": {"40": 95.0, "50": 5.0}})
     assert lc.plot_group(10.0, 106.0) == "crop"
+
+
+def test_do_nhay_ruong_xay_moi_da_commit():
+    """v1.60.0 — cổng độ nhạy (đăng ký trước 30553a0): TRƯỢT, 14/64 ở P97 → vẫn trả số đo thật để giao diện nói thẳng."""
+    from app.services import model_cards
+    reqlang.set_lang("vi")
+    lc.built_gate.cache_clear()
+    b = lc.built_gate()
+    assert b["passed"] is False and (b["hits"], b["n"]) == (14, 64) and b["p90"]["hits"] == 24
+    c = next(x for x in model_cards.cards() if x["id"] == "land_change")
+    rows = [m for m in c["metrics"] if "san lấp" in m["label"]]
+    assert len(rows) == 2 and all(not m["passed"] for m in rows) and "14/64" in rows[0]["value"]
+    assert "chỉ bắt 14/64" in c["status_label"]
