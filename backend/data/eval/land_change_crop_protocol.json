@@ -1,0 +1,16 @@
+{
+ "name": "Cổng ngưỡng RIÊNG cho RUỘNG — 'canh đất' (services/land_change.yearly, năm 2021)",
+ "registered": "2026-12-29",
+ "why": "Cổng v1.58.0: ruộng ổn định báo nhầm 9/60 = 15 % ở P90 (luân canh, đổi cây trồng) → thửa ruộng không được tự báo. Thử một ngưỡng riêng cao hơn cho ruộng.",
+ "dev": "60 ô ruộng đã chấm ở cổng v1.58.0 (backend/data/eval/land_change_nonforest_rows.jsonl, kind = crop) — dùng để CHỌN ngưỡng.",
+ "test_cases_file": "backend/data/eval/land_change_crop_test_cases.json",
+ "cases_sha256": "e2955a00e1a74541e76bca55037b736dd5d8c7830ba390ae275f885952230f32",
+ "test": "60 ô ruộng MỚI ở 7 vùng khác (Long An, Hậu Giang, Sóc Trăng, Hải Dương, Bắc Ninh, Thanh Hoá, Quảng Ngãi), cùng tiêu chí: đất trồng trọt ≥ 90 % ở ESA WorldCover 2020 và 2021.",
+ "thresholds": [95, 97, 99],
+ "selection": "Ngưỡng NHỎ NHẤT có báo nhầm năm 2021 trên dev ≤ 5 %.",
+ "pass": "Trên test, ở ngưỡng đã chọn: báo nhầm năm 2021 ≤ 5 %.",
+ "action_if_pass": "Thửa có loại đất chính là ruộng được TỰ GỬI cảnh báo khi năm mới nhất vượt ngưỡng riêng này (rừng / khu dân cư giữ P90).",
+ "action_if_fail": "Giữ như v1.58.0: thửa ruộng không tự gửi cảnh báo theo năm.",
+ "not_measured": "Độ nhạy (bắt được thay đổi thật) TRÊN RUỘNG chưa đo — chưa có nhãn độc lập cho ruộng bị san lấp / xây dựng; ngưỡng cao hơn nghĩa là chỉ báo thay đổi rất lớn. Tham khảo: trên rừng (Hansen), P97 bắt 44 % vụ mất cây ở tập test.",
+ "one_shot": "Chạy một lần; lỗi mạng tạm thời được chạy lại."
+}

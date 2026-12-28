@@ -1,0 +1,548 @@
+{
+ "source": "ESA WorldCover 10 m 2020 v100 + 2021 v200 (Planetary Computer)",
+ "seed": 20261229,
+ "share_min": 0.9,
+ "box_m": 70,
+ "cases": [
+  {
+   "id": "crop-Long An-10.69330,106.32212",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.6933,
+   "lon": 106.32212,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.67673,106.31978",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.67673,
+   "lon": 106.31978,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.65930,106.15136",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.6593,
+   "lon": 106.15136,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.57845,106.30354",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.57845,
+   "lon": 106.30354,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.65845,106.22168",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.65845,
+   "lon": 106.22168,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.61299,106.27061",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.61299,
+   "lon": 106.27061,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.71966,106.28514",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.71966,
+   "lon": 106.28514,
+   "wc2020": 0.986,
+   "wc2021": 0.986
+  },
+  {
+   "id": "crop-Long An-10.71553,106.31018",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.71553,
+   "lon": 106.31018,
+   "wc2020": 0.958,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Long An-10.70868,106.13062",
+   "kind": "crop",
+   "region": "Long An",
+   "lat": 10.70868,
+   "lon": 106.13062,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.80107,105.66261",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.80107,
+   "lon": 105.66261,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.78891,105.60763",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.78891,
+   "lon": 105.60763,
+   "wc2020": 1.0,
+   "wc2021": 0.958
+  },
+  {
+   "id": "crop-Hậu Giang-9.83837,105.66423",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.83837,
+   "lon": 105.66423,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.71171,105.49359",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.71171,
+   "lon": 105.49359,
+   "wc2020": 0.972,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.82368,105.56364",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.82368,
+   "lon": 105.56364,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.87125,105.68291",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.87125,
+   "lon": 105.68291,
+   "wc2020": 0.984,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.90336,105.59306",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.90336,
+   "lon": 105.59306,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.73375,105.55129",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.73375,
+   "lon": 105.55129,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hậu Giang-9.72709,105.63864",
+   "kind": "crop",
+   "region": "Hậu Giang",
+   "lat": 9.72709,
+   "lon": 105.63864,
+   "wc2020": 0.944,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.50538,105.88898",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.50538,
+   "lon": 105.88898,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.66186,105.85672",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.66186,
+   "lon": 105.85672,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.62080,105.82771",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.6208,
+   "lon": 105.82771,
+   "wc2020": 0.975,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.67318,105.89190",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.67318,
+   "lon": 105.8919,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.67970,105.98759",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.6797,
+   "lon": 105.98759,
+   "wc2020": 0.986,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.60510,105.86545",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.6051,
+   "lon": 105.86545,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.69595,105.92118",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.69595,
+   "lon": 105.92118,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.71600,105.98644",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.716,
+   "lon": 105.98644,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Sóc Trăng-9.48803,105.81809",
+   "kind": "crop",
+   "region": "Sóc Trăng",
+   "lat": 9.48803,
+   "lon": 105.81809,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.94876,106.24443",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.94876,
+   "lon": 106.24443,
+   "wc2020": 1.0,
+   "wc2021": 0.931
+  },
+  {
+   "id": "crop-Hải Dương-20.81426,106.31048",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.81426,
+   "lon": 106.31048,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.89714,106.33935",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.89714,
+   "lon": 106.33935,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.80138,106.34460",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.80138,
+   "lon": 106.3446,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.94169,106.35951",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.94169,
+   "lon": 106.35951,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.89041,106.25235",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.89041,
+   "lon": 106.25235,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.96471,106.27368",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.96471,
+   "lon": 106.27368,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.85950,106.32245",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.8595,
+   "lon": 106.32245,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Hải Dương-20.90061,106.37922",
+   "kind": "crop",
+   "region": "Hải Dương",
+   "lat": 20.90061,
+   "lon": 106.37922,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.02410,106.05835",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.0241,
+   "lon": 106.05835,
+   "wc2020": 0.986,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.00496,106.17299",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.00496,
+   "lon": 106.17299,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.03520,106.20842",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.0352,
+   "lon": 106.20842,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.02679,106.08382",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.02679,
+   "lon": 106.08382,
+   "wc2020": 0.963,
+   "wc2021": 0.975
+  },
+  {
+   "id": "crop-Bắc Ninh-21.15666,106.00377",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.15666,
+   "lon": 106.00377,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.06535,106.20123",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.06535,
+   "lon": 106.20123,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.03991,106.17317",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.03991,
+   "lon": 106.17317,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.02502,106.18164",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.02502,
+   "lon": 106.18164,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Bắc Ninh-21.11985,106.09836",
+   "kind": "crop",
+   "region": "Bắc Ninh",
+   "lat": 21.11985,
+   "lon": 106.09836,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.91717,105.75091",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.91717,
+   "lon": 105.75091,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.78110,105.84803",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.7811,
+   "lon": 105.84803,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.86286,105.75430",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.86286,
+   "lon": 105.7543,
+   "wc2020": 0.963,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.79829,105.83936",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.79829,
+   "lon": 105.83936,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.80888,105.64444",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.80888,
+   "lon": 105.64444,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.88023,105.73736",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.88023,
+   "lon": 105.73736,
+   "wc2020": 1.0,
+   "wc2021": 0.975
+  },
+  {
+   "id": "crop-Thanh Hoá-20.00403,105.67136",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 20.00403,
+   "lon": 105.67136,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Thanh Hoá-19.83339,105.75355",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.83339,
+   "lon": 105.75355,
+   "wc2020": 1.0,
+   "wc2021": 0.963
+  },
+  {
+   "id": "crop-Thanh Hoá-19.90891,105.64639",
+   "kind": "crop",
+   "region": "Thanh Hoá",
+   "lat": 19.90891,
+   "lon": 105.64639,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.18841,108.83221",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.18841,
+   "lon": 108.83221,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.18516,108.77597",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.18516,
+   "lon": 108.77597,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.02514,108.78144",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.02514,
+   "lon": 108.78144,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.20050,108.86570",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.2005,
+   "lon": 108.8657,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.00107,108.85065",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.00107,
+   "lon": 108.85065,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  },
+  {
+   "id": "crop-Quảng Ngãi-15.04866,108.82636",
+   "kind": "crop",
+   "region": "Quảng Ngãi",
+   "lat": 15.04866,
+   "lon": 108.82636,
+   "wc2020": 1.0,
+   "wc2021": 1.0
+  }
+ ]
+}
