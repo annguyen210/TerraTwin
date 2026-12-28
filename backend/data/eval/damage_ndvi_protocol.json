@@ -1,0 +1,15 @@
+{
+ "name": "Cổng 'cây trồng sụt sau lũ' của hồ sơ thiệt hại (services/damage_report._ndvi)",
+ "registered": "2026-12-28",
+ "cases": "160 điểm đã chốt trong backend/data/eval/water_unosat_result.json (10 đợt UNOSAT 2020–2025; mỗi đợt 8 điểm trong vùng UNOSAT vẽ ngập + 8 điểm trong vùng phân tích nhưng KHÔNG ngập). Nhãn của UNOSAT/UNITAR — độc lập với TerraTwin. Không chọn lại điểm.",
+ "dates": "D = ngày ảnh trong tên lớp UNOSAT (vd ST1_20240912 → 12/9/2024). Gọi đúng hàm production _ndvi(lat, lon, start = D − 5 ngày, end = D, today = ngày chạy): trước = trung vị NDVI 30 ngày kết thúc ngày start − 1; sau = 15–45 ngày sau end.",
+ "metrics": {
+  "available": "Tỉ lệ điểm có đủ ảnh trước VÀ sau (không mây) — báo riêng cho điểm ngập và không ngập.",
+  "auc": "Trên điểm đọc được có NDVI trước ≥ 0,3 (có cây): AUC Mann–Whitney của mức sụt % giữa điểm ngập (dương) và không ngập (âm); khoảng tin cậy 95 % bootstrap 2000 lần, hạt giống 20261228.",
+  "drop20": "Tỉ lệ sụt ≥ 20 % ở điểm ngập và không ngập (mô tả, không dùng để quyết định)."
+ },
+ "pass": "Cả ba: (1) ≥ 15 điểm ngập đọc được và có cây; (2) AUC ≥ 0,65; (3) cận dưới khoảng tin cậy 95 % > 0,5.",
+ "action_if_pass": "Hồ sơ thiệt hại ghi kết quả đo (AUC, n) cạnh khối cây trồng; thẻ mô hình 'đạt'.",
+ "action_if_fail": "Khối cây trồng giữ là BỐI CẢNH, ghi rõ 'chưa chứng minh tách được ngập với thu hoạch' và tỉ lệ đọc được đo được; thẻ mô hình 'trượt'.",
+ "one_shot": "Chạy một lần sau khi commit giao thức; lỗi mạng tạm thời được chạy lại, không đổi tham số."
+}
