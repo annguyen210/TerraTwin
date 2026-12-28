@@ -67,13 +67,18 @@ def _unit(g: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return v / np.where(n == 0, 1, n), ok & (n[..., 0] > 0)
 
 
-def yearly(lat: float, lon: float) -> dict | None:
+def yearly(lat: float, lon: float, years: tuple[int, ...] | None = None) -> dict | None:
+    """`years` = chỉ tính các năm này (mỗi năm so với năm liền trước) — cổng chấm dùng để khỏi đọc đủ 9 năm; mặc định mọi năm."""
     from app.services import aef
     d = WIN_M / 111_320.0
     dl = d / max(0.2, np.cos(np.radians(lat)))
     prev = None
     rows = []
+    need = None if years is None else {y for t in years for y in (t - 1, t)}
     for y in aef.YEARS:
+        if need is not None and y not in need:
+            prev = None
+            continue
         try:
             g, _b = aef.grid(lat - d, lon - dl, lat + d, lon + dl, y)
         except Exception:  # noqa: BLE001
@@ -93,8 +98,9 @@ def yearly(lat: float, lon: float) -> dict | None:
                 mask[box] = False
                 ref = chg[mask]
                 pct = float((ref < pc).mean() * 100)
-                rows.append({"year": y, "change": round(pc, 4), "pct": round(pct, 1), "area_median": round(float(np.median(ref)), 4),
-                             "unusual": pct >= UNUSUAL_PCT})
+                if years is None or y in years:
+                    rows.append({"year": y, "change": round(pc, 4), "pct": round(pct, 1), "area_median": round(float(np.median(ref)), 4),
+                                 "unusual": pct >= UNUSUAL_PCT})
         prev = (v, ok)
     if not rows:
         return None

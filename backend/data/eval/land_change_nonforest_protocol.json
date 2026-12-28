@@ -1,0 +1,12 @@
+{
+ "name": "Cổng 'canh đất' trên RUỘNG và KHU DÂN CƯ ổn định — báo nhầm của lớp theo năm (services/land_change.yearly)",
+ "registered": "2026-12-28",
+ "cases_file": "backend/data/eval/land_change_nonforest_cases.json",
+ "cases_sha256": "3e3e348c900b0ddf4ddd5c78c51124b339ea6f1267366d4f4784f745a526b381",
+ "labels": "ESA WorldCover 2020 v100 + 2021 v200 — độc lập với TerraTwin. 60 ô 70 × 70 m là đất trồng trọt ≥ 90 % ở cả hai năm (6 vùng đồng bằng), 35 ô là bề mặt xây dựng ≥ 90 % ở cả hai năm (6 thành phố).",
+ "prediction": "yearly(lat, lon, years=(2021,)) — năm 2021 'bất thường' khi pct ≥ UNUSUAL_PCT (P90, ngưỡng đã chọn ở cổng 1.56; KHÔNG chọn lại).",
+ "metric": "Báo nhầm = tỉ lệ ca có năm 2021 bất thường, tính riêng ruộng và khu dân cư; khoảng Wilson 95 %. Ca không đọc được ảnh báo riêng, không tính.",
+ "pass": "Từng loại đất: báo nhầm ≤ 5 %.",
+ "action": "Loại đất ĐẠT: thửa có loại đất chính (WorldCover) đó được tự gửi cảnh báo theo năm. Loại TRƯỢT: không tự gửi cho thửa thuộc loại đó; giao diện ghi số báo nhầm đo được.",
+ "limits": "Nhãn chỉ nói chắc về 2020→2021, nên chỉ chấm năm 2021. Ca thật sự đổi trong 2020–2021 mà WorldCover không thấy sẽ bị tính là báo nhầm → số đo là cận trên."
+}
