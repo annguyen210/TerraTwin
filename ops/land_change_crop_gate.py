@@ -78,7 +78,8 @@ def main() -> None:
            "dev": {str(T): {"false_alarms": a, "read": b} for T, (a, b) in dev_scores.items()}, "T": chosen,
            "test": {"n": len(cases), "read": n, "false_alarms": k, "rate": round(k / n, 3) if (chosen and n) else None,
                     "wilson95": wilson(k, n) if (chosen and n) else None},
-           "passed": bool(chosen and n and k / n <= 0.05)}
+           # rà mã PR #153: chỉ ĐẠT khi đọc được MỌI ca test — đọc thiếu thì tập con có thể đẹp hơn thật
+           "passed": bool(chosen and n == len(cases) and k / n <= 0.05)}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     print(json.dumps(res, ensure_ascii=False, indent=1))

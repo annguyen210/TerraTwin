@@ -50,8 +50,8 @@ _PARTIAL_TTL = 6 * 3600                # còn cảnh lỗi mạng → đọc l�
 # gọi ra ngoài lúc đó chung trần 6 (jobs._UPSTREAM_LIMIT) — không phải CPU như kết luận ban đầu. Nay Planetary Computer có
 # trần riêng (jobs._PC_LIMIT = 16) + kết nối giữ mở (mpc._pc_request) → 12 luồng. Cảnh lỗi vẫn được thử lại, ghi số thiếu.
 # 29/12/2026: mỗi lượt thống kê radar trên Planetary Computer đo được ~6–7 s (trước đây nhanh hơn nhiều) → thửa mới 341 cảnh mất ~344 s
-# với 12 luồng. Nâng lên đúng trần chung 16 lượt Planetary Computer (jobs._PC_LIMIT) — ảnh quang học đã có trần con riêng.
-S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "16")))
+# với 12 luồng. Nâng lên 14 — chừa 2 lượt trong trần chung 16 (jobs._PC_LIMIT) cho tìm STAC, WorldCover, ảnh 10 m (rà mã PR #153).
+S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "14")))
 RETRY_ROUNDS = 2
 JOB_KIND = "water_history"
 

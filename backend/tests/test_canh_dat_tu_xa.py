@@ -254,3 +254,12 @@ def test_ket_qua_cong_da_commit_khop_nguong():
     assert g["passed"] and g["T"] == lc.UNUSUAL_PCT
     assert g["recall"] >= 0.60 and g["false_alarm_per_year"] <= 0.05
     assert (g["hits"], g["n_pos"], g["false_alarms"], g["neg_years"]) == (23, 32, 13, 280)
+
+
+def test_nhom_dat_phai_thuan(monkeypatch):
+    """Rà mã PR #153: ngưỡng / cổng đo trên ô ≥ 90 % một loại → ô 60 % ruộng là "mixed" (không tự gửi), 95 % ruộng là "crop"."""
+    from app.services import landuse
+    monkeypatch.setattr(landuse, "fetch_raw", lambda lat, lon, radius_m=35.0: {"hist": {"40": 60.0, "50": 40.0}})
+    assert lc.plot_group(10.0, 106.0) == "mixed"
+    monkeypatch.setattr(landuse, "fetch_raw", lambda lat, lon, radius_m=35.0: {"hist": {"40": 95.0, "50": 5.0}})
+    assert lc.plot_group(10.0, 106.0) == "crop"

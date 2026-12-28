@@ -44,7 +44,7 @@ D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là tha
 D_NDBI = 0.08
 _TTL = 14 * 24 * 3600
 PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
-_V = 3                  # v1.58.0: chặn theo loại đất + by_class/plot_class — đổi khoá để bản lưu cũ (alert theo luật cũ) không sống tiếp
+_V = 4                  # v1.59.0: ngưỡng riêng ruộng + nhóm đất phải ≥ 90 % — đổi khoá để bản lưu theo luật cũ không sống tiếp
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
 _RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
 _RESULT_CROP = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_crop_result.json")
@@ -88,9 +88,13 @@ def alert_groups() -> set[str]:
     return ok
 
 
+PURE = 0.9              # nhóm đất chính phải chiếm ≥ 90 % ô thửa — đúng quần thể các cổng đã đo
+
+
 def plot_group(lat: float, lon: float) -> str | None:
-    """Nhóm loại đất CHÍNH của ô thửa 70 m theo ESA WorldCover (tree / crop / built / open / water). Không nhóm nào ≥ 50 % → "mixed"
-    (cổng đo trên ô ≥ 90 % một loại — đất hỗn hợp chưa đo, rà mã PR #151). Không đọc được → None."""
+    """Nhóm loại đất CHÍNH của ô thửa 70 m theo ESA WorldCover (tree / crop / built / open / water). Không nhóm nào ≥ PURE → "mixed".
+    Các cổng đo trên ô ≥ 90 % một loại (ruộng, khu dân cư: WorldCover; rừng: khối tán ≥ 50 % mọi điểm) — đất pha chưa đo nên không
+    tự gửi (rà mã PR #151, #153). Không đọc được → None."""
     from app.services import landuse
     raw = landuse.fetch_raw(lat, lon, radius_m=35.0)
     if not raw:
@@ -103,7 +107,7 @@ def plot_group(lat: float, lon: float) -> str | None:
     if not by:
         return None
     top = max(by, key=by.get)
-    return top if by[top] / sum(by.values()) >= 0.5 else "mixed"
+    return top if by[top] / sum(by.values()) >= PURE else "mixed"
 
 
 @lru_cache(maxsize=1)
