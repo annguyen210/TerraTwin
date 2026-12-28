@@ -57,8 +57,8 @@ def _land_change_label(lcr: dict) -> str:
         s += tr(f"; TRƯỢT ở {', '.join(name[k] for k in bad)} — không tự gửi", f"; FAILED on {', '.join(name[k] for k in bad)} — no auto-alert")
     bg = land_change.built_gate()
     if bg and not bg.get("passed"):
-        s += tr(f"; ruộng bị san lấp / xây: chỉ bắt {bg['hits']}/{bg['n']} — đừng chỉ chờ cảnh báo",
-                f"; filled / built-over fields: caught only {bg['hits']}/{bg['n']} — don't rely on alerts alone")
+        s += tr(f"; ruộng bị san lấp / xây: tín hiệu chỉ vượt ngưỡng {bg['hits']}/{bg['n']} — đừng chỉ chờ cảnh báo",
+                f"; filled / built-over fields: signal above threshold in only {bg['hits']}/{bg['n']} — don't rely on alerts alone")
     return s + tr("; lớp 60 ngày Sentinel-2: chưa đo", "; 60-day Sentinel-2 layer: not measured")
 
 
@@ -589,8 +589,8 @@ def cards() -> list[dict]:
                  "threshold": "≤ 5%", "passed": bool(c.get("passed"))}
                 for c in [_load("eval", "land_change_crop_result.json")] if c] + [
                 # v1.60.0 — ĐỘ NHẠY trên ruộng bị san lấp / xây mới (nhãn Impact Observatory theo năm, 64 ca, 8 vùng ven đô)
-                {"label": tr(f"Bắt ruộng bị san lấp / xây mới — P{k} ({b['by_threshold'][k]['n']} ca, nhãn Impact Observatory)",
-                             f"Cropland filled / built over caught — P{k} ({b['by_threshold'][k]['n']} cases, Impact Observatory labels)"),
+                {"label": tr(f"Ruộng bị san lấp / xây có tín hiệu vượt P{k} trong Y−1…Y+1 — mức trần ({b['by_threshold'][k]['n']} ca, nhãn Impact Observatory)",
+                             f"Filled / built-over cropland with signal above P{k} in Y−1…Y+1 — upper bound ({b['by_threshold'][k]['n']} cases, Impact Observatory labels)"),
                  "value": f"{round(100 * (b['by_threshold'][k].get('recall') or 0))}% ({b['by_threshold'][k].get('hits')}/{b['by_threshold'][k].get('n')})",
                  "threshold": "≥ 60%", "passed": (b['by_threshold'][k].get('recall') or 0) >= 0.6}
                 for b in [_load("eval", "land_change_built_result.json")] if b for k in ("97", "90") if k in (b.get("by_threshold") or {})],

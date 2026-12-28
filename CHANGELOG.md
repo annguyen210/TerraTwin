@@ -3,22 +3,25 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
-## [1.60.0] — 2026-12-29
+## [1.60.0] — 2026-12-28
 
 ### Đo thật: "canh đất" bắt được bao nhiêu vụ RUỘNG BỊ SAN LẤP / XÂY? — TRƯỢT, và giao diện nói thẳng (cổng đăng ký trước 30553a0)
 - Câu hỏi người có đất ở xa quan tâm nhất. Nhãn độc lập: bản đồ lớp phủ đất TỪNG NĂM 2017–2023 của Impact Observatory / Esri (10 m,
   hãng khác với AlphaEarth). 64 ô 70 m ở 8 vùng ven đô (Đông Anh, Văn Giang, Bình Dương, Nhơn Trạch, Thuỷ Nguyên, Điện Bàn, Việt Yên,
   Bình Xuyên): là ruộng từ 2017, thành đất xây dựng từ năm Y (2019–2022) tới 2023.
 - Kết quả (một lần, đúng giao thức): ở ngưỡng ruộng P97 **chỉ bắt 14/64 = 22 %** (cần ≥ 60 %) → TRƯỢT; ở P90 bắt 24/64 = 38 % — gần
-  mức ngẫu nhiên. Cả khi chỉ xét 12 ca mà ESA WorldCover (nguồn thứ ba) cũng xác nhận: 4/12 ở P97. Mức đổi khác tuyệt đối cũng không
+  mức ngẫu nhiên. Trong 12 ca mà ESA WorldCover (nguồn thứ ba, chỉ kiểm được một phía — 2020/2021 nằm sau hoặc trước lúc xây)
+  không mâu thuẫn với nhãn: 4/12 ở P97. Mức đổi khác tuyệt đối cũng không
   tách được (trung vị ca xây 0,097, ruộng ổn định P95 0,105) → không mở cổng thứ hai.
 - Giao diện (đúng hành động ghi trước khi chấm): thửa ruộng thấy thêm vòng đỏ "bắt được ruộng bị san lấp / xây mới 14/64" và lời
   khuyên cụ thể — đừng chỉ chờ cảnh báo, nên có người xem đất mỗi mùa hoặc gửi ảnh hiện trường. Thẻ mô hình thêm 2 dòng đo + nhãn
   trạng thái "ruộng bị san lấp / xây: chỉ bắt 14/64".
-- GHSL (JRC) đã được phép tải nhưng máy chủ của JRC đang tạm ngưng (29/12/2026) và chỉ có mốc 5 năm — không dùng được làm nhãn năm.
-- Giới hạn: nhãn Impact Observatory là bản đồ do mô hình làm (WorldCover chỉ khớp 12/64) — con số là ước lượng, không phải nhãn người.
+- GHSL (JRC) đã được phép tải nhưng máy chủ của JRC đang tạm ngưng (28/12/2026) và chỉ có mốc 5 năm — không dùng được làm nhãn năm.
+- Giới hạn: nhãn Impact Observatory là bản đồ do mô hình làm (WorldCover chỉ không mâu thuẫn ở 12/64) — con số là ước lượng, không
+  phải nhãn người. Số đo là TÍN HIỆU theo năm vượt ngưỡng trong cửa sổ rộng Y−1…Y+1; đường gửi cảnh báo thật chỉ xét năm mới nhất và
+  cần thửa thuần ruộng → chỉ bắt được BẰNG HOẶC ÍT HƠN 14/64 — đây là mức trần.
 
-## [1.59.0] — 2026-12-29
+## [1.59.0] — 2026-12-28
 
 ### Canh đất cho RUỘNG — ngưỡng riêng ĐÃ ĐO, nay tự gửi cảnh báo (cổng đăng ký trước 828d753)
 - v1.58.0 đo được ruộng ổn định báo nhầm 15 % ở ngưỡng chung P90 (luân canh, đổi cây trồng) nên thửa ruộng — nhóm người dùng đông
@@ -31,7 +34,7 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   ghi rõ "chưa vượt ngưỡng riêng cho ruộng". Thẻ mô hình thêm dòng đo.
 
 ### Lịch sử nước radar nhanh hơn với thửa mới
-- Đo 29/12/2026: mỗi lượt thống kê radar Sentinel-1 trên Planetary Computer nay ~6–7 s; đọc lạnh 341 cảnh của một thửa mất ~344 s.
+- Đo 28/12/2026: mỗi lượt thống kê radar Sentinel-1 trên Planetary Computer nay ~6–7 s; đọc lạnh 341 cảnh của một thửa mất ~344 s.
   Nâng số luồng đọc 12 → 14 (chừa 2 lượt trong trần chung 16 cho tìm ảnh, WorldCover, ảnh 10 m).
 - E2E: máy chủ thử bắt đầu đọc radar thửa mẫu ngay khi khởi động (như production hâm nóng thửa mẫu theo lịch) — bước "lịch sử nước"
   trượt từ #380 vì đọc lạnh vượt 180 s chờ, kể cả trên main.

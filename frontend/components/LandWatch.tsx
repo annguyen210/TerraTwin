@@ -99,11 +99,11 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
                     <Ring pct={ct.rate * 100} tone="ok" big={`${(ct.rate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
                           label={t(`báo nhầm trên ruộng ở ngưỡng riêng P${ct.T} (${ct.false_alarms}/${ct.read}) — tự báo`, `false alarms on cropland at its own P${ct.T} threshold (${ct.false_alarms}/${ct.read}) — auto-alert`)} />
                     {cs && <Ring pct={cs.recall * 100} tone={cs.passed ? "ok" : "bad"} big={`${Math.round(cs.recall * 100)}%`}
-                                 label={t(`bắt được ruộng bị san lấp / xây mới (${cs.hits}/${cs.n})`, `filled / built-over fields caught (${cs.hits}/${cs.n})`)} />}
+                                 label={t(`ruộng bị san lấp / xây có tín hiệu vượt ngưỡng (${cs.hits}/${cs.n})`, `filled / built-over fields above the threshold (${cs.hits}/${cs.n})`)} />}
                     {cs && !cs.passed && (
                       <p className="lw-blocked lw-span">{t(
-                        `Đừng chỉ chờ cảnh báo: đo trên ${cs.n} thửa ruộng bị san lấp / xây thật ở 8 vùng ven đô, TerraTwin chỉ bắt được ${cs.hits} ca — nhất là khi cả khu xung quanh cùng được xây. Nên có người xem đất tận nơi mỗi mùa, hoặc gửi ảnh chụp hiện trường để lưu bằng chứng.`,
-                        `Don't rely on alerts alone: on ${cs.n} real filled / built-over fields in 8 peri-urban areas, TerraTwin caught only ${cs.hits} — especially when the whole area is being built at once. Have someone check the land in person each season, or send on-site photos as evidence.`)}</p>
+                        `Đừng chỉ chờ cảnh báo: đo trên ${cs.n} thửa ruộng bị san lấp / xây ở 8 vùng ven đô, tín hiệu vệ tinh chỉ vượt ngưỡng ruộng ở ${cs.hits} ca, kể cả khi xét rộng 3 năm quanh lúc xây — cảnh báo thật chỉ bắt bằng hoặc ít hơn. Nên có người xem đất tận nơi mỗi mùa, hoặc gửi ảnh chụp hiện trường để lưu bằng chứng.`,
+                        `Don't rely on alerts alone: on ${cs.n} filled / built-over fields in 8 peri-urban areas, the satellite signal crossed the cropland threshold in only ${cs.hits}, even over a 3-year window around construction — real alerts catch that many or fewer. Have someone check the land in person each season, or send on-site photos as evidence.`)}</p>
                     )}
                   </>
                 );

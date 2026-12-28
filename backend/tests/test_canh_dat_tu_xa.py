@@ -275,4 +275,4 @@ def test_do_nhay_ruong_xay_moi_da_commit():
     c = next(x for x in model_cards.cards() if x["id"] == "land_change")
     rows = [m for m in c["metrics"] if "san lấp" in m["label"]]
     assert len(rows) == 2 and all(not m["passed"] for m in rows) and "14/64" in rows[0]["value"]
-    assert "chỉ bắt 14/64" in c["status_label"]
+    assert "chỉ vượt ngưỡng 14/64" in c["status_label"]

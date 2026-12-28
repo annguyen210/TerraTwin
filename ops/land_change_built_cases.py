@@ -4,7 +4,7 @@
 
 Nhãn: Impact Observatory / Esri 10 m Annual Land Use Land Cover v02 (2017–2023, Planetary Computer `io-lulc-annual-v02`) — mô hình
 của hãng khác, độc lập với AlphaEarth (Google) mà land_change dùng. GHSL (JRC) đã định dùng nhưng máy chủ tải của JRC đang tạm ngưng
-(29/12/2026, mọi đường dẫn chuyển sang trang "temporary unavailability"), và GHSL chỉ có mốc 5 năm nên không cho biết NĂM xây.
+(28/12/2026, mọi đường dẫn chuyển sang trang "temporary unavailability"), và GHSL chỉ có mốc 5 năm nên không cho biết NĂM xây.
 
 Ca dương tính = ô 70 × 70 m (7 × 7 điểm ảnh IO, đúng cỡ ô thửa của land_change) mà:
   · năm 2017 … Y−2: đất trồng trọt (IO lớp 5) ≥ 80 % (ít nhất 2017);

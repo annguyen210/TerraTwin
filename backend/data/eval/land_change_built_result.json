@@ -49,5 +49,6 @@
   "agree": 12,
   "checked": 64
  },
- "passed": false
+ "passed": false,
+ "date_note": "Giao thức ghi nhầm 'registered: 2026-12-29' — ngày thật 28/12/2026. Giữ nguyên tệp giao thức để không đổi mã băm; thứ tự đăng ký → chấm có thể kiểm bằng git: commit 30553a0 lúc 2026-12-28T23:17:11+07:00, trước run_at (UTC) ở trên."
 }
