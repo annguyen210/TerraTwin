@@ -49,7 +49,9 @@ _PARTIAL_TTL = 6 * 3600                # còn cảnh lỗi mạng → đọc l�
 # Đo 18/10/2026 — production 4 luồng ~181 s · 8 luồng 459 cảnh / 71,6 s · 12 luồng 77,7 s. 8 và 12 như nhau vì MỌI lượt
 # gọi ra ngoài lúc đó chung trần 6 (jobs._UPSTREAM_LIMIT) — không phải CPU như kết luận ban đầu. Nay Planetary Computer có
 # trần riêng (jobs._PC_LIMIT = 16) + kết nối giữ mở (mpc._pc_request) → 12 luồng. Cảnh lỗi vẫn được thử lại, ghi số thiếu.
-S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "12")))
+# 29/12/2026: mỗi lượt thống kê radar trên Planetary Computer đo được ~6–7 s (trước đây nhanh hơn nhiều) → thửa mới 341 cảnh mất ~344 s
+# với 12 luồng. Nâng lên đúng trần chung 16 lượt Planetary Computer (jobs._PC_LIMIT) — ảnh quang học đã có trần con riêng.
+S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "16")))
 RETRY_ROUNDS = 2
 JOB_KIND = "water_history"
 

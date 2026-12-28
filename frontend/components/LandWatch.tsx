@@ -47,7 +47,10 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
       {d && (
         <>
           <p className={`lw-head${d.alert ? " alert" : ""}`}>{d.headline}</p>
-          {d.alert_blocked && <p className="lw-blocked">{d.alert_blocked === "crop"
+          {d.alert_blocked && <p className="lw-blocked">{d.alert_blocked === "crop" && d.accuracy?.crop_threshold
+            ? t(`Thửa ruộng: đổi khác năm nay chưa vượt ngưỡng riêng cho ruộng (P${d.accuracy.crop_threshold.T}) — luân canh, đổi cây trồng thường dừng ở mức này, nên chưa gửi cảnh báo.`,
+                `Cropland: this year's change is below the cropland threshold (P${d.accuracy.crop_threshold.T}) — crop rotation usually stays below it, so no alert yet.`)
+            : d.alert_blocked === "crop"
             ? t(`Thửa ruộng: đổi khác trên ruộng hay do đổi cây trồng / luân canh — đo được báo nhầm ${Math.round(100 * (d.accuracy?.by_class?.crop?.rate ?? 0.15))} %, nên TerraTwin hiện nhưng không tự gửi cảnh báo.`,
                 `Cropland: changes on fields are often crop rotation — measured ${Math.round(100 * (d.accuracy?.by_class?.crop?.rate ?? 0.15))} % false alarms, so TerraTwin shows it but does not auto-alert.`)
             : d.alert_blocked === "unknown"
@@ -87,6 +90,10 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
               {(() => {
                 // v1.58.0 — thửa ruộng / khu dân cư: thêm vòng báo nhầm ĐO RIÊNG cho loại đất đó (WorldCover 2020+2021)
                 const pc = d.accuracy?.plot_class, bc = pc ? d.accuracy?.by_class?.[pc] : undefined;
+                const ct = pc === "crop" ? d.accuracy?.crop_threshold : null;
+                // v1.59.0 — ruộng đã có ngưỡng RIÊNG đạt cổng: hiện báo nhầm ĐO ở ngưỡng đó (thay cho số ở P90)
+                if (ct) return <Ring pct={ct.rate * 100} tone="ok" big={`${(ct.rate * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
+                                     label={t(`báo nhầm trên ruộng ở ngưỡng riêng P${ct.T} (${ct.false_alarms}/${ct.read}) — tự báo`, `false alarms on cropland at its own P${ct.T} threshold (${ct.false_alarms}/${ct.read}) — auto-alert`)} />;
                 if (!bc) return null;
                 return <Ring pct={bc.rate * 100} tone="bad" big={`${Math.round(bc.rate * 100)}%`}
                              label={pc === "crop" ? t(`báo nhầm trên ruộng (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "tự báo" : "không tự báo"}`, `false alarms on cropland (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "auto-alert" : "no auto-alert"}`)

@@ -207,9 +207,36 @@ def test_the_mo_hinh_canh_dat():
     reqlang.set_lang("vi")
     c = next(x for x in model_cards.cards() if x["id"] == "land_change")
     assert c["status"] == "accepted" and c["metrics"][0]["passed"] and c["metrics"][1]["passed"]
-    assert "chưa đo" in c["status_label"] and "TRƯỢT ở ruộng" in c["status_label"] and "23/32" in c["metrics"][0]["value"]
-    by = {("ruộng" in m["label"]): m for m in c["metrics"][2:]}
+    assert "chưa đo" in c["status_label"] and "ruộng tự gửi ở ngưỡng riêng P97" in c["status_label"] and "23/32" in c["metrics"][0]["value"]
+    assert any("ngưỡng riêng P97" in m["label"] and m["passed"] and "2/60" in m["value"] for m in c["metrics"])
+    by = {("ruộng" in m["label"]): m for m in c["metrics"][2:] if "WorldCover" in m["label"]}     # 2 dòng cổng v1.58 (P90)
     assert by[True]["passed"] is False and "9/60" in by[True]["value"] and by[False]["passed"] is True
+
+
+def test_ruong_co_nguong_rieng(monkeypatch):
+    """v1.59.0: ruộng có ngưỡng RIÊNG đạt cổng → chỉ gửi khi vượt ngưỡng đó; chưa có ngưỡng → không gửi (như 1.58)."""
+    reqlang.set_lang("vi")
+    from app.services import cache_store
+    monkeypatch.setattr(cache_store, "get", lambda k: None)
+    monkeypatch.setattr(cache_store, "put", lambda *a, **k: None)
+    monkeypatch.setattr(lc, "recent", lambda lat, lon, today=None: None)
+    monkeypatch.setattr(lc, "gate", lambda: {"passed": True, "T": 90})
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: "crop")
+    monkeypatch.setattr(lc, "crop_gate", lambda: {"T": 97.0, "false_alarms": 2, "read": 63, "rate": 0.032, "passed": True})
+    monkeypatch.setattr(lc, "yearly", _yearly(96.0))
+    out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 29))
+    assert out["alert"] is False and out["alert_blocked"] == "crop"           # 96 < 97
+    monkeypatch.setattr(lc, "yearly", _yearly(98.5))
+    out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 29))
+    assert out["alert"] is True and out["accuracy"]["crop_threshold"]["T"] == 97.0
+    monkeypatch.setattr(lc, "crop_gate", lambda: {})
+    assert _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 29))["alert"] is False
+
+
+def test_cong_nguong_ruong_da_commit():
+    lc.crop_gate.cache_clear()
+    cg = lc.crop_gate()
+    assert cg["T"] == 97.0 and cg["passed"] and (cg["false_alarms"], cg["read"]) == (2, 60)
 
 
 def test_cong_loai_dat_da_commit():

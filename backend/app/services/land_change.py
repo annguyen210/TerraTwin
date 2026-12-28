@@ -47,6 +47,21 @@ PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗ
 _V = 3                  # v1.58.0: chặn theo loại đất + by_class/plot_class — đổi khoá để bản lưu cũ (alert theo luật cũ) không sống tiếp
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
 _RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
+_RESULT_CROP = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_crop_result.json")
+
+
+@lru_cache(maxsize=1)
+def crop_gate() -> dict:
+    """v1.59.0 — ngưỡng RIÊNG cho ruộng (cổng ops/land_change_crop_gate.py): chọn trên 60 ô dev, kiểm trên 63 ô mới. Chưa đạt → {}."""
+    try:
+        with open(_RESULT_CROP, encoding="utf-8") as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not r.get("passed") or not r.get("T"):
+        return {}
+    t = r.get("test") or {}
+    return {"T": float(r["T"]), "false_alarms": t.get("false_alarms"), "read": t.get("read"), "rate": t.get("rate"), "passed": True}
 
 
 @lru_cache(maxsize=1)
@@ -238,7 +253,12 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
         except Exception:  # noqa: BLE001
             grp = None
         lookup_failed = grp is None
-    blocked = bool(alert and grp not in alert_groups())
+    cg = crop_gate()
+    if alert and grp == "crop" and cg:
+        # v1.59.0: ruộng đã có ngưỡng RIÊNG đạt cổng (luân canh làm P90 báo nhầm 15 %) → chỉ báo khi vượt ngưỡng đó
+        blocked = latest["pct"] < cg["T"]
+    else:
+        blocked = bool(alert and grp not in alert_groups())
     if blocked:
         alert = False
     reason = None
@@ -270,7 +290,7 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     if retry_class:
         measured = False
     out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
-           "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp},
+           "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp, "crop_threshold": cg or None},
            "alert_blocked": (grp or "unknown") if blocked else None,
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",

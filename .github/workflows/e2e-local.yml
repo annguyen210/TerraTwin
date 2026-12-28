@@ -58,6 +58,10 @@ jobs:
           nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null "$API/api/health" && break; sleep 2; done
           curl -fsS "$API/api/health" | head -c 300; echo
+          # 29/12/2026: production hâm nóng thửa mẫu theo lịch (/api/water/warm-demo); ở đây CSDL trắng nên bắt đầu đọc radar thửa
+          # mẫu Quảng Điền NGAY khi máy chủ lên (đúng lời gọi trang thửa vẫn gửi). Mỗi lượt thống kê radar Planetary Computer nay
+          # ~6–7 s → đọc lạnh 341 cảnh mất vài phút, vượt 180 s chờ của bước "lịch sử nước" (E2E #380–#388 trượt, cả main).
+          curl -fsS -X POST -H "Content-Type: application/json" -d '{"lat":16.5751,"lon":107.4952}' "$API/api/water/history?lang=vi" | head -c 200; echo
       - name: Web (bản build thật, trỏ vào máy chủ cục bộ)
         working-directory: frontend
         env:

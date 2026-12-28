@@ -1,0 +1,30 @@
+{
+ "protocol_sha256": "b6ac799238b67934334bcc8555a5e7eb810b6d18c0aba623f031d0bf91d840b4",
+ "run_at": "2026-12-28T15:01:03+00:00",
+ "dev": {
+  "95": {
+   "false_alarms": 5,
+   "read": 60
+  },
+  "97": {
+   "false_alarms": 2,
+   "read": 60
+  },
+  "99": {
+   "false_alarms": 1,
+   "read": 60
+  }
+ },
+ "T": 97,
+ "test": {
+  "n": 60,
+  "read": 60,
+  "false_alarms": 2,
+  "rate": 0.033,
+  "wilson95": [
+   0.009,
+   0.114
+  ]
+ },
+ "passed": true
+}

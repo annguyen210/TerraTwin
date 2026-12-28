@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.59.0] — 2026-12-29
+
+### Canh đất cho RUỘNG — ngưỡng riêng ĐÃ ĐO, nay tự gửi cảnh báo (cổng đăng ký trước 828d753)
+- v1.58.0 đo được ruộng ổn định báo nhầm 15 % ở ngưỡng chung P90 (luân canh, đổi cây trồng) nên thửa ruộng — nhóm người dùng đông
+  nhất — không được tự báo. Nay: chọn ngưỡng riêng trên 60 ô ruộng đã chấm (P95 8,3 % · **P97 3,3 %** · P99 1,7 % → chọn P97), rồi kiểm
+  một lần trên **60 ô ruộng MỚI ở 7 vùng khác** (Long An, Hậu Giang, Sóc Trăng, Hải Dương, Bắc Ninh, Thanh Hoá, Quảng Ngãi): **báo nhầm
+  2/60 = 3,3 %** → ĐẠT. Thửa ruộng tự gửi cảnh báo khi năm mới nhất vượt P97; rừng / khu dân cư giữ P90.
+- Giới hạn ghi thẳng: độ nhạy trên ruộng chưa đo (chưa có nhãn độc lập cho ruộng bị san lấp / xây) — ngưỡng cao nghĩa là chỉ báo thay
+  đổi rất lớn. Giao diện Canh đất: thửa ruộng thấy vòng "báo nhầm ở ngưỡng riêng P97 (2/60) — tự báo"; đổi khác chưa vượt ngưỡng thì
+  ghi rõ "chưa vượt ngưỡng riêng cho ruộng". Thẻ mô hình thêm dòng đo.
+
+### Lịch sử nước radar nhanh hơn với thửa mới
+- Đo 29/12/2026: mỗi lượt thống kê radar Sentinel-1 trên Planetary Computer nay ~6–7 s; đọc lạnh 341 cảnh của một thửa mất ~344 s.
+  Nâng số luồng đọc 12 → 16 (đúng trần chung; ảnh quang học đã có trần con riêng).
+- E2E: máy chủ thử bắt đầu đọc radar thửa mẫu ngay khi khởi động (như production hâm nóng thửa mẫu theo lịch) — bước "lịch sử nước"
+  trượt từ #380 vì đọc lạnh vượt 180 s chờ, kể cả trên main.
+
 ## [1.58.0] — 2026-12-28
 
 ### Sửa lỗi nặng: MỌI chuỗi chỉ số Sentinel-2 im lặng trả rỗng

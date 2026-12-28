@@ -48,8 +48,11 @@ def _land_change_label(lcr: dict) -> str:
     if not ok:
         return tr("TRƯỢT / chưa đạt — không tự gửi cảnh báo", "FAILED / not passed — no auto-alerts")
     name = {"tree": tr("rừng / cây", "forest / trees"), "built": tr("khu dân cư", "built-up"), "crop": tr("ruộng", "cropland")}
-    bad = [k for k, v in land_change.class_gate().items() if not v.get("passed")]
+    cg = land_change.crop_gate()
+    bad = [k for k, v in land_change.class_gate().items() if not v.get("passed") and not (k == "crop" and cg)]
     s = tr(f"ĐẠT ở {', '.join(name[k] for k in ok)} — tự gửi cảnh báo", f"PASSED on {', '.join(name[k] for k in ok)} — auto-alerts")
+    if cg:
+        s += tr(f"; ruộng tự gửi ở ngưỡng riêng P{cg['T']:g}", f"; cropland auto-alerts at its own P{cg['T']:g}")
     if bad:
         s += tr(f"; TRƯỢT ở {', '.join(name[k] for k in bad)} — không tự gửi", f"; FAILED on {', '.join(name[k] for k in bad)} — no auto-alert")
     return s + tr("; lớp 60 ngày Sentinel-2: chưa đo", "; 60-day Sentinel-2 layer: not measured")
@@ -574,7 +577,13 @@ def cards() -> list[dict]:
                              f"False alarms 2021 — stable {'cropland' if k == 'crop' else 'built-up'} (WorldCover)"),
                  "value": f"{round(100 * (v.get('rate') or 0))}% ({v.get('false_alarms')}/{v.get('read')})", "threshold": "≤ 5%",
                  "passed": bool(v.get("passed"))}
-                for k, v in (_load("eval", "land_change_nonforest_result.json") or {}).items() if k in ("crop", "built")],
+                for k, v in (_load("eval", "land_change_nonforest_result.json") or {}).items() if k in ("crop", "built")] + [
+                # v1.59.0 — ngưỡng RIÊNG cho ruộng: chọn trên 60 ô dev, kiểm trên 60 ô ruộng MỚI ở 7 vùng khác
+                {"label": tr(f"Báo nhầm năm 2021 — ruộng, ngưỡng riêng P{c.get('T')} (60 ô mới, 7 vùng khác)",
+                             f"False alarms 2021 — cropland, own threshold P{c.get('T')} (60 new cells, 7 other regions)"),
+                 "value": f"{round(100 * ((c.get('test') or {}).get('rate') or 0), 1)}% ({(c.get('test') or {}).get('false_alarms')}/{(c.get('test') or {}).get('read')})",
+                 "threshold": "≤ 5%", "passed": bool(c.get("passed"))}
+                for c in [_load("eval", "land_change_crop_result.json")] if c],
             "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Ruộng / khu dân cư chỉ đo năm 2021 (nhãn WorldCover 2020+2021, ô ≥ 90 % một loại); đất hỗn hợp chưa đo → không tự gửi. "
                          "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo. Các ca cách nhau ≥ 1,5 km "
                          "theo đường thẳng nên vùng so sánh ±600 m của hai ca gần nhau có thể chồng một phần — ca không hoàn toàn độc lập.",
