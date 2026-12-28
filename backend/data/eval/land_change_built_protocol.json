@@ -1,0 +1,17 @@
+{
+ "name": "Cổng ĐỘ NHẠY 'canh đất' trên RUỘNG bị san lấp / xây mới (services/land_change.yearly)",
+ "registered": "2026-12-29",
+ "why": "v1.59.0 cho thửa ruộng tự gửi cảnh báo ở ngưỡng riêng P97 (báo nhầm 2/60). Chưa biết ngưỡng cao này BẮT ĐƯỢC bao nhiêu vụ ruộng bị san lấp / xây thật — việc người có đất ở xa sợ nhất.",
+ "cases_file": "backend/data/eval/land_change_built_cases.json",
+ "cases_sha256": "aa56fd517220f5cf8e2b5e5348405884ef99fb042e1811ffb0c3707ea0fc9a9c",
+ "labels": "Impact Observatory / Esri 10 m Annual LULC v02 (2017–2023) — hãng khác, độc lập với AlphaEarth. Ô 70 m: trồng trọt ≥ 80 % từ 2017 tới Y−2, xây dựng ≥ 70 % từ Y tới 2023 (Y = 2019…2022). 64 ca, 8 vùng ven đô. GHSL (JRC) định dùng nhưng máy chủ tải đang tạm ngưng và chỉ có mốc 5 năm.",
+ "prediction": "Một ca được BẮT ở ngưỡng T khi land_change.yearly có ít nhất một năm trong {Y−1, Y, Y+1} với pct ≥ T (Y−1 = năm san lấp, Y+1 = ảnh năm có thể trễ). Ca không đọc được ảnh = BỎ SÓT.",
+ "thresholds_reported": [90, 97],
+ "chance_level": "Trên ruộng ổn định (cổng v1.58/v1.59, năm 2021) báo nhầm mỗi năm 15 % ở P90 và 3,3 % ở P97 → cửa sổ 3 năm cho 'bắt' ngẫu nhiên khoảng 39 % (P90) và 10 % (P97). Ghi kèm để đọc độ nhạy.",
+ "label_check": "Đối chiếu ESA WorldCover 2020 / 2021 (nguồn thứ ba): năm WorldCover ≥ Y phải có xây dựng ≥ 50 %, năm ≤ Y−2 phải có trồng trọt ≥ 50 %. Chỉ báo số ca khớp, không loại ca.",
+ "pass": "Độ nhạy ở P97 (ngưỡng đang dùng cho ruộng) ≥ 60 % — cùng mức đòi hỏi của cổng rừng v1.56.",
+ "action_if_pass": "Thẻ mô hình và thẻ Canh đất của thửa ruộng hiện độ nhạy đã đo ('bắt X/64 ca ruộng bị san lấp / xây').",
+ "action_if_fail": "Vẫn hiện số đo thật; thẻ Canh đất của thửa ruộng nói rõ ngưỡng ruộng bỏ sót nhiều ca xây mới — đừng chỉ dựa vào cảnh báo, nên có người xem đất định kỳ.",
+ "not_measured": "Loại thay đổi (xây hay đổi cây trồng) — cổng chỉ đo có bắt được hay không. Ruộng bị xây một phần nhỏ (< 70 % ô thửa) không có trong bộ.",
+ "one_shot": "Chạy một lần; lỗi mạng tạm thời được chạy lại."
+}
