@@ -1277,7 +1277,10 @@ export type DamageEvent = { start: string; end: string; n_scenes: number; flag_p
 export type DamageReport = { available: boolean; message?: string; kind?: string; location?: { lat: number; lon: number }; area_ha?: number | null;
   event: { start: string; end: string; n_scenes: number; flag_pct: number | null; affected_ha?: number; text: string };
   rain: { available: boolean; text: string; total_mm?: number; max_mm?: number };
-  crop: { available: boolean; text: string; drop_pct?: number | null };
+  crop: { available: boolean; text: string; drop_pct?: number | null; before?: number; after?: number;
+    // v1.58.0 — kết quả đo độc lập (cổng UNOSAT): mức sụt điểm ngập vs không ngập, AUC
+    validation?: { auc: number; auc_ci95: [number, number]; median_drop_flooded: number; median_drop_dry: number; n_flooded: number; n_dry: number;
+      read_pct: number | null; run_at: string; labels: string } | null };
   press: { level: string; n: number; reports: { title: string; source: string; date: string; url?: string }[] } | null;
   blind_note: string | null; limits: string; sources: string[]; issued_at: string; sha256?: string; signature?: string; key_id?: string };
 export function getDamageEvents(lat: number, lon: number) {
@@ -1297,7 +1300,9 @@ export type LandWatchResult = { alert: boolean; headline: string; method: string
   recent: { label: "built" | "cleared" | "greener" | "stable" | null; text: string; d_ndvi?: number; d_ndbi?: number } | null;
   // v1.56.0 — độ chính xác ĐÃ ĐO của lớp theo năm (cổng Hansen GFC); lớp gần đây chưa đo = null
   accuracy?: { yearly: { passed: boolean; T?: number; recall?: number; hits?: number; n_pos?: number; false_alarm_per_year?: number;
-    false_alarms?: number; neg_years?: number; run_at?: string; labels?: string }; recent: null } };
+    false_alarms?: number; neg_years?: number; run_at?: string; labels?: string }; recent: null;
+    by_class?: Record<string, { n: number; read: number; false_alarms: number; rate: number; passed: boolean }>; plot_class?: string | null };
+  alert_blocked?: string | null };
 export function getLandChange(lat: number, lon: number) {
   return getJson<LandWatchResult>(`/api/land-change?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Không tải được phần canh đất", 120_000);
 }

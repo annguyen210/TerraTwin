@@ -1,0 +1,27 @@
+{
+ "protocol_sha256": "ffa34a35a74fe2cc47c73c8d09626ed2c01eb12116aac535e4d389bff86aa303",
+ "T": 90.0,
+ "run_at": "2026-12-28T01:49:00+00:00",
+ "crop": {
+  "n": 60,
+  "read": 60,
+  "false_alarms": 9,
+  "rate": 0.15,
+  "wilson95": [
+   0.081,
+   0.261
+  ],
+  "passed": false
+ },
+ "built": {
+  "n": 35,
+  "read": 35,
+  "false_alarms": 0,
+  "rate": 0.0,
+  "wilson95": [
+   0.0,
+   0.099
+  ],
+  "passed": true
+ }
+}

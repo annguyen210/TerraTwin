@@ -3,6 +3,31 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.58.0] — 2026-12-28
+
+### Sửa lỗi nặng: MỌI chuỗi chỉ số Sentinel-2 im lặng trả rỗng
+- Planetary Computer giới hạn tham số `expression` 384 ký tự (trả 400). `mpc.masked_stats` gửi 5 biểu thức một lượt (851 ký tự
+  với ảnh từ 2022) → NDVI / NDBI… của hồ sơ thiệt hại, lớp 60 ngày "canh đất" và các mô-đun cây trồng đều ra "mây che / không có
+  dữ liệu". Cổng mới dưới đây lộ ra (lượt đầu 0/160 điểm đọc được). Sửa: mặt nạ mây viết gọn (cùng tập lớp SCL), `pack_expressions`
+  chia lượt gọi ≤ 384 ký tự rồi ghép; bài kiểm `tests/test_mpc_bieu_thuc.py` khoá giới hạn cho mọi chỉ số.
+
+### Hồ sơ thiệt hại — khối cây trồng ĐÃ ĐO (cổng đăng ký trước 42055e7, nhãn UNOSAT)
+- Gọi đúng hàm production trên 160 điểm UNOSAT đã chốt (10 đợt 2020–2025, ngập vs không ngập cùng vùng, cùng mùa): điểm ngập sụt
+  NDVI trung vị **41 %**, điểm không ngập **5 %**; **AUC 0,77** (95 %: 0,63–0,89) → ĐẠT. Đọc được 86/160 (mây che sau bão).
+- `/thiet-hai`: số to cho radar (ảnh, % thửa thấy nước, ha ngập) và mưa (tổng, ngày lớn nhất); **hai thanh NDVI trước – sau**; **thước
+  đặt mức sụt của thửa giữa hai mốc đo được** (không ngập 5 % · ngập 41 %). Kết quả đo đi kèm trong tệp ký số. Thẻ mô hình mới.
+
+### "Canh đất" trên ruộng và khu dân cư ĐÃ ĐO (cổng đăng ký trước 7dc9693, nhãn ESA WorldCover 2020+2021)
+- 95 ô ổn định (60 ruộng ở 6 vùng đồng bằng, 35 khu dân cư ở 6 thành phố), năm 2021, ngưỡng P90 giữ nguyên: **khu dân cư báo nhầm
+  0/35 → ĐẠT**; **ruộng báo nhầm 9/60 = 15 % → TRƯỢT** (đổi cây trồng, luân canh).
+- Theo kết quả: chỉ TỰ GỬI cảnh báo theo năm cho thửa có loại đất chính (WorldCover ô 70 m) là cây / rừng hoặc khu dân cư; ruộng và
+  loại chưa đo vẫn hiện, ghi rõ lý do, không gửi. Giao diện Canh đất thêm vòng "báo nhầm trên ruộng 15 %" cho thửa ruộng.
+
+### Trang thửa — "Làm gì với thửa này"
+- Lưới 8 việc thay hàng nút nhỏ: kiểm tin rao, chụp sổ đỏ, soạn phụ lục đặt cọc, đi xem đất, hồ sơ thiệt hại, rủi ro 7 ngày, so sánh,
+  chia sẻ — mỗi ô vào thẳng luồng với toạ độ của thửa.
+- Sửa: `/?lat=&lon=` (nút "Rủi ro 7 ngày tới") từng mở trang đầu trống — nay mở đúng thửa.
+
 ## [1.57.0] — 2026-12-27
 
 ### Phụ lục điều kiện đặt cọc (`/dat-coc`) — điểm vênh thành điều khoản lấy lại tiền

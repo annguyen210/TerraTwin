@@ -18,6 +18,10 @@ Hai lớp, cả hai là SỐ ĐO thật, không phải mô hình tự huấn luy
    biên mỏng) → ĐẠT, được tự gửi cảnh báo. Lớp gần đây Sentinel-2 và loại "xây dựng / san lấp" CHƯA CÓ nhãn độc lập → chỉ hiện
    trên trang, KHÔNG tự gửi cảnh báo. Âm tính chỉ là rừng ổn định — chưa đo báo nhầm trên ruộng / khu dân cư.
 
+v1.58.0 (28/12/2026, cổng thứ hai — ops/land_change_nonforest_gate.py, nhãn ESA WorldCover 2020+2021, chỉ năm 2021): KHU DÂN CƯ
+   ổn định báo nhầm 0/35 → ĐẠT; RUỘNG ổn định báo nhầm 9/60 = 15 % → TRƯỢT (đổi cây trồng / luân canh). Vì vậy chỉ TỰ GỬI cảnh báo
+   theo năm cho thửa có loại đất chính (WorldCover, ô 70 m) là cây / rừng hoặc khu dân cư; ruộng và loại chưa đo: hiện, không gửi.
+
 Giới hạn nói thẳng: AlphaEarth là ẢNH NĂM (mới nhất 2025) — không thấy thay đổi tuần trước; Sentinel-2 bị mây che mùa mưa → có
 lúc "chưa đủ ảnh". Thay đổi bất thường = nên ĐI XEM / hỏi người trông đất, không phải kết luận có người lấn chiếm.
 """
@@ -42,6 +46,45 @@ _TTL = 14 * 24 * 3600
 PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
 _V = 2                  # v1.56.0: thêm "accuracy", cảnh báo chỉ theo lớp đã đạt cổng
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
+_RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
+
+
+@lru_cache(maxsize=1)
+def class_gate() -> dict:
+    """Báo nhầm đo được theo LOẠI ĐẤT (cổng v1.58.0): {"crop": {...}, "built": {...}}; không có tệp → {}."""
+    try:
+        with open(_RESULT_NF, encoding="utf-8") as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if r.get("T") != UNUSUAL_PCT:
+        return {}
+    return {k: {kk: r[k].get(kk) for kk in ("n", "read", "false_alarms", "rate", "wilson95", "passed")} for k in ("crop", "built") if k in r}
+
+
+def alert_groups() -> set[str]:
+    """Nhóm loại đất (landuse.CLASSES) được TỰ GỬI cảnh báo theo năm: chỉ nhóm đã đo và đạt."""
+    ok = set()
+    if gate().get("passed"):
+        ok.add("tree")                                   # cổng 1.56: rừng (Hansen GFC)
+    for k, v in class_gate().items():
+        if v.get("passed"):
+            ok.add(k)
+    return ok
+
+
+def plot_group(lat: float, lon: float) -> str | None:
+    """Nhóm loại đất CHÍNH của ô thửa 70 m theo ESA WorldCover (tree / crop / built / open / water); không đọc được → None."""
+    from app.services import landuse
+    raw = landuse.fetch_raw(lat, lon, radius_m=35.0)
+    if not raw:
+        return None
+    by: dict[str, float] = {}
+    for code, n in (raw.get("hist") or {}).items():
+        g = landuse.CLASSES.get(int(code), (None, None, None))[2]
+        if g:
+            by[g] = by.get(g, 0.0) + float(n)
+    return max(by, key=by.get) if by else None
 
 
 @lru_cache(maxsize=1)
@@ -181,6 +224,16 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     g = gate()
     # v1.56.0: TỰ GỬI cảnh báo chỉ theo lớp ĐÃ ĐẠT cổng (theo năm). Lớp gần đây Sentinel-2 chưa có nhãn độc lập → hiện, không gửi.
     alert = bool(g["passed"] and latest and latest["unusual"])
+    # v1.58.0: và chỉ ở loại đất đã đo đạt (ruộng báo nhầm 15 % → không tự gửi; loại chưa đo / không đọc được → không gửi)
+    grp = None
+    if latest and latest["unusual"]:
+        try:
+            grp = plot_group(lat, lon)
+        except Exception:  # noqa: BLE001
+            grp = None
+    blocked = bool(alert and grp not in alert_groups())
+    if blocked:
+        alert = False
     reason = None
     if alert:
         reason = f"year-{latest['year']}"
@@ -205,7 +258,8 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
         head = tr("Chưa đọc được ảnh năm AlphaEarth cho điểm này.", "Couldn't read the AlphaEarth yearly imagery for this point.")
     measured = bool(y) or bool(r and r.get("label"))           # có số đo thật (để lượt quét biết có nên chờ 30 ngày không)
     out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
-           "accuracy": {"yearly": g, "recent": None},
+           "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp},
+           "alert_blocked": grp if blocked else None,
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",
                         f"AlphaEarth 2017–2025: 1 − cosine between consecutive years, percentile against land within {WIN_M / 1000:g} km "

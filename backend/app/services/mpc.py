@@ -65,7 +65,12 @@ SCL_CLEAR = (4, 5, 6, 7, 11)
 # điểm ảnh quang nên không còn bị mây kéo lệch; ngưỡng chỉ còn giữ cho phần nhìn thấy
 # đủ đại diện cho thửa (40% của ô 600 m ≈ 1.400 điểm ảnh 10 m).
 CLEAR_MIN_MASKED = 40.0
-_SCL_MASK = "(" + "|".join(f"(SCL=={c})" for c in SCL_CLEAR) + ")"
+# 28/12/2026: Planetary Computer GIỚI HẠN tham số `expression` ở 384 ký tự (trả 400 BadRequestError) — masked_stats từng gửi 5
+# biểu thức một lượt (851 ký tự với cảnh có lệch 1000) nên MỌI chuỗi chỉ số Sentinel-2 im lặng trả None (cổng v1.58 lộ ra: 0/160
+# điểm UNOSAT đọc được). Mặt nạ viết gọn (cùng tập lớp 4,5,6,7,11 với SCL nguyên) + masked_stats chia lượt gọi ≤ EXPR_MAX.
+_SCL_MASK = "((SCL>3)&(SCL<8)|(SCL==11))"
+assert set(SCL_CLEAR) == {4, 5, 6, 7, 11}, "đổi SCL_CLEAR thì viết lại _SCL_MASK"
+EXPR_MAX = 384
 _TTL_RECENT = 12 * 3600
 _TTL_CLOSED = 7 * 86400   # cửa sổ quá khứ đã đóng thì không bao giờ đổi nữa
 
@@ -267,15 +272,24 @@ def masked_stats(item_id: str, box: list[float], index: str, offset: bool = Fals
     và max có che. Lượt gọi này cũng cho luôn % quang — thay cho lượt dò SCL riêng.
     """
     v, m = index_expr(index, offset), _SCL_MASK
-    expr = ";".join([f"where({m},{v},0)", f"where({m},1,0)", f"where({m},({v})*({v}),0)",
-                     f"where({m},{v},2)", f"where({m},{v},-2)"])
-    q = urllib.parse.urlencode({"collection": COLLECTION, "item": item_id,
-                                "expression": expr, "asset_as_band": "true"})
-    r = _call(f"{DATA}?{q}", _poly(box))
-    if not r:
-        return None
+    parts = [f"where({m},{v},0)", f"where({m},1,0)", f"where({m},({v})*({v}),0)",
+             f"where({m},{v},2)", f"where({m},{v},-2)"]
+    stats: list = []
+    for chunk in pack_expressions(parts):
+        q = urllib.parse.urlencode({"collection": COLLECTION, "item": item_id,
+                                    "expression": ";".join(chunk), "asset_as_band": "true"})
+        r = _call(f"{DATA}?{q}", _poly(box))
+        if not r:
+            return None
+        try:
+            got = list(r["properties"]["statistics"].values())[:len(chunk)]
+        except (KeyError, TypeError, AttributeError):
+            return None
+        if len(got) != len(chunk):
+            return None
+        stats += got
     try:
-        a, b, c, mn, mx = list(r["properties"]["statistics"].values())[:5]
+        a, b, c, mn, mx = stats
         n, f = float(a["count"]), float(b["mean"])
     except (KeyError, ValueError, TypeError):
         return None
@@ -287,6 +301,23 @@ def masked_stats(item_id: str, box: list[float], index: str, offset: bool = Fals
     return {"mean": mean, "std": math.sqrt(max(0.0, c["mean"] / f - mean * mean)),
             "min": mn["min"], "max": mx["max"], "count": int(round(n * f)),
             "clear_pct": 100.0 * f}
+
+
+def pack_expressions(parts: list[str], limit: int = EXPR_MAX) -> list[list[str]]:
+    """Gom biểu thức (nối bằng ';') thành các lượt gọi không vượt `limit` ký tự, giữ thứ tự. Một biểu thức tự nó dài hơn
+    giới hạn là lỗi lập trình — báo ngay thay vì để máy chủ trả 400 rồi chuỗi chỉ số im lặng rỗng."""
+    out: list[list[str]] = []
+    cur: list[str] = []
+    for p in parts:
+        if len(p) > limit:
+            raise ValueError(f"biểu thức {len(p)} ký tự > {limit}")
+        if cur and len(";".join(cur + [p])) > limit:
+            out.append(cur)
+            cur = []
+        cur.append(p)
+    if cur:
+        out.append(cur)
+    return out
 
 
 def _one_per_date(items: list[dict]) -> list[dict]:

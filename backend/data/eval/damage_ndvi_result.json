@@ -1,0 +1,32 @@
+{
+ "run_at": "2026-12-28T01:43:54+00:00",
+ "network_errors_left": 0,
+ "available": {
+  "pos": {
+   "n": 80,
+   "read": 45
+  },
+  "neg": {
+   "n": 80,
+   "read": 41
+  }
+ },
+ "n_veg": {
+  "pos": 20,
+  "neg": 37
+ },
+ "auc": 0.77,
+ "auc_ci95": [
+  0.629,
+  0.891
+ ],
+ "drop20_rate": {
+  "pos": 0.7,
+  "neg": 0.27
+ },
+ "median_drop": {
+  "pos": 41,
+  "neg": 5
+ },
+ "passed": true
+}

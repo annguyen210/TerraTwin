@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 
 from app.services.reqlang import tr
 
@@ -66,6 +68,29 @@ def _rain(lat: float, lon: float, start: date, end: date, today: date) -> dict:
                        f"ERA5 rainfall {s.isoformat()} to {e.isoformat()}: total {tot:g} mm, peak {mx[1]:.0f} mm on {mx[0]}.")}
 
 
+_VALID = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "damage_ndvi_result.json")
+
+
+@lru_cache(maxsize=1)
+def crop_validation() -> dict | None:
+    """Kết quả cổng v1.58.0 (ops/damage_ndvi_gate.py, nhãn UNOSAT): mức sụt NDVI ở điểm ngập vs không ngập cùng vùng, cùng mùa.
+    Gắn vào khối cây trồng để người nhận hồ sơ biết con số này phân biệt được ngập tới đâu. Chưa chấm / trượt → None."""
+    try:
+        with open(_VALID, encoding="utf-8") as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not r.get("passed"):
+        return None
+    av = r.get("available") or {}
+    n_all = sum((av.get(k) or {}).get("n", 0) for k in ("pos", "neg"))
+    n_read = sum((av.get(k) or {}).get("read", 0) for k in ("pos", "neg"))
+    return {"auc": r.get("auc"), "auc_ci95": r.get("auc_ci95"), "median_drop_flooded": (r.get("median_drop") or {}).get("pos"),
+            "median_drop_dry": (r.get("median_drop") or {}).get("neg"), "n_flooded": (r.get("n_veg") or {}).get("pos"),
+            "n_dry": (r.get("n_veg") or {}).get("neg"), "read_pct": round(100 * n_read / n_all) if n_all else None,
+            "run_at": r.get("run_at"), "labels": "UNOSAT/UNITAR (10 đợt 2020–2025)"}
+
+
 def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
     from app.services import mpc
     a0, a1 = end + timedelta(days=NDVI_AFTER[0]), end + timedelta(days=NDVI_AFTER[1])
@@ -90,7 +115,7 @@ def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
         return {"available": False, "text": tr("Mây che — chưa đủ ảnh Sentinel-2 trước hoặc sau đợt để so cây trồng.",
                                                "Cloud cover — not enough Sentinel-2 images before or after the event to compare crops.")}
     drop = round(100 * (before - after) / before) if before > 0.05 else None
-    return {"available": True, "before": round(before, 3), "after": round(after, 3), "drop_pct": drop,
+    return {"available": True, "before": round(before, 3), "after": round(after, 3), "drop_pct": drop, "validation": crop_validation(),
             "text": (tr(f"Chỉ số cây xanh NDVI: {before:.2f} trước đợt → {after:.2f} sau khi nước rút", f"NDVI: {before:.2f} before → {after:.2f} after")
                      + (tr(f" (giảm {drop}%).", f" ({drop}% lower).") if drop is not None and drop > 0
                         else tr(" (NDVI trước đợt quá thấp — không tính %).", " (pre-event NDVI too low — no % computed).") if drop is None

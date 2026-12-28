@@ -47,6 +47,10 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
       {d && (
         <>
           <p className={`lw-head${d.alert ? " alert" : ""}`}>{d.headline}</p>
+          {d.alert_blocked && <p className="lw-blocked">{d.alert_blocked === "crop"
+            ? t("Thửa ruộng: đổi khác trên ruộng hay do đổi cây trồng / luân canh — đo được báo nhầm 15 %, nên TerraTwin hiện nhưng không tự gửi cảnh báo.",
+                "Cropland: changes on fields are often crop rotation — measured 15 % false alarms, so TerraTwin shows it but does not auto-alert.")
+            : t("Loại đất của thửa chưa được đo độ chính xác — hiện, không tự gửi cảnh báo.", "This land type isn't measured yet — shown, no auto-alert.")}</p>}
           {y && y.years.length > 0 && (
             <>
             {/* rà mã PR #144: chữ thay thế đầy đủ cho trình đọc màn hình — mỗi năm một dòng, không chỉ dựa vào màu / title */}
@@ -74,7 +78,15 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
                     label={t(`bắt được vụ mất cây thật (${d.accuracy.yearly.hits}/${d.accuracy.yearly.n_pos})`, `real tree-loss events caught (${d.accuracy.yearly.hits}/${d.accuracy.yearly.n_pos})`)} />
               <Ring pct={(d.accuracy.yearly.false_alarm_per_year ?? 0) * 100} tone="bad" big={`${((d.accuracy.yearly.false_alarm_per_year ?? 0) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`}
                     label={t(`báo nhầm mỗi năm (${d.accuracy.yearly.false_alarms}/${d.accuracy.yearly.neg_years})`, `false alarms per year (${d.accuracy.yearly.false_alarms}/${d.accuracy.yearly.neg_years})`)} />
-              <p className="lw-acc-src"><ShieldCheck size={14} aria-hidden="true" /> {t("Đo độc lập, đăng ký trước — Hansen GFC", "Independently measured, pre-registered — Hansen GFC")}</p>
+              {(() => {
+                // v1.58.0 — thửa ruộng / khu dân cư: thêm vòng báo nhầm ĐO RIÊNG cho loại đất đó (WorldCover 2020+2021)
+                const pc = d.accuracy?.plot_class, bc = pc ? d.accuracy?.by_class?.[pc] : undefined;
+                if (!bc) return null;
+                return <Ring pct={bc.rate * 100} tone="bad" big={`${Math.round(bc.rate * 100)}%`}
+                             label={pc === "crop" ? t(`báo nhầm trên ruộng (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "tự báo" : "không tự báo"}`, `false alarms on cropland (${bc.false_alarms}/${bc.read}) — ${bc.passed ? "auto-alert" : "no auto-alert"}`)
+                                                  : t(`báo nhầm ở khu dân cư (${bc.false_alarms}/${bc.read})`, `false alarms in built-up areas (${bc.false_alarms}/${bc.read})`)} />;
+              })()}
+              <p className="lw-acc-src"><ShieldCheck size={14} aria-hidden="true" /> {t("Đo độc lập, đăng ký trước — Hansen GFC, ESA WorldCover", "Independently measured, pre-registered — Hansen GFC, ESA WorldCover")}</p>
             </div>
           )}
           {r && (

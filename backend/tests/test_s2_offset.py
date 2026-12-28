@@ -44,13 +44,21 @@ def test_thong_ke_gui_bieu_thuc_da_tru_lech(monkeypatch):
     bands = [{"mean": 0.3, "count": 100.0}, {"mean": 0.6, "count": 100.0}, {"mean": 0.15, "count": 100.0},
              {"min": 0.5}, {"max": 0.5}]
 
+    pos = [0]
+
     def call(url, payload=None, timeout=None):
-        seen.append(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["expression"][0])
-        return {"properties": {"statistics": {str(i): b for i, b in enumerate(bands)}}}
+        # 28/12/2026: masked_stats chia biểu thức thành nhiều lượt (giới hạn 384 ký tự) — trả đúng băng theo vị trí toàn cục
+        e = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["expression"][0]
+        seen.append(e)
+        n = len(e.split(";"))
+        out = {str(i): bands[(pos[0] + i) % 5] for i in range(n)}
+        pos[0] += n
+        return {"properties": {"statistics": out}}
     monkeypatch.setattr(mpc, "_call", call)
-    mpc.masked_stats("x", [0, 0, 1, 1], "NDVI", offset=True)
-    mpc.masked_stats("x", [0, 0, 1, 1], "NDVI")
-    assert "B08-1000" in seen[0] and "B08-1000" not in seen[1]
+    assert mpc.masked_stats("x", [0, 0, 1, 1], "NDVI", offset=True) is not None
+    k = len(seen)
+    assert mpc.masked_stats("x", [0, 0, 1, 1], "NDVI") is not None
+    assert all("B08-1000" in e for e in seen[:k] if "B08" in e) and all("B08-1000" not in e for e in seen[k:])
 
 
 def test_chuoi_chi_so_tru_lech_theo_tung_canh(monkeypatch):

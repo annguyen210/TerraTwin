@@ -179,9 +179,19 @@ def test_canh_bao_theo_nam_chi_khi_cong_dat(monkeypatch):
     monkeypatch.setattr(lc, "yearly", _yearly(96.0))
     monkeypatch.setattr(lc, "recent", lambda lat, lon, today=None: None)
     monkeypatch.setattr(lc, "gate", lambda: {"passed": True, "T": 90, "recall": 0.72, "false_alarm_per_year": 0.046})
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: "tree")
     out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))
     assert out["alert"] and out["reason"] == "year-2025" and out["accuracy"]["yearly"]["recall"] == 0.72
+    # v1.58.0: ruộng (báo nhầm 15 %) và loại đất không đọc được → KHÔNG tự gửi; khu dân cư (0/35) → gửi
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: "crop")
+    out = _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))
+    assert out["alert"] is False and out["alert_blocked"] == "crop"
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: None)
+    assert _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))["alert"] is False
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: "built")
+    assert _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))["alert"] is True
     monkeypatch.setattr(lc, "gate", lambda: {"passed": False})
+    monkeypatch.setattr(lc, "plot_group", lambda lat, lon: "tree")
     assert _REAL_ASSESS(10.0, 106.0, today=date(2026, 12, 27))["alert"] is False
 
 
@@ -189,8 +199,18 @@ def test_the_mo_hinh_canh_dat():
     from app.services import model_cards
     reqlang.set_lang("vi")
     c = next(x for x in model_cards.cards() if x["id"] == "land_change")
-    assert c["status"] == "accepted" and all(m["passed"] for m in c["metrics"])
-    assert "CHƯA ĐO" in c["status_label"] and "23/32" in c["metrics"][0]["value"]
+    assert c["status"] == "accepted" and c["metrics"][0]["passed"] and c["metrics"][1]["passed"]
+    assert "chưa đo" in c["status_label"] and "RUỘNG trượt" in c["status_label"] and "23/32" in c["metrics"][0]["value"]
+    by = {("ruộng" in m["label"]): m for m in c["metrics"][2:]}
+    assert by[True]["passed"] is False and "9/60" in by[True]["value"] and by[False]["passed"] is True
+
+
+def test_cong_loai_dat_da_commit():
+    lc.class_gate.cache_clear()
+    cg = lc.class_gate()
+    assert cg["built"]["passed"] and cg["built"]["false_alarms"] == 0
+    assert not cg["crop"]["passed"] and (cg["crop"]["false_alarms"], cg["crop"]["read"]) == (9, 60)
+    assert lc.alert_groups() == {"tree", "built"}
 
 
 def test_ket_qua_cong_da_commit_khop_nguong():

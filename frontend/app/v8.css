@@ -1588,3 +1588,44 @@ body { background: var(--sky-bot); }
 .lw-unmeasured { margin-left: 8px; font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: var(--dim);
   background: color-mix(in srgb, var(--dim) 15%, transparent); white-space: nowrap; }
 @media (max-width: 520px) { .lw-acc { grid-template-columns: 1fr; } }
+
+/* ═══ v1.58.0 — trang thửa: "Làm gì với thửa này" ═══ */
+.pa { margin: 14px 0 6px; }
+.pa-h { margin: 0 0 10px; font-size: 15px; letter-spacing: .02em; }
+.pa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pa-it { --t: var(--accent); display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; padding: 12px; border-radius: 16px; text-align: left;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--text); text-decoration: none; font: inherit; cursor: pointer;
+  transition: transform .2s var(--ease-out), border-color .2s, box-shadow .25s; animation: v8-in .4s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
+.pa-it:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--t) 55%, var(--line)); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--t) 70%, transparent); }
+.pa-it:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+.pa-it.main { border-color: color-mix(in srgb, var(--t) 60%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--t) 16%, var(--panel)), var(--panel)); }
+.pa-water { --t: var(--water, var(--accent)); } .pa-gold { --t: var(--gold, #c9952c); } .pa-bad { --t: var(--bad); } .pa-ok { --t: var(--ok); } .pa-dim { --t: var(--dim); }
+.pa-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+.pa-it.main .pa-ic { color: var(--on-accent); background: var(--t); }
+.pa-txt { display: grid; gap: 2px; min-width: 0; } .pa-txt b { font-size: 13.5px; } .pa-txt small { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+@media (max-width: 900px) { .pa-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .pa-txt small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pa-it { animation: none; transition: none; } }
+
+/* ═══ v1.58.0 — /thiet-hai: số to, thanh NDVI, thước so với kết quả đo UNOSAT ═══ */
+.th-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.th-nums span { display: grid; gap: 2px; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.th-nums b { font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums; } .th-nums small { font-size: 11.5px; color: var(--dim); }
+.th-nums .bad b { color: var(--bad); } .th-nums .water b { color: var(--water, var(--accent)); }
+.th-ndvi { display: grid; gap: 6px; }
+.th-ndvi span { display: grid; grid-template-columns: 42px 1fr 42px; gap: 8px; align-items: center; font-size: 12px; }
+.th-ndvi i { height: 10px; border-radius: 999px; background: var(--ok); transform-origin: left; animation: dx-grow .7s var(--ease-out) both; }
+.th-ndvi .after i { background: var(--gold, #c9952c); } .th-ndvi b { text-align: right; font-variant-numeric: tabular-nums; } .th-ndvi small { color: var(--dim); }
+.th-drop { margin: 8px 0 0; font-size: 13px; color: var(--dim); } .th-drop b { font-size: 22px; color: var(--text); } .th-drop.bad b { color: var(--bad); }
+.th-ruler { margin-top: 12px; display: grid; gap: 6px; }
+.th-ruler-bar { position: relative; height: 34px; border-radius: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 25%, transparent), color-mix(in srgb, var(--bad) 30%, transparent)); }
+.th-ruler-bar em { position: absolute; top: 2px; transform: translateX(-50%); font-style: normal; font-size: 10.5px; font-weight: 700; white-space: nowrap; color: var(--dim); }
+.th-ruler-bar em::after { content: ""; position: absolute; left: 50%; top: 14px; width: 1px; height: 16px; background: currentColor; }
+.th-ruler-bar em.wet { color: var(--bad); }
+.th-ruler-bar i { position: absolute; bottom: 4px; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%); background: #fff; border: 3px solid var(--text); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.th-ruler small { font-size: 11.5px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .th-ndvi i { animation: none; } }
+
+.lw-blocked { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; color: var(--dim); background: color-mix(in srgb, var(--gold, #c9952c) 10%, transparent);
+  border-left: 3px solid var(--gold, #c9952c); }
+.lw-acc { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }

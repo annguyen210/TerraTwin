@@ -537,8 +537,8 @@ def cards() -> list[dict]:
             "name": tr("Canh đất từ xa — đổi khác bất thường theo năm (AlphaEarth 2017–2025)",
                        "Remote land watch — unusual yearly change (AlphaEarth 2017–2025)"),
             "status": "accepted" if lcr.get("passed") else "rejected",
-            "status_label": tr("ĐẠT — được tự gửi cảnh báo (lớp gần đây Sentinel-2: CHƯA ĐO, không tự gửi)" if lcr.get("passed") else "TRƯỢT — không tự gửi cảnh báo",
-                               "PASSED — may auto-alert (recent Sentinel-2 layer: NOT MEASURED, no auto-alert)" if lcr.get("passed") else "FAILED — no auto-alerts"),
+            "status_label": tr("ĐẠT ở rừng và khu dân cư — tự gửi cảnh báo; RUỘNG trượt (báo nhầm 15 %) — không tự gửi; lớp 60 ngày Sentinel-2: chưa đo" if lcr.get("passed") else "TRƯỢT — không tự gửi cảnh báo",
+                               "PASSED on forest and built-up — auto-alerts; CROPLAND failed (15 % false alarms) — no auto-alert; 60-day Sentinel-2 layer: not measured" if lcr.get("passed") else "FAILED — no auto-alerts"),
             "task": tr("Thửa có đổi khác trong năm nhiều hơn P90 các điểm ảnh quanh ±600 m không (1 − cos giữa vectơ AlphaEarth hai năm liền).",
                        "Did the plot change more in a year than P90 of pixels within ±600 m (1 − cosine between consecutive AlphaEarth vectors)."),
             "data": tr("150 ca chọn ngẫu nhiên (hạt giống cố định) ở 12 vùng: 69 khối 3×3 điểm ảnh cùng mất tán cây một năm 2018–2024, 81 khối "
@@ -553,7 +553,13 @@ def cards() -> list[dict]:
                  "passed": (ta.get("recall") or 0) >= 0.60},
                 {"label": tr("Báo nhầm mỗi năm–thửa trên rừng ổn định", "False alarms per plot-year on stable forest"),
                  "value": f"{round(100 * (ta.get('false_alarm_per_year') or 0), 1)}% ({ta.get('false_alarms')}/{ta.get('neg_years')})",
-                 "threshold": "≤ 5%", "passed": (ta.get("false_alarm_per_year") or 1) <= 0.05}],
+                 "threshold": "≤ 5%", "passed": (ta.get("false_alarm_per_year") or 1) <= 0.05}] + [
+                # v1.58.0 — cổng thứ hai: ruộng / khu dân cư ổn định (WorldCover 2020+2021), năm 2021
+                {"label": tr(f"Báo nhầm năm 2021 — {'ruộng' if k == 'crop' else 'khu dân cư'} ổn định (WorldCover)",
+                             f"False alarms 2021 — stable {'cropland' if k == 'crop' else 'built-up'} (WorldCover)"),
+                 "value": f"{round(100 * (v.get('rate') or 0))}% ({v.get('false_alarms')}/{v.get('read')})", "threshold": "≤ 5%",
+                 "passed": bool(v.get("passed"))}
+                for k, v in (_load("eval", "land_change_nonforest_result.json") or {}).items() if k in ("crop", "built")],
             "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Âm tính chỉ là rừng ổn định: chưa đo báo nhầm trên ruộng, khu dân cư. "
                          "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo. Các ca cách nhau ≥ 1,5 km "
                          "theo đường thẳng nên vùng so sánh ±600 m của hai ca gần nhau có thể chồng một phần — ca không hoàn toàn độc lập.",
@@ -563,6 +569,39 @@ def cards() -> list[dict]:
             "not_for": tr("Không phải kết luận có người lấn chiếm — là lý do nên đi xem / hỏi người trông đất.",
                           "Not a finding of encroachment — a reason to go and look / ask the caretaker."),
             "code": f"{REPO}/ops/land_change_gate.py",
+        })
+
+    # v1.58.0 — CÂY TRỒNG SỤT SAU LŨ (khối cây trồng của hồ sơ thiệt hại), giao thức 42055e7, nhãn UNOSAT.
+    dnr = _load("eval", "damage_ndvi_result.json")
+    if dnr:
+        av = dnr.get("available") or {}
+        md = dnr.get("median_drop") or {}
+        nv = dnr.get("n_veg") or {}
+        ci = dnr.get("auc_ci95") or [None, None]
+        out.append({
+            "id": "damage_crop_ndvi", "kind": tr("chỉ số viễn thám (không huấn luyện)", "remote-sensing index (no training)"),
+            "name": tr("Hồ sơ thiệt hại — cây trồng sụt sau lũ (Sentinel-2 NDVI trước / sau)", "Damage report — crop drop after a flood (Sentinel-2 NDVI before / after)"),
+            "status": "accepted" if dnr.get("passed") else "rejected",
+            "status_label": tr("ĐẠT — mức sụt có kèm số đo độc lập trong hồ sơ" if dnr.get("passed") else "TRƯỢT — chỉ là bối cảnh",
+                               "PASSED — the drop ships with an independent measurement" if dnr.get("passed") else "FAILED — context only"),
+            "task": tr("Mức sụt NDVI (30 ngày trước đợt → 15–45 ngày sau) có tách được điểm bị ngập với điểm không ngập cùng vùng, cùng mùa (cùng mùa thu hoạch) không.",
+                       "Does the NDVI drop (30 days before → 15–45 days after) separate flooded points from dry points in the same area and season (same harvest time)."),
+            "data": tr("160 điểm đã chốt từ trước (water_unosat_result.json): 10 đợt UNOSAT 2020–2025, mỗi đợt 8 điểm trong vùng UNOSAT vẽ ngập + 8 điểm trong vùng phân tích nhưng không ngập.",
+                       "160 previously fixed points (water_unosat_result.json): 10 UNOSAT events 2020–2025, each 8 points inside UNOSAT's flood extent + 8 inside the analysis extent but dry."),
+            "split": tr(f"không có tham số chọn trên dữ liệu — chấm một lượt {str(dnr.get('run_at'))[:10]}", f"no parameter fitted on the data — scored once {str(dnr.get('run_at'))[:10]}"),
+            "metrics": [
+                {"label": tr("AUC mức sụt (ngập vs không ngập, điểm có cây)", "AUC of the drop (flooded vs dry, vegetated points)"),
+                 "value": f"{dnr.get('auc')} [{ci[0]}–{ci[1]}] · n={nv.get('pos')}+{nv.get('neg')}", "threshold": tr("≥ 0,65, cận dưới > 0,5", "≥ 0.65, lower bound > 0.5"),
+                 "passed": bool(dnr.get("passed"))},
+                {"label": tr("Sụt trung vị: điểm ngập · không ngập", "Median drop: flooded · dry"), "value": f"{md.get('pos')}% · {md.get('neg')}%", "threshold": "—", "passed": None},
+                {"label": tr("Đọc được (không mây trước và sau)", "Readable (cloud-free before and after)"),
+                 "value": f"{(av.get('pos') or {}).get('read')}/80 · {(av.get('neg') or {}).get('read')}/80", "threshold": "—", "passed": None}],
+            "limits": tr("Gần một nửa số điểm bị mây che sau bão → hồ sơ ghi 'mây che' thay vì đoán. Sụt NDVI ở điểm không ngập (thu hoạch) vẫn có: một thửa sụt nhiều chưa chắc là do ngập — "
+                         "hồ sơ đặt mức sụt của thửa cạnh hai mốc đo được. Lượt chấm đầu (0/160 đọc được) lộ lỗi giới hạn 384 ký tự biểu thức của Planetary Computer — đã sửa rồi chấm lại, cả hai lượt lưu trong data/eval.",
+                         "Almost half the points were cloud-covered after the storm → the report says 'cloud cover' instead of guessing. Dry points drop too (harvest): a large drop is not proof of flooding — "
+                         "the report places the plot's drop between the two measured anchors. The first run (0/160 readable) exposed Planetary Computer's 384-character expression limit — fixed and re-scored; both runs kept in data/eval."),
+            "not_for": tr("Không phải ước tính thiệt hại bằng tiền; không thay giám định của xã / bảo hiểm.", "Not a monetary loss estimate; does not replace the commune / insurer assessment."),
+            "code": f"{REPO}/ops/damage_ndvi_gate.py",
         })
 
     # 3b'''' — Mục 6: khả năng ngập theo địa hình (học máy, nhãn radar), giao thức ad4fc55 — chạy một lần 25/11/2026.

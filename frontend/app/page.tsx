@@ -245,6 +245,14 @@ export default function Home() {
     [],
   );
 
+  // v1.58.0 — /?lat=…&lon=… mở thẳng thửa đó (nút "Rủi ro 7 ngày tới" ở trang thửa từng dẫn về trang đầu trống)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const la = parseFloat(q.get("lat") ?? ""), lo = parseFloat(q.get("lon") ?? "");
+    if (Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) onStart(la, lo, undefined, "plan");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function selectModule(id: string) {
     setActive(id);
     setTab("detail");

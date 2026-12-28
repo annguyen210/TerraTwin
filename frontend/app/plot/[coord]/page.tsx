@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, FileSearch, Ruler, Scale, Share2, ArrowLeftRight, CloudSun, Footprints } from "lucide-react";
+import { AlertTriangle, Ruler, Scale } from "lucide-react";
 
 /**
  * SỔ TAY THỬA SỐNG (Land Passport) — trang công khai, chia sẻ được.
@@ -32,6 +32,7 @@ import Climate2050 from "@/components/Climate2050";
 import FieldWeek from "@/components/FieldWeek";
 import { PriceRef } from "@/components/PriceCheck";
 import PlotDashboard, { type PlotTab } from "@/components/PlotDashboard";
+import PlotActions from "@/components/PlotActions";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -142,14 +143,8 @@ export default function PlotPassportPage() {
             {pp && pp.available === false && (
               <p className="doc-note">{pp.message || t("Chưa dựng được hồ sơ cho vị trí này.", "Couldn't build a record for this location.")}</p>
             )}
-            {/* Nút của TRANG này nằm trong trang, không chen lên thanh điều hướng. */}
-            <div className="ph-actions">
-              <button className="ph-act ph-act-main" onClick={() => openTab("tin")}><FileSearch size={16} aria-hidden="true" />{t("Định mua? Kiểm tin rao bán", "Buying? Check the listing")}</button>
-              <button className="ph-act" onClick={toCompare}><ArrowLeftRight size={16} aria-hidden="true" />{t("Thêm vào so sánh", "Add to compare")}</button>
-              <button className="ph-act" onClick={share}><Share2 size={16} aria-hidden="true" />{copied ? t("Đã sao chép liên kết", "Link copied") : t("Chia sẻ", "Share")}</button>
-              <Link className="ph-act" href={`/di-xem?lat=${lat}&lon=${lon}`}><Footprints size={16} aria-hidden="true" />{t("Đi xem đất", "Site visit")}</Link>
-              <Link className="ph-act" href={`/?lat=${lat}&lon=${lon}`}><CloudSun size={16} aria-hidden="true" />{t("Rủi ro 7 ngày tới", "Next 7 days")}</Link>
-            </div>
+            {/* v1.58.0 — lưới "Làm gì với thửa này": mỗi ô vào thẳng một luồng với toạ độ của thửa (thay hàng nút nhỏ) */}
+            <PlotActions lat={lat} lon={lon} onListing={() => openTab("tin")} onCompare={toCompare} onShare={share} copied={copied} />
 
             <nav className="pw-tabs pd-tabs" id="pd-tabs" role="tablist" aria-label={t("Chi tiết thửa", "Plot details")}>
               {TABS.map((k) => (
