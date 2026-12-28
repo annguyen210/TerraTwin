@@ -288,7 +288,10 @@ def masked_stats(item_id: str, box: list[float], index: str, offset: bool = Fals
     for chunk in pack_expressions(parts):
         q = urllib.parse.urlencode({"collection": COLLECTION, "item": item_id,
                                     "expression": ";".join(chunk), "asset_as_band": "true"})
-        r = _call(f"{DATA}?{q}", _poly(box))
+        # thống kê ảnh quang học giữ trần CON trước trần chung Planetary Computer (jobs._PC_OPT_LIMIT) — radar luôn còn lượt
+        from app.services import jobs
+        with jobs.upstream("pc-opt") as ok:
+            r = _call(f"{DATA}?{q}", _poly(box)) if ok else None
         if not r:
             return None
         try:

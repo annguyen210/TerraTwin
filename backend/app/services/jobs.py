@@ -46,6 +46,10 @@ _UPSTREAM_LIMIT = int(os.environ.get("TERRATWIN_UPSTREAM_CONCURRENCY", "6"))
 # Lỗi thật 18/10/2026: radar dùng chung trần 6 ở trên nên 8 hay 12 luồng đọc cảnh đều chỉ chạy 6 lượt cùng lúc
 # (production: 8 luồng 71,6 s, 12 luồng 77,7 s) — tưởng là CPU Render, thực ra là trần này.
 _PC_LIMIT = int(os.environ.get("TERRATWIN_PC_CONCURRENCY", "16"))
+# 28/12/2026: thống kê ẢNH QUANG HỌC Sentinel-2 (mpc.masked_stats — NDVI/NDBI… của canh đất, hồ sơ thiệt hại, mô-đun cây trồng) giữ
+# thêm một trần CON nằm TRONG trần Planetary Computer: chúng từng hỏng ngay (giới hạn 384 ký tự) nên không tốn lượt; sửa xong chúng
+# chiếm hết 16 lượt và radar lịch sử nước của thửa mẫu không xong trong 180 s (E2E #381–#383). Trần con giữ ≥ 10 lượt cho radar.
+_PC_OPT_LIMIT = int(os.environ.get("TERRATWIN_PC_OPT_CONCURRENCY", "6"))
 
 JOB_TTL = 1800.0          # giữ kết quả 30 phút rồi dọn
 MAX_JOBS = 200            # trần bộ nhớ; quá thì dọn cái cũ nhất
@@ -54,6 +58,7 @@ _pool = ThreadPoolExecutor(max_workers=_POOL_SIZE,
                            thread_name_prefix="terratwin-job")
 _upstream = threading.BoundedSemaphore(_UPSTREAM_LIMIT)
 _upstream_pc = threading.BoundedSemaphore(_PC_LIMIT)
+_upstream_pc_opt = threading.BoundedSemaphore(_PC_OPT_LIMIT)
 
 _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
@@ -77,7 +82,7 @@ class upstream:
 
     def __init__(self, pool: str = "default"):
         self._got = False
-        self._sem = _upstream_pc if pool == "pc" else _upstream
+        self._sem = _upstream_pc if pool == "pc" else _upstream_pc_opt if pool == "pc-opt" else _upstream
 
     def __enter__(self):
         self._got = self._sem.acquire(timeout=30.0)

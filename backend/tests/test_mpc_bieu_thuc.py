@@ -41,3 +41,23 @@ def test_bieu_thuc_qua_dai_bao_ngay():
     with pytest.raises(ValueError):
         mpc.pack_expressions(["x" * 400])
     assert mpc.pack_expressions(["a" * 200, "b" * 200, "c" * 100]) == [["a" * 200], ["b" * 200, "c" * 100]]
+
+
+def test_thong_ke_quang_hoc_di_tran_con(monkeypatch):
+    """28/12/2026 (E2E #381–#383): thống kê ảnh quang học giữ trần con trước trần chung — radar luôn còn lượt."""
+    from app.services import jobs
+    pools = []
+    real = jobs.upstream
+
+    class spy(real):
+        __slots__ = ()
+
+        def __init__(self, pool="default"):
+            pools.append(pool)
+            super().__init__(pool)
+    monkeypatch.setattr(jobs, "upstream", spy)
+    monkeypatch.setattr(mpc, "_pc_request", lambda url, payload, timeout: {"properties": {"statistics": {
+        f"b{i}": {"count": 100.0, "mean": 0.5, "min": 0.1, "max": 0.9} for i in range(5)}}})
+    assert mpc.masked_stats("ITEM", [105.0, 21.0, 105.01, 21.01], "NDVI", True) is not None
+    assert pools == ["pc-opt", "pc"]
+    assert jobs._PC_OPT_LIMIT < jobs._PC_LIMIT
