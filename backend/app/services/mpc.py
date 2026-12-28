@@ -272,7 +272,9 @@ def masked_stats(item_id: str, box: list[float], index: str, offset: bool = Fals
     và max có che. Lượt gọi này cũng cho luôn % quang — thay cho lượt dò SCL riêng.
     """
     v, m = index_expr(index, offset), _SCL_MASK
-    parts = [f"where({m},{v},0)", f"where({m},1,0)", f"where({m},({v})*({v}),0)",
+    # bình phương viết (v)**2 (ngắn hơn (v)*(v) ~110 ký tự, cùng kết quả — đo 28/12/2026) → 5 biểu thức gói vừa 2 lượt gọi, không 3:
+    # mỗi lượt gọi tốn hạn mức Planetary Computer dùng chung với radar / EUDR
+    parts = [f"where({m},{v},0)", f"where({m},1,0)", f"where({m},({v})**2,0)",
              f"where({m},{v},2)", f"where({m},{v},-2)"]
     stats: list = []
     for chunk in pack_expressions(parts):

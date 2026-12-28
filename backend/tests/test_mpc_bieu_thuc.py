@@ -26,6 +26,7 @@ def test_moi_luot_goi_duoi_gioi_han(monkeypatch, index, offset):
     st = mpc.masked_stats("ITEM", [105.0, 21.0, 105.01, 21.01], index, offset)
     assert sent and all(len(e) <= mpc.EXPR_MAX for e in sent), [len(e) for e in sent]
     assert sum(len(e.split(";")) for e in sent) == 5
+    assert len(sent) <= 2, f"{len(sent)} lượt gọi mỗi cảnh — mỗi lượt tốn hạn mức Planetary Computer dùng chung"
     assert st is not None and abs(st["mean"] - 0.4) < 1e-9 and abs(st["clear_pct"] - 90.0) < 1e-9
 
 
