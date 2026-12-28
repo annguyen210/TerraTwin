@@ -43,10 +43,11 @@ def _listing_history_indep(runs: list) -> str:
 def _land_change_label(lcr: dict) -> str:
     """Nhãn thẻ 'canh đất' theo đúng các nhóm đất đang được tự gửi cảnh báo (land_change.alert_groups)."""
     from app.services import land_change
-    if not lcr.get("passed"):
-        return tr("TRƯỢT — không tự gửi cảnh báo", "FAILED — no auto-alerts")
-    name = {"tree": tr("rừng / cây", "forest / trees"), "built": tr("khu dân cư", "built-up"), "crop": tr("ruộng", "cropland")}
     ok = sorted(land_change.alert_groups())
+    # cùng điều kiện với mã gửi cảnh báo (gate() còn đòi ngưỡng khớp UNUSUAL_PCT) — không dựa cờ "passed" thô (rà mã PR #151)
+    if not ok:
+        return tr("TRƯỢT / chưa đạt — không tự gửi cảnh báo", "FAILED / not passed — no auto-alerts")
+    name = {"tree": tr("rừng / cây", "forest / trees"), "built": tr("khu dân cư", "built-up"), "crop": tr("ruộng", "cropland")}
     bad = [k for k, v in land_change.class_gate().items() if not v.get("passed")]
     s = tr(f"ĐẠT ở {', '.join(name[k] for k in ok)} — tự gửi cảnh báo", f"PASSED on {', '.join(name[k] for k in ok)} — auto-alerts")
     if bad:
