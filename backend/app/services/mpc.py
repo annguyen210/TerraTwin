@@ -60,7 +60,7 @@ MAX_PROBE = 24            # số ảnh dò lớp SCL trước khi bỏ cuộc
 # Lớp phân loại cảnh SCL được coi là nhìn thấy mặt đất/nước:
 #   4 thực vật · 5 đất trần · 6 nước · 7 chưa phân loại · 11 tuyết
 # Bỏ: 3 bóng mây · 8,9 mây · 10 mây ti
-SCL_CLEAR = (4, 5, 6, 7, 11)
+SCL_CLEAR = (4, 5, 6, 7)          # 28/12/2026: bỏ 11 (tuyết) — Việt Nam không có tuyết; giữ mặt nạ đủ ngắn cho giới hạn 384 ký tự
 # Ngưỡng cho thống kê ĐÃ CHE MÂY TỪNG ĐIỂM ẢNH (masked_stats). Trung bình chỉ tính trên
 # điểm ảnh quang nên không còn bị mây kéo lệch; ngưỡng chỉ còn giữ cho phần nhìn thấy
 # đủ đại diện cho thửa (40% của ô 600 m ≈ 1.400 điểm ảnh 10 m).
@@ -68,8 +68,8 @@ CLEAR_MIN_MASKED = 40.0
 # 28/12/2026: Planetary Computer GIỚI HẠN tham số `expression` ở 384 ký tự (trả 400 BadRequestError) — masked_stats từng gửi 5
 # biểu thức một lượt (851 ký tự với cảnh có lệch 1000) nên MỌI chuỗi chỉ số Sentinel-2 im lặng trả None (cổng v1.58 lộ ra: 0/160
 # điểm UNOSAT đọc được). Mặt nạ viết gọn (cùng tập lớp 4,5,6,7,11 với SCL nguyên) + masked_stats chia lượt gọi ≤ EXPR_MAX.
-_SCL_MASK = "((SCL>3)&(SCL<8)|(SCL==11))"
-assert set(SCL_CLEAR) == {4, 5, 6, 7, 11}, "đổi SCL_CLEAR thì viết lại _SCL_MASK"
+_SCL_MASK = "((SCL>3)&(SCL<8))"
+assert set(SCL_CLEAR) == {4, 5, 6, 7}, "đổi SCL_CLEAR thì viết lại _SCL_MASK"
 EXPR_MAX = 384
 _TTL_RECENT = 12 * 3600
 _TTL_CLOSED = 7 * 86400   # cửa sổ quá khứ đã đóng thì không bao giờ đổi nữa
@@ -105,12 +105,20 @@ def has_offset(item: dict | None) -> bool:
     return str(p.get("datetime", ""))[:10] >= "2022-01-25"
 
 
+_PAIR = re.compile(r"^\((B\w+)-(B\w+)\)/\(\1\+\2\)$")
+
+
 def index_expr(index: str, offset: bool) -> str:
-    """Biểu thức chỉ số đọc đúng phản xạ: cảnh có lệch thì mỗi băng thành (Bxx − 1000), chặn dưới ở 1."""
+    """Biểu thức chỉ số đọc đúng phản xạ. Cảnh có lệch: (A−1000 − (B−1000)) / (A−1000 + B−1000) = (A−B)/(A+B−2000), mẫu số
+    ≤ 0 (cả hai băng ≈ phản xạ 0, mặt nước tối) → 0. 28/12/2026: viết gọn thay 4 lần where(Bxx>1000, Bxx−1000, 1) (111 ký tự) để
+    5 thống kê của masked_stats vừa MỘT lượt gọi dưới giới hạn 384 ký tự — mỗi lượt tốn hạn mức Planetary Computer dùng chung.
+    Khác bản cũ chỉ ở điểm ảnh có MỘT băng phản xạ âm (hiếm)."""
     e = EXPR[index]
     if not offset:
         return e
-    return _BAND.sub(lambda m: f"where({m.group(0)}>{BOA_OFFSET},{m.group(0)}-{BOA_OFFSET},1)", e)
+    a, b = _PAIR.match(e).groups()
+    d = 2 * BOA_OFFSET
+    return f"where({a}+{b}>{d},({a}-{b})/({a}+{b}-{d}),0)"
 
 
 def available() -> bool:
@@ -272,8 +280,8 @@ def masked_stats(item_id: str, box: list[float], index: str, offset: bool = Fals
     và max có che. Lượt gọi này cũng cho luôn % quang — thay cho lượt dò SCL riêng.
     """
     v, m = index_expr(index, offset), _SCL_MASK
-    # bình phương viết (v)**2 (ngắn hơn (v)*(v) ~110 ký tự, cùng kết quả — đo 28/12/2026) → 5 biểu thức gói vừa 2 lượt gọi, không 3:
-    # mỗi lượt gọi tốn hạn mức Planetary Computer dùng chung với radar / EUDR
+    # bình phương viết (v)**2 (cùng kết quả với (v)*(v) — đo 28/12/2026). Cả 5 biểu thức vừa MỘT lượt gọi (bài kiểm khoá): E2E #381–#382
+    # trượt khi masked_stats tốn 2–3 lượt — vượt trần 16 lượt Planetary Computer cùng lúc, radar và ảnh 10 m bị bỏ lượt
     parts = [f"where({m},{v},0)", f"where({m},1,0)", f"where({m},({v})**2,0)",
              f"where({m},{v},2)", f"where({m},{v},-2)"]
     stats: list = []

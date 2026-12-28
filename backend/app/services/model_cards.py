@@ -611,9 +611,9 @@ def cards() -> list[dict]:
                 {"label": tr("Đọc được (không mây trước và sau)", "Readable (cloud-free before and after)"),
                  "value": f"{(av.get('pos') or {}).get('read')}/80 · {(av.get('neg') or {}).get('read')}/80", "threshold": "—", "passed": None}],
             "limits": tr("Gần một nửa số điểm bị mây che sau bão → hồ sơ ghi 'mây che' thay vì đoán. Sụt NDVI ở điểm không ngập (thu hoạch) vẫn có: một thửa sụt nhiều chưa chắc là do ngập — "
-                         "hồ sơ đặt mức sụt của thửa cạnh hai mốc đo được. Lượt chấm đầu (0/160 đọc được) lộ lỗi giới hạn 384 ký tự biểu thức của Planetary Computer — đã sửa rồi chấm lại, cả hai lượt lưu trong data/eval.",
+                         "hồ sơ đặt mức sụt của thửa cạnh hai mốc đo được. Lượt chấm đầu (0/160 đọc được) lộ lỗi giới hạn 384 ký tự biểu thức của Planetary Computer — đã sửa rồi chấm lại, cả hai lượt lưu trong data/eval. Sau khi chấm, biểu thức NDVI cảnh có lệch 1000 được viết gọn (A−B)/(A+B−2000) để vừa một lượt gọi — chỉ khác bản đã chấm ở điểm ảnh có một băng phản xạ âm.",
                          "Almost half the points were cloud-covered after the storm → the report says 'cloud cover' instead of guessing. Dry points drop too (harvest): a large drop is not proof of flooding — "
-                         "the report places the plot's drop between the two measured anchors. The first run (0/160 readable) exposed Planetary Computer's 384-character expression limit — fixed and re-scored; both runs kept in data/eval."),
+                         "the report places the plot's drop between the two measured anchors. The first run (0/160 readable) exposed Planetary Computer's 384-character expression limit — fixed and re-scored; both runs kept in data/eval. After scoring, the offset NDVI expression was shortened to (A−B)/(A+B−2000) to fit one call — it differs from the scored version only on pixels with one negative-reflectance band."),
             "not_for": tr("Không phải ước tính thiệt hại bằng tiền; không thay giám định của xã / bảo hiểm.", "Not a monetary loss estimate; does not replace the commune / insurer assessment."),
             "code": f"{REPO}/ops/damage_ndvi_gate.py",
         })

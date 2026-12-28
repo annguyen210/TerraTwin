@@ -27,7 +27,7 @@ def test_bieu_thuc_tru_lech_dung_tung_bang():
     from app.services import mpc
     assert mpc.index_expr("NDVI", False) == mpc.EXPR["NDVI"]
     e = mpc.index_expr("NDMI", True)
-    assert "where(B08>1000,B08-1000,1)" in e and "where(B11>1000,B11-1000,1)" in e
+    assert e == "where(B08+B11>2000,(B08-B11)/(B08+B11-2000),0)"            # 28/12/2026: dạng gọn cho giới hạn 384 ký tự
     # tính lại bằng numpy đúng như máy chủ: DN 1300/4000 → phản xạ 0,03/0,30 → NDVI 0,818 (không trừ: 0,509)
     B04, B08 = np.array([1300.0]), np.array([4000.0])
     v = eval(mpc.index_expr("NDVI", True), {"where": np.where, "B04": B04, "B08": B08})
@@ -58,7 +58,7 @@ def test_thong_ke_gui_bieu_thuc_da_tru_lech(monkeypatch):
     assert mpc.masked_stats("x", [0, 0, 1, 1], "NDVI", offset=True) is not None
     k = len(seen)
     assert mpc.masked_stats("x", [0, 0, 1, 1], "NDVI") is not None
-    assert all("B08-1000" in e for e in seen[:k] if "B08" in e) and all("B08-1000" not in e for e in seen[k:])
+    assert all("-2000" in e for e in seen[:k] if "B08" in e) and all("-2000" not in e for e in seen[k:])
 
 
 def test_chuoi_chi_so_tru_lech_theo_tung_canh(monkeypatch):
