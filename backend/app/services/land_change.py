@@ -22,6 +22,9 @@ v1.58.0 (28/12/2026, cổng thứ hai — ops/land_change_nonforest_gate.py, nh�
    ổn định báo nhầm 0/35 → ĐẠT; RUỘNG ổn định báo nhầm 9/60 = 15 % → TRƯỢT (đổi cây trồng / luân canh). Vì vậy chỉ TỰ GỬI cảnh báo
    theo năm cho thửa có loại đất chính (WorldCover, ô 70 m) là cây / rừng hoặc khu dân cư; ruộng và loại chưa đo: hiện, không gửi.
 
+v1.60.0 (29/12/2026, cổng độ nhạy — ops/land_change_built_gate.py, nhãn Impact Observatory theo năm): RUỘNG BỊ SAN LẤP / XÂY
+   MỚI ở 8 vùng ven đô — P97 chỉ bắt 14/64 = 22 %, P90 24/64 → TRƯỢT (cần ≥ 60 %). Giao diện nói thẳng: đừng chỉ chờ cảnh báo.
+
 Giới hạn nói thẳng: AlphaEarth là ẢNH NĂM (mới nhất 2025) — không thấy thay đổi tuần trước; Sentinel-2 bị mây che mùa mưa → có
 lúc "chưa đủ ảnh". Thay đổi bất thường = nên ĐI XEM / hỏi người trông đất, không phải kết luận có người lấn chiếm.
 """
@@ -44,7 +47,7 @@ D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là tha
 D_NDBI = 0.08
 _TTL = 14 * 24 * 3600
 PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
-_V = 4                  # v1.59.0: ngưỡng riêng ruộng + nhóm đất phải ≥ 90 % — đổi khoá để bản lưu theo luật cũ không sống tiếp
+_V = 5                  # v1.60.0: thêm accuracy.crop_sensitivity — đổi khoá để bản lưu thiếu trường mới không sống tiếp
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
 _RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
 _RESULT_CROP = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_crop_result.json")
