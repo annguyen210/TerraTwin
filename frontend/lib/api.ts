@@ -1280,7 +1280,7 @@ export type DamageReport = { available: boolean; message?: string; kind?: string
   crop: { available: boolean; text: string; drop_pct?: number | null; before?: number; after?: number;
     // v1.58.0 — kết quả đo độc lập (cổng UNOSAT): mức sụt điểm ngập vs không ngập, AUC
     validation?: { auc: number; auc_ci95: [number, number]; median_drop_flooded: number; median_drop_dry: number; n_flooded: number; n_dry: number;
-      read_pct: number | null; run_at: string; labels: string } | null };
+      read_pct: number | null; run_at: string; labels: string; passed?: boolean } | null };
   press: { level: string; n: number; reports: { title: string; source: string; date: string; url?: string }[] } | null;
   blind_note: string | null; limits: string; sources: string[]; issued_at: string; sha256?: string; signature?: string; key_id?: string };
 export function getDamageEvents(lat: number, lon: number) {

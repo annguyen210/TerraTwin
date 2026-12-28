@@ -22,7 +22,15 @@ export default function DatCocPage() {
   const [off, setOff] = useState<Set<string>>(new Set());
   const [m, setM] = useState({ benA: "", benB: "", tien: "", han: "", noi: "" });
   const [copied, setCopied] = useState(false);
-  useEffect(() => { setInp(loadDeposit()); }, []);
+  const [other, setOther] = useState(false);
+  useEffect(() => {
+    // Mở từ trang thửa (?lat&lon): chỉ dùng điểm vênh đã lưu nếu ĐÚNG thửa đó — không lấy sổ / tin của thửa khác (rà mã PR #151)
+    const q = new URLSearchParams(window.location.search);
+    const la = parseFloat(q.get("lat") ?? ""), lo = parseFloat(q.get("lon") ?? "");
+    const d = loadDeposit();
+    if (Number.isFinite(la) && Number.isFinite(lo) && d.key !== `${la.toFixed(5)},${lo.toFixed(5)}` && (d.so || d.tin)) { setOther(true); setInp({}); }
+    else setInp(d);
+  }, []);
 
   const terms: Term[] = useMemo(() => (inp ? buildTerms(inp, m.han).map((x) => ({ ...x, on: !off.has(x.id) })) : []), [inp, m.han, off]);
   const on = terms.filter((x) => x.on);
@@ -60,8 +68,10 @@ export default function DatCocPage() {
           <section className="dx-card dc-empty">
             <ShieldCheck size={34} aria-hidden="true" />
             <h2 className="dc-empty-h">{t("Chưa có điểm vênh nào để soạn", "No findings to draft from yet")}</h2>
-            <p>{t("Chụp sổ đỏ hoặc kiểm tin rao trước — mỗi điểm vênh sẽ thành một điều khoản. Vẫn soạn được hai điều khoản nên luôn có ở dưới.",
-                  "Scan the certificate or check the listing first — each finding becomes a clause. The two always-recommended clauses are below.")}</p>
+            <p>{other ? t("Điểm vênh đang lưu là của một thửa KHÁC — không dùng cho thửa này. Chụp sổ đỏ / kiểm tin rao của thửa này trước.",
+                          "The saved findings belong to ANOTHER plot — not used here. Scan this plot's certificate / check its listing first.")
+                      : t("Chụp sổ đỏ hoặc kiểm tin rao trước — mỗi điểm vênh sẽ thành một điều khoản. Vẫn soạn được hai điều khoản nên luôn có ở dưới.",
+                          "Scan the certificate or check the listing first — each finding becomes a clause. The two always-recommended clauses are below.")}</p>
             <div className="dc-empty-go">
               <Link className="bat-btn" href="/so-do"><ScanText size={16} aria-hidden="true" /> {t("Chụp sổ đỏ", "Scan certificate")}</Link>
               <Link className="bat-btn ghost" href="/so-do?mau=1&dt=250&tc=1">{t("Thử với sổ mẫu", "Try the sample")}</Link>

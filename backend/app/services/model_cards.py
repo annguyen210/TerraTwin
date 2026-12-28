@@ -40,6 +40,20 @@ def _listing_history_indep(runs: list) -> str:
               f"Results are scored on independent human labels — {pts_en}; threshold macro F1 ≥ 0.80. Runs 1–{int(first) - 1} are the "
               "rules' development set (their samples were used to fix the rules) and are not counted as results.")
 
+def _land_change_label(lcr: dict) -> str:
+    """Nhãn thẻ 'canh đất' theo đúng các nhóm đất đang được tự gửi cảnh báo (land_change.alert_groups)."""
+    from app.services import land_change
+    if not lcr.get("passed"):
+        return tr("TRƯỢT — không tự gửi cảnh báo", "FAILED — no auto-alerts")
+    name = {"tree": tr("rừng / cây", "forest / trees"), "built": tr("khu dân cư", "built-up"), "crop": tr("ruộng", "cropland")}
+    ok = sorted(land_change.alert_groups())
+    bad = [k for k, v in land_change.class_gate().items() if not v.get("passed")]
+    s = tr(f"ĐẠT ở {', '.join(name[k] for k in ok)} — tự gửi cảnh báo", f"PASSED on {', '.join(name[k] for k in ok)} — auto-alerts")
+    if bad:
+        s += tr(f"; TRƯỢT ở {', '.join(name[k] for k in bad)} — không tự gửi", f"; FAILED on {', '.join(name[k] for k in bad)} — no auto-alert")
+    return s + tr("; lớp 60 ngày Sentinel-2: chưa đo", "; 60-day Sentinel-2 layer: not measured")
+
+
 def _load(*parts):
     try:
         with open(os.path.join(DATA, *parts), encoding="utf-8") as f:
@@ -537,8 +551,8 @@ def cards() -> list[dict]:
             "name": tr("Canh đất từ xa — đổi khác bất thường theo năm (AlphaEarth 2017–2025)",
                        "Remote land watch — unusual yearly change (AlphaEarth 2017–2025)"),
             "status": "accepted" if lcr.get("passed") else "rejected",
-            "status_label": tr("ĐẠT ở rừng và khu dân cư — tự gửi cảnh báo; RUỘNG trượt (báo nhầm 15 %) — không tự gửi; lớp 60 ngày Sentinel-2: chưa đo" if lcr.get("passed") else "TRƯỢT — không tự gửi cảnh báo",
-                               "PASSED on forest and built-up — auto-alerts; CROPLAND failed (15 % false alarms) — no auto-alert; 60-day Sentinel-2 layer: not measured" if lcr.get("passed") else "FAILED — no auto-alerts"),
+            # nhãn dựng TỪ kết quả đã commit (rà mã PR #151) — đổi kết quả thì nhãn đổi theo, khớp land_change.alert_groups()
+            "status_label": _land_change_label(lcr),
             "task": tr("Thửa có đổi khác trong năm nhiều hơn P90 các điểm ảnh quanh ±600 m không (1 − cos giữa vectơ AlphaEarth hai năm liền).",
                        "Did the plot change more in a year than P90 of pixels within ±600 m (1 − cosine between consecutive AlphaEarth vectors)."),
             "data": tr("150 ca chọn ngẫu nhiên (hạt giống cố định) ở 12 vùng: 69 khối 3×3 điểm ảnh cùng mất tán cây một năm 2018–2024, 81 khối "
@@ -560,11 +574,11 @@ def cards() -> list[dict]:
                  "value": f"{round(100 * (v.get('rate') or 0))}% ({v.get('false_alarms')}/{v.get('read')})", "threshold": "≤ 5%",
                  "passed": bool(v.get("passed"))}
                 for k, v in (_load("eval", "land_change_nonforest_result.json") or {}).items() if k in ("crop", "built")],
-            "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Âm tính chỉ là rừng ổn định: chưa đo báo nhầm trên ruộng, khu dân cư. "
+            "limits": tr("Báo nhầm 4,6 % sát ngưỡng 5 % — biên mỏng. Ruộng / khu dân cư chỉ đo năm 2021 (nhãn WorldCover 2020+2021, ô ≥ 90 % một loại); đất hỗn hợp chưa đo → không tự gửi. "
                          "Loại 'xây dựng / san lấp' và lớp 60 ngày gần đây (Sentinel-2) không có nhãn độc lập → chưa đo. Các ca cách nhau ≥ 1,5 km "
                          "theo đường thẳng nên vùng so sánh ±600 m của hai ca gần nhau có thể chồng một phần — ca không hoàn toàn độc lập.",
-                         "False alarms 4.6 % sit close to the 5 % bar — thin margin. Negatives are stable forest only: not measured on "
-                         "farmland or towns. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured. Cases are ≥ 1.5 km "
+                         "False alarms 4.6 % sit close to the 5 % bar — thin margin. Cropland / built-up measured for 2021 only (WorldCover 2020+2021 labels, cells ≥ 90 % one class); "
+                         "mixed land not measured → no auto-alert. 'Construction / filling' and the recent 60-day Sentinel-2 layer have no independent labels → not measured. Cases are ≥ 1.5 km "
                          "apart in straight line, so the ±600 m comparison squares of close cases can partly overlap — cases are not fully independent."),
             "not_for": tr("Không phải kết luận có người lấn chiếm — là lý do nên đi xem / hỏi người trông đất.",
                           "Not a finding of encroachment — a reason to go and look / ask the caretaker."),

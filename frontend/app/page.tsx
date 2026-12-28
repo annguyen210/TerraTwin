@@ -249,7 +249,8 @@ export default function Home() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const la = parseFloat(q.get("lat") ?? ""), lo = parseFloat(q.get("lon") ?? "");
-    if (Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) onStart(la, lo, undefined, "plan");
+    // chỉ toạ độ TerraTwin phục vụ (Việt Nam) — ngoài vùng thì onStart chỉ đặt thông báo mà trang đầu không hiện → bỏ qua cho rõ
+    if (Number.isFinite(la) && Number.isFinite(lo) && inVietnam(la, lo)) onStart(la, lo, undefined, "plan");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

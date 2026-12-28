@@ -42,11 +42,12 @@ def event_dates() -> dict[str, date]:
 def run(pt: dict, D: date) -> dict:
     try:
         r = dr._ndvi(pt["lat"], pt["lon"], D - timedelta(days=5), D, TODAY)
-        err = None
+        err = "image read failed" if r.get("reason") == "error" else None      # rà mã PR #151: lỗi mạng ≠ mây che
     except Exception as e:  # noqa: BLE001
         r, err = {"available": False}, str(e)[:200]
     row = {"id": f"{pt['event']}-{pt['kind']}-{pt['lat']},{pt['lon']}", "event": pt["event"], "kind": pt["kind"],
-           "available": bool(r.get("available")), "before": r.get("before"), "after": r.get("after"), "drop_pct": r.get("drop_pct"), "error": err}
+           "available": bool(r.get("available")), "reason": r.get("reason"), "before": r.get("before"), "after": r.get("after"),
+           "drop_pct": r.get("drop_pct"), "error": err}
     with _lock:
         with open(ROWS, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -67,13 +68,15 @@ def main() -> None:
     if os.path.exists(ROWS):
         for line in open(ROWS, encoding="utf-8"):
             r = json.loads(line)
-            if r.get("error") is None:                      # lỗi mạng → chạy lại; "mây che" (available False, không lỗi) là kết quả
+            # lỗi mạng → chạy lại; "mây che" chỉ là kết quả khi dòng có reason == "cloud" (dòng cũ trước khi tách lý do → chạy lại)
+            if r.get("error") is None and (r.get("available") or r.get("reason") == "cloud"):
                 done[r["id"]] = r
     todo = [p for p in pts if f"{p['event']}-{p['kind']}-{p['lat']},{p['lon']}" not in done]
     print(f"{len(pts)} điểm, đã có {len(done)}, chạy {len(todo)}", flush=True)
     with ThreadPoolExecutor(4) as ex:
         for i, r in enumerate(ex.map(lambda p: run(p, D[p["event"]]), todo), 1):
-            done[r["id"]] = r
+            if r.get("error") is None:
+                done[r["id"]] = r
             if i % 20 == 0:
                 print(f"  {i}/{len(todo)}", flush=True)
     rows = list(done.values())

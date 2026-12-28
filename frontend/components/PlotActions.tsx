@@ -19,7 +19,7 @@ export default function PlotActions({ lat, lon, onListing, onCompare, onShare, c
       vi: ["Kiểm tin rao bán", "Phiếu kiểm: dừng / hỏi thêm / ổn, giá nên trả"], en: ["Check the listing", "Check card: stop / ask / clear, fair price"] },
     { key: "so-do", icon: ScanText, tone: "accent", href: `/so-do?${q}`,
       vi: ["Chụp sổ đỏ", "Đất ở thật, thế chấp, người đứng tên"], en: ["Scan the certificate", "Real residential area, mortgage, holder"] },
-    { key: "dat-coc", icon: FileSignature, tone: "gold", href: "/dat-coc",
+    { key: "dat-coc", icon: FileSignature, tone: "gold", href: `/dat-coc?${q}`,       // khoá thửa: /dat-coc không dùng điểm vênh của thửa khác
       vi: ["Soạn phụ lục đặt cọc", "Điểm vênh thành điều khoản hoàn cọc"], en: ["Draft deposit clauses", "Findings become refund clauses"] },
     { key: "di-xem", icon: Footprints, tone: "water", href: `/di-xem?${q}`,
       vi: ["Đi xem đất", "Mũi tên GPS, hướng nắng, quanh thửa"], en: ["Site visit", "GPS arrow, sun, surroundings"] },

@@ -48,8 +48,14 @@ export default function LandWatch({ lat, lon }: { lat: number; lon: number }) {
         <>
           <p className={`lw-head${d.alert ? " alert" : ""}`}>{d.headline}</p>
           {d.alert_blocked && <p className="lw-blocked">{d.alert_blocked === "crop"
-            ? t("Thửa ruộng: đổi khác trên ruộng hay do đổi cây trồng / luân canh — đo được báo nhầm 15 %, nên TerraTwin hiện nhưng không tự gửi cảnh báo.",
-                "Cropland: changes on fields are often crop rotation — measured 15 % false alarms, so TerraTwin shows it but does not auto-alert.")
+            ? t(`Thửa ruộng: đổi khác trên ruộng hay do đổi cây trồng / luân canh — đo được báo nhầm ${Math.round(100 * (d.accuracy?.by_class?.crop?.rate ?? 0.15))} %, nên TerraTwin hiện nhưng không tự gửi cảnh báo.`,
+                `Cropland: changes on fields are often crop rotation — measured ${Math.round(100 * (d.accuracy?.by_class?.crop?.rate ?? 0.15))} % false alarms, so TerraTwin shows it but does not auto-alert.`)
+            : d.alert_blocked === "unknown"
+            ? t("Chưa đọc được loại đất của thửa (máy chủ bản đồ không trả lời) — chưa gửi cảnh báo, lượt rà soát sẽ thử lại sớm.",
+                "Couldn't read the plot's land type (map server didn't answer) — no alert sent yet, the next sweep retries soon.")
+            : d.alert_blocked === "mixed"
+            ? t("Thửa nhiều loại đất xen nhau — độ chính xác chưa đo cho đất hỗn hợp, nên hiện, không tự gửi cảnh báo.",
+                "Mixed land types — accuracy isn't measured for mixed land, so it's shown, no auto-alert.")
             : t("Loại đất của thửa chưa được đo độ chính xác — hiện, không tự gửi cảnh báo.", "This land type isn't measured yet — shown, no auto-alert.")}</p>}
           {y && y.years.length > 0 && (
             <>

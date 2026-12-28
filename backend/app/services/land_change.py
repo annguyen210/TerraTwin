@@ -44,7 +44,7 @@ D_NDVI = 0.15           # |ΔNDVI| cùng kỳ năm trước được coi là tha
 D_NDBI = 0.08
 _TTL = 14 * 24 * 3600
 PROBE = 8               # số cảnh Sentinel-2 dò mây tối đa mỗi chuỗi (rà mã PR #144: mặc định 24 × 4 chuỗi = 96 lượt)
-_V = 2                  # v1.56.0: thêm "accuracy", cảnh báo chỉ theo lớp đã đạt cổng
+_V = 3                  # v1.58.0: chặn theo loại đất + by_class/plot_class — đổi khoá để bản lưu cũ (alert theo luật cũ) không sống tiếp
 _RESULT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_result.json")
 _RESULT_NF = os.path.join(os.path.dirname(__file__), "..", "..", "data", "eval", "land_change_nonforest_result.json")
 
@@ -74,7 +74,8 @@ def alert_groups() -> set[str]:
 
 
 def plot_group(lat: float, lon: float) -> str | None:
-    """Nhóm loại đất CHÍNH của ô thửa 70 m theo ESA WorldCover (tree / crop / built / open / water); không đọc được → None."""
+    """Nhóm loại đất CHÍNH của ô thửa 70 m theo ESA WorldCover (tree / crop / built / open / water). Không nhóm nào ≥ 50 % → "mixed"
+    (cổng đo trên ô ≥ 90 % một loại — đất hỗn hợp chưa đo, rà mã PR #151). Không đọc được → None."""
     from app.services import landuse
     raw = landuse.fetch_raw(lat, lon, radius_m=35.0)
     if not raw:
@@ -84,7 +85,10 @@ def plot_group(lat: float, lon: float) -> str | None:
         g = landuse.CLASSES.get(int(code), (None, None, None))[2]
         if g:
             by[g] = by.get(g, 0.0) + float(n)
-    return max(by, key=by.get) if by else None
+    if not by:
+        return None
+    top = max(by, key=by.get)
+    return top if by[top] / sum(by.values()) >= 0.5 else "mixed"
 
 
 @lru_cache(maxsize=1)
@@ -225,12 +229,15 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     # v1.56.0: TỰ GỬI cảnh báo chỉ theo lớp ĐÃ ĐẠT cổng (theo năm). Lớp gần đây Sentinel-2 chưa có nhãn độc lập → hiện, không gửi.
     alert = bool(g["passed"] and latest and latest["unusual"])
     # v1.58.0: và chỉ ở loại đất đã đo đạt (ruộng báo nhầm 15 % → không tự gửi; loại chưa đo / không đọc được → không gửi)
+    # Luôn tra loại đất khi có số theo năm (để trang hiện báo nhầm ĐO RIÊNG cho loại đất của thửa — rà mã PR #151)
     grp = None
-    if latest and latest["unusual"]:
+    lookup_failed = False
+    if y:
         try:
             grp = plot_group(lat, lon)
         except Exception:  # noqa: BLE001
             grp = None
+        lookup_failed = grp is None
     blocked = bool(alert and grp not in alert_groups())
     if blocked:
         alert = False
@@ -257,9 +264,14 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
     else:
         head = tr("Chưa đọc được ảnh năm AlphaEarth cho điểm này.", "Couldn't read the AlphaEarth yearly imagery for this point.")
     measured = bool(y) or bool(r and r.get("label"))           # có số đo thật (để lượt quét biết có nên chờ 30 ngày không)
+    # Tra loại đất hỏng đúng lúc năm mới nhất bất thường: KHÔNG coi là đã đo (lượt quét thử lại sớm, không chờ 30 ngày) và không lưu
+    # bộ đệm — một lần Planetary Computer chập chờn không được tắt cảnh báo thật cả tháng (rà mã PR #151)
+    retry_class = bool(lookup_failed and latest and latest["unusual"] and g["passed"])
+    if retry_class:
+        measured = False
     out = {"yearly": y, "recent": r, "alert": alert, "reason": reason, "measured": measured, "headline": head,
            "accuracy": {"yearly": g, "recent": None, "by_class": class_gate(), "plot_class": grp},
-           "alert_blocked": grp if blocked else None,
+           "alert_blocked": (grp or "unknown") if blocked else None,
            "method": tr(f"AlphaEarth 2017–2025: 1 − cos giữa vectơ hai năm liền, so phân vị với đất trong {WIN_M / 1000:g} km "
                         f"(bất thường ≥ P{UNUSUAL_PCT:g}). Sentinel-2: NDVI/NDBI 60 ngày gần nhất so cùng kỳ năm trước.",
                         f"AlphaEarth 2017–2025: 1 − cosine between consecutive years, percentile against land within {WIN_M / 1000:g} km "
@@ -267,6 +279,6 @@ def assess(lat: float, lon: float, today: date | None = None) -> dict:
            "note": tr("Đổi khác bất thường = nên đi xem / hỏi người trông đất, KHÔNG phải kết luận có người lấn chiếm.",
                       "Unusual change = go and look / ask the caretaker, NOT a finding that someone encroached."),
            "attribution": "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."}
-    if y or r:
+    if (y or r) and not retry_class:
         cache_store.put(key, out, ttl_seconds=_TTL)
     return out

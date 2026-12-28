@@ -80,15 +80,13 @@ def crop_validation() -> dict | None:
             r = json.load(f)
     except (OSError, ValueError):
         return None
-    if not r.get("passed"):
-        return None
     av = r.get("available") or {}
     n_all = sum((av.get(k) or {}).get("n", 0) for k in ("pos", "neg"))
     n_read = sum((av.get(k) or {}).get("read", 0) for k in ("pos", "neg"))
     return {"auc": r.get("auc"), "auc_ci95": r.get("auc_ci95"), "median_drop_flooded": (r.get("median_drop") or {}).get("pos"),
             "median_drop_dry": (r.get("median_drop") or {}).get("neg"), "n_flooded": (r.get("n_veg") or {}).get("pos"),
             "n_dry": (r.get("n_veg") or {}).get("neg"), "read_pct": round(100 * n_read / n_all) if n_all else None,
-            "run_at": r.get("run_at"), "labels": "UNOSAT/UNITAR (10 đợt 2020–2025)"}
+            "run_at": r.get("run_at"), "labels": "UNOSAT/UNITAR (10 đợt 2020–2025)", "passed": bool(r.get("passed"))}
 
 
 def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
@@ -105,15 +103,19 @@ def _ndvi(lat: float, lon: float, start: date, end: date, today: date) -> dict:
     if (e_after - a0).days < 3:              # rà mã PR #145: không để cửa sổ "sau" lùi về trước ngày +15
         return {"available": False, "text": tr(f"Cần chờ thêm vài ngày (sau {a0:%d/%m/%Y}) mới đủ ảnh sau khi nước rút.",
                                                f"Wait a few more days (after {a0.isoformat()}) for post-flood images.")}
+    # rà mã PR #151: chuỗi None = MỌI lượt gọi ảnh hỏng (mạng / máy chủ) — KHÁC "mây che" (có ảnh nhưng không đủ điểm quang)
     try:
-        before = med(mpc.index_series(lat, lon, "NDVI", days=NDVI_BEFORE_DAYS, buffer_m=60, end=start - timedelta(days=1),
-                                      max_scenes=6, max_probe=8))
-        after = med(mpc.index_series(lat, lon, "NDVI", days=(e_after - a0).days, buffer_m=60, end=e_after, max_scenes=6, max_probe=8))
+        sb = mpc.index_series(lat, lon, "NDVI", days=NDVI_BEFORE_DAYS, buffer_m=60, end=start - timedelta(days=1), max_scenes=6, max_probe=8)
+        sa = mpc.index_series(lat, lon, "NDVI", days=(e_after - a0).days, buffer_m=60, end=e_after, max_scenes=6, max_probe=8)
     except Exception:  # noqa: BLE001
-        before = after = None
+        sb = sa = None
+    if sb is None or sa is None:
+        return {"available": False, "reason": "error", "text": tr("Chưa đọc được ảnh Sentinel-2 (máy chủ ảnh không trả lời) — lập lại hồ sơ sau ít phút.",
+                                                                  "Couldn't read Sentinel-2 imagery (image server didn't answer) — rebuild the report in a few minutes.")}
+    before, after = med(sb), med(sa)
     if before is None or after is None:
-        return {"available": False, "text": tr("Mây che — chưa đủ ảnh Sentinel-2 trước hoặc sau đợt để so cây trồng.",
-                                               "Cloud cover — not enough Sentinel-2 images before or after the event to compare crops.")}
+        return {"available": False, "reason": "cloud", "text": tr("Mây che — chưa đủ ảnh Sentinel-2 trước hoặc sau đợt để so cây trồng.",
+                                                                  "Cloud cover — not enough Sentinel-2 images before or after the event to compare crops.")}
     drop = round(100 * (before - after) / before) if before > 0.05 else None
     return {"available": True, "before": round(before, 3), "after": round(after, 3), "drop_pct": drop, "validation": crop_validation(),
             "text": (tr(f"Chỉ số cây xanh NDVI: {before:.2f} trước đợt → {after:.2f} sau khi nước rút", f"NDVI: {before:.2f} before → {after:.2f} after")
