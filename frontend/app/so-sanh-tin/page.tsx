@@ -71,6 +71,8 @@ export default function CompareListingsPage() {
   }
 
   const ready = slots.filter((s) => s.text.trim().length >= 10);
+  // rà mã PR #155: sửa / bỏ tin sau khi so → kết quả chép cũ không còn đúng → gỡ khối tới khi bấm So sánh lại
+  const copyFresh = copyItems.length >= 2 && copyItems.every((c) => slots.some((s) => s.name === c.name && s.text === c.text));
   const done = slots.filter((s) => s.r).map((s) => ({ s, i: s.id }));
   const scored = done.map((x) => ({ name: x.s.name, n: flags(x.s.r!) }));
   const min = scored.length ? Math.min(...scored.map((x) => x.n)) : 0;
@@ -143,7 +145,7 @@ export default function CompareListingsPage() {
             {t("So sánh các tin", "Compare the listings")}</button>
         </div>
 
-        <CopyEvidence items={copyItems} run={copyRun} />
+        {copyFresh && <CopyEvidence items={copyItems} run={copyRun} />}
 
         {done.length >= 2 && (
           <>

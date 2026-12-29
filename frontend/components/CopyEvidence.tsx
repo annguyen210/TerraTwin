@@ -29,8 +29,7 @@ export default function CopyEvidence({ items, run }: { items: { name: string; te
         .catch((e) => { if (live) setPairs((s) => s.map((x, n) => (n === k ? { ...x, err: (e as Error).message } : x))); });
     });
     return () => { live = false; };
-    // chỉ chạy lại khi người dùng bấm So sánh (run tăng) — gõ tiếp vào ô không gọi máy chủ
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // chỉ chạy lại khi người dùng bấm So sánh (run tăng); sửa chữ tin thì trang gỡ khối này (rà mã PR #155)
   }, [run]);
 
   if (!pairs.length) return null;
@@ -53,12 +52,12 @@ export default function CopyEvidence({ items, run }: { items: { name: string; te
               {p.err && <span className="bat-err">{p.err}</span>}
             </header>
             {r && r.passages.length > 0 && <div className="cpy-meter" aria-hidden="true"><span style={{ width: `${share}%` }} /></div>}
+            {r?.contact_changed && <p className="cpy-contact">{t("Số điện thoại / thông tin liên hệ của hai tin khác nhau (đã che, không hiện số).",
+                                                                  "The two listings carry different phone / contact details (hidden, not shown).")}</p>}
             {nums.length > 0 && (
               <ul className="cpy-nums" aria-label={t("Con số bị đổi trong đoạn chép", "Numbers changed inside the copied text")}>
                 {nums.map((n, k) => (
-                  <li key={k}><small>{n.before || t("số", "number")}</small>
-                    {n.private ? <b>{t("số điện thoại / mã khác nhau", "different phone / ID number")}</b>
-                               : <b><s>{n.a}</s> → {n.b}</b>}</li>
+                  <li key={k}><small>{n.before || t("số", "number")}</small><b><s>{n.a}</s> → {n.b}</b></li>
                 ))}
               </ul>
             )}
@@ -71,8 +70,8 @@ export default function CopyEvidence({ items, run }: { items: { name: string; te
           </article>
         );
       })}
-      <p className="eu-src">{t(`Đoạn trùng = từ ${pairs[0]?.r?.min_words ?? 6} từ liền nhau giống hệt (không tính dấu, mọi con số coi như nhau để bắt kiểu “chỉ đổi giá”); “đăng lại” khi đoạn trùng chiếm ≥ 50% một tin. Hai người bán khác nhau cũng có thể chép mẫu tin của nhau — đây là dấu hiệu để hỏi lại, không phải kết luận lừa đảo. Chữ tin không được lưu.`,
-                                 `Shared passage = ${pairs[0]?.r?.min_words ?? 6}+ identical consecutive words (accents ignored, all numbers treated alike to catch “only the price changed”); “reposted” when shared text is ≥ 50% of one ad. Different sellers can also copy a template — a reason to ask, not proof of fraud. Listing text is not stored.`)}</p>
+      <p className="eu-src">{t(`Đoạn trùng = từ ${pairs[0]?.r?.min_words ?? 6} từ liền nhau giống hệt (không tính dấu, mọi con số coi như nhau để bắt kiểu “chỉ đổi giá”); “đăng lại” khi đoạn trùng chiếm ≥ 50% một tin. Hai người bán khác nhau cũng có thể chép mẫu tin của nhau — đây là dấu hiệu để hỏi lại, không phải kết luận lừa đảo. Số điện thoại, giấy tờ được che trước khi so; chữ tin không được lưu.`,
+                                 `Shared passage = ${pairs[0]?.r?.min_words ?? 6}+ identical consecutive words (accents ignored, all numbers treated alike to catch “only the price changed”); “reposted” when shared text is ≥ 50% of one ad. Different sellers can also copy a template — a reason to ask, not proof of fraud. Phone and ID numbers are hidden before comparing; listing text is not stored.`)}</p>
     </section>
   );
 }

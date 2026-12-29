@@ -1664,3 +1664,4 @@ body { background: var(--sky-bot); }
 .cpy-detail summary { cursor: pointer; color: var(--accent); }
 .cpy-detail blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--line-2); color: var(--text); overflow-wrap: anywhere; }
 .cpy-detail blockquote small { display: block; margin-top: 4px; color: var(--dim); }
+.cpy-contact { margin: 8px 0 0; font-size: 13px; color: var(--warn); font-weight: 600; }

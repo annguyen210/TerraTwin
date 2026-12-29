@@ -9,8 +9,9 @@ Cách làm — MẢNG HẬU TỐ (suffix array) TỔNG QUÁT trên chuỗi từ:
   · nối A · [ngăn] · B, dựng mảng hậu tố bằng nhân đôi tiền tố (O(n log² n)), mảng LCP bằng thuật toán Kasai (O(n));
   · hai hậu tố LIỀN NHAU trong mảng, một của A một của B, có LCP ≥ MIN_WORDS → một đoạn chung; chọn tham lam các đoạn dài nhất
     không chồng nhau → các đoạn chép;
-  · trong mỗi đoạn, so từng ô <số> của A với B → "giá 1,2 tỷ → 950 triệu". Số dài ≥ 9 chữ số (điện thoại, CCCD) chỉ báo
-    "khác nhau", không in ra.
+  · trong mỗi đoạn, so GIÁ TRỊ từng ô <số> của A với B ("1,2" = "1.2", "1.200.000" = 1 200 000) → "giá 1,2 tỷ → 950 triệu".
+  · Số điện thoại, email, số giấy tờ và mọi dãy ≥ 9 chữ số (kể cả viết cách quãng) được CHE TRƯỚC khi so (rà mã PR #155) —
+    không xuất hiện trong đoạn trích; chỉ báo ở mức cặp tin là "thông tin liên hệ khác nhau".
 """
 from __future__ import annotations
 
@@ -20,7 +21,9 @@ import unicodedata
 MIN_WORDS = 6            # đoạn trùng ngắn hơn coi như cụm từ thông thường ("đất thổ cư sổ hồng riêng")
 MAX_WORDS = 1500         # mỗi tin — đủ cho tin rao dài nhất thường gặp
 NUM = "<so>"
-_TOKEN = re.compile(r"\d[\d.,]*|[^\W\d_]+", re.UNICODE)
+_TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+", re.UNICODE)   # số không ăn dấu chấm / phẩy cuối câu (rà mã PR #155)
+_LONG = re.compile(r"(?<!\d)\d(?:[\s.\-]?\d){8,}(?!\d)")
+_THOUSANDS = re.compile(r"^\d{1,3}(?:[.,]\d{3})+$")
 
 
 def _fold(w: str) -> str:
@@ -117,24 +120,50 @@ def _passages(ka: list[str], kb: list[str]) -> list[tuple[int, int, int]]:
     return sorted(out)
 
 
-def _digits(w: str) -> int:
-    return sum(c.isdigit() for c in w)
+def _value(w: str) -> float | None:
+    """Giá trị của một số viết kiểu Việt / Anh: nhóm nghìn "1.200.000" hoặc thập phân "1,2" = "1.2"."""
+    try:
+        if _THOUSANDS.match(w):                          # "1.200.000", "1.200" → nhóm nghìn
+            return float(re.sub(r"[.,]", "", w))
+        return float(w.replace(",", "."))
+    except ValueError:
+        return None
+
+
+def _private(text: str) -> tuple[str, set[str]]:
+    """Che liên hệ / giấy tờ trước khi so — trả (chữ đã che, tập dãy số đã che để biết hai tin có khác liên hệ không)."""
+    from app.services.ai_guard import _EMAIL, _ID, _PHONE
+    found: set[str] = set()
+
+    def keep(label: str):
+        def f(m: re.Match) -> str:
+            found.add(re.sub(r"\D", "", m.group(0)) or m.group(0).lower())
+            return label
+        return f
+    t = _EMAIL.sub(keep("[email]"), text or "")
+    t = _PHONE.sub(keep("[số điện thoại]"), t)
+    t = _ID.sub(keep("[số giấy tờ]"), t)
+    t = _LONG.sub(keep("[mã số]"), t)
+    return t, found
 
 
 def compare(text_a: str, text_b: str) -> dict:
+    text_a, pa = _private(text_a)
+    text_b, pb = _private(text_b)
+    contact_changed = bool(pa and pb and pa != pb)
     ta, tb = tokens(text_a), tokens(text_b)
     if not ta or not tb:
-        return {"passages": [], "share_a": 0.0, "share_b": 0.0, "changed_numbers": 0, "copied": False, "words_a": len(ta), "words_b": len(tb)}
+        return {"passages": [], "share_a": 0.0, "share_b": 0.0, "changed_numbers": 0, "copied": False, "words_a": len(ta), "words_b": len(tb),
+                "contact_changed": contact_changed, "min_words": MIN_WORDS}
     ps = _passages([t[0] for t in ta], [t[0] for t in tb])
     passages, changed = [], 0
     for ia, ib, L in ps:
         nums = []
         for t in range(L):
             x, y = ta[ia + t], tb[ib + t]
-            if x[0] == NUM and x[3] != y[3]:
-                private = _digits(x[3]) >= 9 or _digits(y[3]) >= 9
-                ctx = " ".join(w[3] for w in ta[max(ia, ia + t - 3):ia + t])          # vài từ trước số, để biết là giá hay diện tích
-                nums.append({"before": ctx, "a": None if private else x[3], "b": None if private else y[3], "private": private})
+            if x[0] == NUM and _value(x[3]) != _value(y[3]):
+                ctx = " ".join(w[3] for w in ta[max(ia, ia + t - 3):ia + t] if w[0] != NUM)    # vài chữ trước số: giá hay diện tích
+                nums.append({"before": ctx, "a": x[3], "b": y[3]})
         changed += len(nums)
         passages.append({"words": L, "a": text_a[ta[ia][1]:ta[ia + L - 1][2]], "b": text_b[tb[ib][1]:tb[ib + L - 1][2]],
                          "a_span": [ta[ia][1], ta[ia + L - 1][2]], "b_span": [tb[ib][1], tb[ib + L - 1][2]], "numbers": nums})
@@ -142,4 +171,5 @@ def compare(text_a: str, text_b: str) -> dict:
     share_a, share_b = round(ca / len(ta), 3), round(cb / len(tb), 3)
     return {"passages": passages, "share_a": share_a, "share_b": share_b, "changed_numbers": changed,
             # "chép" khi đoạn trùng chiếm ≥ 50 % tin ngắn hơn — ngưỡng chốt trước, ghi trên giao diện
-            "copied": max(share_a, share_b) >= 0.5, "words_a": len(ta), "words_b": len(tb), "min_words": MIN_WORDS}
+            "copied": max(share_a, share_b) >= 0.5, "words_a": len(ta), "words_b": len(tb), "min_words": MIN_WORDS,
+            "contact_changed": contact_changed}

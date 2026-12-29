@@ -41,10 +41,19 @@ B = ("Bán gấp lô đất thổ cư cao ráo không bao giờ ngập, sổ h�
 def test_tin_chep_doi_so():
     r = ce.compare(A, B)
     assert r["copied"] and r["share_a"] > 0.9
-    nums = [n for p in r["passages"] for n in p["numbers"]]
-    shown = {(n["a"], n["b"]) for n in nums if not n["private"]}
+    shown = {(n["a"], n["b"]) for p in r["passages"] for n in p["numbers"]}
     assert ("120", "95") in shown and ("1,2", "950") in shown
-    assert any(n["private"] and n["a"] is None for n in nums)          # số điện thoại không in ra
+    assert r["contact_changed"]                                         # hai số điện thoại khác nhau → báo ở mức cặp tin
+    out = str(r)
+    assert "0912345678" not in out and "0987654321" not in out          # không lộ số điện thoại ở đâu cả
+
+
+def test_so_dien_thoai_cach_quang_va_dau_cau_khong_lo_khong_bao_nham():
+    a = "Đất thổ cư sổ riêng đường ô tô vào tận nơi diện tích 120. Giá 1,2 tỷ. Gọi 0912 345 678 gặp chủ đất."
+    b = "Đất thổ cư sổ riêng đường ô tô vào tận nơi diện tích 120, giá 1.2 tỷ, gọi 0912 345 678 gặp chủ đất."
+    r = ce.compare(a, b)
+    assert r["copied"] and r["changed_numbers"] == 0 and not r["contact_changed"]     # 120. = 120, ; 1,2 = 1.2
+    assert "345" not in str(r)
 
 
 def test_tin_khac_nhau_khong_chep():

@@ -3367,8 +3367,9 @@ export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };
 // ---- v1.61.0: tin chép (mảng hậu tố) + khả năng ngập theo độ cao kèm khoảng 95 % (Hessian + Jacobian) ----
 export type CopyCheck = { passages: { words: number; a: string; b: string; a_span: number[]; b_span: number[];
-    numbers: { before: string; a: string | null; b: string | null; private: boolean }[] }[];
-  share_a: number; share_b: number; changed_numbers: number; copied: boolean; words_a: number; words_b: number; min_words?: number };
+    numbers: { before: string; a: string; b: string }[] }[];
+  share_a: number; share_b: number; changed_numbers: number; copied: boolean; words_a: number; words_b: number; min_words?: number;
+  contact_changed?: boolean };
 export function listingCopyCheck(a: string, b: string) {
   return postJson<CopyCheck>(`/api/listing/copy-check?lang=${curLang()}`, { a, b }, "Không so được hai tin");
 }
