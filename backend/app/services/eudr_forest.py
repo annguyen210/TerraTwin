@@ -452,6 +452,7 @@ def screen(plot: dict) -> dict:
             # Kết quả nhớ đệm trước 25/11/2026 chưa có hai bản đồ mất rừng — đọc thêm (mỗi bản đồ có nhớ đệm riêng 1
             # năm), KHÔNG đo lại cả 14 nguồn và không kéo dài hạn của kết quả cũ.
             hit["loss_reference"] = loss_reference(geom)
+        _refill_jrc(hit, geom)
         return _localize(hit)
 
     tasks = [lambda d=d: class_share(d[0], d[1], d[2], d[3], d[4], geom) for d in DIRECT_2020.values()]
@@ -505,6 +506,29 @@ def screen(plot: dict) -> dict:
     if sum(f.get("pct") is not None for f in forest) >= THRESHOLDS["min_maps"]:
         cache_store.put(key, raw, ttl_seconds=_TTL_RESULT)
     return _localize(raw)
+
+
+_REFILL_EVERY_S = 3600
+
+
+def _refill_jrc(hit: dict, geom) -> None:
+    """v1.62.0 — kết quả đã lưu lúc JRC tạm ngưng thiếu bản đồ tham chiếu EU / TMF: khi cầu dao đóng lại (JRC sống), đọc BỔ SUNG
+    đúng phần thiếu (mỗi giờ tối đa một lần cho mỗi kết quả), không đo lại 14 nguồn."""
+    import time as _t
+    from app.services import jrc_gfc, jrc_wms
+    lr = hit.get("loss_reference") or {}
+    if (hit.get("eu_reference") and lr.get("tmf")) or not jrc_wms.available():
+        return
+    if _t.time() - float(hit.get("_jrc_refill_at") or 0) < _REFILL_EVERY_S:
+        return
+    hit["_jrc_refill_at"] = _t.time()
+    if not hit.get("eu_reference"):
+        eu = jrc_gfc.forest_share(geom)
+        if eu:
+            hit["eu_reference"] = {"id": "jrc2020", "name": jrc_gfc.NAME, "name_en": jrc_gfc.NAME_EN,
+                                   "source": "European Commission, Joint Research Centre — GFC2020 v4", **eu}
+    if not lr.get("tmf"):
+        hit["loss_reference"] = loss_reference(geom)
 
 
 def loss_reference(geom, got: tuple | None = None) -> dict:

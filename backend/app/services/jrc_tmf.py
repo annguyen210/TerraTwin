@@ -45,16 +45,9 @@ def _png(layer: str, bbox: tuple[float, float, float, float], w: int, h: int, ti
     q = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": layer, "STYLES": "",
          "SRS": "EPSG:4326", "BBOX": ",".join(f"{v:.6f}" for v in bbox), "WIDTH": w, "HEIGHT": h,
          "FORMAT": "image/png", "TRANSPARENT": "TRUE"}
-    req = urllib.request.Request(WMS + "?" + urllib.parse.urlencode(q), headers=_UA)
-    for _ in range(2):                          # 25/11/2026: WMS của JRC thỉnh thoảng lỡ một lượt rồi trả bình thường
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                if "image/png" not in (r.headers.get("Content-Type") or ""):
-                    return None                 # WMS trả lỗi dạng XML — thử lại cũng vậy
-                return r.read()
-        except Exception:  # noqa: BLE001 — nguồn ngoài hỏng thì "chưa đọc được", không làm hỏng sàng lọc
-            continue
-    return None
+    # 25/11/2026: WMS của JRC thỉnh thoảng lỡ một lượt rồi trả bình thường → 2 lượt. v1.62.0: qua cầu dao chung (jrc_wms)
+    from app.services import jrc_wms
+    return jrc_wms.get_png(WMS + "?" + urllib.parse.urlencode(q), _UA, timeout=min(timeout, jrc_wms.TIMEOUT), tries=2)
 
 
 def grid(bounds: tuple[float, float, float, float]) -> tuple[tuple[float, float, float, float], int, int]:

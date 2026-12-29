@@ -15,6 +15,17 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   ngay thay vì bắt chờ 75 giây; trang tự kiểm lại 5 phút một lần và báo "đã hoạt động lại — tải lại" khi thông.
 - Bài kiểm (scripts/test-server-state.mjs): đúng phản hồi Render đo 29/12, 503 JSON của chính máy chủ không bị nhầm, bị đình chỉ
   thì một lần gọi, không chờ.
+- Sửa theo rà mã PR #158: kiểm cờ đình chỉ TRƯỚC mỗi lần gọi (kể cả yêu cầu đang chờ giữa lịch); còn chậm thì dò lại 20 s một lần;
+  máy chủ đang khởi động lại thì bỏ cờ để lịch đánh thức chạy; bỏ `/mau` khỏi danh sách (các mẫu vẫn cần máy chủ); trên điện thoại
+  khối nằm trên thanh tab; có nút thu gọn thành một dòng; lỗi gọi máy chủ không còn hiện thành "lịch sử nước đang tắt".
+
+### Bản đồ rừng của EU (JRC) sập không còn kéo sàng lọc EUDR quá 3–4 phút
+- Gốc rễ thật của E2E #397 và #403 trượt 2 bước EUDR (v1.61.1 chưa đủ): đo trên máy với bộ nhớ đệm trống — cả lượt sàng lọc 23,5 s,
+  nhưng hai bản đồ của JRC (rừng 2020 của EU, rừng ẩm TMF) HỎNG vì máy chủ JRC đang tạm ngưng (mọi đường dẫn chuyển sang trang
+  "temporary-unavailability"); mỗi lượt vẫn gọi, thử lại, chờ tới 45–60 s.
+- Sửa: `services/jrc_wms.py` — CẦU DAO chung: bị chuyển hướng khỏi máy chủ WMS thì nhận ra ngay, không thử lại; hỏng thì 10 phút
+  không gọi nữa (trả "chưa đọc được" tức thì); lỗi XML của WMS không mở cầu dao; thời gian chờ 25 s. Kết quả đã lưu lúc JRC sập
+  được ĐỌC BỔ SUNG đúng phần thiếu khi JRC sống lại (mỗi giờ tối đa một lần), không đo lại 14 nguồn. Bài kiểm: tests/test_cau_dao_jrc.py.
 
 ## [1.61.1] — 2026-12-29
 

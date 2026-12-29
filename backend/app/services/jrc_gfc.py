@@ -38,15 +38,11 @@ def _png(bbox: tuple[float, float, float, float], w: int, h: int, timeout: float
     q = {"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": LAYER, "STYLES": "",
          "SRS": "EPSG:4326", "BBOX": ",".join(f"{v:.7f}" for v in bbox), "WIDTH": w, "HEIGHT": h,
          "FORMAT": "image/png", "TRANSPARENT": "TRUE"}
-    req = urllib.request.Request(WMS + "?" + urllib.parse.urlencode(q),
-                                 headers={"User-Agent": "TerraTwin/1.0 (EUDR screening; +https://terratwin-web.vercel.app)"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            if "image/png" not in (r.headers.get("Content-Type") or ""):
-                return None                     # WMS trả lỗi dạng XML
-            return r.read()
-    except Exception:  # noqa: BLE001 — nguồn ngoài hỏng thì "không có bản đồ tham chiếu", không làm hỏng sàng lọc
-        return None
+    # v1.62.0: qua cầu dao chung (jrc_wms) — JRC tạm ngưng thì trả None ngay, không chờ 45 s mỗi lượt
+    from app.services import jrc_wms
+    return jrc_wms.get_png(WMS + "?" + urllib.parse.urlencode(q),
+                           {"User-Agent": "TerraTwin/1.0 (EUDR screening; +https://terratwin-web.vercel.app)"},
+                           timeout=min(timeout, jrc_wms.TIMEOUT), tries=1)
 
 
 def _share(geom) -> tuple[float, int] | None:
