@@ -51,7 +51,9 @@ _PARTIAL_TTL = 6 * 3600                # còn cảnh lỗi mạng → đọc l�
 # trần riêng (jobs._PC_LIMIT = 16) + kết nối giữ mở (mpc._pc_request) → 12 luồng. Cảnh lỗi vẫn được thử lại, ghi số thiếu.
 # 28/12/2026: mỗi lượt thống kê radar trên Planetary Computer đo được ~6–7 s (trước đây nhanh hơn nhiều) → thửa mới 341 cảnh mất ~344 s
 # với 12 luồng. Nâng lên 14 — chừa 2 lượt trong trần chung 16 (jobs._PC_LIMIT) cho tìm STAC, WorldCover, ảnh 10 m (rà mã PR #153).
-S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "14")))
+# 29/12/2026 (v1.61.1): 2 lượt là quá ít — EUDR cần ~16 lượt ngắn và trượt E2E #397 trên main khi radar thửa mẫu đang đọc. Nay radar đi
+# làn hàng loạt (jobs._PC_BULK_LIMIT = 10) và số luồng = đúng làn đó: thửa mới ~4 phút thay vì ~3, đổi lại ≥ 6 lượt luôn sẵn cho việc ngắn.
+S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "10")))
 RETRY_ROUNDS = 2
 JOB_KIND = "water_history"
 
@@ -95,7 +97,9 @@ def _scene_status(item_id: str, box: list[float]) -> tuple[str, dict | None]:
     if hit is not None:
         return ("ok", hit) if hit else ("empty", None)
     q = urllib.parse.urlencode([("collection", COLLECTION), ("item", item_id), ("assets", "vv")] + [("p", p) for p in PCTS])
-    r = mpc._call(f"{mpc.DATA}?{q}", mpc._poly(box))
+    from app.services import jobs
+    with jobs.upstream("pc-bulk") as ok:        # làn hàng loạt (jobs._PC_BULK_LIMIT) — chừa lượt cho EUDR, canh đất, ảnh 10 m
+        r = mpc._call(f"{mpc.DATA}?{q}", mpc._poly(box)) if ok else None
     try:
         st = list(r["properties"]["statistics"].values())[0]
         out = {f"p{p}": _db(st.get(f"percentile_{p}")) for p in PCTS}

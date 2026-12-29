@@ -50,6 +50,11 @@ _PC_LIMIT = int(os.environ.get("TERRATWIN_PC_CONCURRENCY", "16"))
 # thêm một trần CON nằm TRONG trần Planetary Computer: chúng từng hỏng ngay (giới hạn 384 ký tự) nên không tốn lượt; sửa xong chúng
 # chiếm hết 16 lượt và radar lịch sử nước của thửa mẫu không xong trong 180 s (E2E #381–#383). Trần con giữ ≥ 10 lượt cho radar.
 _PC_OPT_LIMIT = int(os.environ.get("TERRATWIN_PC_OPT_CONCURRENCY", "6"))
+# 29/12/2026 (v1.61.1): việc HÀNG LOẠT dài — đọc ~340 cảnh radar lịch sử nước của một thửa mới, ~4 phút — đi LÀN RIÊNG, cũng nằm trong
+# trần Planetary Computer. Trước đó nó giữ 14/16 lượt suốt vài phút; lượt gọi ngắn (sàng lọc EUDR ~16 lượt, canh đất, ảnh 10 m) chỉ
+# chờ tối đa 30 s rồi bỏ → EUDR "chưa đủ dữ liệu" / quá 180–240 s (E2E #397, main). Làn riêng giữ ≥ 6 lượt cho việc ngắn.
+_PC_BULK_LIMIT = int(os.environ.get("TERRATWIN_PC_BULK_CONCURRENCY", "10"))
+_BULK_WAIT = 180.0        # việc hàng loạt chờ làn lâu hơn (hai thửa mới cùng lúc) thay vì bỏ cảnh
 
 JOB_TTL = 1800.0          # giữ kết quả 30 phút rồi dọn
 MAX_JOBS = 200            # trần bộ nhớ; quá thì dọn cái cũ nhất
@@ -59,6 +64,7 @@ _pool = ThreadPoolExecutor(max_workers=_POOL_SIZE,
 _upstream = threading.BoundedSemaphore(_UPSTREAM_LIMIT)
 _upstream_pc = threading.BoundedSemaphore(_PC_LIMIT)
 _upstream_pc_opt = threading.BoundedSemaphore(_PC_OPT_LIMIT)
+_upstream_pc_bulk = threading.BoundedSemaphore(_PC_BULK_LIMIT)
 
 _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
@@ -78,14 +84,15 @@ class upstream:
     trả None (người gọi đã xử lý được None) còn hơn treo cả tiến trình.
     """
 
-    __slots__ = ("_got", "_sem")
+    __slots__ = ("_got", "_sem", "_wait")
 
     def __init__(self, pool: str = "default"):
         self._got = False
-        self._sem = _upstream_pc if pool == "pc" else _upstream_pc_opt if pool == "pc-opt" else _upstream
+        self._sem = {"pc": _upstream_pc, "pc-opt": _upstream_pc_opt, "pc-bulk": _upstream_pc_bulk}.get(pool, _upstream)
+        self._wait = _BULK_WAIT if pool == "pc-bulk" else 30.0
 
     def __enter__(self):
-        self._got = self._sem.acquire(timeout=30.0)
+        self._got = self._sem.acquire(timeout=self._wait)
         return self._got
 
     def __exit__(self, *exc):
@@ -276,6 +283,7 @@ def stats() -> dict:
         "workers": _POOL_SIZE,
         "upstream_concurrency_limit": _UPSTREAM_LIMIT,
         "planetary_computer_concurrency_limit": _PC_LIMIT,
+        "planetary_computer_bulk_limit": _PC_BULK_LIMIT,
         "jobs_tracked": sum(by.values()),
         "by_state": by,
         "coalesced_in_flight": in_flight,

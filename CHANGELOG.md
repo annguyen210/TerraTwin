@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.61.1] — 2026-12-29
+
+### Sửa — một người mở thửa mới không còn làm nghẽn sàng lọc EUDR của mọi người khác
+- Gốc rễ (E2E #397 trên main trượt 2 bước EUDR, quá 180–240 s; cùng commit đã đạt trên nhánh): mọi lượt gọi Planetary Computer dùng
+  chung trần 16. Đọc lịch sử nước radar của một thửa mới (~340 cảnh, vài phút) giữ 14/16 lượt; sàng lọc EUDR cần ~16 lượt ngắn, mỗi
+  lượt chỉ chờ tối đa 30 s rồi bỏ → kết quả chậm hoặc "chưa đủ dữ liệu". Trên production cũng vậy: ai đó mở thửa mới là EUDR, canh
+  đất, ảnh 10 m của người khác chậm theo.
+- Sửa: radar hàng loạt đi LÀN RIÊNG tối đa 10 lượt (vẫn trong trần 16) → luôn còn ≥ 6 lượt cho việc ngắn; việc hàng loạt chờ làn tới
+  180 s (hai thửa mới cùng lúc) thay vì bỏ cảnh. Số luồng đọc radar = 10: thửa mới ~4 phút thay vì ~3 — đổi lấy việc không chặn ai.
+  Bài kiểm: lấp đầy làn hàng loạt, lượt gọi ngắn vẫn vào ngay.
+
 ## [1.61.0] — 2026-12-29
 
 ### Đợt H của danh sách "terratwin full upgrade" — 3 mục thành tính năng thật (bản đồ công nghệ 210 đang dùng / 150 chưa dùng)
