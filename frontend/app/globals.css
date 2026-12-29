@@ -6054,3 +6054,8 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .tt-outage a { font-weight: 700; }
 .tt-wake-dot-ok { background: var(--ok, #2f855a); }
 .tt-wake-btn { margin-left: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.tt-outage-x { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--dim, inherit); font-size: 22px; line-height: 1; cursor: pointer; }
+.tt-outage-x:hover { background: color-mix(in srgb, var(--text, #000) 8%, transparent); }
+.tt-outage-mini { border: 0; cursor: pointer; font: inherit; }
+.tt-outage b { padding-right: 34px; }

@@ -305,7 +305,14 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
     return () => window.clearInterval(id);
   }, [busy]);
 
-  useEffect(() => { waterStatus().then((s) => setEnabled(s.enabled)).catch(() => setEnabled(false)); }, []);
+  // v1.62.0 — gọi máy chủ HỎNG ≠ tính năng TẮT: trước đây lỗi mạng (máy chủ ngủ / bị đình chỉ) hiện "đang tắt trên máy chủ" — sai.
+  const [statusErr, setStatusErr] = useState<string | null>(null);
+  const checkStatus = () => {
+    setStatusErr(null);
+    waterStatus().then((s) => setEnabled(s.enabled))
+      .catch((e) => { setEnabled(null); setStatusErr((e as Error).message); publishFact("water", lat, lon, { state: "error" }); });
+  };
+  useEffect(checkStatus, []);  // eslint-disable-line react-hooks/exhaustive-deps
   // Phát cho thẻ "Bức tranh nhanh" (lib/plotFacts) — r chỉ được đặt bởi lượt chạy của ĐÚNG toạ độ hiện tại (gen).
   useEffect(() => { if (r) publishFact("water", lat, lon, { state: "ok", data: r }); }, [r]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (err) publishFact("water", lat, lon, { state: "error" }); }, [err]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -388,6 +395,16 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
           `Water covered the plot ${r.n_events} times since ${r.first.slice(0, 4)} (${r.n_scenes} radar scenes), most recently ${dmy(last.start, true)}.`);
   }, [r, t]);
 
+  if (statusErr) return (
+    <section className="wh">
+      <div className="wh-head">
+        <Waves size={18} aria-hidden="true" />
+        <h3>{t("Lịch sử nước nhìn xuyên mây", "Water history through clouds")}</h3>
+      </div>
+      <p className="ws-hint" role="status">{statusErr}</p>
+      <button type="button" className="bat-btn ghost" onClick={checkStatus}>{t("Thử lại", "Try again")}</button>
+    </section>
+  );
   if (!enabled) return null;
   return (
     <section className="wh">

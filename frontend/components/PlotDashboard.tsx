@@ -116,7 +116,7 @@ export default function PlotDashboard({ lat, lon, pp, onTab }: {
           {place && <small>{t(" · tên nơi gần nhất theo OpenStreetMap", " · nearest place name, OpenStreetMap")}</small>}
         </p>
         <p className={`ph-verdict tone-${tone}`} aria-live="polite">
-          {verdict ?? (water?.state === "error" ? t("Chưa đọc được lịch sử nước radar — thử lại ở thẻ Nước.", "Couldn't read the radar water history — retry in the Water tab.")
+          {verdict ?? (water?.state === "error" ? t("Chưa đọc được lịch sử nước radar — máy chủ dữ liệu chưa trả lời; xem thẻ Nước.", "Couldn't read the radar water history — the data server isn't answering; see the Water tab.")
                        : water?.state === "off" ? t("Lịch sử nước radar đang tắt trên máy chủ.", "Radar water history is off on the server.")
                        : t("Đang đọc ảnh radar của đúng thửa này từ 2017…", "Reading this exact plot's radar images since 2017…"))}
         </p>

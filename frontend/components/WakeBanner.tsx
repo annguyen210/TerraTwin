@@ -31,6 +31,7 @@ export default function WakeBanner() {
   const [slowPing, setSlowPing] = useState(false);
   const [paused, setPaused] = useState(false);
   const [back, setBack] = useState(false);
+  const [small, setSmall] = useState(false);      // người dùng đã đọc → thu thành một dòng, không che bản đồ
   const slow = waiting > 0 || slowPing;
 
   useEffect(() => {
@@ -59,8 +60,14 @@ export default function WakeBanner() {
     return () => clearInterval(id);
   }, [paused]);
 
+  if (paused && small) return (
+    <button type="button" className="tt-wake tt-outage-mini" onClick={() => setSmall(false)}>
+      <span className="tt-wake-dot" aria-hidden="true" />{t("Máy chủ dữ liệu đang tạm ngưng — xem những gì vẫn dùng được", "Data server paused — see what still works")}
+    </button>
+  );
   if (paused) return (
     <aside className="tt-outage" role="alert" aria-labelledby="tt-outage-h">
+      <button type="button" className="tt-outage-x" onClick={() => setSmall(true)} aria-label={t("Thu gọn thông báo", "Collapse notice")}>×</button>
       <b id="tt-outage-h">{t("Máy chủ dữ liệu đang tạm ngưng", "The data server is paused")}</b>
       <p>{t("Không phải đang khởi động — chờ hay tải lại trang chưa giúp được. Các phép đo mới (radar, kiểm tin rao, sàng lọc EUDR) sẽ chạy lại khi máy chủ hoạt động; trang tự kiểm lại 5 phút một lần.",
             "Not just waking up — waiting or reloading won't help yet. New measurements (radar, listing checks, EUDR screening) resume when the server is back; this page re-checks every 5 minutes.")}</p>

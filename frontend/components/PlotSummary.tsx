@@ -103,7 +103,7 @@ export default function PlotSummary({ lat, lon, terra, onVerify }: {
         <span className="qp-eyebrow">{t("Bức tranh nhanh", "Quick picture")}</span>
         {head ? <p className="qp-verdict">{head}</p> : (
           <p className="qp-verdict qp-wait">{water?.state === "error"
-            ? t("Chưa đọc được lịch sử nước — xem phần bên dưới.", "Couldn't read the water history — see below.")
+            ? t("Chưa đọc được lịch sử nước — máy chủ dữ liệu chưa trả lời; xem phần bên dưới.", "Couldn't read the water history — the data server isn't answering; see below.")
             : water?.state === "off" ? t("Lịch sử nước radar đang tắt trên máy chủ.", "Radar water history is off on the server.")
             : t("Đang đọc ảnh radar của đúng thửa này từ 2017…", "Reading this exact plot's radar images since 2017…")}</p>
         )}
