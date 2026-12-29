@@ -11,6 +11,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Columns3, Plus, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import CopyEvidence from "@/components/CopyEvidence";
 import { listingCheck, waterPoll, waterStart, type ListingCheckResult } from "@/lib/api";
 import { findCoordInText, inVietnam, outsideMessage, parseCoord } from "@/lib/geo";
 import { useLang } from "@/lib/i18n";
@@ -31,6 +32,8 @@ function flags(r: ListingCheckResult): number {
 export default function CompareListingsPage() {
   const { t } = useLang();
   const [slots, setSlots] = useState<Slot[]>([mk(0, "A"), mk(1, "B")]);
+  const [copyRun, setCopyRun] = useState(0);
+  const [copyItems, setCopyItems] = useState<{ name: string; text: string }[]>([]);
   const set = (id: number, p: Partial<Slot>) => setSlots((s) => s.map((x) => (x.id === id ? { ...x, ...p } : x)));
 
   function where(s: Slot): { lat: number; lon: number } | string {
@@ -132,9 +135,15 @@ export default function CompareListingsPage() {
           {slots.length < 3 && <button type="button" className="bat-btn ghost" onClick={() => setSlots((x) => [...x, mk(Math.max(...x.map((y) => y.id)) + 1, ["A", "B", "C"].find((n) => !x.some((y) => y.name === n)) ?? "C")])}>
             <Plus size={15} aria-hidden="true" /> {t("Thêm tin thứ ba", "Add a third listing")}</button>}
           <button type="button" className="bat-btn" disabled={ready.length < 2 || slots.some((s) => s.busy)}
-                  onClick={() => slots.forEach((s) => { if (s.text.trim().length >= 10) checkOne(s); })}>
+                  onClick={() => {
+                    slots.forEach((s) => { if (s.text.trim().length >= 10) checkOne(s); });
+                    // v1.61.0 — so chữ hai tin (không cần vị trí): đoạn chép nguyên văn + số bị đổi
+                    setCopyItems(ready.map((s) => ({ name: s.name, text: s.text }))); setCopyRun((n) => n + 1);
+                  }}>
             {t("So sánh các tin", "Compare the listings")}</button>
         </div>
+
+        <CopyEvidence items={copyItems} run={copyRun} />
 
         {done.length >= 2 && (
           <>

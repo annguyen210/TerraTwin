@@ -3,6 +3,23 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.61.0] — 2026-12-29
+
+### Đợt H của danh sách "terratwin full upgrade" — 3 mục thành tính năng thật (bản đồ công nghệ 210 đang dùng / 150 chưa dùng)
+Đối chiếu lại tệp gốc (262 dòng, 413 mục — khớp đủ với `/cong-nghe`). Chỉ chuyển "đang dùng" khi có mã chạy thật + bài kiểm;
+150 mục còn lại giữ lý do và điều kiện (cần quy mô lớn, cần dữ liệu thật, đã có cách tương đương, hoặc không bao giờ dùng).
+
+- **"Các tin có chép nhau không?"** (`/so-sanh-tin`, mục *Suffix Array*): bấm So sánh là thấy từng cặp tin trùng NGUYÊN VĂN bao
+  nhiêu % và **con số nào bị đổi trong đoạn chép** (vd diện tích 120 → 95, giá 1,2 → 950) — chiêu cò đất đăng một bài cho nhiều
+  mảnh. Mảng hậu tố tổng quát (nhân đôi tiền tố) + LCP Kasai trên chuỗi từ, mọi con số coi như nhau để bắt kiểu "chỉ đổi giá";
+  số điện thoại / CCCD đổi chỉ báo "khác", không in ra. Không cần vị trí, không gọi nguồn ngoài, không lưu chữ.
+  `POST /api/listing/copy-check`; bài kiểm khớp vét cạn mảng hậu tố + LCP.
+- **"Dễ ngập theo độ cao — và chắc đến đâu"** (trang thửa, thẻ Nước; mục *Hessian*, *Jacobian*): mô hình v3 đã qua cổng (AUC 0,82)
+  nay có khối riêng với thang xếp hạng và **dải 95 %** do số điểm mẫu có hạn. Không huấn luyện lại — tại đúng trọng số đã chốt
+  (dựng lại tập 872 điểm cho đúng y trọng số), Hessian của hàm mục tiêu → hiệp phương sai Laplace; Jacobian của điểm số → phương
+  sai từng thửa. Đối chiếu bootstrap 300 lần: tỉ số độ lệch chuẩn 0,87–1,02 (cần 1 ± 0,25) → ĐẠT, nên mới hiện. Thẻ mô hình thêm
+  dòng đo. `GET /api/flood-susceptibility`. Giới hạn ghi trên khối: dải chỉ phản ánh số điểm mẫu, không tính đê, kênh, san lấp.
+
 ## [1.60.0] — 2026-12-28
 
 ### Đo thật: "canh đất" bắt được bao nhiêu vụ RUỘNG BỊ SAN LẤP / XÂY? — TRƯỢT, và giao diện nói thẳng (cổng đăng ký trước 30553a0)

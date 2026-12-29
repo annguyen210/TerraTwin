@@ -69,18 +69,33 @@ def assess(lat: float, lon: float) -> dict | None:
     z = m["w"][0] + sum(w * (v - mu) / sd for w, v, mu, sd in zip(m["w"][1:], x, m["mu"], m["sd"]))
     p = 1 / (1 + math.exp(-z))
     ref = m["ref_scores"]
-    top_pct = max(1, round(100 * (1 - bisect.bisect_left(ref, p) / len(ref))))
-    return {"score": round(p, 3), "top_pct": top_pct, "auc_test": m.get("auc_test"), "n_ref": len(ref),
-            "elev_only": len(m["mu"]) == 1}
+    top = lambda q: max(1, round(100 * (1 - bisect.bisect_left(ref, q) / len(ref))))      # noqa: E731
+    out = {"score": round(p, 3), "top_pct": top(p), "auc_test": m.get("auc_test"), "n_ref": len(ref),
+           "elev_only": len(m["mu"]) == 1}
+    # v1.61.0 — khoảng 95 % do số điểm mẫu có hạn: Var(z) = J Σ Jᵀ (Jacobian J = [1, (x − μ)/σ], Σ = nghịch đảo HESSIAN tại w,
+    # ops/flood_susceptibility_uncertainty.py — chỉ có khi đối chiếu bootstrap đạt). Điểm cao hơn = nhóm % NHỎ hơn.
+    cov = m.get("cov")
+    if cov and len(cov) == len(m["w"]):
+        J = [1.0] + [(v - mu) / sd for v, mu, sd in zip(x, m["mu"], m["sd"])]
+        var = sum(J[i] * cov[i][j] * J[j] for i in range(len(J)) for j in range(len(J)))
+        s = math.sqrt(max(0.0, var))
+        lo, hi = 1 / (1 + math.exp(-(z - 1.96 * s))), 1 / (1 + math.exp(-(z + 1.96 * s)))
+        out.update({"score_lo": round(lo, 3), "score_hi": round(hi, 3), "top_lo": top(hi), "top_hi": top(lo), "n_train": m.get("n_train")})
+    if len(m["mu"]) == 1:
+        out["elev_m"] = round(math.expm1(x[0]) - 5, 1)
+    return out
 
 
 def sentence(r: dict) -> str:
+    band = ""
+    if r.get("top_lo") is not None and r["top_lo"] != r["top_hi"]:
+        band = tr(f" (khoảng 95 %: {r['top_lo']}–{r['top_hi']}%)", f" (95% range: {r['top_lo']}–{r['top_hi']}%)")
     if r.get("elev_only"):
-        return tr(f"Theo độ cao (mô hình học máy, AUC {r['auc_test']} trên các tỉnh giữ riêng), thửa thuộc nhóm {r['top_pct']}% "
+        return tr(f"Theo độ cao (mô hình học máy, AUC {r['auc_test']} trên các tỉnh giữ riêng), thửa thuộc nhóm {r['top_pct']}%{band} "
                   f"dễ có nước phủ nhất trong {r['n_ref']} điểm mẫu toàn quốc — không biết đê, kênh, san lấp; lịch sử radar "
                   "của chính thửa đáng tin hơn.",
                   f"By elevation (machine-learning model, AUC {r['auc_test']} on held-out provinces), the plot is in the top "
-                  f"{r['top_pct']}% most water-prone of {r['n_ref']} nationwide sample points — dykes, canals and fill are "
+                  f"{r['top_pct']}%{band} most water-prone of {r['n_ref']} nationwide sample points — dykes, canals and fill are "
                   "unknown; the plot's own radar history is more reliable.")
     return tr(f"Theo địa hình (mô hình học máy, AUC {r['auc_test']} trên các tỉnh giữ riêng), thửa thuộc nhóm {r['top_pct']}% dễ "
               f"có nước phủ nhất trong {r['n_ref']} điểm mẫu toàn quốc — không biết đê, kênh, san lấp; lịch sử radar của chính "

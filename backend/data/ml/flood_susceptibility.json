@@ -1114,5 +1114,16 @@
   0.5604,
   0.5604
  ],
- "protocol": "flood_susceptibility_v3_protocol.json"
+ "protocol": "flood_susceptibility_v3_protocol.json",
+ "cov": [
+  [
+   0.02266,
+   0.01754
+  ],
+  [
+   0.01754,
+   0.022483
+  ]
+ ],
+ "n_train": 872
 }

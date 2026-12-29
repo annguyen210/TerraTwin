@@ -3365,6 +3365,19 @@ export type ListingCheckResult = { needs_water?: boolean; claims: ListingClaim[]
   buy_steps?: BuySteps;
   zoning?: ZoningPortal | null;
   headline?: { level: "bad" | "wait" | "ok" | "na"; text: string } | null };
+// ---- v1.61.0: tin chép (mảng hậu tố) + khả năng ngập theo độ cao kèm khoảng 95 % (Hessian + Jacobian) ----
+export type CopyCheck = { passages: { words: number; a: string; b: string; a_span: number[]; b_span: number[];
+    numbers: { before: string; a: string | null; b: string | null; private: boolean }[] }[];
+  share_a: number; share_b: number; changed_numbers: number; copied: boolean; words_a: number; words_b: number; min_words?: number };
+export function listingCopyCheck(a: string, b: string) {
+  return postJson<CopyCheck>(`/api/listing/copy-check?lang=${curLang()}`, { a, b }, "Không so được hai tin");
+}
+export type FloodSusceptibility = { score: number; top_pct: number; auc_test: number; n_ref: number; elev_only: boolean;
+  score_lo?: number; score_hi?: number; top_lo?: number; top_hi?: number; n_train?: number; elev_m?: number; sentence: string };
+export function floodSusceptibility(lat: number, lon: number) {
+  return getJson<FloodSusceptibility>(`/api/flood-susceptibility?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Chưa đọc được độ cao thửa");
+}
+
 export function listingCheck(text: string, lat: number, lon: number) {
   return postJson<ListingCheckResult>(`/api/listing/check?lang=${curLang()}`, { text, lat, lon }, "Không kiểm được tin đăng");
 }

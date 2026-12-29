@@ -198,7 +198,12 @@ def _fs_v3_metrics() -> list[dict]:
                      f"v3 (elevation only, 600 new points; trained on {r.get('n_train')}) — AUC · Brier skill on 13 held-out provinces "
                      f"({r.get('n_test')} points, {r.get('pos_test')} with water)"),
          "value": f"{r.get('auc')} · {r.get('brier_skill')}", "threshold": tr("≥ 0,75 · > 0 · ≥ 15 dương", "≥ 0.75 · > 0 · ≥ 15 positives"),
-         "passed": bool(r.get("passed"))}]
+         "passed": bool(r.get("passed"))}] + [
+        # v1.61.0 — khoảng 95 % trên trang thửa: Hessian tại trọng số đã chốt, đẩy qua Jacobian; phải khớp bootstrap mới được hiện
+        {"label": tr(f"Khoảng 95 % (Hessian + Jacobian) so với bootstrap {u.get('bootstrap_B')} lần — tỉ số độ lệch chuẩn ở 5 mức độ cao",
+                     f"95% range (Hessian + Jacobian) vs {u.get('bootstrap_B')}-sample bootstrap — SD ratio at 5 elevations"),
+         "value": f"{min(u['ratio']):g}–{max(u['ratio']):g}".replace(".", ","), "threshold": "1 ± 0,25", "passed": bool(u.get("passed"))}
+        for u in [_load("eval", "flood_susceptibility_uncertainty.json")] if u and u.get("ratio")]
 
 
 def _fs_v2_metrics() -> list[dict]:

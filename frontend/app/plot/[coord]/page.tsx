@@ -28,6 +28,7 @@ import VerdictCheck from "@/components/VerdictCheck";
 import { recall, remember } from "@/lib/lastKnown";
 import { vnDayTime } from "@/lib/vnTime";
 import SimilarPlaces from "@/components/SimilarPlaces";
+import TerrainRisk from "@/components/TerrainRisk";
 import Climate2050 from "@/components/Climate2050";
 import FieldWeek from "@/components/FieldWeek";
 import { PriceRef } from "@/components/PriceCheck";
@@ -161,6 +162,7 @@ export default function PlotPassportPage() {
                   "You were invited to confirm: radar recorded water events at this plot. If you know this land, tap Flooded / No / Not sure on each event in the Water history below (the first time, create a free account right there). Only answer what you actually remember; if unsure, choose Not sure.")}</p>
               )}
               <WaterHistory lat={lat} lon={lon} />
+              <TerrainRisk lat={lat} lon={lon} />
             </div>
 
             <div role="tabpanel" id="panel-dat" aria-labelledby="tab-dat" hidden={tab !== "dat"}>

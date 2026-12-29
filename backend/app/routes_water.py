@@ -483,6 +483,20 @@ class ListingIn(BaseModel):
     lon: float = Field(ge=102.0, le=110.0)
 
 
+class CopyIn(BaseModel):
+    a: str = Field(min_length=3, max_length=5000)
+    b: str = Field(min_length=3, max_length=5000)
+
+
+@router.post("/api/listing/copy-check")
+def listing_copy_check(body: CopyIn, lang: str = "vi") -> dict:
+    """v1.61.0 — hai tin người dùng dán: đoạn CHÉP NGUYÊN VĂN và con số bị ĐỔI trong đoạn chép (mảng hậu tố + LCP,
+    services/copy_evidence.py). Tính thuần trên chữ, không gọi nguồn ngoài, không lưu chữ nào."""
+    from app.services import copy_evidence
+    reqlang.set_lang(lang)
+    return copy_evidence.compare(body.a, body.b)
+
+
 @router.post("/api/listing/check")
 def listing_check_api(body: ListingIn, request: Request, lang: str = "vi",
                       user: User | None = Depends(auth.optional_user)) -> dict:

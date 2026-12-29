@@ -1,6 +1,6 @@
 {
  "source": "Danh sách 'terratwin full upgrade' của chủ dự án (26/11/2026) — 413 mục, đối chiếu từng mục với mã nguồn.",
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "legend": {
   "used": "Đang dùng trong TerraTwin",
   "platform": "Có sẵn trong nền tảng/thư viện (không tự cài)",
@@ -9,8 +9,8 @@
  },
  "counts": {
   "platform": 45,
-  "used": 207,
-  "no": 153,
+  "used": 210,
+  "no": 150,
   "plan": 8
  },
  "items": [
@@ -215,12 +215,8 @@
    "section": "1. Cấu trúc dữ liệu (Data Structures)",
    "category": "Cấu trúc Cây (Trees)",
    "item": "Suffix Tree / Suffix Array",
-   "status": "no",
-   "note": "Phát hiện tin chép dùng MinHash (nhanh, ẩn danh) thay cho so chuỗi đầy đủ.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "MinHash đang dò tin chép; mảng hậu tố khi cần chỉ ra chính xác đoạn bị chép làm bằng chứng pháp lý."
-   }
+   "status": "used",
+   "note": "Mảng hậu tố tổng quát (nhân đôi tiền tố) + LCP Kasai: chỉ ra CHÍNH XÁC đoạn hai tin rao chép nguyên văn và con số bị đổi trong đoạn chép (giá, diện tích) — services/copy_evidence.py, /so-sanh-tin; khớp vét cạn trong bài kiểm. MinHash vẫn dò tin chép ẩn danh giữa người dùng."
   },
   {
    "part": "PHẦN I: KHOA HỌC MÁY TÍNH (COMPUTER SCIENCE)",
@@ -1107,24 +1103,16 @@
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Giải tích & Tối ưu hóa",
    "item": "Jacobian",
-   "status": "no",
-   "note": "Chỉ cần gradient bậc một.",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Gradient bậc một đủ cho các mô hình hiện tại."
-   }
+   "status": "used",
+   "note": "Jacobian của điểm số mô hình 'dễ ngập theo độ cao' theo trọng số → phương sai từng thửa (J Σ Jᵀ) → khoảng 95 % trên trang thửa — services/flood_susceptibility.py."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
    "section": "1. Toán học & Thống kê nền tảng",
    "category": "Giải tích & Tối ưu hóa",
    "item": "Hessian",
-   "status": "no",
-   "note": "Không dùng phương pháp bậc hai (Newton).",
-   "roadmap": {
-    "kind": "replaced",
-    "when": "Phương pháp bậc một đủ; bậc hai khi bài toán nhỏ cần hội tụ rất nhanh."
-   }
+   "status": "used",
+   "note": "Hessian của hàm mục tiêu logistic (log-likelihood âm + phạt L2) tại trọng số đã qua cổng → hiệp phương sai Laplace; khớp bootstrap 300 lần trong ±25 % — ops/flood_susceptibility_uncertainty.py."
   },
   {
    "part": "PHẦN II: KHOA HỌC DỮ LIỆU (DATA SCIENCE & DATA ENGINEERING)",
@@ -3931,9 +3919,9 @@
    "note": "Huấn luyện lại định kỳ trên GPU Kaggle theo docs/KE_HOACH_KAGGLE.md; mỗi lần vẫn qua cổng ngưỡng ghi TRƯỚC như hiện nay, trượt thì công bố và không bật. Điều kiện: chủ dự án kết nối tài khoản Kaggle."
   }
  ],
- "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL. 15/12/2026: đợt G1 (Bản đồ tương đồng đất, /kham-pha) — 6 mục chuyển sang ĐANG DÙNG vì chạy thật trên 1 098 điểm radar của kho đóng băng analog_v1 (ops/similarity_map.py, kết quả có SHA-256 nguồn + bài kiểm): UMAP, HDBSCAN, OPTICS (kiểm chéo, ARI 0,28), LDA (73,1% cân bằng — không dùng chấm thửa), FP-Growth (luật địa hình ⇒ nước), Apriori (đối chiếu ra cùng 1 503 tập mục). Phân tích mô tả, không vào điểm rủi ro. 15/12/2026: đợt G2 (Giấy tờ: chữ trong tin nói gì, trang kiểm tin rao) — 5 mục chuyển sang ĐANG DÙNG: Aho-Corasick trong sản phẩm; KMP, Boyer-Moore, thuật toán Z, Rabin-Karp trong bảng đo trên 247 438 tin rao đất thật (cả 6 cách ra cùng chỗ khớp; Aho-Corasick nhanh nhất trong các cách Python thuần, str.find viết bằng C cùng cỡ). 15/12/2026: đợt G3 (Chia đội đều tải, /thuc-dia) — 2 mục chuyển sang ĐANG DÙNG trong sản phẩm: Ford-Fulkerson/Dinic (luồng cực đại cho bán kính tối đa mỗi đội) và Bellman-Ford (đường tăng luồng rẻ nhất của luồng chi phí nhỏ nhất); khớp vét cạn trên ca ngẫu nhiên. 16/12/2026: đợt G4 (Các bước mua đất an toàn, kết quả kiểm tin rao) — Topological Sort chuyển sang ĐANG DÙNG trong sản phẩm (Kahn). 16/12/2026: đợt G5 (từ điển rủi ro học thêm từ tin rao thật) — Matrix Factorization (SVD) và Query Expansion chuyển sang ĐANG DÙNG: PPMI + TruncatedSVD gợi ý, duyệt tay 18 cụm vào từ điển sản phẩm; Word2Vec/GloVe/FastText vẫn không dùng.",
+ "retriage": "2/12/2026: rà lại 264 mục 'không dùng' — 8 mục thật ra ĐANG có trong mã (ghi sai lần đối chiếu đầu), 2 mục làm mới (máy chủ MCP, micro dự phòng Whisper), 8 mục có kế hoạch kèm điều kiện; còn lại giữ 'không dùng' kèm lý do — không gắn công nghệ vào cho đủ danh sách. 8/12/2026: rà lại lần ba — 2 mục ghi sai được sửa thành 'đang dùng' (Server-Sent Events cho thẩm định hàng loạt, mô phỏng Monte Carlo cho chỗ đất cao); MỖI mục 'không dùng' nay có lộ trình: cần khi quy mô lớn lên, cần khi có dữ liệu/nhu cầu thật, đã có cách tương đương, hay không bao giờ dùng — kèm điều kiện cụ thể. 10/12/2026: đợt A (Thực địa thông minh, /thuc-dia) — 12 mục chuyển sang ĐANG DÙNG vì có mã chạy thật + bài kiểm: DFS, Prim/Kruskal, quay lui, nhánh và cận, luyện kim, di truyền, PSO, đàn kiến, Bayes, bandit, Thompson Sampling, máy trạng thái. 11/12/2026: đợt B (Rủi ro tương quan, /danh-muc) — 11 mục chuyển sang ĐANG DÙNG (thuật toán tự cài bằng numpy + bài kiểm tính chất): PageRank, Louvain, chuỗi Markov, trị riêng, NMF, PCA, t-SNE, K-Means lô nhỏ, phân cấp gộp, GMM, phân cụm phổ. HDBSCAN, OPTICS, UMAP, LDA vẫn không dùng (máy chủ không có scikit-learn; tự cài dễ sai). 11/12/2026: đợt C (Bảng đấu mô hình, /mo-hinh) — 23 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu 17 mô hình đăng ký trước (giao thức 178eb2b): cổng TRƯỢT (Random Forest 0,825 vs logistic 0,820, KTC ΔAUC [−0,03; 0,04]) nên sản phẩm vẫn chạy logistic 1 biến — ghi rõ ở từng mục. 11/12/2026: đợt F (Triển khai tại chỗ, /tai-cho) — 5 mục chuyển sang ĐANG DÙNG: Kubernetes, Helm, tự giãn HPA (đóng gói + kiểm trong CI, chưa chạy trên cụm thật của khách), khoá phân tán PostgreSQL (chạy trên production), Ollama (cấu hình LLM nội bộ). 13/12/2026: đợt A2 (phiếu thực địa ngoại tuyến, /thuc-dia) — Lamport Timestamps + Vector Clocks chuyển sang ĐANG DÙNG: câu trả lời lưu trên máy khi mất sóng, đồng bộ lô, xung đột đồng thời được ghi lại. 13/12/2026: đợt C2 (bảng đấu dự báo mưa tháng, giao thức 375f78f, dữ liệu 18f3f99) — 9 mục chuyển sang ĐANG DÙNG vì chạy thật trong bảng đấu: ARIMA, SARIMA, SARIMAX, Holt-Winters, Prophet, RNN, LSTM, Bi-LSTM, GRU. TRƯỢT: không mô hình nào thắng trung bình khí hậu (ARIMA −0,07; mạng nơ-ron −0,17 → −0,21). TFT không chạy, giữ không dùng. 14/12/2026: đợt E (Nơi giống thửa này, giao thức analog_v1 499ce2c) — 6 mục chuyển sang ĐANG DÙNG: cây KD trong sản phẩm; cây Ball trong phần chấm; cây VP, HNSW, IVF-Flat, IVF-PQ trong bảng đo chỉ mục trên vectơ AlphaEarth thật. Bảng chấm 'bao nhiêu nơi giống từng có nước phủ' ĐẠT (AUC 0,909 trên tỉnh giữ riêng). pgvector / FAISS / Qdrant / Milvus / Pinecone / Weaviate giữ không dùng: kho 1 098 vectơ. 14/12/2026: đợt D — DuckDB chuyển 'đang dùng' (Phòng dữ liệu /du-lieu, DuckDB-WASM trong trình duyệt + Parquet); máy chủ vẫn một PostgreSQL. 15/12/2026: đợt G1 (Bản đồ tương đồng đất, /kham-pha) — 6 mục chuyển sang ĐANG DÙNG vì chạy thật trên 1 098 điểm radar của kho đóng băng analog_v1 (ops/similarity_map.py, kết quả có SHA-256 nguồn + bài kiểm): UMAP, HDBSCAN, OPTICS (kiểm chéo, ARI 0,28), LDA (73,1% cân bằng — không dùng chấm thửa), FP-Growth (luật địa hình ⇒ nước), Apriori (đối chiếu ra cùng 1 503 tập mục). Phân tích mô tả, không vào điểm rủi ro. 15/12/2026: đợt G2 (Giấy tờ: chữ trong tin nói gì, trang kiểm tin rao) — 5 mục chuyển sang ĐANG DÙNG: Aho-Corasick trong sản phẩm; KMP, Boyer-Moore, thuật toán Z, Rabin-Karp trong bảng đo trên 247 438 tin rao đất thật (cả 6 cách ra cùng chỗ khớp; Aho-Corasick nhanh nhất trong các cách Python thuần, str.find viết bằng C cùng cỡ). 15/12/2026: đợt G3 (Chia đội đều tải, /thuc-dia) — 2 mục chuyển sang ĐANG DÙNG trong sản phẩm: Ford-Fulkerson/Dinic (luồng cực đại cho bán kính tối đa mỗi đội) và Bellman-Ford (đường tăng luồng rẻ nhất của luồng chi phí nhỏ nhất); khớp vét cạn trên ca ngẫu nhiên. 16/12/2026: đợt G4 (Các bước mua đất an toàn, kết quả kiểm tin rao) — Topological Sort chuyển sang ĐANG DÙNG trong sản phẩm (Kahn). 16/12/2026: đợt G5 (từ điển rủi ro học thêm từ tin rao thật) — Matrix Factorization (SVD) và Query Expansion chuyển sang ĐANG DÙNG: PPMI + TruncatedSVD gợi ý, duyệt tay 18 cụm vào từ điển sản phẩm; Word2Vec/GloVe/FastText vẫn không dùng. 29/12/2026: đợt H (v1.61.0) — 3 mục chuyển sang ĐANG DÙNG trong sản phẩm: Suffix Array (+ LCP Kasai) chỉ ra đoạn hai tin rao chép nguyên văn và con số bị đổi (/so-sanh-tin); Hessian + Jacobian cho khoảng 95 % của 'dễ ngập theo độ cao' trên trang thửa (khớp bootstrap). Các mục còn lại giữ 'không dùng' kèm điều kiện — không gắn công nghệ cho đủ danh sách.",
  "roadmap_counts": {
-  "replaced": 32,
+  "replaced": 29,
   "scale": 74,
   "data": 32,
   "never": 15

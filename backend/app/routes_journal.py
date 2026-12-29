@@ -151,6 +151,20 @@ def analogs_near(lat: float, lon: float, request: Request, lang: str = "vi",
     return analogs.similar(lat, lon)
 
 
+@router.get("/api/flood-susceptibility")
+def flood_susceptibility_at(lat: float, lon: float, lang: str = "vi") -> dict:
+    """v1.61.0 — khả năng ngập theo độ cao (mô hình v3 đã qua cổng, AUC 0,82) KÈM khoảng 95 % do số điểm mẫu có hạn
+    (Hessian + Jacobian, đối chiếu bootstrap — ops/flood_susceptibility_uncertainty.py). Xếp hạng, không phải xác suất ngập."""
+    from app.services import flood_susceptibility as fs
+    reqlang.set_lang(lang)
+    if not (8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5):
+        raise HTTPException(422, reqlang.tr("Ngoài phạm vi Việt Nam.", "Outside Vietnam."))
+    r = fs.assess(lat, lon)
+    if r is None:
+        raise HTTPException(503, reqlang.tr("Chưa đọc được độ cao của thửa — thử lại sau.", "Could not read the plot's elevation — try later."))
+    return {**r, "sentence": fs.sentence(r)}
+
+
 @router.get("/api/basemap/meta")
 def basemap_meta(lat: float, lon: float, lang: str = "vi") -> dict:
     """Ngày chụp, độ phân giải, nguồn của ẢNH NỀN độ phân giải cao (Esri World Imagery) dưới thửa — ảnh nền không phải
