@@ -6043,3 +6043,14 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .bs-list li p { margin: 2px 0 0; color: var(--dim); }
 .bs-added { padding: 6px 8px; border-radius: var(--r-md); background: color-mix(in srgb, var(--warn) 9%, transparent); }
 .bs-tag { margin-left: 8px; font-size: var(--fs-xs); font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); white-space: nowrap; }
+
+/* v1.62.0 — máy chủ dữ liệu bị đình chỉ (WakeBanner): nói thật + chỉ chỗ vẫn dùng được */
+.tt-outage { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  width: min(640px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 16px; background: var(--card, #fff); color: var(--text, inherit);
+  border: 1px solid color-mix(in srgb, var(--warn, #b7791f) 55%, transparent); box-shadow: 0 12px 36px -12px rgba(0, 0, 0, .35); }
+.tt-outage b { display: block; margin-bottom: 4px; color: var(--warn, #b7791f); font-size: 15px; }
+.tt-outage p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim, inherit); }
+.tt-outage .tt-outage-ok { color: var(--text, inherit); }
+.tt-outage a { font-weight: 700; }
+.tt-wake-dot-ok { background: var(--ok, #2f855a); }
+.tt-wake-btn { margin-left: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }

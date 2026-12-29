@@ -18,7 +18,20 @@ export const WAKE_EVENT = "terratwin:waking";
 
 export class NetworkError extends Error {}
 
+// v1.62.0 — máy chủ bị ĐÌNH CHỈ (không phải ngủ, xem lib/serverState.ts): WakeBanner hỏi /c/may-chu rồi đặt cờ này. Khi cờ bật,
+// mọi yêu cầu báo ngay sự thật thay vì bắt người dùng chờ ~75 giây mỗi lần bấm, và lời báo không còn nói "thử lại sau ít giây".
+let suspendedFlag = false;
+export function markSuspended(v: boolean): void { suspendedFlag = v; }
+export function isSuspended(): boolean { return suspendedFlag; }
+
+export function suspendedMessage(lang: string): string {
+  return lang === "en"
+    ? "TerraTwin's data server is paused for now (not just waking up) — new measurements can't run yet. What still works: plot figures you viewed before on this device, the signed-record check (/kiem), reading a land certificate on your phone (/so-do)."
+    : "Máy chủ dữ liệu của TerraTwin đang tạm ngưng (không phải đang khởi động) — các phép đo mới chưa chạy được. Vẫn dùng được: số liệu thửa bạn đã xem trước đó trên máy này, kiểm hồ sơ ký số (/kiem), đọc sổ đỏ ngay trên điện thoại (/so-do).";
+}
+
 export function offlineMessage(lang: string): string {
+  if (suspendedFlag) return suspendedMessage(lang);
   return lang === "en"
     ? "Can't reach the server — it may be restarting (the free tier sleeps when idle). Try again in a few seconds."
     : "Không kết nối được máy chủ — có thể đang khởi động lại (bản miễn phí ngủ khi vắng). Thử lại sau ít giây.";
@@ -106,7 +119,7 @@ export async function getRetry(url: string, init?: RequestInit, opt: Opt = {}): 
       // hết lượt, hoặc chờ thêm + một lần gọi nữa (có thể treo tới timeoutMs) sẽ vượt trần
       const het = i >= plan.length || now() - t0 + plan[i] + (opt.timeoutMs ?? 0) > MAX_TOTAL_MS;
       if (r && (!proxyHiccup(r) || het)) return r;
-      if (het) throw new NetworkError(offlineMessage(opt.lang ?? "vi"));
+      if (het || suspendedFlag) throw new NetworkError(offlineMessage(opt.lang ?? "vi"));   // bị đình chỉ: chờ không giúp được
       if (!counted) { counted = true; notify(+1); }
       await sleep(plan[i]);
     }
