@@ -15,6 +15,7 @@ import type { ServerState } from "@/lib/serverState";
 
 const SLOW_MS = 2500;
 const RECHECK_MS = 5 * 60_000;      // đang tạm ngưng: tự hỏi lại 5 phút một lần, thông được thì tắt khối
+const PROBE_MS = 20_000;            // còn chậm mà lần dò trước chưa kết luận: dò lại (rà mã PR #158)
 
 async function serverState(): Promise<ServerState> {
   try {
@@ -48,14 +49,20 @@ export default function WakeBanner() {
   useEffect(() => {
     if (!slow || paused) return;
     let live = true;
-    void serverState().then((s) => { if (live && s === "suspended") { markSuspended(true); setPaused(true); } });
-    return () => { live = false; };
+    const probe = () => void serverState().then((s) => { if (live && s === "suspended") { markSuspended(true); setPaused(true); } });
+    probe();
+    const id = setInterval(probe, PROBE_MS);
+    return () => { live = false; clearInterval(id); };
   }, [slow, paused]);
 
   useEffect(() => {
     if (!paused) return;
     const id = setInterval(() => {
-      void serverState().then((s) => { if (s === "up") { markSuspended(false); setPaused(false); setBack(true); } });
+      void serverState().then((s) => {
+        if (s === "suspended") return;
+        markSuspended(false); setPaused(false);           // "waking" = máy chủ đang khởi động lại → để lịch đánh thức thường chạy
+        if (s === "up") setBack(true);
+      });
     }, RECHECK_MS);
     return () => clearInterval(id);
   }, [paused]);
@@ -74,7 +81,6 @@ export default function WakeBanner() {
       <p className="tt-outage-ok">{t("Vẫn dùng được ngay:", "Still works right now:")}{" "}
         <Link href="/so-do">{t("đọc sổ đỏ trên điện thoại", "read a land certificate on your phone")}</Link> ·{" "}
         <Link href="/kiem">{t("kiểm hồ sơ ký số", "check a signed record")}</Link> ·{" "}
-        <Link href="/mau">{t("xem mẫu từng việc", "see worked examples")}</Link> ·{" "}
         {t("số liệu thửa bạn đã xem trên máy này", "plot figures you viewed before on this device")}</p>
     </aside>
   );

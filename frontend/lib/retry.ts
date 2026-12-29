@@ -110,6 +110,8 @@ export async function getRetry(url: string, init?: RequestInit, opt: Opt = {}): 
   let counted = false;
   try {
     for (let i = 0; ; i++) {
+      // rà mã PR #158: kiểm cờ TRƯỚC mỗi lần gọi — yêu cầu mới và yêu cầu vừa chờ xong không gọi máy chủ đã biết bị đình chỉ
+      if (suspendedFlag) throw new NetworkError(offlineMessage(opt.lang ?? "vi"));
       let r: Response | null = null;
       try {
         r = await once(f, url, init, opt.timeoutMs);

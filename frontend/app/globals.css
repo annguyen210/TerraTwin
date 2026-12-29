@@ -6059,3 +6059,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
 .tt-outage-x:hover { background: color-mix(in srgb, var(--text, #000) 8%, transparent); }
 .tt-outage-mini { border: 0; cursor: pointer; font: inherit; }
 .tt-outage b { padding-right: 34px; }
+.tt-outage a { color: var(--accent-2, var(--accent, inherit)); text-underline-offset: 2px; }
+@media (max-width: 860px) {
+  .tt-outage, .tt-outage-mini { bottom: calc(var(--tt-tab-h, 56px) + env(safe-area-inset-bottom, 0px) + 10px); }
+}

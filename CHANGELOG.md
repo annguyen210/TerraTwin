@@ -11,7 +11,7 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Render trả 503 kèm `x-render-routing: suspend` (trang "Service Suspended") nhưng trình duyệt không đọc được (không có CORS) → thêm
   `GET /c/may-chu` chạy ở máy chủ web, phân loại ĐANG THỨC / ĐANG NGỦ / BỊ ĐÌNH CHỈ (lib/serverState.ts).
 - Bị đình chỉ: khối thông báo nói rõ "không phải đang khởi động — chờ hay tải lại chưa giúp được", liệt kê những gì VẪN dùng được ngay
-  (đọc sổ đỏ trên điện thoại `/so-do`, kiểm hồ sơ ký số `/kiem`, xem mẫu `/mau`, số liệu thửa đã xem trên máy này); mọi yêu cầu báo
+  (đọc sổ đỏ trên điện thoại `/so-do`, kiểm hồ sơ ký số `/kiem`, số liệu thửa đã xem trên máy này); mọi yêu cầu báo
   ngay thay vì bắt chờ 75 giây; trang tự kiểm lại 5 phút một lần và báo "đã hoạt động lại — tải lại" khi thông.
 - Bài kiểm (scripts/test-server-state.mjs): đúng phản hồi Render đo 29/12, 503 JSON của chính máy chủ không bị nhầm, bị đình chỉ
   thì một lần gọi, không chờ.

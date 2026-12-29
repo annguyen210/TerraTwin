@@ -23,7 +23,15 @@ await assert.rejects(
   getRetry("u", undefined, { fetchFn: async () => { calls++; return new Response("<html>", { status: 503, headers: { "content-type": "text/html" } }); },
                              sleep: async (ms) => { waits.push(ms); } }),
   (e) => e instanceof NetworkError && /tạm ngưng/.test(e.message));
-assert.equal(calls, 1); assert.deepEqual(waits, []);                         // một lần gọi, không chờ 75 giây
+assert.equal(calls, 0); assert.deepEqual(waits, []);                         // đã biết bị đình chỉ: không gọi, không chờ 75 giây
 markSuspended(false);
 assert.match(offlineMessage("vi"), /Thử lại sau ít giây/);
+// yêu cầu ĐANG chờ trong lịch đánh thức thì cờ bật → lượt sau không gọi máy chủ nữa (rà mã PR #158)
+let n2 = 0;
+await assert.rejects(
+  getRetry("u", undefined, { fetchFn: async () => { n2++; return new Response("<html>", { status: 503, headers: { "content-type": "text/html" } }); },
+                             sleep: async () => { markSuspended(true); } }),
+  (e) => e instanceof NetworkError && /tạm ngưng/.test(e.message));
+assert.equal(n2, 1);
+markSuspended(false);
 console.log("test-server-state: OK");
