@@ -3,6 +3,19 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.62.0] — 2026-12-29
+
+### Máy chủ dữ liệu bị ngưng: nói thật với người dùng và chỉ chỗ vẫn dùng được
+- Kiểm như người dùng thật lúc API đang bị Render đình chỉ (27/12/2026, hết giờ miễn phí): trang thửa báo "Đang đánh thức máy chủ…
+  30–60 giây" rồi "Không kết nối được máy chủ — thử lại sau ít giây" — trong khi máy chủ ngưng NHIỀU NGÀY; mỗi lần bấm lại chờ ~75 giây.
+- Render trả 503 kèm `x-render-routing: suspend` (trang "Service Suspended") nhưng trình duyệt không đọc được (không có CORS) → thêm
+  `GET /c/may-chu` chạy ở máy chủ web, phân loại ĐANG THỨC / ĐANG NGỦ / BỊ ĐÌNH CHỈ (lib/serverState.ts).
+- Bị đình chỉ: khối thông báo nói rõ "không phải đang khởi động — chờ hay tải lại chưa giúp được", liệt kê những gì VẪN dùng được ngay
+  (đọc sổ đỏ trên điện thoại `/so-do`, kiểm hồ sơ ký số `/kiem`, xem mẫu `/mau`, số liệu thửa đã xem trên máy này); mọi yêu cầu báo
+  ngay thay vì bắt chờ 75 giây; trang tự kiểm lại 5 phút một lần và báo "đã hoạt động lại — tải lại" khi thông.
+- Bài kiểm (scripts/test-server-state.mjs): đúng phản hồi Render đo 29/12, 503 JSON của chính máy chủ không bị nhầm, bị đình chỉ
+  thì một lần gọi, không chờ.
+
 ## [1.61.1] — 2026-12-29
 
 ### Sửa — một người mở thửa mới không còn làm nghẽn sàng lọc EUDR của mọi người khác
