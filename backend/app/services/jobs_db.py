@@ -24,6 +24,7 @@ import json
 import time
 import uuid
 from datetime import datetime, timezone
+import threading
 from typing import Callable
 
 from sqlalchemy import select, text
@@ -64,6 +65,9 @@ def submit(db: Session, kind: str, args: dict | None = None, label: str = "") ->
     return job_id
 
 
+_claim_lock = threading.Lock()     # SQLite: nhiều vòng chạy việc trong CÙNG tiến trình (main._JOB_RUNNERS) — giành việc tuần tự
+
+
 def claim_next(db: Session) -> Job | None:
     """Giành lấy MỘT việc đang 'queued', đánh dấu 'running', trả về nó.
 
@@ -80,10 +84,22 @@ def claim_next(db: Session) -> Job | None:
             return None
         job = db.get(Job, row[0])
     else:
-        job = db.execute(
-            select(Job).where(Job.state == "queued")
-            .order_by(Job.created_at).limit(1)
-        ).scalar_one_or_none()
+        # v1.61.1 — từ khi chạy ≥ 2 vòng việc nền, chọn-rồi-ghi phải nguyên tử: khoá trong tiến trình + UPDATE có điều kiện
+        # (chỉ đổi khi việc VẪN 'queued') — hai vòng không bao giờ cùng chạy một việc.
+        with _claim_lock:
+            job = db.execute(
+                select(Job).where(Job.state == "queued")
+                .order_by(Job.created_at).limit(1)
+            ).scalar_one_or_none()
+            if job is None:
+                return None
+            n = db.execute(text("UPDATE jobs SET state = 'running', started_at = :t WHERE id = :i AND state = 'queued'"),
+                           {"t": _utcnow(), "i": job.id}).rowcount
+            db.commit()
+            if n != 1:
+                return None
+            db.refresh(job)
+            return job
 
     if job is None:
         return None

@@ -52,7 +52,7 @@ _PARTIAL_TTL = 6 * 3600                # còn cảnh lỗi mạng → đọc l�
 # 28/12/2026: mỗi lượt thống kê radar trên Planetary Computer đo được ~6–7 s (trước đây nhanh hơn nhiều) → thửa mới 341 cảnh mất ~344 s
 # với 12 luồng. Nâng lên 14 — chừa 2 lượt trong trần chung 16 (jobs._PC_LIMIT) cho tìm STAC, WorldCover, ảnh 10 m (rà mã PR #153).
 # 29/12/2026 (v1.61.1): 2 lượt là quá ít — EUDR cần ~16 lượt ngắn và trượt E2E #397 trên main khi radar thửa mẫu đang đọc. Nay radar đi
-# làn hàng loạt (jobs._PC_BULK_LIMIT = 10) và số luồng = đúng làn đó: thửa mới ~4 phút thay vì ~3, đổi lại ≥ 6 lượt luôn sẵn cho việc ngắn.
+# làn hàng loạt (jobs._PC_BULK_LIMIT = 10) và số luồng = đúng làn đó: thửa mới ~4 phút thay vì ~3, đổi lại việc ngắn luôn còn lượt.
 S1_WORKERS = max(1, int(os.environ.get("TERRATWIN_S1_WORKERS", "10")))
 RETRY_ROUNDS = 2
 JOB_KIND = "water_history"

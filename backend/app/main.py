@@ -106,6 +106,9 @@ _WARMUP_EVERY_H = float(os.environ.get("TERRATWIN_WARMUP_EVERY_H", "6"))
 # 0 = tắt (test đặt biến này về 0 — không muốn một luồng nền tự chạy khi test
 # đang thao túng database trực tiếp).
 _JOBS_POLL_INTERVAL_S = float(os.environ.get("TERRATWIN_JOBS_POLL_INTERVAL_S", "2") or 0)
+# v1.61.1 (rà mã PR #157): ≥ 2 vòng chạy việc nền — một lần đọc radar thửa mới (~4 phút) không bắt sàng lọc EUDR theo lô, thẩm định
+# hàng loạt xếp hàng sau nó; radar đã có làn riêng (jobs._PC_BULK_LIMIT) nên chạy song song không tranh lượt của nhau.
+_JOB_RUNNERS = max(1, int(os.environ.get("TERRATWIN_JOB_RUNNERS", "2") or 1))
 
 
 async def _radar_loop() -> None:
@@ -318,7 +321,7 @@ async def lifespan(_app: FastAPI):
     if _STARTUP_WARMUP:
         warmup_task = asyncio.create_task(_startup_warmup())
 
-    jobs_task = None
+    jobs_tasks: list = []
     if _JOBS_POLL_INTERVAL_S > 0:
         # Việc dài bị bỏ dở vì tiến trình cũ chết (Render free ngủ sau 15 phút không có request, deploy, hết RAM):
         # lô thẩm định/EUDR chạy tiếp từ thửa dở; lịch sử nước, radar một người, nạp gen đất làm lại an toàn (nhớ đệm +
@@ -334,11 +337,11 @@ async def lifespan(_app: FastAPI):
                 log(f"[TerraTwin] Việc dở từ tiến trình cũ: chạy tiếp {n['resumed']}, báo lỗi {n['failed']}.")
         except Exception as e:      # không được chặn khởi động
             log(f"[TerraTwin] Không khôi phục được lô dở: {type(e).__name__}")
-        jobs_task = asyncio.create_task(_jobs_poll_loop())
+        jobs_tasks = [asyncio.create_task(_jobs_poll_loop()) for _ in range(_JOB_RUNNERS)]
     try:
         yield
     finally:
-        for t in (task, retry_task, warmup_task, jobs_task):
+        for t in (task, retry_task, warmup_task, *jobs_tasks):
             if t is not None:
                 t.cancel()
                 try:

@@ -10,9 +10,13 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   chung trần 16. Đọc lịch sử nước radar của một thửa mới (~340 cảnh, vài phút) giữ 14/16 lượt; sàng lọc EUDR cần ~16 lượt ngắn, mỗi
   lượt chỉ chờ tối đa 30 s rồi bỏ → kết quả chậm hoặc "chưa đủ dữ liệu". Trên production cũng vậy: ai đó mở thửa mới là EUDR, canh
   đất, ảnh 10 m của người khác chậm theo.
-- Sửa: radar hàng loạt đi LÀN RIÊNG tối đa 10 lượt (vẫn trong trần 16) → luôn còn ≥ 6 lượt cho việc ngắn; việc hàng loạt chờ làn tới
-  180 s (hai thửa mới cùng lúc) thay vì bỏ cảnh. Số luồng đọc radar = 10: thửa mới ~4 phút thay vì ~3 — đổi lấy việc không chặn ai.
-  Bài kiểm: lấp đầy làn hàng loạt, lượt gọi ngắn vẫn vào ngay.
+- Sửa: radar hàng loạt đi LÀN RIÊNG tối đa 10 lượt, ảnh quang học làn riêng 4 lượt (cùng trong trần 16) → luôn còn ≥ 2 lượt CHẮC
+  CHẮN cho lượt gọi trực tiếp (EUDR, tìm ảnh, WorldCover); việc hàng loạt và lượt lồng bên trong nó chờ tới 180 s thay vì bỏ cảnh sau
+  30 s. Số luồng đọc radar = 10: thửa mới ~4 phút thay vì ~3 — đổi lấy việc không chặn ai.
+- Hàng đợi việc nền chạy 2 việc song song (TERRATWIN_JOB_RUNNERS): sàng lọc EUDR theo lô, thẩm định hàng loạt không còn xếp hàng sau
+  một lần đọc radar dài. Giành việc trên SQLite nay nguyên tử (khoá + UPDATE có điều kiện); PostgreSQL vẫn SKIP LOCKED.
+- Bài kiểm: lấp đầy làn hàng loạt → lượt gọi ngắn vào ngay; lượt lồng trong làn chờ 180 s; 4 luồng giành 40 việc — mỗi việc đúng
+  một lần. Sửa theo rà mã PR #157 (3 điểm).
 
 ## [1.61.0] — 2026-12-29
 

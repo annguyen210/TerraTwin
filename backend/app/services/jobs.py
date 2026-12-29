@@ -49,10 +49,11 @@ _PC_LIMIT = int(os.environ.get("TERRATWIN_PC_CONCURRENCY", "16"))
 # 28/12/2026: thống kê ẢNH QUANG HỌC Sentinel-2 (mpc.masked_stats — NDVI/NDBI… của canh đất, hồ sơ thiệt hại, mô-đun cây trồng) giữ
 # thêm một trần CON nằm TRONG trần Planetary Computer: chúng từng hỏng ngay (giới hạn 384 ký tự) nên không tốn lượt; sửa xong chúng
 # chiếm hết 16 lượt và radar lịch sử nước của thửa mẫu không xong trong 180 s (E2E #381–#383). Trần con giữ ≥ 10 lượt cho radar.
-_PC_OPT_LIMIT = int(os.environ.get("TERRATWIN_PC_OPT_CONCURRENCY", "6"))
+_PC_OPT_LIMIT = int(os.environ.get("TERRATWIN_PC_OPT_CONCURRENCY", "4"))     # 29/12/2026: 6 → 4 để làn hàng loạt + quang học ≤ 14
 # 29/12/2026 (v1.61.1): việc HÀNG LOẠT dài — đọc ~340 cảnh radar lịch sử nước của một thửa mới, ~4 phút — đi LÀN RIÊNG, cũng nằm trong
 # trần Planetary Computer. Trước đó nó giữ 14/16 lượt suốt vài phút; lượt gọi ngắn (sàng lọc EUDR ~16 lượt, canh đất, ảnh 10 m) chỉ
-# chờ tối đa 30 s rồi bỏ → EUDR "chưa đủ dữ liệu" / quá 180–240 s (E2E #397, main). Làn riêng giữ ≥ 6 lượt cho việc ngắn.
+# chờ tối đa 30 s rồi bỏ → EUDR "chưa đủ dữ liệu" / quá 180–240 s (E2E #397, main). Làn hàng loạt 10 + làn quang học 4 = 14 → luôn
+# còn ≥ 2 lượt CHẮC CHẮN cho lượt gọi trực tiếp (EUDR, tìm STAC, WorldCover) — rà mã PR #157: 10 + 6 từng có thể chiếm đủ 16.
 _PC_BULK_LIMIT = int(os.environ.get("TERRATWIN_PC_BULK_CONCURRENCY", "10"))
 _BULK_WAIT = 180.0        # việc hàng loạt chờ làn lâu hơn (hai thửa mới cùng lúc) thay vì bỏ cảnh
 
@@ -65,6 +66,7 @@ _upstream = threading.BoundedSemaphore(_UPSTREAM_LIMIT)
 _upstream_pc = threading.BoundedSemaphore(_PC_LIMIT)
 _upstream_pc_opt = threading.BoundedSemaphore(_PC_OPT_LIMIT)
 _upstream_pc_bulk = threading.BoundedSemaphore(_PC_BULK_LIMIT)
+_lane = threading.local()      # luồng đang giữ làn hàng loạt → lượt PC lồng bên trong cũng được chờ _BULK_WAIT (rà mã PR #157)
 
 _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
@@ -84,19 +86,24 @@ class upstream:
     trả None (người gọi đã xử lý được None) còn hơn treo cả tiến trình.
     """
 
-    __slots__ = ("_got", "_sem", "_wait")
+    __slots__ = ("_got", "_sem", "_wait", "_bulk")
 
     def __init__(self, pool: str = "default"):
         self._got = False
         self._sem = {"pc": _upstream_pc, "pc-opt": _upstream_pc_opt, "pc-bulk": _upstream_pc_bulk}.get(pool, _upstream)
-        self._wait = _BULK_WAIT if pool == "pc-bulk" else 30.0
+        self._bulk = pool == "pc-bulk"
+        self._wait = _BULK_WAIT if self._bulk or (pool == "pc" and getattr(_lane, "bulk", 0)) else 30.0
 
     def __enter__(self):
         self._got = self._sem.acquire(timeout=self._wait)
+        if self._got and self._bulk:
+            _lane.bulk = getattr(_lane, "bulk", 0) + 1
         return self._got
 
     def __exit__(self, *exc):
         if self._got:
+            if self._bulk:
+                _lane.bulk -= 1
             self._sem.release()
         return False
 
