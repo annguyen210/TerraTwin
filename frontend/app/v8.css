@@ -1702,8 +1702,11 @@ body { background: var(--sky-bot); }
 .ar-sub { margin: 10px 0 4px; font-weight: 700; }
 .ar-q, .ar-how { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .ar-note { margin: 12px 0 0; font-size: 12.5px; color: var(--dim); }
+@media (max-width: 520px) { .ar-dl { grid-template-columns: 1fr; gap: 0; } .ar-dl dd { margin-bottom: 6px; } }
+/* in riêng tờ phiếu — ẩn hẳn phần còn lại (display:none như tờ đặt cọc), không in trang trắng thừa (rà mã PR #162) */
 @media print {
-  body.print-ar * { visibility: hidden !important; }
-  body.print-ar .ar-sheet, body.print-ar .ar-sheet * { visibility: visible !important; color: #000 !important; }
-  body.print-ar .ar-sheet { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; }
+  body.print-ar *:not(:has(.ar-sheet)):not(.ar-sheet):not(.ar-sheet *) { display: none !important; }
+  body.print-ar .ar-box, body.print-ar .sd-page { margin: 0 !important; padding: 0 !important; border: 0 !important; background: #fff !important; }
+  body.print-ar .ar-sheet { border: 0; background: #fff; color: #000; }
+  body.print-ar .ar-sheet * { color: #000 !important; }
 }
