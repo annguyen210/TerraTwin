@@ -70,7 +70,8 @@ export function toWgs84(x: number, y: number, lon0: number): [number, number] {
   return helmert(la, lo);
 }
 
-function num(s: string): number | null {
+/** Số kiểu Việt / Anh: "1.200,5" = "1200.5" = "1,200.5". */
+export function num(s: string): number | null {
   let t = s.trim();
   if (/^\d{1,3}(?:\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
   else if (/^\d+,\d+$/.test(t)) t = t.replace(",", ".");
@@ -80,18 +81,23 @@ function num(s: string): number | null {
 }
 
 /** Bảng toạ độ dán / gõ → [[X, Y]]. X 900 000–2 700 000 m, Y 300 000–900 000 m; bỏ điểm khép kín lặp ở cuối. */
-export function parsePoints(text: string): [number, number][] {
+export function parsePoints(text: string): [number, number][] { return parseTable(text).points; }
+
+/** Như parsePoints + các dòng CÓ SỐ LỚN mà không đọc thành cặp X–Y (rà mã PR #161: thiếu một góc làm thửa 4 góc thành tam giác
+ *  mà không ai hay) — giao diện phải báo, không âm thầm bỏ. */
+export function parseTable(text: string): { points: [number, number][]; skipped: number[] } {
   const out: [number, number][] = [];
-  for (const line of (text || "").split(/\r?\n/)) {
+  const skipped: number[] = [];
+  (text || "").split(/\r?\n/).forEach((line, li) => {
     const nums = (line.match(/\d+(?:[.,]\d+)*/g) || []).map(num).filter((v): v is number => v !== null);
     const xs = nums.filter((v) => v >= 900_000 && v <= 2_700_000), ys = nums.filter((v) => v >= 300_000 && v < 900_000);
-    if (!xs.length || !ys.length) continue;
+    if (!xs.length || !ys.length) { if (nums.some((v) => v >= 10_000)) skipped.push(li + 1); return; }
     const p: [number, number] = [xs[0], ys[0]];
     const last = out[out.length - 1];
     if (!last || Math.abs(last[0] - p[0]) > 1e-3 || Math.abs(last[1] - p[1]) > 1e-3) out.push(p);
-  }
+  });
   if (out.length > 2 && Math.abs(out[0][0] - out[out.length - 1][0]) < 1e-3 && Math.abs(out[0][1] - out[out.length - 1][1]) < 1e-3) out.pop();
-  return out;
+  return { points: out, skipped };
 }
 
 function fold(s: string): string {
@@ -130,6 +136,21 @@ export function inside(lat: number, lon: number, ring: [number, number][]): bool
     if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi + 1e-30) + xi) c = !c;
   }
   return c;
+}
+
+/** Khoảng cách (m) từ một điểm tới CẠNH gần nhất của thửa — dùng thay khoảng cách tới tâm (rà mã PR #161: thửa rộng thì đứng
+ *  sát mép vẫn có thể cách tâm > 100 m). */
+export function distToRingM(lat: number, lon: number, ring: [number, number][]): number {
+  const k = Math.PI / 180, R = 6371008.8, c = Math.cos(lat * k);
+  const xy = ring.map(([la, lo]) => [(lo - lon) * k * c * R, (la - lat) * k * R]);
+  let best = Infinity;
+  for (let i = 0; i < xy.length; i++) {
+    const [ax, ay] = xy[i], [bx, by] = xy[(i + 1) % xy.length];
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
 }
 
 export type Located = { lon0: number; ring: [number, number][]; lat: number; lon: number };

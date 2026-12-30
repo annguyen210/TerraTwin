@@ -499,10 +499,22 @@ def so_do_coords(body: CoordsIn, lang: str = "vi") -> dict:
     không lưu (services/vn2000.py). Giao diện /so-do tính ngay trong trình duyệt; đường này cho đối tác tích hợp."""
     from app.services import vn2000
     reqlang.set_lang(lang)
-    pts = [(float(p[0]), float(p[1])) for p in (body.points or []) if len(p) >= 2] or vn2000.parse_points(body.text or "")
-    prov = body.province or (vn2000.province_in_text(body.text) if body.text else None)
+    if body.points:
+        # rà mã PR #161: kiểm TỪNG cặp trước khi chiếu — toạ độ ngoài Việt Nam / không phải số làm tràn số học
+        if any(len(p) != 2 or not vn2000.valid_point(float(p[0]), float(p[1])) for p in body.points):
+            raise HTTPException(422, reqlang.tr("Mỗi điểm phải là [X, Y] VN-2000 (X 900 000–2 700 000 m, Y 300 000–900 000 m).",
+                                                "Each point must be a VN-2000 [X, Y] (X 900,000–2,700,000 m, Y 300,000–900,000 m)."))
+        pts, skipped = [(float(p[0]), float(p[1])) for p in body.points], []
+    else:
+        pts, skipped = vn2000.parse_points(body.text or ""), vn2000.skipped_lines(body.text or "")
+    if body.province and body.province not in vn2000.MERIDIAN:
+        raise HTTPException(422, reqlang.tr("Tỉnh không có trong bảng 63 tỉnh cũ (trước 7/2025).", "Province not in the 63 pre-2025 provinces."))
     here = (body.lat, body.lon) if body.lat is not None and body.lon is not None else None
-    return vn2000.locate(pts, province=prov, area_m2=body.area_m2, here=here)
+    # tên tỉnh trong chữ trên sổ chỉ là GỢI Ý (có thể là địa chỉ chủ / tên sau sáp nhập) — không tự dùng để chọn kinh tuyến
+    out = vn2000.locate(pts, province=body.province, area_m2=body.area_m2, here=here)
+    out["province_suggested"] = vn2000.province_in_text(body.text) if body.text else None
+    out["skipped_lines"] = skipped
+    return out
 
 
 class CopyIn(BaseModel):

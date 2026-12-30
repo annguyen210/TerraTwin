@@ -22,6 +22,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   → còn lại thì hỏi người dùng.
 - Giới hạn ghi trên trang: độ chính xác là của chính toạ độ trên sổ; ảnh vệ tinh lệch vài mét; sổ rất cũ hệ HN-72 không đổi được; đây là
   đối chiếu, không thay đo đạc hay xác minh của Văn phòng đăng ký đất đai.
+- Sửa theo rà mã PR #161 (17 nhận xét): tên tỉnh đọc từ chữ trên sổ chỉ là GỢI Ý (có thể là địa chỉ chủ / tên sau sáp nhập), bấm mới
+  dùng; kinh tuyến lấy từ GPS thì KHÔNG kết luận "đúng mảnh" (vòng tròn); kết luận tính theo khoảng cách tới CẠNH thửa và trừ SAI SỐ GPS
+  ("chưa chắc" khi sai số lớn hơn khoảng cách); đo lại thì bỏ kết luận cũ; dòng có số mà không đọc thành cặp X–Y được báo, không âm
+  thầm thành tam giác; diện tích kiểu Việt "1.200,5"; ghim tin rao so với CẠNH thửa; nói rõ vị trí chỉ rời máy khi bấm mở bản đồ và lịch
+  sử nước đo trên ô ~100 m quanh tâm; hình thể giới hạn cả hai chiều, chiều dài cạnh là chữ thật; API kiểm từng cặp toạ độ (422).
 
 ## [1.62.2] — 2026-12-30
 

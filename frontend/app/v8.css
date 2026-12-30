@@ -1687,3 +1687,5 @@ body { background: var(--sky-bot); }
 .sdc-warn.sdc-verdict { color: var(--warn); }
 .sdc-bad { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
 .sdc-out .gn-actions, .sdc-out .eu-src { grid-column: 1 / -1; }
+.sdc-shape { max-height: 260px; }
+.sdc-mid { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }

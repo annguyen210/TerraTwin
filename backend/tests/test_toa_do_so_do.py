@@ -49,4 +49,9 @@ def test_duong_api():
     text = "\n".join(f"{i + 1} {x} {y}" for i, (x, y) in enumerate(pl["corners_XY"])) + "\nĐịa chỉ: phường Bến Nghé, TP Hồ Chí Minh"
     with TestClient(app) as c:
         r = c.post("/api/so-do/toa-do", json={"text": text}).json()
-    assert r["ok"] and r["province"] == "TP Hồ Chí Minh" and r["n_points"] == 4
+    assert r["ok"] and r["province"] == "TP Hồ Chí Minh" and r["n_points"] == 4 and r["how"] == "unique"
+    assert r["province_suggested"] == "TP Hồ Chí Minh" and r["skipped_lines"] == []
+    with TestClient(app) as c:
+        bad = c.post("/api/so-do/toa-do", json={"points": [[1e308, 5e5], [2e6, 5e5], [2e6, 5.1e5]]})
+        miss = c.post("/api/so-do/toa-do", json={"text": text.replace(" 603824.54", "")}).json()
+    assert bad.status_code == 422 and miss["skipped_lines"] == [3]       # một góc đọc sót → báo, không âm thầm bỏ

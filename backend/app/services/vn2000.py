@@ -133,6 +133,21 @@ def _num(s: str) -> float | None:
         return None
 
 
+def skipped_lines(text: str) -> list[int]:
+    """Dòng CÓ SỐ LỚN nhưng không đọc thành cặp X–Y (thiếu một góc làm sai hình thể — rà mã PR #161)."""
+    out = []
+    for i, line in enumerate((text or "").splitlines(), start=1):
+        nums = [v for v in (_num(t) for t in re.findall(r"\d+(?:[.,]\d+)*", line)) if v is not None]
+        has_pair = any(900_000 <= v <= 2_700_000 for v in nums) and any(300_000 <= v < 900_000 for v in nums)
+        if not has_pair and any(v >= 10_000 for v in nums):
+            out.append(i)
+    return out
+
+
+def valid_point(x: float, y: float) -> bool:
+    return math.isfinite(x) and math.isfinite(y) and 900_000 <= x <= 2_700_000 and 300_000 <= y < 900_000
+
+
 def parse_points(text: str) -> list[tuple[float, float]]:
     """Bảng toạ độ góc thửa dán / đọc từ ảnh sổ → [(X bắc, Y đông)]. Nhận "1  2345678.90  567890.12", "X: … Y: …", dấu phẩy
     hoặc chấm. X hợp lệ 900 000–2 700 000 m (Việt Nam), Y 300 000–700 000 m (trong múi 3°)."""

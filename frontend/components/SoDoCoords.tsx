@@ -11,10 +11,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MapPin, Navigation } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { areaM2, distM, edgesM, inside, locateBy, MERIDIAN, meridianByGps, parsePoints, provinceInText, type Located } from "@/lib/vn2000";
+import { areaM2, distToRingM, edgesM, inside, locateBy, MERIDIAN, meridianByGps, num, parseTable, provinceInText, type Located } from "@/lib/vn2000";
 
 const PROVINCES = Object.keys(MERIDIAN).sort((a, b) => a.localeCompare(b, "vi"));
-const FAR_M = 100;            // đứng xa tâm thửa hơn mức này mà không ở trong thửa → "không phải mảnh trên sổ"
+const FAR_M = 75;             // cách CẠNH thửa hơn mức này (sau khi trừ sai số GPS) → "không phải mảnh trên sổ"
+const SAME_M = 30;            // ghim tin rao cách cạnh thửa ≤ mức này (hoặc nằm trong) → cùng chỗ
 
 export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat?: number | null; plotLon?: number | null }) {
   const { t, lang } = useLang();
@@ -25,20 +26,24 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
   const [gpsErr, setGpsErr] = useState<string | null>(null);
   const nf = (x: number, d = 0) => x.toLocaleString(lang === "en" ? "en-US" : "vi-VN", { maximumFractionDigits: d, minimumFractionDigits: d });
 
-  const pts = useMemo(() => parsePoints(text), [text]);
+  const { points: pts, skipped } = useMemo(() => parseTable(text), [text]);
+  // rà mã PR #161: tên tỉnh trong chữ trên sổ có thể là địa chỉ CHỦ, hoặc tên tỉnh sau sáp nhập → chỉ GỢI Ý, người dùng bấm mới dùng
   const guess = useMemo(() => provinceInText(text), [text]);
-  const province = prov || guess || "";
-  const lon0 = province ? MERIDIAN[province] : gps && pts.length >= 3 ? meridianByGps(pts, gps.lat, gps.lon) : null;
+  const byGps = !prov && gps && pts.length >= 3 ? meridianByGps(pts, gps.lat, gps.lon) : null;
+  const lon0 = prov ? MERIDIAN[prov] : byGps;
   const r: Located | null = pts.length >= 3 && lon0 !== null ? locateBy(pts, lon0) : null;
   const a = pts.length >= 3 ? areaM2(pts) : null;
-  const declared = parseFloat(area.replace(",", "."));
+  const declared = num(area) ?? NaN;
   const diff = a && declared > 0 ? (100 * (a - declared)) / declared : null;
   const edges = pts.length >= 3 ? edgesM(pts) : [];
-  const here = r && gps ? { d: distM(gps.lat, gps.lon, r.lat, r.lon), inside: inside(gps.lat, gps.lon, r.ring) } : null;
-  const fromPlot = r && plotLat !== null && plotLon !== null ? distM(plotLat, plotLon, r.lat, r.lon) : null;
+  // khoảng cách tới CẠNH thửa + sai số GPS; kinh tuyến lấy từ chính GPS thì KHÔNG kết luận "đúng mảnh" (vòng tròn)
+  const here = r && gps ? { edge: distToRingM(gps.lat, gps.lon, r.ring), inside: inside(gps.lat, gps.lon, r.ring), acc: gps.acc } : null;
+  const fromPlot = r && plotLat !== null && plotLon !== null
+    ? (inside(plotLat, plotLon, r.ring) ? 0 : distToRingM(plotLat, plotLon, r.ring)) : null;
 
   function locate() {
     setGpsErr(null);
+    setGps(null);                                     // rà mã PR #161: đo lại thì bỏ kết luận của vị trí cũ
     if (!navigator.geolocation) { setGpsErr(t("Máy không có định vị.", "No location on this device.")); return; }
     navigator.geolocation.getCurrentPosition((p) => setGps({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
       () => setGpsErr(t("Chưa lấy được vị trí — bật định vị cho trình duyệt rồi thử lại.", "Couldn't get your location — allow location and try again.")),
@@ -55,18 +60,21 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
     return { P, w: 40 + (maxY - minY) * S, h: 40 + (maxX - minX) * S };
   }, [pts]);
 
-  const verdict = here ? (here.inside || here.d <= 25 ? "ok" : here.d > FAR_M ? "bad" : "warn") : null;
+  const verdict = !here ? null
+    : !prov ? "circular"
+    : here.inside ? (here.edge >= here.acc ? "ok" : "unsure")
+    : here.edge - here.acc > FAR_M ? "bad" : here.edge <= here.acc + 10 ? "unsure" : "warn";
   return (
     <section className="sdc-box" aria-labelledby="sdc-h">
       <h2 id="sdc-h"><MapPin size={20} aria-hidden="true" className="ui-ic" /> {t("Sổ ghi thửa này ở đâu?", "Where does the certificate put this plot?")}</h2>
-      <p className="sdc-lede">{t("Chống chiêu “dẫn đi xem một mảnh, sổ là mảnh khác”: gõ bảng toạ độ góc thửa in trên sổ (cột X, Y). Máy tính vị trí thật, hình thể, diện tích — ngay trên điện thoại, toạ độ không gửi đi đâu.",
-                                 "Beats the “shown one plot, certificate is another” trick: type the corner coordinate table printed on the certificate (X, Y columns). Location, shape and area are computed on your phone — coordinates are not sent anywhere.")}</p>
+      <p className="sdc-lede">{t("Chống chiêu “dẫn đi xem một mảnh, sổ là mảnh khác”: gõ bảng toạ độ góc thửa in trên sổ (cột X, Y). Máy tính vị trí thật, hình thể, diện tích ngay trên điện thoại; vị trí thửa chỉ rời máy khi bạn bấm mở bản đồ.",
+                                 "Beats the “shown one plot, certificate is another” trick: type the corner coordinate table printed on the certificate (X, Y columns). Location, shape and area are computed on your phone; the plot location leaves your device only if you tap to open a map.")}</p>
       <label className="pk-field">{t("Bảng toạ độ góc thửa (mỗi dòng: số hiệu điểm, X, Y)", "Corner coordinates (one per line: point no., X, Y)")}
         <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
                   placeholder={"1   2345678.90   567890.12\n2   2345701.35   567912.40\n3   2345689.10   567935.88\n4   2345666.72   567913.05"} /></label>
       <div className="sdc-row">
         <label className="pk-field">{t("Tỉnh của thửa (tỉnh cũ, trước 7/2025)", "Plot's province (pre-2025 province)")}
-          <select value={province} onChange={(e) => setProv(e.target.value)}>
+          <select value={prov} onChange={(e) => setProv(e.target.value)}>
             <option value="">{t("— chọn tỉnh —", "— choose —")}</option>
             {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select></label>
@@ -74,47 +82,59 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
           <input className="bat-input" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} placeholder="600" /></label>
         <button type="button" className="bat-btn ghost sdc-gps" onClick={locate}><Navigation size={15} aria-hidden="true" /> {t("Tôi đang đứng ở mảnh đất", "I'm standing on the plot")}</button>
       </div>
-      {guess && !prov && <p className="ws-hint">{t(`Lấy tỉnh “${guess}” từ chữ trên sổ — đổi được ở ô trên.`, `Province “${guess}” taken from the certificate text — change it above.`)}</p>}
+      {guess && !prov && (
+        <p className="ws-hint">{t(`Chữ trên sổ có tên tỉnh “${guess}” — đúng tỉnh nơi THỬA nằm (không phải địa chỉ chủ)? `, `The certificate text names “${guess}” — is that where the PLOT is (not the owner's address)? `)}
+          <button type="button" className="bat-btn ghost" onClick={() => setProv(guess)}>{t(`Dùng ${guess}`, `Use ${guess}`)}</button></p>
+      )}
+      {skipped.length > 0 && <p className="sdc-warn">{t(`Dòng ${skipped.join(", ")} có số nhưng không đọc được thành cặp X–Y — thiếu một góc là sai hình thể và diện tích. Sửa dòng đó trước khi tin kết quả.`,
+                                                      `Line(s) ${skipped.join(", ")} have numbers but no X–Y pair — a missing corner distorts shape and area. Fix them before trusting the result.`)}</p>}
       {gpsErr && <p className="bat-err">{gpsErr}</p>}
       {pts.length > 0 && pts.length < 3 && <p className="ws-hint">{t(`Mới đọc được ${pts.length} điểm — cần ít nhất 3 góc.`, `Only ${pts.length} point(s) read — need at least 3 corners.`)}</p>}
-      {pts.length >= 3 && lon0 === null && (
+      {pts.length >= 3 && lon0 === null && skipped.length === 0 && (
         <p className="sdc-warn">{t("Chưa biết kinh tuyến trục: chọn tỉnh của thửa, hoặc bấm “Tôi đang đứng ở mảnh đất”. Máy không tự đoán — cùng bộ toạ độ đổi theo tỉnh khác có thể ra một chỗ cách hàng chục km.",
                                    "Central meridian unknown: choose the plot's province, or tap “I'm standing on the plot”. We don't guess — the same numbers read with another province's meridian can land tens of km away.")}</p>
       )}
-      {r && (
+      {r && skipped.length === 0 && (
         <div className="sdc-out">
           {shape && (
             <svg className="sdc-shape" viewBox={`0 0 ${shape.w} ${shape.h}`} role="img" aria-label={t("Hình thể thửa theo toạ độ trên sổ", "Plot shape from the certificate coordinates")}>
+              <title>{t(`Các cạnh: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`, `Edges: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`)}</title>
               <polygon points={shape.P.map((p) => p.join(",")).join(" ")} />
               {shape.P.map((p, i) => { const q = shape.P[(i + 1) % shape.P.length];
                 return <text key={i} x={(p[0] + q[0]) / 2} y={(p[1] + q[1]) / 2}>{nf(edges[i], 1)} m</text>; })}
             </svg>
           )}
           <ul className="sdc-facts">
+            <li><b>{t("Các cạnh", "Edges")}</b> {edges.map((e) => `${nf(e, 1)} m`).join(" · ")}
+              <small>{t("so với kích thước cạnh ghi trên sơ đồ thửa của sổ", "compare with the edge lengths on the certificate's plot sketch")}</small></li>
             <li><b>{t("Vị trí theo sổ", "Location per certificate")}</b> {nf(r.lat, 6)}, {nf(r.lon, 6)}
-              <small>{t(`kinh tuyến trục ${Math.floor(r.lon0)}°${String(Math.round((r.lon0 % 1) * 60)).padStart(2, "0")}'`, `central meridian ${Math.floor(r.lon0)}°${String(Math.round((r.lon0 % 1) * 60)).padStart(2, "0")}'`)}{province ? ` · ${province}` : ""}</small></li>
+              <small>{t(`kinh tuyến trục ${Math.floor(r.lon0)}°${String(Math.round((r.lon0 % 1) * 60)).padStart(2, "0")}'`, `central meridian ${Math.floor(r.lon0)}°${String(Math.round((r.lon0 % 1) * 60)).padStart(2, "0")}'`)}{prov ? ` · ${prov}` : t(" · chọn theo GPS — chọn tỉnh để kiểm chắc", " · picked from GPS — choose the province to verify")}</small></li>
             <li><b>{t("Diện tích theo toạ độ", "Area from coordinates")}</b> {nf(a ?? 0, 1)} m²
               {diff !== null && <small className={Math.abs(diff) > 5 ? "sdc-bad" : ""}>{Math.abs(diff) > 5
                 ? t(`lệch ${nf(diff, 1)}% so với diện tích ghi trên sổ — hỏi lại, có thể chép sai toạ độ hoặc sổ đã đổi`, `${nf(diff, 1)}% off the stated area — ask; coordinates mistyped or the certificate changed`)
                 : t(`khớp diện tích ghi trên sổ (lệch ${nf(diff, 1)}%)`, `matches the stated area (${nf(diff, 1)}% off)`)}</small>}</li>
-            {fromPlot !== null && <li><b>{t("So với thửa đang kiểm", "Vs the plot being checked")}</b> {nf(fromPlot)} m
-              <small className={fromPlot > 200 ? "sdc-bad" : ""}>{fromPlot > 200 ? t("tin rao và sổ chỉ hai chỗ khác nhau", "the listing and the certificate point to different places") : t("cùng một chỗ", "same place")}</small></li>}
+            {fromPlot !== null && <li><b>{t("So với thửa đang kiểm", "Vs the plot being checked")}</b> {fromPlot === 0 ? t("nằm trong thửa", "inside the plot") : `${nf(fromPlot)} m`}
+              <small className={fromPlot > SAME_M ? "sdc-bad" : ""}>{fromPlot > SAME_M ? t("điểm của tin rao nằm NGOÀI thửa ghi trên sổ — hỏi lại người bán", "the listing's pin is OUTSIDE the plot on the certificate — ask the seller") : t("điểm của tin rao nằm trong / sát thửa trên sổ", "the listing's pin is in / next to the plot on the certificate")}</small></li>}
           </ul>
           {here && (
-            <p className={`sdc-verdict sdc-${verdict}`} role="status">{here.inside
-              ? t("Bạn đang đứng TRONG thửa ghi trên sổ.", "You are standing INSIDE the plot on the certificate.")
-              : verdict === "bad"
-                ? t(`Bạn đang đứng cách thửa ghi trên sổ khoảng ${nf(here.d)} m — mảnh đang xem KHÔNG phải mảnh trên sổ. Đừng đặt cọc trước khi làm rõ.`,
-                    `You are about ${nf(here.d)} m from the plot on the certificate — the land you're viewing is NOT the plot on paper. Don't pay a deposit until this is cleared up.`)
-                : t(`Bạn đang ở sát thửa (cách tâm ${nf(here.d)} m, GPS sai số ±${nf(gps!.acc)} m) — đi vào giữa mảnh rồi bấm lại.`,
-                    `You are next to the plot (${nf(here.d)} m from its centre, GPS ±${nf(gps!.acc)} m) — walk to the middle and tap again.`)}</p>
+            <p className={`sdc-verdict sdc-${verdict === "bad" ? "bad" : verdict === "ok" ? "ok" : "mid"}`} role="status">{
+              verdict === "circular"
+                ? t("Kinh tuyến trục đang lấy từ chính vị trí GPS của bạn, nên chưa kết luận được bạn có đứng đúng mảnh không. Chọn tỉnh của thửa ở trên rồi bấm lại.",
+                    "The central meridian came from your own GPS, so this can't confirm you're on the right plot. Choose the plot's province above and tap again.")
+              : verdict === "ok" ? t(`Bạn đang đứng TRONG thửa ghi trên sổ (GPS sai số ±${nf(here.acc)} m).`, `You are standing INSIDE the plot on the certificate (GPS ±${nf(here.acc)} m).`)
+              : verdict === "bad" ? t(`Bạn đang đứng cách mép thửa ghi trên sổ khoảng ${nf(here.edge)} m (GPS ±${nf(here.acc)} m) — mảnh đang xem KHÔNG phải mảnh trên sổ. Đừng đặt cọc trước khi làm rõ.`,
+                                      `You are about ${nf(here.edge)} m from the edge of the plot on the certificate (GPS ±${nf(here.acc)} m) — the land you're viewing is NOT the plot on paper. Don't pay a deposit until this is cleared up.`)
+              : verdict === "unsure" ? t(`Chưa chắc: sai số GPS (±${nf(here.acc)} m) lớn hơn khoảng cách tới mép thửa (${nf(here.edge)} m). Ra chỗ trống, đợi GPS ổn định rồi bấm lại.`,
+                                         `Not sure yet: GPS error (±${nf(here.acc)} m) exceeds the distance to the plot edge (${nf(here.edge)} m). Move to open sky, let GPS settle, tap again.`)
+              : t(`Bạn đang ở gần thửa (cách mép ${nf(here.edge)} m, GPS ±${nf(here.acc)} m) — đi vào giữa mảnh rồi bấm lại.`,
+                  `You are near the plot (${nf(here.edge)} m from its edge, GPS ±${nf(here.acc)} m) — walk to the middle and tap again.`)}</p>
           )}
           <p className="gn-actions">
             <a className="bat-btn" href={`https://www.google.com/maps/search/?api=1&query=${r.lat.toFixed(6)},${r.lon.toFixed(6)}`} target="_blank" rel="noopener noreferrer">{t("Mở trên Google Maps", "Open in Google Maps")}</a>
-            <Link className="bat-btn ghost" href={`/plot/${r.lat.toFixed(5)},${r.lon.toFixed(5)}`}>{t("Xem lịch sử nước của ĐÚNG thửa này", "Water history of THIS exact plot")}</Link>
+            <Link className="bat-btn ghost" href={`/plot/${r.lat.toFixed(5)},${r.lon.toFixed(5)}`}>{t("Lịch sử nước radar tại tâm thửa này", "Radar water history at this plot's centre")}</Link>
           </p>
-          <p className="eu-src">{t("Tính chuyển VN-2000 → WGS-84: múi 3°, k0 = 0,9999 (Thông tư 973/2001/TT-TCĐC), 7 tham số Quyết định 05/2007/QĐ-BTNMT — khớp PROJ/EPSG dưới 1 cm. Độ chính xác là của chính toạ độ trên sổ; ảnh vệ tinh có thể lệch vài mét; sổ rất cũ (hệ HN-72) không đổi được bằng cách này. Đây là đối chiếu, không thay đo đạc hay xác minh của Văn phòng đăng ký đất đai.",
-                                   "VN-2000 → WGS-84: 3° zone, k0 = 0.9999 (Circular 973/2001), 7 parameters of Decision 05/2007 — matches PROJ/EPSG within 1 cm. Accuracy is that of the certificate's own coordinates; imagery may be off by metres; very old certificates (HN-72) can't be converted this way. A cross-check, not a survey or a land-registry verification.")}</p>
+          <p className="eu-src">{t("Tính chuyển VN-2000 → WGS-84: múi 3°, k0 = 0,9999 (Thông tư 973/2001/TT-TCĐC), 7 tham số Quyết định 05/2007/QĐ-BTNMT — khớp PROJ/EPSG dưới 1 cm. Độ chính xác là của chính toạ độ trên sổ; ảnh vệ tinh có thể lệch vài mét; lịch sử nước đo trên ô ~100 m quanh tâm thửa; sổ rất cũ (hệ HN-72) không đổi được bằng cách này. Đây là đối chiếu, không thay đo đạc hay xác minh của Văn phòng đăng ký đất đai.",
+                                   "VN-2000 → WGS-84: 3° zone, k0 = 0.9999 (Circular 973/2001), 7 parameters of Decision 05/2007 — matches PROJ/EPSG within 1 cm. Accuracy is that of the certificate's own coordinates; imagery may be off by metres; water history covers a ~100 m box around the centre; very old certificates (HN-72) can't be converted this way. A cross-check, not a survey or a land-registry verification.")}</p>
         </div>
       )}
     </section>
