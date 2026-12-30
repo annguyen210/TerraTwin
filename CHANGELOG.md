@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.62.1] — 2026-12-30
+
+### Sửa — trợ lý EUDR trích nguồn bằng link chết
+- Ba nguồn trong kho tài liệu của trợ lý EUDR (backend/data/eudr_corpus.json) trỏ tới bản web trên Render (`terratwin-web.onrender.com`)
+  — bản đó đang bị đình chỉ (cùng 750 giờ miễn phí của tài khoản Render với API), người bấm link trích nguồn gặp trang lỗi. Nay trỏ
+  tới giao diện thật trên Vercel (`terratwin-web.vercel.app`).
+- Đo 30/12/2026: cả ba dịch vụ miễn phí trong tài khoản Render (terratwin-api, terratwin-web, một dự án khác) cùng trả 503
+  `x-render-routing: suspend` — dùng chung 750 giờ/tháng. Bản web trên Render là thừa (giao diện chạy trên Vercel); việc tắt nó
+  là việc của chủ dự án trên trang quản trị Render (xem DEPLOY.md).
+
 ## [1.62.0] — 2026-12-29
 
 ### Máy chủ dữ liệu bị ngưng: nói thật với người dùng và chỉ chỗ vẫn dùng được

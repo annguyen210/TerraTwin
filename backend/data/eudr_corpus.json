@@ -206,7 +206,7 @@
    "id": "tt-screening",
    "title": "TerraTwin sàng lọc phá rừng như thế nào",
    "source": "TerraTwin — quy tắc terratwin.eudr-screen/1",
-   "url": "https://terratwin-web.onrender.com/eudr?tab=phuong-phap",
+   "url": "https://terratwin-web.vercel.app/eudr?tab=phuong-phap",
    "text": "Ba bản đồ rừng quanh năm 2020 độc lập bỏ phiếu: ESA WorldCover 2020, radar JAXA ALOS PALSAR 2020, Impact Observatory trung bình 2018–2020. Một bản đồ có từ 10% diện tích thửa là rừng thì tính một phiếu. Rủi ro phá rừng: ít nhất 2 phiếu mạnh (từ 30%) và có dấu hiệu mất cây sau mốc. Cần xem lại: ít nhất 2 phiếu, hoặc 1 phiếu kèm mất cây, hoặc nằm trong khu bảo tồn. Đạt sàng lọc: không phiếu nào, hoặc chỉ 1/3 phiếu và không mất cây. Đây là sàng lọc, không phải chứng nhận.",
    "q": [
     "TerraTwin sàng lọc thế nào",
@@ -219,7 +219,7 @@
    "id": "tt-mass-balance",
    "title": "Cân bằng khối lượng và chứng thư lô hàng của TerraTwin",
    "source": "TerraTwin — lô hàng",
-   "url": "https://terratwin-web.onrender.com/eudr",
+   "url": "https://terratwin-web.vercel.app/eudr",
    "text": "Tổng số kg mọi lô hàng cùng vụ khai từ một vườn không được vượt diện tích ranh đo nhân năng suất trần (cà phê 6 tấn/ha, cao su 3,5, ca cao 2,5 — gấp khoảng hai lần bình quân). Vượt trần thì đợt nhập bị chặn vì vườn không thể làm ra chừng ấy hàng — dấu hiệu rửa hàng từ vùng phá rừng. Lô qua kiểm được cấp chứng thư: gốc cây Merkle của các hồ sơ vườn được ký số; mỗi vườn có bằng chứng thuộc lô.",
    "q": [
     "cân bằng khối lượng là gì",
@@ -232,7 +232,7 @@
    "id": "tt-dossier-owner",
    "title": "Hồ sơ vườn thuộc về nông hộ và tiết lộ chọn lọc",
    "source": "TerraTwin — hồ sơ ký số",
-   "url": "https://terratwin-web.onrender.com/eudr",
+   "url": "https://terratwin-web.vercel.app/eudr",
    "text": "Mỗi vườn có một hồ sơ ký Ed25519 với mã và QR, nối vào sổ móc xích và sổ minh bạch công khai. Họ tên chủ hộ mặc định không hiện công khai: nội dung ký chỉ chứa mã băm có muối; nông hộ giữ đường link đầy đủ và tự quyết đưa cho ai. Người nhận kiểm được chữ ký mà không cần tài khoản.",
    "q": [
     "ai giữ hồ sơ vườn",
