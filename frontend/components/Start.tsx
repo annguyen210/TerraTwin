@@ -74,6 +74,7 @@ export default function Start({
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [soDo, setSoDo] = useState(false);
+  const [pastedTable, setPastedTable] = useState(false);   // vừa dán bảng toạ độ sổ đỏ (đọc lúc dán, xem onPaste)
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoErr, setGeoErr] = useState<string | null>(null);
@@ -115,6 +116,7 @@ export default function Start({
     const show = (h: PlaceHit[]) => { setHits(h); setHitsFor(s); };
     if (!s) fromExt.current = false;
     setSoDo(false);
+    if (pastedTable) { show([]); setMsg(null); setSoDo(true); return; }
     if (s.length < 2) {
       show([]);
       setMsg(null);
@@ -178,7 +180,7 @@ export default function Start({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [q]);
+  }, [q, pastedTable]);
 
   function locate() {
     setGeoErr(null);
@@ -246,7 +248,19 @@ export default function Start({
           aria-label={t("Tìm thửa: tên xã, toạ độ, link Google Maps hoặc nội dung tin rao", "Find a plot: commune, coordinates, Google Maps link or listing text")}
           placeholder={t("Tên xã, toạ độ, link Google Maps — hoặc dán tin rao", "Commune, coordinates, maps link — or paste a listing")}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setPastedTable(false); setQ(e.target.value); }}
+          // Ô một dòng GỘP mất xuống dòng khi dán ("603797.26" + "2" thành "603797.262") → bảng toạ độ sổ đỏ phải đọc từ clipboard
+          // lúc dán, trước khi ô nhập ép thành một dòng (kiểm trên bản xem trước v1.64.0)
+          onPaste={(e) => {
+            const raw = e.clipboardData?.getData("text") ?? "";
+            const pairs = parsePoints(raw).length, lines = raw.split(/\r?\n/).filter((l) => l.trim()).length;
+            if (pairs >= 3 && pairs >= lines * 0.5) {
+              e.preventDefault();
+              try { sessionStorage.setItem("tt-sodo-toado", raw); } catch { /* chế độ riêng tư */ }
+              setQ(raw.replace(/\s+/g, " ").trim());
+              setPastedTable(true);
+            }
+          }}
           // Enter lúc đang chọn chữ bằng bộ gõ (IME) là để xác nhận chữ, không phải mở thửa
           onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) onEnter(); }}
           autoComplete="off"
