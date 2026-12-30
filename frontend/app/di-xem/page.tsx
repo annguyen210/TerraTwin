@@ -15,6 +15,7 @@ import FeatureHero, { Skeleton } from "@/components/FeatureHero";
 import { useLang } from "@/lib/i18n";
 import { arrival, bearingDeg, compassName, distanceM } from "@/lib/sphere";
 import { addEntry, deleteEntry, listEntries, type VisitEntry } from "@/lib/visitJournal";
+import { downNote } from "@/lib/retry";
 
 type Fix = { lat: number; lon: number; acc: number; at: number };
 const KIND_ICON = { road: Route, school: School, market: ShoppingBasket, health: HeartPulse } as const;
@@ -196,7 +197,7 @@ export default function SiteVisitPage() {
                   <p className="dx-legend" title={brief.sun.afternoon}><i className="day" />{t("hôm nay", "today")} <i className="jun" />{t("hè", "summer")} <i className="dec" />{t("đông", "winter")} <i className="pm" />{t("nắng 15 giờ", "3 pm sun")}</p>
                 </div>
               </div>
-            ) : briefErr ? <p className="dx-txt">{t("Chưa tải được — máy chủ có thể đang ngủ, thử lại sau.", "Couldn't load — the server may be asleep, try later.")}</p>
+            ) : briefErr ? <p className="dx-txt">{t(`Chưa tải được — ${downNote("vi")}.`, `Couldn't load — ${downNote("en")}.`)}</p>
               : <Skeleton lines={4} label={t("Đang tính đường đi mặt trời…", "Computing the sun path…")} />}
           </section>
 

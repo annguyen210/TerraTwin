@@ -11,6 +11,7 @@ import { Database, Download, FileSpreadsheet, Play, Table2 } from "lucide-react"
 import AppShell from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
 import { getToken } from "@/lib/api";
+import { downNote } from "@/lib/retry";
 import { cell, dropMyPlots, exportableSql, loadTable, openDuck, runSql, SAMPLES, TABLES, toCsv, toParquet, type Duck, type QueryResult,
          type TableState } from "@/lib/dataRoom";
 
@@ -125,7 +126,7 @@ export default function DataRoomPage() {
   const status = (x: TableState) => x.status === "ok" ? t(`${cell(x.info!.rows, lang)} dòng`, `${cell(x.info!.rows, lang)} rows`)
     : x.status === "loading" ? t("đang nạp…", "loading…")
     : x.note === "login" ? t("đăng nhập để có", "sign in to load")
-    : t("chưa tải được — máy chủ có thể đang thức dậy, tải lại sau ít phút", "could not load — the server may be waking up, reload in a minute");
+    : t(`chưa tải được — ${downNote("vi")}`, `could not load — ${downNote("en")}`);
 
   return (
     <AppShell wide>

@@ -3,6 +3,14 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.62.2] — 2026-12-30
+
+### Sửa — mọi khối báo cùng một tình trạng máy chủ
+- Rà sau 1.62.0: còn 6 khối tự viết sẵn câu "máy chủ có thể đang thức dậy — thử lại sau ít phút" (Hôm nay, bảng điều khiển thửa, việc
+  đồng 7 ngày, đi xem đất, phòng dữ liệu, trung tâm hệ thống) — lúc máy chủ bị đình chỉ, các câu đó vẫn bảo người dùng chờ. Nay cùng
+  dùng `downNote()` (lib/retry.ts): bị đình chỉ → "đang tạm ngưng — chờ chưa giúp được; trang sẽ báo khi hoạt động lại", còn lại giữ
+  lời cũ. Bài kiểm trong scripts/test-server-state.mjs.
+
 ## [1.62.1] — 2026-12-30
 
 ### Sửa — trợ lý EUDR trích nguồn bằng link chết

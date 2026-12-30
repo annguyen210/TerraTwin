@@ -17,6 +17,7 @@ import TodayBoard from "@/components/TodayBoard";
 import { getJournalSamples, getToday, listPlots, type PublicJournal, type ServerPlot, type Today } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { enablePush, pushState } from "@/lib/push";
+import { downNote } from "@/lib/retry";
 
 function Ring({ days, total, label, date, unit }: { days: number; total: number; label: string; date: string; unit: string }) {
   const r = 34, c = 2 * Math.PI * r;
@@ -100,8 +101,8 @@ export default function TodayPage() {
                   `Every morning: what changed on your land overnight — rain, radar images, alerts, sensors. Sign in and save a plot for its own journal; below is the live journal of ${nSamples ? `${nSamples} ` : "the "}sample plots.`)}</p>
             {plotsErr && (
               <p className="bat-err" role="status">
-                {t("Chưa tải được danh sách thửa của bạn (máy chủ có thể đang thức dậy) — chưa kết luận gì về thửa đã lưu. ",
-                   "Couldn't load your plot list (the server may be waking up) — nothing is concluded about your saved plots. ")}
+                {t(`Chưa tải được danh sách thửa của bạn (${downNote("vi")}) — chưa kết luận gì về thửa đã lưu. `,
+                   `Couldn't load your plot list (${downNote("en")}) — nothing is concluded about your saved plots. `)}
                 <button type="button" className="bat-btn ghost" onClick={loadPlots}>{t("Thử lại", "Retry")}</button>
               </p>
             )}

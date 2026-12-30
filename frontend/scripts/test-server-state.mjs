@@ -1,7 +1,7 @@
 // v1.62.0 — máy chủ bị ĐÌNH CHỈ khác máy chủ đang NGỦ (lib/serverState.ts, lib/retry.ts). Chạy Node 22, không gọi mạng.
 import assert from "node:assert/strict";
 import { classify } from "../lib/serverState.ts";
-import { getRetry, markSuspended, NetworkError, offlineMessage } from "../lib/retry.ts";
+import { downNote, getRetry, markSuspended, NetworkError, offlineMessage } from "../lib/retry.ts";
 
 const SUSP = '<!DOCTYPE html><html><head><title>Service Suspended</title></head><body>This service has been suspended.</body></html>';
 assert.equal(classify(200, null, "{}"), "up");
@@ -33,5 +33,10 @@ await assert.rejects(
                              sleep: async () => { markSuspended(true); } }),
   (e) => e instanceof NetworkError && /tạm ngưng/.test(e.message));
 assert.equal(n2, 1);
+markSuspended(false);
+// v1.62.2 — lời báo của từng khối (Hôm nay, việc đồng, phòng dữ liệu…) theo cùng trạng thái
+assert.match(downNote("vi"), /thử lại sau ít phút/);
+markSuspended(true);
+assert.match(downNote("vi"), /tạm ngưng/); assert.doesNotMatch(downNote("vi"), /ít phút/);
 markSuspended(false);
 console.log("test-server-state: OK");

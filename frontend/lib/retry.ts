@@ -30,6 +30,15 @@ export function suspendedMessage(lang: string): string {
     : "Máy chủ dữ liệu của TerraTwin đang tạm ngưng (không phải đang khởi động) — các phép đo mới chưa chạy được. Vẫn dùng được: số liệu thửa bạn đã xem trước đó trên máy này, kiểm hồ sơ ký số (/kiem), đọc sổ đỏ ngay trên điện thoại (/so-do).";
 }
 
+/** v1.62.2 — lý do ngắn khi một khối không tải được: bị ĐÌNH CHỈ (chờ không giúp được) khác ĐANG THỨC (thử lại sau ít phút). */
+export function downNote(lang: string): string {
+  if (suspendedFlag) {
+    return lang === "en" ? "the data server is paused — waiting won't help yet; this page will say when it is back"
+                         : "máy chủ dữ liệu đang tạm ngưng — chờ chưa giúp được; trang sẽ báo khi hoạt động lại";
+  }
+  return lang === "en" ? "the server may be waking up — try again in a minute" : "máy chủ có thể đang thức dậy — thử lại sau ít phút";
+}
+
 export function offlineMessage(lang: string): string {
   if (suspendedFlag) return suspendedMessage(lang);
   return lang === "en"

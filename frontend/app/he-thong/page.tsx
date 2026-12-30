@@ -16,6 +16,7 @@ import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, t
          type ModuleInfo, type SystemInventory, type TechMap } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { viStr } from "@/lib/vnTime";
+import { downNote } from "@/lib/retry";
 
 // Nhãn theo KẾT QUẢ KIỂM ĐỊNH, không khẳng định "đang chạy" (rà mã PR #80: thẻ đạt vẫn có thể không bật ở máy chủ này) —
 // trạng thái chạy cụ thể nằm ở dòng status_label của từng thẻ, in ngay bên dưới.
@@ -45,8 +46,7 @@ export default function SystemPage() {
     let failed = 0;
     const fail = () => {
       failed += 1;
-      if (failed === 5) setErr(t("Chưa tải được số liệu — máy chủ có thể đang thức dậy (~45 giây). Tải lại trang sau ít phút.",
-                                 "Could not load the figures — the server may be waking up (~45 s). Reload in a minute."));
+      if (failed === 5) setErr(t(`Chưa tải được số liệu — ${downNote("vi")}.`, `Could not load the figures — ${downNote("en")}.`));
     };
     getSystemInventory().then(setInv).catch(fail);
     getModules().then(setMods).catch(fail);

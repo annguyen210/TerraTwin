@@ -16,6 +16,7 @@ import PlotJournal from "@/components/PlotJournal";
 import { getPlotsDashboard, type DashboardPlot, type PlotsDashboard } from "@/lib/api";
 import type { MapPlot } from "@/components/PortfolioMap";
 import { useLang } from "@/lib/i18n";
+import { downNote } from "@/lib/retry";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
@@ -53,7 +54,7 @@ export default function TodayBoard({ tasks }: { tasks: number }) {
   const toggle = (id: number) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   if (err) return (
-    <p className="bat-err" role="status">{t("Chưa tải được bảng điều khiển thửa (máy chủ có thể đang thức dậy). ", "Couldn't load the plot board (the server may be waking up). ")}
+    <p className="bat-err" role="status">{t(`Chưa tải được bảng điều khiển thửa (${downNote("vi")}). `, `Couldn't load the plot board (${downNote("en")}). `)}
       <button type="button" className="bat-btn ghost" onClick={load}>{t("Thử lại", "Retry")}</button></p>
   );
   if (!d) return <div className="hn-skel"><div className="tt-skel" /><div className="tt-skel" /></div>;
