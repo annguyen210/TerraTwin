@@ -17,6 +17,7 @@ import { getHealth, getModelCards, getModules, getSystemInventory, getTechMap, t
 import { useLang } from "@/lib/i18n";
 import { viStr } from "@/lib/vnTime";
 import { downNote } from "@/lib/retry";
+import { useServerPaused } from "@/lib/serverPaused";
 
 // Nhãn theo KẾT QUẢ KIỂM ĐỊNH, không khẳng định "đang chạy" (rà mã PR #80: thẻ đạt vẫn có thể không bật ở máy chủ này) —
 // trạng thái chạy cụ thể nằm ở dòng status_label của từng thẻ, in ngay bên dưới.
@@ -29,12 +30,13 @@ const ST: Record<string, { cls: string; vi: string; en: string }> = {
 
 export default function SystemPage() {
   const { t, lang } = useLang();
+  const paused = useServerPaused();      // vẽ lại khi phát hiện máy chủ bị đình chỉ / hoạt động lại
   const [inv, setInv] = useState<SystemInventory | null>(null);
   const [mods, setMods] = useState<ModuleInfo[] | null>(null);
   const [cards, setCards] = useState<AiModelCards | null>(null);
   const [tech, setTech] = useState<TechMap | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState(false);
 
   const [healthFailed, setHealthFailed] = useState(false);
   // thẻ mô hình không tải được thì ghi rõ, không để "đang tải…" mãi (rà mã PR #101)
@@ -46,7 +48,7 @@ export default function SystemPage() {
     let failed = 0;
     const fail = () => {
       failed += 1;
-      if (failed === 5) setErr(t(`Chưa tải được số liệu — ${downNote("vi")}.`, `Could not load the figures — ${downNote("en")}.`));
+      if (failed === 5) setErr(true);
     };
     getSystemInventory().then(setInv).catch(fail);
     getModules().then(setMods).catch(fail);
@@ -81,7 +83,7 @@ export default function SystemPage() {
         <h1>{t("Phía sau mỗi câu trả lời của TerraTwin", "Behind every TerraTwin answer")}</h1>
         <p className="cmp-lede">{t("Mọi con số đếm lúc bạn mở trang, từ máy chủ đang chạy — kể cả mô hình đã trượt.",
                                    "Every figure is counted live from the running server — failed models included.")}</p>
-        {err && <p className="bat-err">{err}</p>}
+        {err && <p className="bat-err">{t(`Chưa tải được số liệu — ${downNote("vi", paused)}.`, `Could not load the figures — ${downNote("en", paused)}.`)}</p>}
         {inv && (
           <p className="sys-ver">{t("Phiên bản", "Version")} <b>{inv.version}</b>{inv.commit ? ` · commit ${inv.commit}` : ""}
             {health?.database ? ` · ${t("CSDL", "DB")} ${health.database.kind}${health.database.provider ? ` (${health.database.provider})` : ""}` : ""}</p>

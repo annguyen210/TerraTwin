@@ -11,9 +11,11 @@ import { getFieldWeek, type FieldWeek as FW } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import SpeakButton from "@/components/SpeakButton";
 import { downNote } from "@/lib/retry";
+import { useServerPaused } from "@/lib/serverPaused";
 
 export default function FieldWeek({ lat, lon }: { lat: number; lon: number }) {
   const { t, lang } = useLang();
+  const paused = useServerPaused();      // vẽ lại khi phát hiện máy chủ bị đình chỉ / hoạt động lại
   const [d, setD] = useState<FW | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
@@ -32,7 +34,7 @@ export default function FieldWeek({ lat, lon }: { lat: number; lon: number }) {
     <section className="plan-sec fw">
       <h4 className="plan-h"><Sprout size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t(`Việc đồng ${n} ngày tới`, `Field work, next ${n} days`)}</h4>
       {failed ? (
-        <p className="plan-note">{t(`Chưa tải được dự báo cho việc đồng (${downNote("vi")}). `, `Could not load the field-work forecast (${downNote("en")}). `)}
+        <p className="plan-note">{t(`Chưa tải được dự báo cho việc đồng (${downNote("vi", paused)}). `, `Could not load the field-work forecast (${downNote("en", paused)}). `)}
           <button type="button" className="bat-btn ghost" onClick={load}>{t("Thử lại", "Retry")}</button></p>
       ) : !d ? (
         <p className="plan-note" role="status">{t("Đang đọc dự báo 7 ngày của thửa…", "Reading the plot's 7-day forecast…")}</p>

@@ -17,6 +17,7 @@ import { getPlotsDashboard, type DashboardPlot, type PlotsDashboard } from "@/li
 import type { MapPlot } from "@/components/PortfolioMap";
 import { useLang } from "@/lib/i18n";
 import { downNote } from "@/lib/retry";
+import { useServerPaused } from "@/lib/serverPaused";
 
 const PortfolioMap = dynamic(() => import("@/components/PortfolioMap"), { ssr: false });
 
@@ -27,6 +28,7 @@ const LV: Record<string, { vi: string; en: string; cls: string; rank: number }> 
 
 export default function TodayBoard({ tasks }: { tasks: number }) {
   const { t, lang } = useLang();
+  const paused = useServerPaused();      // vẽ lại khi phát hiện máy chủ bị đình chỉ / hoạt động lại
   const [d, setD] = useState<PlotsDashboard | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<number>>(new Set());
@@ -54,7 +56,7 @@ export default function TodayBoard({ tasks }: { tasks: number }) {
   const toggle = (id: number) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   if (err) return (
-    <p className="bat-err" role="status">{t(`Chưa tải được bảng điều khiển thửa (${downNote("vi")}). `, `Couldn't load the plot board (${downNote("en")}). `)}
+    <p className="bat-err" role="status">{t(`Chưa tải được bảng điều khiển thửa (${downNote("vi", paused)}). `, `Couldn't load the plot board (${downNote("en", paused)}). `)}
       <button type="button" className="bat-btn ghost" onClick={load}>{t("Thử lại", "Retry")}</button></p>
   );
   if (!d) return <div className="hn-skel"><div className="tt-skel" /><div className="tt-skel" /></div>;

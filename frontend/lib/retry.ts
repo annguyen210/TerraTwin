@@ -21,7 +21,13 @@ export class NetworkError extends Error {}
 // v1.62.0 — máy chủ bị ĐÌNH CHỈ (không phải ngủ, xem lib/serverState.ts): WakeBanner hỏi /c/may-chu rồi đặt cờ này. Khi cờ bật,
 // mọi yêu cầu báo ngay sự thật thay vì bắt người dùng chờ ~75 giây mỗi lần bấm, và lời báo không còn nói "thử lại sau ít giây".
 let suspendedFlag = false;
-export function markSuspended(v: boolean): void { suspendedFlag = v; }
+export const SUSPEND_EVENT = "terratwin:server-paused";
+export function markSuspended(v: boolean): void {
+  const changed = suspendedFlag !== v;
+  suspendedFlag = v;
+  // rà mã PR #160: báo cho các khối đã vẽ lời "đang thức dậy" để vẽ lại (lib/serverPaused.ts)
+  try { if (changed && typeof window !== "undefined") window.dispatchEvent(new CustomEvent(SUSPEND_EVENT, { detail: v })); } catch { /* Node test */ }
+}
 export function isSuspended(): boolean { return suspendedFlag; }
 
 export function suspendedMessage(lang: string): string {
@@ -31,8 +37,8 @@ export function suspendedMessage(lang: string): string {
 }
 
 /** v1.62.2 — lý do ngắn khi một khối không tải được: bị ĐÌNH CHỈ (chờ không giúp được) khác ĐANG THỨC (thử lại sau ít phút). */
-export function downNote(lang: string): string {
-  if (suspendedFlag) {
+export function downNote(lang: string, paused: boolean = suspendedFlag): string {
+  if (paused) {
     return lang === "en" ? "the data server is paused — waiting won't help yet; this page will say when it is back"
                          : "máy chủ dữ liệu đang tạm ngưng — chờ chưa giúp được; trang sẽ báo khi hoạt động lại";
   }

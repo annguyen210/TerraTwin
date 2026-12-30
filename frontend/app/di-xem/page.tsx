@@ -16,6 +16,7 @@ import { useLang } from "@/lib/i18n";
 import { arrival, bearingDeg, compassName, distanceM } from "@/lib/sphere";
 import { addEntry, deleteEntry, listEntries, type VisitEntry } from "@/lib/visitJournal";
 import { downNote } from "@/lib/retry";
+import { useServerPaused } from "@/lib/serverPaused";
 
 type Fix = { lat: number; lon: number; acc: number; at: number };
 const KIND_ICON = { road: Route, school: School, market: ShoppingBasket, health: HeartPulse } as const;
@@ -59,6 +60,7 @@ function SunDial({ b }: { b: NonNullable<SiteBrief["sun"]> }) {
 
 export default function SiteVisitPage() {
   const { t, lang } = useLang();
+  const paused = useServerPaused();      // vẽ lại khi phát hiện máy chủ bị đình chỉ / hoạt động lại
   const en = lang === "en";
   const [plot, setPlot] = useState<{ lat: number; lon: number } | null>(null);
   const [fix, setFix] = useState<Fix | null>(null);
@@ -197,7 +199,7 @@ export default function SiteVisitPage() {
                   <p className="dx-legend" title={brief.sun.afternoon}><i className="day" />{t("hôm nay", "today")} <i className="jun" />{t("hè", "summer")} <i className="dec" />{t("đông", "winter")} <i className="pm" />{t("nắng 15 giờ", "3 pm sun")}</p>
                 </div>
               </div>
-            ) : briefErr ? <p className="dx-txt">{t(`Chưa tải được — ${downNote("vi")}.`, `Couldn't load — ${downNote("en")}.`)}</p>
+            ) : briefErr ? <p className="dx-txt">{t(`Chưa tải được — ${downNote("vi", paused)}.`, `Couldn't load — ${downNote("en", paused)}.`)}</p>
               : <Skeleton lines={4} label={t("Đang tính đường đi mặt trời…", "Computing the sun path…")} />}
           </section>
 

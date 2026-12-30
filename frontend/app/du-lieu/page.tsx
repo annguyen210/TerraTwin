@@ -12,6 +12,7 @@ import AppShell from "@/components/AppShell";
 import { useLang } from "@/lib/i18n";
 import { getToken } from "@/lib/api";
 import { downNote } from "@/lib/retry";
+import { useServerPaused } from "@/lib/serverPaused";
 import { cell, dropMyPlots, exportableSql, loadTable, openDuck, runSql, SAMPLES, TABLES, toCsv, toParquet, type Duck, type QueryResult,
          type TableState } from "@/lib/dataRoom";
 
@@ -28,6 +29,7 @@ const isNum = (type: string) => /^(Int|Uint|Float|Decimal)/.test(type);
 
 export default function DataRoomPage() {
   const { t, lang } = useLang();
+  const paused = useServerPaused();      // vẽ lại khi phát hiện máy chủ bị đình chỉ / hoạt động lại
   const [duck, setDuck] = useState<Duck | null>(null);
   const [boot, setBoot] = useState<"loading" | "ok" | "error">("loading");
   const [bootErr, setBootErr] = useState("");
@@ -126,7 +128,7 @@ export default function DataRoomPage() {
   const status = (x: TableState) => x.status === "ok" ? t(`${cell(x.info!.rows, lang)} dòng`, `${cell(x.info!.rows, lang)} rows`)
     : x.status === "loading" ? t("đang nạp…", "loading…")
     : x.note === "login" ? t("đăng nhập để có", "sign in to load")
-    : t(`chưa tải được — ${downNote("vi")}`, `could not load — ${downNote("en")}`);
+    : t(`chưa tải được — ${downNote("vi", paused)}`, `could not load — ${downNote("en", paused)}`);
 
   return (
     <AppShell wide>
