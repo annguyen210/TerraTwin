@@ -3,6 +3,21 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.64.0] — 2026-12-30
+
+### "Hỏi đúng nơi": phiếu chuẩn bị đi hỏi Văn phòng đăng ký đất đai (`/so-do`)
+- Từ tìm hiểu nhu cầu thật: nỗi sợ lớn của người mua là đất đang thế chấp, bị kê biên / ngăn chặn giao dịch, tranh chấp, nằm trong kế
+  hoạch thu hồi, vừa sang tay, hay sổ đã bị thu hồi (một đất bán cho nhiều người, sổ giả) — ảnh vệ tinh và mọi app ngoài nhà nước đều
+  không biết; chỉ Văn phòng đăng ký đất đai trả lời được, dữ liệu có sẵn trả trong ngày.
+- Khối mới điền sẵn thông tin thửa từ sổ vừa đọc (số thửa, tờ bản đồ, địa chỉ, số phát hành, diện tích) + đúng 6 câu phải hỏi, hướng dẫn
+  điền vào phiếu yêu cầu cung cấp thông tin, dữ liệu đất đai — **Mẫu số 14, Phụ lục II Nghị định 151/2025/NĐ-CP** (áp dụng từ 1/7/2025,
+  thay Mẫu 13/ĐK cũ), nộp trực tiếp hoặc trên Cổng dịch vụ công quốc gia, quét QR sổ mẫu mới bằng VNeID. In riêng tờ phiếu.
+  Ghi rõ: phiếu chuẩn bị, không phải mẫu đơn chính thức; chưa có trả lời bằng văn bản thì chưa đặt cọc.
+
+### Ô tìm trang đầu nhận bảng toạ độ sổ đỏ
+- Dán bảng toạ độ góc thửa (VN-2000) vào ô tìm → mở thẳng "Sổ ghi thửa này ở đâu?" đã điền sẵn (chuyển qua sessionStorage, không lên
+  URL / máy chủ). Chỉ nhận khi ≥ nửa số dòng là cặp X–Y — tin rao nhiều con số giá không bị nhận nhầm.
+
 ## [1.63.0] — 2026-12-30
 
 ### "Sổ ghi thửa này ở đâu?" — đổi toạ độ góc thửa trên sổ đỏ (VN-2000) ra vị trí thật (`/so-do`)

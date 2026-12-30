@@ -31,13 +31,15 @@ function realDate(d: number, m: number, y: number): string | null {
 }
 const dmy = (iso: string) => iso.split("-").reverse().join("/");
 
-export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false, plotKey = null }: {
+export default function SoDoScan({ listingAreaM2, listingThoCu, measuredAreaM2, autoSample = false, plotKey = null, onFields }: {
   listingAreaM2: number | null; listingThoCu: boolean; measuredAreaM2: number | null; autoSample?: boolean; plotKey?: string | null;
+  onFields?: (f: SoDoFields) => void;          // v1.64.0 — các ô đã đọc / sửa, cho phiếu hỏi Văn phòng đăng ký (AskRegistry)
 }) {
   const { t } = useLang();
   const [pages, setPages] = useState<Page[]>([]);
   const [prog, setProg] = useState<(OcrProgress & { page: number }) | null>(null);
   const [fl, setFl] = useState<SoDoFields>(EMPTY);
+  useEffect(() => { onFields?.(fl); }, [fl]);  // eslint-disable-line react-hooks/exhaustive-deps
   const [found, setFound] = useState<Parsed["found"]>({});
   const [looks, setLooks] = useState<boolean | null>(null);
   const [touched, setTouched] = useState<Set<FieldKey>>(new Set());

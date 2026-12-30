@@ -35,6 +35,7 @@ import { useLang } from "@/lib/i18n";
 import { CirclePlay, LocateFixed, MapPin, Search } from "lucide-react";
 import { findCoordInText, inVietnam, isListingSite, looksLikeUrl, outsideMessage, parseCoord, parseMapLink } from "@/lib/geo";
 import { saveListingDraft } from "@/lib/listingDraft";
+import { parsePoints } from "@/lib/vn2000";
 
 // 16 điểm đã kiểm chứng — cùng bộ dùng để huấn luyện mô hình khí hậu.
 // ĐẤT NÔNG NGHIỆP / ven đô, nơi radar đọc được (17/10/2026): trước đây 7/8 điểm là TRUNG TÂM thành phố (WorldCover xây
@@ -72,6 +73,7 @@ export default function Start({
   const fromExt = useRef(!!initialQuery);
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [soDo, setSoDo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoErr, setGeoErr] = useState<string | null>(null);
@@ -112,6 +114,7 @@ export default function Start({
     latest.current = s;
     const show = (h: PlaceHit[]) => { setHits(h); setHitsFor(s); };
     if (!s) fromExt.current = false;
+    setSoDo(false);
     if (s.length < 2) {
       show([]);
       setMsg(null);
@@ -123,6 +126,14 @@ export default function Start({
       const c = isListingSite(s) ? null : parseCoord(s);
       if (c && inVietnam(c.lat, c.lon)) { show([asHit(c)]); setMsg(null); }
       else { show([]); setMsg(c ? outsideMessage(c.lat, c.lon) : linkProblem(s)); }
+      return;
+    }
+    // v1.63.x — bảng toạ độ góc thửa trên sổ đỏ (VN-2000, ≥ 3 cặp X–Y) → mục "Sổ ghi thửa này ở đâu?" ở /so-do, bảng chuyển qua
+    // sessionStorage (không lên URL, không lên máy chủ)
+    const vnPairs = parsePoints(s).length, vnLines = s.split(/\r?\n/).filter((l) => l.trim()).length;
+    if (vnPairs >= 3 && vnPairs >= vnLines * 0.5) {          // ≥ nửa số dòng là cặp X–Y: tin rao nhiều con số giá không bị nhận nhầm
+      try { sessionStorage.setItem("tt-sodo-toado", s); } catch { /* chế độ riêng tư — người dùng dán lại ở /so-do */ }
+      show([]); setMsg(null); setSoDo(true);
       return;
     }
     // Tin chuyển từ tiện ích trình duyệt (#tin=) luôn coi là tin rao, kể cả khi ngắn — không gửi lên ô tìm địa danh.
@@ -243,6 +254,8 @@ export default function Start({
         {busy && <span className="start-spin" aria-label={t("Đang tìm…", "Searching…")} />}
       </div>
       {msg && <p className="start-warn">{msg}</p>}
+      {soDo && <p className="start-warn">{t("Đây là bảng toạ độ góc thửa trên sổ đỏ. ", "This is a certificate corner-coordinate table. ")}
+        <a href="/so-do#toa-do">{t("Xem thửa này thật sự nằm ở đâu →", "See where this plot really is →")}</a></p>}
       {hits.length > 0 && (
         <ul className="start-hits">
           {hits.map((h, i) => (

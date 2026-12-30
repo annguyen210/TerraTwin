@@ -7,7 +7,7 @@
  * và "bạn có đang đứng đúng mảnh trên sổ không" (GPS). Tính trong trình duyệt (lib/vn2000.ts) — toạ độ không rời máy.
  * Không đoán kinh tuyến trục khi còn mơ hồ: phải chọn tỉnh (gợi ý từ chữ trên sổ) hoặc có GPS ở gần thửa.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MapPin, Navigation } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -20,6 +20,14 @@ const SAME_M = 30;            // ghim tin rao cách cạnh thửa ≤ mức này
 export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat?: number | null; plotLon?: number | null }) {
   const { t, lang } = useLang();
   const [text, setText] = useState("");
+  // bảng toạ độ dán ở ô tìm trang đầu (components/Start.tsx) → điền sẵn, đọc một lần rồi xoá
+  useEffect(() => {
+    try {
+      const v = sessionStorage.getItem("tt-sodo-toado");
+      if (v) { setText(v); sessionStorage.removeItem("tt-sodo-toado"); }
+    } catch { /* không có sessionStorage */ }
+    if (window.location.hash === "#toa-do") document.getElementById("toa-do")?.scrollIntoView({ block: "start" });
+  }, []);
   const [prov, setProv] = useState("");
   const [area, setArea] = useState("");
   const [gps, setGps] = useState<{ lat: number; lon: number; acc: number } | null>(null);
@@ -65,7 +73,7 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
     : here.inside ? (here.edge >= here.acc ? "ok" : "unsure")
     : here.edge - here.acc > FAR_M ? "bad" : here.edge <= here.acc + 10 ? "unsure" : "warn";
   return (
-    <section className="sdc-box" aria-labelledby="sdc-h">
+    <section className="sdc-box" id="toa-do" aria-labelledby="sdc-h">
       <h2 id="sdc-h"><MapPin size={20} aria-hidden="true" className="ui-ic" /> {t("Sổ ghi thửa này ở đâu?", "Where does the certificate put this plot?")}</h2>
       <p className="sdc-lede">{t("Chống chiêu “dẫn đi xem một mảnh, sổ là mảnh khác”: gõ bảng toạ độ góc thửa in trên sổ (cột X, Y). Máy tính vị trí thật, hình thể, diện tích ngay trên điện thoại; vị trí thửa chỉ rời máy khi bạn bấm mở bản đồ.",
                                  "Beats the “shown one plot, certificate is another” trick: type the corner coordinate table printed on the certificate (X, Y columns). Location, shape and area are computed on your phone; the plot location leaves your device only if you tap to open a map.")}</p>

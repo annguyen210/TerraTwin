@@ -8,12 +8,15 @@ import Link from "next/link";
 import { ScanText } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import FeatureHero from "@/components/FeatureHero";
+import AskRegistry from "@/components/AskRegistry";
 import SoDoCoords from "@/components/SoDoCoords";
 import SoDoScan from "@/components/SoDoScan";
 import { useLang } from "@/lib/i18n";
+import type { SoDoFields } from "@/lib/soDo";
 
 export default function SoDoPage() {
   const { t } = useLang();
+  const [fields, setFields] = useState<SoDoFields | null>(null);
   const [ctx, setCtx] = useState<{ dt: number | null; tc: boolean; m2: number | null; back: string | null; mau: boolean; key: string | null; lat: number | null; lon: number | null } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -38,8 +41,9 @@ export default function SoDoPage() {
             { title: t("Xem chỗ vênh", "See the gaps"), text: t("Với tin rao, ranh vẽ, người bán", "Against listing, boundary, seller") },
           ]} />
         {ctx?.back && <p className="ws-hint"><Link href={ctx.back}>← {t("Về thửa đang xem", "Back to the plot")}</Link></p>}
-        {ctx && <SoDoScan listingAreaM2={ctx.dt} listingThoCu={ctx.tc} measuredAreaM2={ctx.m2} autoSample={ctx.mau} plotKey={ctx.key} />}
+        {ctx && <SoDoScan listingAreaM2={ctx.dt} listingThoCu={ctx.tc} measuredAreaM2={ctx.m2} autoSample={ctx.mau} plotKey={ctx.key} onFields={setFields} />}
         {ctx && <SoDoCoords plotLat={ctx.lat} plotLon={ctx.lon} />}
+        {ctx && <AskRegistry fields={fields} />}
       </main>
     </AppShell>
   );

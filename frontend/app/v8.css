@@ -1689,3 +1689,21 @@ body { background: var(--sky-bot); }
 .sdc-out .gn-actions, .sdc-out .eu-src { grid-column: 1 / -1; }
 .sdc-shape { max-height: 260px; }
 .sdc-mid { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+
+/* v1.64.0 — Hỏi đúng nơi (AskRegistry, /so-do): phiếu chuẩn bị đi hỏi Văn phòng đăng ký đất đai */
+.ar-box { margin: 22px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.ar-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 18px; }
+.ar-lede { margin: 0 0 12px; color: var(--dim); font-size: 13.5px; line-height: 1.55; }
+.ar-sheet { padding: 16px; border: 1px dashed var(--line-2); border-radius: 12px; font-size: 14px; line-height: 1.55; }
+.ar-title { margin: 0 0 10px; font-weight: 800; letter-spacing: .02em; text-align: center; }
+.ar-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; }
+.ar-dl dt { color: var(--dim); }
+.ar-dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ar-sub { margin: 10px 0 4px; font-weight: 700; }
+.ar-q, .ar-how { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.ar-note { margin: 12px 0 0; font-size: 12.5px; color: var(--dim); }
+@media print {
+  body.print-ar * { visibility: hidden !important; }
+  body.print-ar .ar-sheet, body.print-ar .ar-sheet * { visibility: visible !important; color: #000 !important; }
+  body.print-ar .ar-sheet { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; }
+}
