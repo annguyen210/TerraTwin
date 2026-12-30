@@ -8,12 +8,13 @@ import Link from "next/link";
 import { ScanText } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import FeatureHero from "@/components/FeatureHero";
+import SoDoCoords from "@/components/SoDoCoords";
 import SoDoScan from "@/components/SoDoScan";
 import { useLang } from "@/lib/i18n";
 
 export default function SoDoPage() {
   const { t } = useLang();
-  const [ctx, setCtx] = useState<{ dt: number | null; tc: boolean; m2: number | null; back: string | null; mau: boolean; key: string | null } | null>(null);
+  const [ctx, setCtx] = useState<{ dt: number | null; tc: boolean; m2: number | null; back: string | null; mau: boolean; key: string | null; lat: number | null; lon: number | null } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const num = (k: string) => { const v = parseFloat(q.get(k) ?? ""); return Number.isFinite(v) && v > 0 ? v : null; };
@@ -21,7 +22,7 @@ export default function SoDoPage() {
     const lat = num("lat"), lon = num("lon");
     setCtx({ dt: num("dt"), tc: q.get("tc") === "1", m2: ha ? ha * 10_000 : null,
              back: lat && lon ? `/plot/${lat.toFixed(5)},${lon.toFixed(5)}` : null, mau: q.get("mau") === "1",
-             key: lat && lon ? `${lat.toFixed(5)},${lon.toFixed(5)}` : null });
+             key: lat && lon ? `${lat.toFixed(5)},${lon.toFixed(5)}` : null, lat, lon });
   }, []);
 
   return (
@@ -38,6 +39,7 @@ export default function SoDoPage() {
           ]} />
         {ctx?.back && <p className="ws-hint"><Link href={ctx.back}>← {t("Về thửa đang xem", "Back to the plot")}</Link></p>}
         {ctx && <SoDoScan listingAreaM2={ctx.dt} listingThoCu={ctx.tc} measuredAreaM2={ctx.m2} autoSample={ctx.mau} plotKey={ctx.key} />}
+        {ctx && <SoDoCoords plotLat={ctx.lat} plotLon={ctx.lon} />}
       </main>
     </AppShell>
   );

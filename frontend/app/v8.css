@@ -1665,3 +1665,25 @@ body { background: var(--sky-bot); }
 .cpy-detail blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--line-2); color: var(--text); overflow-wrap: anywhere; }
 .cpy-detail blockquote small { display: block; margin-top: 4px; color: var(--dim); }
 .cpy-contact { margin: 8px 0 0; font-size: 13px; color: var(--warn); font-weight: 600; }
+
+/* v1.63.0 — Sổ ghi thửa này ở đâu? (SoDoCoords, /so-do) */
+.sdc-box { margin: 22px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.sdc-box h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 18px; }
+.sdc-lede { margin: 0 0 12px; color: var(--dim); font-size: 13.5px; line-height: 1.55; }
+.sdc-box textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.sdc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+.sdc-gps { justify-self: start; }
+.sdc-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.sdc-out { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 16px; margin-top: 14px; align-items: start; }
+@media (max-width: 640px) { .sdc-out { grid-template-columns: 1fr; } }
+.sdc-shape { width: 100%; max-width: 260px; height: auto; }
+.sdc-shape polygon { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); stroke-width: 2; }
+.sdc-shape text { font-size: 11px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.sdc-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.sdc-facts small { display: block; color: var(--dim); font-size: 12.5px; }
+.sdc-facts small.sdc-bad { color: var(--bad); font-weight: 700; }
+.sdc-verdict { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+.sdc-ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.sdc-warn.sdc-verdict { color: var(--warn); }
+.sdc-bad { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
+.sdc-out .gn-actions, .sdc-out .eu-src { grid-column: 1 / -1; }

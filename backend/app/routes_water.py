@@ -483,6 +483,28 @@ class ListingIn(BaseModel):
     lon: float = Field(ge=102.0, le=110.0)
 
 
+class CoordsIn(BaseModel):
+    text: str | None = Field(default=None, max_length=8000)
+    points: list[list[float]] | None = Field(default=None, max_length=200)
+    province: str | None = Field(default=None, max_length=60)
+    area_m2: float | None = Field(default=None, gt=0, lt=1e9)
+    lat: float | None = Field(default=None, ge=8.0, le=24.0)
+    lon: float | None = Field(default=None, ge=102.0, le=110.5)
+
+
+@router.post("/api/so-do/toa-do")
+def so_do_coords(body: CoordsIn, lang: str = "vi") -> dict:
+    """v1.63.0 — bảng toạ độ góc thửa trên sổ đỏ (VN-2000) → vị trí WGS-84, diện tích theo toạ độ so với số ghi trên sổ, khoảng cách
+    tới chỗ người dùng đứng (lat/lon). Không đoán kinh tuyến trục khi mơ hồ (reason = "ambiguous" + danh sách tỉnh). Tính thuần,
+    không lưu (services/vn2000.py). Giao diện /so-do tính ngay trong trình duyệt; đường này cho đối tác tích hợp."""
+    from app.services import vn2000
+    reqlang.set_lang(lang)
+    pts = [(float(p[0]), float(p[1])) for p in (body.points or []) if len(p) >= 2] or vn2000.parse_points(body.text or "")
+    prov = body.province or (vn2000.province_in_text(body.text) if body.text else None)
+    here = (body.lat, body.lon) if body.lat is not None and body.lon is not None else None
+    return vn2000.locate(pts, province=prov, area_m2=body.area_m2, here=here)
+
+
 class CopyIn(BaseModel):
     a: str = Field(min_length=3, max_length=5000)
     b: str = Field(min_length=3, max_length=5000)

@@ -3,6 +3,26 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.63.0] — 2026-12-30
+
+### "Sổ ghi thửa này ở đâu?" — đổi toạ độ góc thửa trên sổ đỏ (VN-2000) ra vị trí thật (`/so-do`)
+- Từ tìm hiểu nhu cầu thật (báo chí, diễn đàn nhà đất, 30/12/2026): chiêu lừa hay gặp là "lô đất có diện tích bằng với lô đã cọc, nhưng
+  vị trí lại không nằm ở chỗ đã xem"; người mua được dặn so "hình thể thửa trên giấy chứng nhận và thực tế"; ngân hàng gặp "hồ sơ thế
+  chấp khác xa thực tế"; EUDR đòi toạ độ vườn chính xác. Toạ độ in trên sổ là hệ VN-2000 — người dân phải dùng app riêng để đổi.
+- Dán / gõ bảng toạ độ góc thửa → vị trí thật (mở Google Maps, mở lịch sử nước radar của ĐÚNG thửa đó), hình thể + chiều dài từng cạnh,
+  diện tích theo toạ độ so với số ghi trên sổ (lệch > 5% báo đỏ), **"bạn có đang đứng đúng mảnh trên sổ không"** (GPS: cách > 100 m
+  → "mảnh đang xem KHÔNG phải mảnh trên sổ, đừng đặt cọc"), và so với vị trí thửa đang kiểm từ tin rao.
+- Tính ngay trong trình duyệt (lib/vn2000.ts) — toạ độ không rời máy, dùng được khi máy chủ ngưng. Đường `POST /api/so-do/toa-do` cùng
+  công thức cho đối tác tích hợp (services/vn2000.py).
+- Chính xác: múi 3°, k0 = 0,9999, kinh tuyến trục 63 tỉnh cũ (Thông tư 973/2001/TT-TCĐC; vùng áp dụng EPSG 5897–5899, 9205–9218),
+  7 tham số Quyết định 05/2007/QĐ-BTNMT (EPSG:6960). Đối chiếu PROJ/EPSG trên 51 điểm ở 17 kinh tuyến trục: lệch lớn nhất 0,0065 cm.
+  Lưu ý đo được: bộ mặc định của pyproj là bộ tham số KHÁC (lệch 82 cm) — bài kiểm so với đúng bộ QĐ 05/2007.
+- KHÔNG đoán kinh tuyến khi mơ hồ — đo được: toạ độ một thửa ở Hà Nội đổi theo kinh tuyến Sơn La vẫn rơi đúng vào Sơn La (lệch 104 km).
+  Thứ tự: tỉnh người dùng chọn → tên tỉnh duy nhất trong chữ trên sổ → GPS đứng gần thửa (≤ 10 km; hai kinh tuyến kề nhau cách ~26 km)
+  → còn lại thì hỏi người dùng.
+- Giới hạn ghi trên trang: độ chính xác là của chính toạ độ trên sổ; ảnh vệ tinh lệch vài mét; sổ rất cũ hệ HN-72 không đổi được; đây là
+  đối chiếu, không thay đo đạc hay xác minh của Văn phòng đăng ký đất đai.
+
 ## [1.62.2] — 2026-12-30
 
 ### Sửa — mọi khối báo cùng một tình trạng máy chủ
