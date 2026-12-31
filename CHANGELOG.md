@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.67.0] — 2026-12-31
+
+### Thẻ chia sẻ Zalo / Facebook — link TerraTwin hiện ảnh xem trước có số đo thật
+- Trước đây dán link TerraTwin vào Zalo / Facebook / Messenger chỉ hiện chữ trơn (không có og:image) — người Việt truyền tai nhau
+  bằng nhóm Zalo, link không có ảnh thì không ai bấm.
+- Link một thửa (/plot/<lat>,<lon>) nay hiện THẺ: tên nơi, "Radar thấy nước N đợt từ năm …", đợt gần nhất, dải 10 năm (ô sáng = năm
+  radar thấy nước). Số đo CHỈ lấy từ bộ nhớ đệm máy chủ (/api/water/summary — không chạy radar, không tốn hạn mức); chưa có / máy chủ
+  ngừng → thẻ mời bấm vào xem, không đoán; radar mù (nhà cửa / tán cây) → nói rõ "0 đợt không có nghĩa là không ngập", không vẽ dải năm.
+- Trang chủ có thẻ riêng. Chữ tiếng Việt có dấu bằng Be Vietnam Pro (tải đúng các chữ cần vẽ lúc dựng ảnh).
+- Nút "Chia sẻ thửa" trên điện thoại mở bảng chia sẻ của máy (Zalo, Messenger…); máy tính vẫn chép link. Link thửa có tiêu đề riêng.
+- Bài kiểm scripts/test-og-plot.mjs: không số khi chưa đo, dải năm đúng đợt, radar mù không vẽ dải.
+
 ## [1.66.1] — 2026-12-31
 
 ### Sửa theo lần rà production 30–31/12 (các trang không cần API, cả khổ điện thoại 390 px)

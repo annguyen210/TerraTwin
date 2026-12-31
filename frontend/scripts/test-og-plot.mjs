@@ -1,0 +1,32 @@
+// v1.67.0 — thẻ chia sẻ một thửa (lib/ogPlotData.ts): chỉ in số đo khi máy chủ có sẵn, radar mù thì nói rõ, không đoán.
+import assert from "node:assert/strict";
+import { parseCoord, plotCard } from "../lib/ogPlotData.ts";
+
+assert.deepEqual(parseCoord("21.02860,105.85433"), { lat: 21.0286, lon: 105.85433 });
+assert.deepEqual(parseCoord("21.02860%2C105.85433"), { lat: 21.0286, lon: 105.85433 });
+assert.equal(parseCoord("48.85,2.35"), null);                                   // ngoài Việt Nam
+assert.equal(parseCoord("abc"), null);
+
+const H = "terratwin-web.vercel.app";
+// chưa có trong bộ nhớ đệm / máy chủ ngừng → không số, không dải năm
+for (const w of [null, { cached: false }, { cached: true, available: false }]) {
+  const c = plotCard(20.97, 106.28, w, null, H, 2026);
+  assert.equal(c.measured, false); assert.equal(c.years, null);
+  assert.ok(!/\d+ đợt/.test(c.lines.map((l) => l.text).join(" ")));
+  assert.equal(c.title, "Thửa 20.97000, 106.28000");
+}
+// có số đo: dải 10 năm, năm có đợt nước sáng, số đợt đúng
+const w = { cached: true, available: true, n_events: 3, first: "2017-01-04", last: "2026-12-20", last_event: "2024-09-10",
+  events: [{ start: "2020-10-12" }, { start: "2024-09-10" }, { start: "2024-09-22" }] };
+const c = plotCard(20.97, 106.28, w, { available: true, label: "Tuệ Tĩnh, Hải Phòng" }, H, 2026);
+assert.equal(c.title, "Tuệ Tĩnh, Hải Phòng");
+assert.equal(c.years.length, 10); assert.equal(c.years[0].year, 2017); assert.equal(c.years.at(-1).year, 2026);
+assert.deepEqual(c.years.filter((y) => y.wet).map((y) => y.year), [2020, 2024]);
+assert.match(c.lines[0].text, /3 đợt từ năm 2017/); assert.match(c.lines[1].text, /10\/09\/2024/);
+// không đợt nào → nói radar chưa thấy, kèm giới hạn chụp lại
+const z = plotCard(20.97, 106.28, { ...w, n_events: 0, events: [], last_event: null }, null, H, 2026);
+assert.match(z.lines[0].text, /chưa thấy nước/); assert.ok(z.years.every((y) => !y.wet));
+// radar mù → không vẽ dải năm, nói rõ
+const b = plotCard(21.03, 105.85, { ...w, blind: { kind: "urban", pct: 80 } }, null, H, 2026);
+assert.equal(b.years, null); assert.match(b.lines[0].text, /KHÔNG có nghĩa là không ngập/);
+console.log("test-og-plot: ok");

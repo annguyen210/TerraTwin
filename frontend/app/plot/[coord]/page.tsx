@@ -105,6 +105,12 @@ export default function PlotPassportPage() {
 
   function share() {
     const url = window.location.href;
+    // v1.67.0 — điện thoại: mở bảng chia sẻ của máy (Zalo, Messenger…) — link hiện thẻ xem trước (opengraph-image.tsx);
+    // máy tính / trình duyệt không hỗ trợ: chép link như trước
+    if (navigator.share && window.matchMedia?.("(pointer: coarse)").matches) {
+      navigator.share({ title: "TerraTwin", text: "Lịch sử nước 9 năm của thửa này (radar vệ tinh):", url }).catch(() => {});
+      return;
+    }
     navigator.clipboard?.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
