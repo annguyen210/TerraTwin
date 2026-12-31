@@ -34,6 +34,7 @@ import { searchPlace, type PlaceHit } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { CirclePlay, LocateFixed, MapPin, Mic, Search, Square } from "lucide-react";
 import { useVoice } from "@/lib/useVoice";
+import { localAsk } from "@/lib/askLocal";
 import { findCoordInText, inVietnam, isListingSite, looksLikeUrl, outsideMessage, parseCoord, parseMapLink } from "@/lib/geo";
 import { saveListingDraft } from "@/lib/listingDraft";
 import { parsePoints } from "@/lib/vn2000";
@@ -102,14 +103,20 @@ export default function Start({
   const [waitQ, setWaitQ] = useState<string | null>(null);
   async function ask(s: string, lat?: number, lon?: number) {
     const my = ++askGen.current;
-    setAsking(true); setAskErr(null); setAns(null);
+    setAsking(true); setAskErr(null); setAns(null); setMsg(null);   // câu hỏi ≠ địa danh: bỏ dòng "chưa tìm được nơi này"
     try {
       const r = await askTerraTwin(s, lat, lon);
       if (my !== askGen.current) return;
       setAns(r);
       setWaitQ(r.kind === "tools" && r.needs_plot ? s : null);
     }
-    catch (e) { if (my === askGen.current) setAskErr((e as Error).message); }
+    catch (e) {
+      if (my !== askGen.current) return;
+      // Máy chủ tạm ngừng / mất mạng: phần chỉ đúng công cụ vẫn chạy ngay trên máy (cùng bảng chủ đề) — chỉ câu cần số đo mới báo lỗi
+      const local = lat == null ? localAsk(s, lang === "en" ? "en" : "vi") : null;
+      if (local) { setAns(local); setWaitQ(local.needs_plot ? s : null); }
+      else setAskErr((e as Error).message);
+    }
     finally { if (my === askGen.current) setAsking(false); }
   }
   function pick(lat: number, lon: number, label?: string, area?: boolean) {

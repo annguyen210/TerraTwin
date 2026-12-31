@@ -89,3 +89,14 @@ def test_ca_phe_khong_phai_luc_nao_cung_la_eudr(monkeypatch):
     calls = []
     ask.ask("EUDR là gì?", before_llm=lambda: calls.append(1))
     assert calls == [1]                                  # trợ lý EUDR có thể gọi mô hình → tính hạn mức
+
+
+def test_bang_chu_de_dung_chung_voi_trinh_duyet():
+    # máy chủ tạm ngừng thì trang đầu dùng bản sao frontend/lib/askTopics.json — hai bản phải giống hệt
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    back = (root / "backend" / "data" / "ask_topics.json").read_text(encoding="utf-8")
+    front = root / "frontend" / "lib" / "askTopics.json"
+    if front.exists():                                   # ảnh Docker backend không có thư mục frontend
+        assert front.read_text(encoding="utf-8") == back
+    assert [t[0] for t in ask.TOPICS][:3] == ["registry", "coords", "deposit"]

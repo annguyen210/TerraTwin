@@ -11,6 +11,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   trình duyệt nhúng trong Zalo/Facebook không có thì ghi ≤ 20 giây gửi máy chủ chuyển chữ — báo trước nhà cung cấp, không lưu.
 - Thẻ "TerraTwin trả lời" có nút "Đọc to" bằng giọng tiếng Việt có sẵn trên máy (không gửi chữ đi); máy không có giọng tiếng Việt thì
   ẩn nút — thà không đọc còn hơn đọc tiếng Việt bằng giọng tiếng Anh.
+- Máy chủ dữ liệu tạm ngừng (Render hết giờ miễn phí, Neon hết hạn mức) thì "Hỏi TerraTwin" KHÔNG chết hẳn: phần đưa tới đúng công cụ
+  chạy ngay trên máy với CÙNG bảng chủ đề (backend/data/ask_topics.json = frontend/lib/askTopics.json, bài kiểm hai phía giữ giống hệt) và
+  cùng cách khớp nguyên từ; thẻ nói rõ câu trả lời bằng số đo sẽ có khi máy chủ chạy lại. Câu có toạ độ / EUDR vẫn cần máy chủ — không đoán.
+- Hỏi xong không còn dòng "Chưa tìm được nơi này" của ô tìm địa danh chồng lên thẻ trả lời (thấy khi kiểm production v1.65.0).
 - Hook dùng chung `lib/useVoice.ts` (đường chính + đường dự phòng, báo lỗi micro bị chặn, không tự gửi câu rỗng).
 
 ## [1.65.0] — 2026-12-30

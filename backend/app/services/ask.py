@@ -12,8 +12,10 @@ Mọi câu đi qua rào chắn đầu vào (che số điện thoại / CCCD / em
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 from urllib.parse import unquote
 
 from app.services.reqlang import tr
@@ -46,60 +48,16 @@ def find_coord(text: str) -> tuple[float, float] | None:
     return None
 
 
-# (mã, từ khoá đã bỏ dấu, đường dẫn, tiêu đề vi/en, vì sao vi/en). Thứ tự = ưu tiên khi nhiều chủ đề cùng khớp.
+# Bảng chủ đề (mã, từ khoá đã bỏ dấu, đường dẫn, tiêu đề vi/en, vì sao vi/en) — thứ tự = ưu tiên khi nhiều chủ đề cùng khớp. Nằm ở
+# data/ask_topics.json, DÙNG CHUNG với trình duyệt (frontend/lib/askTopics.json): máy chủ tạm ngừng thì trang đầu vẫn chỉ đúng công cụ.
+# Từ khoá EUDR: chỉ chắc là EUDR khi nói thẳng (EUDR, phá rừng, DDS, TRACES) hoặc nông sản EUDR + xuất khẩu / EU — "giá cà phê hôm
+# nay" không phải câu hỏi luật (rà mã PR #163).
+_TABLE = json.loads((Path(__file__).resolve().parents[2] / "data" / "ask_topics.json").read_text(encoding="utf-8"))
 TOPICS: list[tuple[str, tuple[str, ...], str, tuple[str, str], tuple[str, str]]] = [
-    ("registry", ("the chap", "ke bien", "ngan chan", "tranh chap", "quy hoach", "thu hoi dat", "so gia", "so that", "bien dong",
-                  "ban cho nhieu nguoi", "dang ky dat dai", "van phong dang ky"),
-     "/so-do#hoi-dung-noi", ("Hỏi đúng nơi: thế chấp, kê biên, tranh chấp, quy hoạch", "Ask the right office: mortgage, seizure, dispute, planning"),
-     ("Chỉ Văn phòng đăng ký đất đai trả lời được (dữ liệu có sẵn trả trong ngày) — TerraTwin soạn sẵn phiếu với đúng các câu phải hỏi, điền từ sổ của bạn.",
-      "Only the Land Registration Office can answer (same day if on file) — TerraTwin pre-fills the sheet with exactly what to ask, from your certificate.")),
-    ("coords", ("toa do", "vi tri thua", "xem nham", "dan di xem", "hinh the", "dung manh", "vn-2000", "vn2000", "moc gioi"),
-     "/so-do#toa-do", ("Sổ ghi thửa này ở đâu?", "Where does the certificate put this plot?"),
-     ("Gõ bảng toạ độ trên sổ → vị trí thật, hình thể, diện tích, và bạn có đang đứng đúng mảnh trên sổ không.",
-      "Type the certificate's coordinate table → real location, shape, area, and whether you're standing on the plot on paper.")),
-    ("deposit", ("dat coc", "tien coc", "hop dong coc", "coc mua", "mat coc"),
-     "/dat-coc", ("Phụ lục điều kiện đặt cọc", "Deposit conditions annex"),
-     ("Biến từng điểm vênh của tin rao / sổ thành điều khoản lấy lại tiền cọc.", "Turns every mismatch in the listing / certificate into a refund clause.")),
-    ("so_do", ("so do", "so hong", "giay chung nhan", "giay to dat", "dat o that", "tho cu"),
-     "/so-do", ("Chụp sổ đỏ, thấy ngay chỗ vênh", "Scan the certificate, see the gaps"),
-     ("Đọc sổ ngay trên điện thoại và đặt cạnh tin rao: đất gì, bao nhiêu m² đất ở, còn hạn không, người bán có đứng tên không.",
-      "Reads the certificate on your phone, next to the listing: land type, residential m², term, whether the seller is the holder.")),
-    ("copy", ("tin chep", "chep tin", "tin rao giong", "dang lai", "so sanh tin", "nhieu tin"),
-     "/so-sanh-tin", ("Các tin có chép nhau không?", "Are the listings copies?"),
-     ("Chỉ ra đoạn chép nguyên văn và con số bị đổi giữa các tin rao.", "Shows verbatim copied passages and the numbers changed between listings.")),
-    ("price", ("gia dat", "gia bao nhieu", "dat hay re", "dat qua", "re qua", "trieu/m", "tr/m", "bao nhieu tien"),
-     "/gia-dat", ("Giá rao × ngập theo huyện", "Asking prices × flooding by district"),
-     ("Giá rao trung vị và khoảng phổ biến của huyện, đặt cạnh số lần ngập đo được.", "District median asking price and typical range, next to measured flooding.")),
-    ("loan", ("vay von", "vay ngan hang", "vay tien", "the chap ngan hang", "ho so vay"),
-     "/vay-von", ("Hồ sơ vay vốn bằng đất", "Land-backed loan file"),
-     ("Giấy tờ thế chấp cần có + hồ sơ đất ký số ngân hàng tự kiểm được.", "Mortgage paperwork checklist + a signed land record the bank can verify.")),
-    ("insurance", ("bao hiem", "boi thuong", "chi tra"),
-     "/chi-so-bao-hiem", ("Chỉ số ngập viễn thám cho bảo hiểm", "Remote-sensing flood index for insurance"),
-     ("Thử ngược chỉ số trên lịch sử radar thật — đúng khung Nghị định 346/2026 về bảo hiểm theo chỉ số.",
-      "Back-tests the index on real radar history — within Decree 346/2026 on index insurance.")),
-    ("damage", ("sau lu", "thiet hai", "ho tro thien tai", "mat mua", "lua bi ngap", "cay bi chet"),
-     "/thiet-hai", ("Hồ sơ thiệt hại thiên tai", "Disaster damage record"),
-     ("Bằng chứng vệ tinh trước – sau, ký số, để xin hỗ trợ / đòi bảo hiểm.", "Signed before–after satellite evidence for aid / insurance claims.")),
-    ("visit", ("di xem dat", "xem dat", "den xem", "huong nang"),
-     "/di-xem", ("Đi xem đất", "Site visit"),
-     ("Mũi tên GPS tới đúng thửa, việc cần xem, câu cần hỏi, nhật ký ảnh.", "GPS arrow to the plot, what to look at, what to ask, photo journal.")),
-    ("watch", ("lan chiem", "xay trai phep", "san lap", "chat cay", "canh dat", "dat o xa", "ai lan", "theo doi dat"),
-     "/?y=watch", ("Canh đất từ xa", "Watch my land"),
-     ("Ảnh vệ tinh từng năm báo khi thửa đổi khác bất thường — đã đo độ chính xác, nói rõ chỗ còn yếu.",
-      "Yearly satellite imagery flags unusual change — accuracy measured, weak spots stated.")),
-    ("farm", ("lua", "mua vu", "gieo", "thu hoach", "viec dong", "trong cay", "bon phan", "phun thuoc", "man xam nhap", "nhiem man"),
-     "/?y=farm", ("Làm nông: việc đồng 7 ngày, mặn – hạn – lũ", "Farming: 7-day field work, salinity – drought – flood"),
-     ("Việc nên làm tuần này theo dự báo của đúng thửa.", "This week's field tasks from your plot's own forecast.")),
-    ("flood", ("ngap", "lu", "nuoc len", "cao rao", "vung trung", "trung thap", "ung ngap", "ngap lut"),
-     "/?y=buy", ("Thửa có ngập không — 9 năm radar", "Does the plot flood — 9 years of radar"),
-     ("Radar nhìn xuyên mây đếm số mùa thửa có nước từ 2017 — cần đúng thửa: dán toạ độ, link Google Maps hoặc chọn trên bản đồ.",
-      "Cloud-piercing radar counts flood seasons since 2017 — needs the exact plot: paste coordinates, a maps link, or pick on the map.")),
-]
-# Chỉ chắc là EUDR khi nói thẳng (EUDR, phá rừng, DDS, TRACES) hoặc nông sản EUDR + xuất khẩu / EU — "giá cà phê hôm nay" không
-# phải câu hỏi luật (rà mã PR #163)
-_EUDR = ("eudr", "pha rung", "chong pha rung", "dds", "traces", "deforestation", "due diligence")
-_EUDR_CROP = ("ca phe", "cao su", "ca cao", "go", "dau co", "dau nanh", "coffee", "rubber", "cocoa")
-_EUDR_MARKET = ("xuat khau", "chau au", "eu", "truy xuat", "export", "europe")
+    (t["code"], tuple(t["keys"]), t["href"], tuple(t["title"]), tuple(t["why"])) for t in _TABLE["topics"]]
+_EUDR = tuple(_TABLE["eudr"])
+_EUDR_CROP = tuple(_TABLE["eudr_crop"])
+_EUDR_MARKET = tuple(_TABLE["eudr_market"])
 
 
 def topics(text: str) -> list[str]:

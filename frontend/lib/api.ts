@@ -3382,7 +3382,9 @@ export function floodSusceptibility(lat: number, lon: number) {
 // ---- v1.65.0: Hỏi TerraTwin (một ô cho mọi thứ — services/ask.py) ----
 export type TerraAsk = { kind: "so_do_coords" | "plot_answer" | "eudr_answer" | "tools" | "unknown" | "refused";
   say?: string; answer?: string | null; next?: string; lat?: number; lon?: number; llm?: boolean; needs_plot?: boolean;
-  citations?: unknown[]; tools?: { code: string; href: string; title: string; why: string }[] };
+  citations?: unknown[]; tools?: { code: string; href: string; title: string; why: string }[];
+  /** v1.66.0 — trả lời NGAY TRÊN MÁY khi máy chủ tạm ngừng (lib/askLocal.ts): chỉ đúng công cụ, chưa có số đo. */
+  offline?: boolean };
 export function askTerraTwin(text: string, lat?: number, lon?: number) {
   return postJson<TerraAsk>(`/api/hoi?lang=${curLang()}`, { text, lat, lon }, "TerraTwin chưa trả lời được — thử lại");
 }

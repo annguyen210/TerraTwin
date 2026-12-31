@@ -46,6 +46,10 @@ export default function AskAnswer({ r, busy, err }: { r: TerraAsk | null; busy: 
         <>
           {r.answer && <p className="aa-text">{r.answer}</p>}
           {r.say && <p className="aa-say">{r.say}</p>}
+          {r.offline && (
+            <p className="eu-src">{t("Máy chủ dữ liệu đang tạm ngừng — TerraTwin chỉ đúng công cụ ngay trên máy bạn; câu trả lời bằng số đo của thửa sẽ có khi máy chủ chạy lại.",
+                                     "The data server is paused — TerraTwin points to the right tool right on your device; answers with plot measurements return when the server is back.")}</p>
+          )}
           {r.kind === "tools" && r.needs_plot && (
             <p className="aa-say"><b>{t("Câu hỏi được giữ lại:", "Question kept:")}</b> {t("gõ toạ độ hoặc dán link bản đồ của thửa vào ô trên là có câu trả lời.",
               "type the plot's coordinates or paste its maps link above to get the answer.")}</p>
