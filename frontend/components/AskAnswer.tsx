@@ -5,16 +5,41 @@
  * trích dẫn văn bản; chủ đề khác → đúng công cụ đã đo được kèm một câu vì sao. Máy chủ định tuyến tất định (services/ask.py).
  */
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Sparkles, Volume2, VolumeX } from "lucide-react";
+import { speak, stopSpeaking, viVoice } from "@/lib/speech";
 import type { TerraAsk } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 
 export default function AskAnswer({ r, busy, err }: { r: TerraAsk | null; busy: boolean; err: string | null }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  // v1.66.0 — ĐỌC TO câu trả lời bằng giọng tiếng Việt có sẵn trên máy (không gửi chữ đi); máy không có giọng vi thì ẩn nút
+  const lg = lang === "en" ? "en" : "vi";
+  const [canRead, setCanRead] = useState(false);
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const check = () => setCanRead(viVoice(lg) !== null);
+    check();
+    window.speechSynthesis.addEventListener("voiceschanged", check);
+    return () => { window.speechSynthesis.removeEventListener("voiceschanged", check); stopSpeaking(); };
+  }, [lg]);
+  useEffect(() => { stopSpeaking(); setReading(false); }, [r]);
   if (!busy && !r && !err) return null;
+  const spoken = r ? [r.answer, r.say, ...(r.tools ?? []).map((x) => `${x.title}. ${x.why}`)].filter(Boolean).join(". ") : "";
+  function readAloud() {
+    if (reading) { stopSpeaking(); setReading(false); return; }
+    if (speak(spoken, lg, () => setReading(false))) setReading(true);
+  }
   return (
     <section className="aa-box" aria-live="polite" aria-label={t("Trả lời của TerraTwin", "TerraTwin's answer")}>
-      <p className="aa-head"><Sparkles size={16} aria-hidden="true" /> {t("TerraTwin trả lời", "TerraTwin answers")}</p>
+      <p className="aa-head"><Sparkles size={16} aria-hidden="true" /> {t("TerraTwin trả lời", "TerraTwin answers")}
+        {canRead && r && spoken && (
+          <button type="button" className="aa-read" onClick={readAloud} aria-pressed={reading}>
+            {reading ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />} {reading ? t("Dừng đọc", "Stop") : t("Đọc to", "Read aloud")}
+          </button>
+        )}
+      </p>
       {busy && <p className="ws-hint">{t("Đang đọc câu hỏi, tìm đúng số đo…", "Reading the question, finding the right measurements…")}</p>}
       {err && <p className="bat-err">{err}</p>}
       {r && (

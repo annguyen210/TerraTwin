@@ -32,7 +32,8 @@
 import { useEffect, useRef, useState } from "react";
 import { searchPlace, type PlaceHit } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { CirclePlay, LocateFixed, MapPin, Search } from "lucide-react";
+import { CirclePlay, LocateFixed, MapPin, Mic, Search, Square } from "lucide-react";
+import { useVoice } from "@/lib/useVoice";
 import { findCoordInText, inVietnam, isListingSite, looksLikeUrl, outsideMessage, parseCoord, parseMapLink } from "@/lib/geo";
 import { saveListingDraft } from "@/lib/listingDraft";
 import { parsePoints } from "@/lib/vn2000";
@@ -84,7 +85,7 @@ export default function Start({
   /** Nội dung điền sẵn vào ô tìm (vd. tin rao gửi từ tiện ích trình duyệt qua #tin=…) — ô tự xử lý như khi người dùng dán. */
   initialQuery?: string;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [q, setQ] = useState(initialQuery ?? "");
   // Tin chuyển từ tiện ích (#tin=) coi là tin rao cho tới khi người dùng xoá trắng ô — kể cả sau khi sửa vài chữ (rà mã PR #137).
   const fromExt = useRef(!!initialQuery);
@@ -115,6 +116,11 @@ export default function Start({
     if (waitQ && !area) { const w = waitQ; setWaitQ(null); setHits([]); void ask(w, lat, lon); return; }
     onPick(lat, lon, label, area);
   }
+  // v1.66.0 — NÓI THAY GÕ: nói câu hỏi ("đất này có ngập không") → hỏi luôn; nói tên nơi → điền vào ô để chọn kết quả như khi gõ
+  const voice = useVoice(lang === "en" ? "en" : "vi", (text, final) => {
+    clearAsk(); setPastedTable(false); setQ(text);
+    if (final && (clearlyQuestion(text) || looksLikeQuestion(text))) void ask(text);
+  });
   const [pastedTable, setPastedTable] = useState(false);   // vừa dán bảng toạ độ sổ đỏ (đọc lúc dán, xem onPaste)
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -291,7 +297,7 @@ export default function Start({
     <div className="start">
       <h2 className="start-h">{t("Thửa đất của bạn ở đâu?", "Where is your plot?")}</h2>
 
-      <div className={`start-box${busy ? " busy" : ""}`}>
+      <div className={`start-box${busy ? " busy" : ""}${voice.can ? " has-mic" : ""}`}>
         <Search size={18} strokeWidth={2} aria-hidden="true" className="start-box-ic" />
         <input
           ref={qRef}
@@ -318,8 +324,23 @@ export default function Start({
           autoComplete="off"
         />
         {busy && <span className="start-spin" aria-label={t("Đang tìm…", "Searching…")} />}
+        {voice.can && (
+          <button type="button" className={`start-mic${voice.listening ? " on" : ""}`} onClick={voice.toggle} disabled={voice.working}
+                  aria-label={voice.listening ? t("Dừng nghe", "Stop listening") : t("Nói thay gõ: hỏi hoặc đọc tên nơi", "Speak instead of typing")}
+                  title={voice.listening ? t("Đang nghe… bấm để dừng", "Listening… tap to stop") : t("Nói thay gõ", "Speak instead of typing")}>
+            {voice.listening ? <Square size={16} strokeWidth={2} aria-hidden="true" /> : <Mic size={17} strokeWidth={2} aria-hidden="true" />}
+          </button>
+        )}
       </div>
       {msg && <p className="start-warn">{msg}</p>}
+      {voice.listening && (
+        <p className="start-mic-note" role="status">{voice.viaServer
+          ? t(`Đang ghi âm (tối đa 20 giây) — bấm nút vuông để gửi. Đoạn ghi qua ${voice.viaServer} để chuyển thành chữ rồi bỏ, không lưu.`,
+              `Recording (20 s max) — tap the square to send. The clip goes to ${voice.viaServer} for transcription, then is discarded.`)
+          : t("Đang nghe… nói câu hỏi về mảnh đất, hoặc tên xã / huyện.", "Listening… ask about the plot, or say a commune / district.")}</p>
+      )}
+      {voice.working && <p className="start-mic-note" role="status">{t("Đang chuyển giọng nói thành chữ…", "Transcribing…")}</p>}
+      {voice.err && <p className="start-warn" role="alert">{voice.err}</p>}
       <AskAnswer r={ans} busy={asking} err={askErr} />
       {waitQ && !ans && !asking && (
         <p className="aa-wait" role="status">

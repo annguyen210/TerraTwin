@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.66.0] — 2026-12-30
+
+### Nói thay gõ ở ô trang đầu + đọc to câu trả lời
+- Người làm nông, người lớn tuổi ít gõ chữ: nút micro ngay trong ô tìm trang đầu. Nói câu hỏi ("đất này có ngập không") → hỏi TerraTwin
+  luôn; nói tên xã / huyện → điền vào ô để chọn kết quả như khi gõ. Nhận giọng nói NGAY TRONG trình duyệt (âm thanh không rời máy);
+  trình duyệt nhúng trong Zalo/Facebook không có thì ghi ≤ 20 giây gửi máy chủ chuyển chữ — báo trước nhà cung cấp, không lưu.
+- Thẻ "TerraTwin trả lời" có nút "Đọc to" bằng giọng tiếng Việt có sẵn trên máy (không gửi chữ đi); máy không có giọng tiếng Việt thì
+  ẩn nút — thà không đọc còn hơn đọc tiếng Việt bằng giọng tiếng Anh.
+- Hook dùng chung `lib/useVoice.ts` (đường chính + đường dự phòng, báo lỗi micro bị chặn, không tự gửi câu rỗng).
+
 ## [1.65.0] — 2026-12-30
 
 ### "Hỏi TerraTwin" — cửa vào kiểu AI ở ô tìm trang đầu
