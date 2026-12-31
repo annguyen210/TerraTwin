@@ -3,6 +3,22 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.68.0] — 2026-12-31
+
+### Phòng giao dịch mua – bán — một link chung cho người mua và người bán
+- Nỗi lo lớn nhất khi mua đất: mất cọc, bị dẫn đi xem một mảnh nhưng sổ là mảnh khác, giấy tờ đưa lúc đầu khác lúc công chứng. Từ
+  trang thửa bấm "Phòng giao dịch với người bán" → hai link: của mình (giữ riêng) và gửi người bán (Zalo / tin nhắn).
+- Trong phòng: 5 bước xem đất → hỏi Văn phòng đăng ký → đặt cọc bằng văn bản (Điều 328 BLDS 2015) → công chứng (Luật Đất đai 2024) →
+  đăng ký biến động trong 30 ngày; MỖI BÊN tự đánh dấu, bước chỉ "xong" khi CẢ HAI xác nhận. Hỏi – đáp (người mua có câu gợi ý: thế chấp,
+  tranh chấp, quy hoạch, vợ/chồng cùng ký, nước lên), ghi chú / cam kết, mỗi mục có giờ.
+- Giấy tờ đối chiếu bằng MÃ BĂM: máy tự tính SHA-256 của ảnh sổ, hợp đồng cọc — tệp KHÔNG gửi đi đâu; đến lúc công chứng chọn lại tệp
+  để biết "khớp / không khớp" với tệp đã ghi.
+- Nhật ký NỐI CHUỖI BĂM (sửa / xoá một mục là lộ đúng mục đó) + biên bản JSON ký Ed25519, ai cầm cũng kiểm được ở POST /api/deal/verify.
+- Không cần tài khoản: khoá mỗi bên nằm sau dấu # của link (không vào nhật ký máy chủ), máy chủ chỉ giữ SHA-256 của khoá; sai khoá và
+  không có phòng trả cùng một câu (không dò được mã phòng). Nói rõ: nhật ký hai bên tự ghi, KHÔNG thay hợp đồng công chứng.
+- Bài kiểm: backend tests/test_phong_giao_dich.py (vai theo khoá, hỏi – đáp, bước hai bên, chỉ mã băm, chuỗi băm lộ khi sửa CSDL, biên
+  bản sửa một chữ → chữ ký hỏng); frontend scripts/test-deal.mjs; E2E hai trình duyệt (mua hỏi → bán đáp + xác nhận → chuỗi khớp).
+
 ## [1.67.0] — 2026-12-31
 
 ### Thẻ chia sẻ Zalo / Facebook — link TerraTwin hiện ảnh xem trước có số đo thật

@@ -3389,6 +3389,37 @@ export function askTerraTwin(text: string, lat?: number, lon?: number) {
   return postJson<TerraAsk>(`/api/hoi?lang=${curLang()}`, { text, lat, lon }, "TerraTwin chưa trả lời được — thử lại");
 }
 
+// ---- v1.68.0: Phòng giao dịch mua – bán (services/deal_room.py) — khoá từng bên đi trong tiêu đề X-Deal-Key ----
+export type DealMark = { at: string; note: string } | null;
+export type DealStep = { code: string; title: string; why: string; buyer: DealMark; seller: DealMark; both: boolean };
+export type DealRole = "buyer" | "seller";
+export type DealView = { id: string; role: DealRole; lat: number; lon: number; title: string; created_at: string; steps: DealStep[];
+  questions: { id: number; at: string; role: DealRole; text: string; answers: { at: string; role: DealRole; text: string }[] }[];
+  docs: { id: number; at: string; role: DealRole; name: string; sha256: string; note: string }[];
+  notes: { id: number; at: string; role: DealRole; text: string }[];
+  log: { id: number; at: string; role: DealRole; kind: string; hash: string }[];
+  chain: { ok: boolean; bad: number | null; n: number; head?: string }; max_events: number; note: string };
+export function dealCreate(lat: number, lon: number, title: string) {
+  return postJson<{ id: string; buyer_key: string; seller_key: string }>(`/api/deal?lang=${curLang()}`, { lat, lon, title },
+    "Chưa mở được phòng giao dịch — thử lại");
+}
+export async function dealGet(id: string, key: string): Promise<DealView> {
+  const r = await getRetry(`${BASE}/api/deal/${encodeURIComponent(id)}?lang=${curLang()}`, { headers: { "X-Deal-Key": key } }, { lang: curLang() });
+  if (!r.ok) throw Object.assign(new Error(await errMessage(r, "Không mở được phòng")), { status: r.status });
+  return r.json();
+}
+export async function dealPost(id: string, key: string, kind: string, body: Record<string, unknown>): Promise<DealView> {
+  const r = await apiFetch(`${BASE}/api/deal/${encodeURIComponent(id)}/event?lang=${curLang()}`, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Deal-Key": key }, body: JSON.stringify({ kind, body }) });
+  if (!r.ok) throw new Error(await errMessage(r, "Chưa ghi được — thử lại"));
+  return r.json();
+}
+export async function dealExport(id: string, key: string): Promise<unknown> {
+  const r = await apiFetch(`${BASE}/api/deal/${encodeURIComponent(id)}/export?lang=${curLang()}`, { headers: { "X-Deal-Key": key } });
+  if (!r.ok) throw new Error(await errMessage(r, "Chưa xuất được biên bản"));
+  return r.json();
+}
+
 export function listingCheck(text: string, lat: number, lon: number) {
   return postJson<ListingCheckResult>(`/api/listing/check?lang=${curLang()}`, { text, lat, lon }, "Không kiểm được tin đăng");
 }

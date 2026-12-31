@@ -312,6 +312,38 @@ with sync_playwright() as p:
         return f"câu hỏi đặt cọc → {href}"
     ask_box()
 
+    @step("Phòng giao dịch: người mua mở phòng + hỏi → người bán (trình duyệt khác) trả lời + xác nhận bước → hai bên thấy, chuỗi băm khớp")
+    def deal_room():
+        # v1.68.0 — hai vai ở HAI ngữ cảnh trình duyệt riêng (như hai điện thoại): khoá đi sau dấu # của link
+        page.goto(WEB + "/giao-dich?lat=20.97160&lon=106.28340", wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_role("button", name=re.compile("Mở phòng giao dịch")).click()
+        page.locator(".dl-made").wait_for(timeout=60_000)
+        links = page.locator(".dl-link code").all_inner_texts()
+        assert len(links) == 2 and all("#k=" in x for x in links), links
+        mine, seller = links
+        page.goto(mine, wait_until="domcontentloaded", timeout=120_000)
+        page.get_by_label("Câu hỏi").fill("Sổ có đang thế chấp ngân hàng không?")
+        page.get_by_role("button", name="Hỏi", exact=True).click()
+        page.locator(".dr-qa li", has_text="thế chấp").first.wait_for(timeout=30_000)
+        ctx2 = browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            p2 = ctx2.new_page()
+            p2.goto(seller, wait_until="domcontentloaded", timeout=120_000)
+            p2.locator(".dr-role.dr-seller").wait_for(timeout=60_000)
+            p2.get_by_label("Trả lời câu hỏi").first.fill("Không, đã giải chấp tháng 3")
+            p2.get_by_role("button", name="Gửi", exact=True).first.click()
+            p2.locator(".dr-a", has_text="giải chấp").wait_for(timeout=30_000)
+            p2.get_by_role("button", name=re.compile("Tôi xác nhận bước này đã xong")).first.click()
+            p2.locator(".dr-marks span.on").first.wait_for(timeout=30_000)
+        finally:
+            ctx2.close()
+        page.reload(wait_until="domcontentloaded")
+        page.locator(".dr-a", has_text="giải chấp").wait_for(timeout=60_000)
+        chain = page.locator(".dr-chain").inner_text()
+        assert "khớp" in chain, chain
+        return f"hỏi → đáp qua 2 trình duyệt, {chain.strip()}"
+    deal_room()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

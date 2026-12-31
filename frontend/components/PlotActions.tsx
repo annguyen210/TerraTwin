@@ -4,7 +4,7 @@
  * độ của chính thửa (không phải tìm lại). Mỗi ô: động từ + kết quả người dùng cầm được.
  */
 import Link from "next/link";
-import { ArrowLeftRight, CloudRain, CloudSun, FileSearch, FileSignature, Footprints, ScanText, Share2 } from "lucide-react";
+import { ArrowLeftRight, CloudRain, CloudSun, FileSearch, FileSignature, Footprints, Handshake, ScanText, Share2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 type Act = { key: string; icon: typeof ScanText; tone: string; vi: [string, string]; en: [string, string]; href?: string; onClick?: () => void; main?: boolean };
@@ -21,6 +21,8 @@ export default function PlotActions({ lat, lon, onListing, onCompare, onShare, c
       vi: ["Chụp sổ đỏ", "Đất ở thật, thế chấp, người đứng tên"], en: ["Scan the certificate", "Real residential area, mortgage, holder"] },
     { key: "dat-coc", icon: FileSignature, tone: "gold", href: `/dat-coc?${q}`,       // khoá thửa: /dat-coc không dùng điểm vênh của thửa khác
       vi: ["Soạn phụ lục đặt cọc", "Điểm vênh thành điều khoản hoàn cọc"], en: ["Draft deposit clauses", "Findings become refund clauses"] },
+    { key: "giao-dich", icon: Handshake, tone: "gold", href: `/giao-dich?${q}`,       // v1.68.0
+      vi: ["Phòng giao dịch với người bán", "Hỏi – đáp, từng bước tới sang tên, có nhật ký"], en: ["Deal room with the seller", "Q&A, every step to title transfer, logged"] },
     { key: "di-xem", icon: Footprints, tone: "water", href: `/di-xem?${q}`,
       vi: ["Đi xem đất", "Mũi tên GPS, hướng nắng, quanh thửa"], en: ["Site visit", "GPS arrow, sun, surroundings"] },
     { key: "thiet-hai", icon: CloudRain, tone: "bad", href: `/thiet-hai?${q}`,

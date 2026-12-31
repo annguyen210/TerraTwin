@@ -624,6 +624,37 @@ class BatchRun(Base):
     state: Mapped[str] = mapped_column(String(12), default="done")
 
 
+class DealRoom(Base):
+    """PHÒNG GIAO DỊCH MUA – BÁN ĐẤT (v1.68.0) — một link chung cho người mua và người bán: cùng xem bằng chứng của thửa, hỏi –
+    đáp, đánh dấu từng bước (xem đất → hỏi văn phòng đăng ký → đặt cọc → công chứng → sang tên). KHÔNG cần tài khoản: mỗi bên
+    một KHOÁ bí mật trong link (chỉ lưu SHA-256 của khoá). KHÔNG lưu giấy tờ — chỉ mã băm do trình duyệt tự tính (services/deal_room.py)."""
+    __tablename__ = "deal_rooms"
+
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    title: Mapped[str] = mapped_column(String(160), default="")
+    buyer_key_hash: Mapped[str] = mapped_column(String(64))
+    seller_key_hash: Mapped[str] = mapped_column(String(64))
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)    # người tạo nếu có đăng nhập (không bắt buộc)
+
+
+class DealEvent(Base):
+    """Một mục trong nhật ký phòng giao dịch — NỐI CHUỖI BĂM: hash = SHA-256(prev_hash + nội dung chuẩn hoá), sửa / xoá một mục
+    là lộ ngay ở mọi mục sau; biên bản xuất ra ký Ed25519 đầu chuỗi."""
+    __tablename__ = "deal_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[str] = mapped_column(String(16), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    role: Mapped[str] = mapped_column(String(8))                      # buyer | seller
+    kind: Mapped[str] = mapped_column(String(12))                     # step | question | answer | doc | note
+    body_json: Mapped[str] = mapped_column(Text, default="{}")
+    prev_hash: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
+
+
 class BatchWatch(Base):
     """GIÁM SÁT DANH MỤC (6/12/2026) — ngân hàng / bảo hiểm theo dõi một danh mục đã thẩm định: mỗi tuần TerraTwin thẩm
     định LẠI đúng các thửa đó qua hàng đợi sẵn có (batch.JOB_KIND), so với lần trước, báo thửa ĐỔI mức rủi ro qua kênh

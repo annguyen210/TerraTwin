@@ -34,6 +34,7 @@ from app.routes_pilot import router as pilot_router
 from app.routes_label import router as label_router
 from app.routes_water import router as water_router
 from app.routes_verdict import router as verdict_router
+from app.routes_deal import router as deal_router
 from app.routes_journal import router as journal_router
 from app.routes_ogc import router as ogc_router
 from app.routes_admin import router as admin_router
@@ -612,6 +613,7 @@ app.include_router(pilot_router)
 app.include_router(label_router)
 app.include_router(water_router)
 app.include_router(verdict_router)
+app.include_router(deal_router)        # /api/deal — phòng giao dịch mua – bán (routes_deal.py, v1.68.0)
 app.include_router(journal_router)
 app.include_router(admin_router)
 app.include_router(today_router)
