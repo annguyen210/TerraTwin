@@ -21,6 +21,10 @@ export default function AskAnswer({ r, busy, err }: { r: TerraAsk | null; busy: 
         <>
           {r.answer && <p className="aa-text">{r.answer}</p>}
           {r.say && <p className="aa-say">{r.say}</p>}
+          {r.kind === "tools" && r.needs_plot && (
+            <p className="aa-say"><b>{t("Câu hỏi được giữ lại:", "Question kept:")}</b> {t("gõ toạ độ hoặc dán link bản đồ của thửa vào ô trên là có câu trả lời.",
+              "type the plot's coordinates or paste its maps link above to get the answer.")}</p>
+          )}
           {r.kind === "eudr_answer" && (r.citations?.length ?? 0) > 0 && (
             <p className="eu-src">{t(`Dựa trên ${r.citations!.length} đoạn văn bản có nguồn trong kho EUDR của TerraTwin.`, `Based on ${r.citations!.length} sourced passages in TerraTwin's EUDR library.`)}</p>
           )}

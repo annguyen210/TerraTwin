@@ -96,12 +96,24 @@ export default function Start({
   const [askErr, setAskErr] = useState<string | null>(null);
   const askGen = useRef(0);
   function clearAsk() { askGen.current++; setAns(null); setAskErr(null); setAsking(false); }
-  async function ask(s: string) {
+  // Câu hỏi CẦN ĐÚNG THỬA ("đất này có ngập không?") mà chưa có thửa → GIỮ câu hỏi; người dùng chọn đúng điểm (toạ độ, link bản đồ,
+  // vị trí GPS chính xác) là trả lời luôn bằng số đo, không phải gõ lại. Địa danh (điểm giữa xã/huyện) không tính là thửa.
+  const [waitQ, setWaitQ] = useState<string | null>(null);
+  async function ask(s: string, lat?: number, lon?: number) {
     const my = ++askGen.current;
     setAsking(true); setAskErr(null); setAns(null);
-    try { const r = await askTerraTwin(s); if (my === askGen.current) setAns(r); }
+    try {
+      const r = await askTerraTwin(s, lat, lon);
+      if (my !== askGen.current) return;
+      setAns(r);
+      setWaitQ(r.kind === "tools" && r.needs_plot ? s : null);
+    }
     catch (e) { if (my === askGen.current) setAskErr((e as Error).message); }
     finally { if (my === askGen.current) setAsking(false); }
+  }
+  function pick(lat: number, lon: number, label?: string, area?: boolean) {
+    if (waitQ && !area) { const w = waitQ; setWaitQ(null); setHits([]); void ask(w, lat, lon); return; }
+    onPick(lat, lon, label, area);
   }
   const [pastedTable, setPastedTable] = useState(false);   // vừa dán bảng toạ độ sổ đỏ (đọc lúc dán, xem onPaste)
   const [busy, setBusy] = useState(false);
@@ -233,7 +245,8 @@ export default function Start({
           return;
         }
         const km = accuracy ? accuracy / 1000 : 0;
-        onPick(la, lo, km > 1.5
+        // vị trí ước lượng theo mạng (sai số > 1,5 km) không phải thửa → không trả lời câu hỏi đang giữ bằng điểm đó
+        (km > 1.5 ? onPick : pick)(la, lo, km > 1.5
           ? t(`Vị trí ƯỚC LƯỢNG theo mạng (sai số ~${km.toFixed(0)} km) — kéo bản đồ cho đúng thửa rồi bấm phân tích ô ngắm`,
               `Network-ESTIMATED location (~${km.toFixed(0)} km error) — drag the map onto the plot, then analyse the crosshair`)
           : t("Vị trí của bạn", "Your location"));
@@ -262,7 +275,7 @@ export default function Start({
     const isQ = clearlyQuestion(s) || (looksLikeQuestion(s) && !placeHit)
       || (ready && !hits.length && s.split(/\s+/).length >= 6);
     if (isQ && (s.length < 80 || s.includes("?")) && s.length < 300 && !looksLikeUrl(s) && !coordHit) { void ask(s); return; }
-    if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
+    if (hits.length && hitsFor === s) { const h = hits[0]; pick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
     if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !fromExt.current)) {
       setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
       return;
@@ -306,13 +319,20 @@ export default function Start({
       </div>
       {msg && <p className="start-warn">{msg}</p>}
       <AskAnswer r={ans} busy={asking} err={askErr} />
+      {waitQ && !ans && !asking && (
+        <p className="aa-wait" role="status">
+          {t(`Đang giữ câu hỏi “${waitQ}” — gõ toạ độ / dán link Google Maps của thửa, hoặc bấm “Vị trí của tôi” khi đứng tại thửa: TerraTwin trả lời luôn bằng số đo.`,
+             `Holding your question “${waitQ}” — type the plot's coordinates / paste a Google Maps link, or tap “My location” while standing on it: TerraTwin answers with measurements.`)}
+          {" "}<button type="button" className="aa-wait-x" onClick={() => setWaitQ(null)}>{t("Bỏ", "Drop")}</button>
+        </p>
+      )}
       {soDo && <p className="start-warn">{t("Đây là bảng toạ độ góc thửa trên sổ đỏ. ", "This is a certificate corner-coordinate table. ")}
         <a href="/so-do#toa-do">{t("Xem thửa này thật sự nằm ở đâu →", "See where this plot really is →")}</a></p>}
       {hits.length > 0 && (
         <ul className="start-hits">
           {hits.map((h, i) => (
             <li key={i}>
-              <button onClick={() => onPick(h.lat, h.lon, h.label, h.kind !== "coord")}>
+              <button onClick={() => pick(h.lat, h.lon, h.label, h.kind !== "coord")}>
                 <MapPin size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {h.label}
               </button>
             </li>

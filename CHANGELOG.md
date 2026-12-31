@@ -13,6 +13,8 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   quy hoạch / đặt cọc / giá / vay / bảo hiểm / sau lũ / đi xem đất / canh đất / làm nông → đúng công cụ đã đo được kèm một câu vì sao;
   hỏi về ngập / canh đất mà CHƯA có thửa → mời chọn đúng thửa (không lấy một điểm giữa huyện để đoán). Mọi câu qua rào chắn đầu vào (che
   số điện thoại / CCCD / email, bỏ câu chèn lệnh). Đường `/api/ask` cũ (hỏi kịch bản giả định) giữ nguyên.
+- Câu cần ĐÚNG thửa mà chưa có thửa ("đất này có ngập không?") được GIỮ lại: gõ toạ độ / dán link bản đồ / bấm "Vị trí của tôi" (GPS sai số ≤ 1,5 km)
+  là trả lời luôn bằng số đo, không gõ lại câu hỏi; địa danh (điểm giữa xã/huyện) và vị trí đoán theo mạng không tính là thửa.
 - Tin rao dài (≥ 80 ký tự, không có "?") vẫn đi luồng kiểm tin. Bước E2E mới: câu hỏi đặt cọc → đúng `/dat-coc`.
 
 ## [1.64.0] — 2026-12-30
