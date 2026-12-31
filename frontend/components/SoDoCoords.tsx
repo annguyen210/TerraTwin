@@ -64,8 +64,9 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
     const ys = pts.map((p) => p[1]), xs = pts.map((p) => p[0]);
     const minY = Math.min(...ys), maxY = Math.max(...ys), minX = Math.min(...xs), maxX = Math.max(...xs);
     const span = Math.max(maxY - minY, maxX - minX) || 1, S = 220 / span;
-    const P = pts.map(([x, y]) => [20 + (y - minY) * S, 20 + (maxX - x) * S] as [number, number]);
-    return { P, w: 40 + (maxY - minY) * S, h: 40 + (maxX - minX) * S };
+    // lề ngang 50 (nhãn cạnh trái/phải ~35 đơn vị nằm ngoài hình không bị cắt), lề dọc 20
+    const P = pts.map(([x, y]) => [50 + (y - minY) * S, 20 + (maxX - x) * S] as [number, number]);
+    return { P, w: 100 + (maxY - minY) * S, h: 40 + (maxX - minX) * S };
   }, [pts]);
 
   const verdict = !here ? null
@@ -111,8 +112,9 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
               {shape.P.map((p, i) => { const q = shape.P[(i + 1) % shape.P.length];
                 // nhãn đặt LỆCH RA NGOÀI cạnh ~10 đơn vị (không nằm đè lên nét viền — "26,0 m" từng đọc thành "26,0,m", kiểm production 30/12)
                 const cx = shape.P.reduce((a, v) => a + v[0], 0) / shape.P.length, cy = shape.P.reduce((a, v) => a + v[1], 0) / shape.P.length;
-                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, d = Math.hypot(mx - cx, my - cy) || 1;
-                return <text key={i} x={mx + ((mx - cx) / d) * 10} y={my + ((my - cy) / d) * 10} dominantBaseline="central">{nf(edges[i], 1)} m</text>; })}
+                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, d = Math.hypot(mx - cx, my - cy) || 1, ux = (mx - cx) / d;
+                return <text key={i} x={mx + ux * 8} y={my + ((my - cy) / d) * 10} dominantBaseline="central"
+                             textAnchor={ux < -0.5 ? "end" : ux > 0.5 ? "start" : "middle"}>{nf(edges[i], 1)} m</text>; })}
             </svg>
           )}
           <ul className="sdc-facts">
