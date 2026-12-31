@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getToken, googleConfig, login, loginGoogle, register, setToken, type AuthUser, type LoginError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
+import { useServerPaused } from "@/lib/serverPaused";
 import { isCancel, loginWithPasskey, passkeySupported } from "@/lib/passkey";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, UserRound, KeyRound } from "lucide-react";
 
@@ -21,6 +22,7 @@ export default function Account({
   const [mode, setMode] = useState<"login" | "register">("login");
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(false);
+  const paused = useServerPaused();
   useEffect(() => {
     if (user || !getToken()) { setChecking(false); return; }
     setChecking(true);
@@ -120,6 +122,19 @@ export default function Account({
   // Kiểm A–Z 24/11/2026: có phiên đăng nhập (token) nhưng hồ sơ chưa tải xong → trước đây nháy nút "Đăng nhập" ở MỖI lần
   // chuyển trang (lâu hơn khi máy chủ đang thức dậy), người dùng tưởng bị đăng xuất. Hiện chỗ giữ chỗ trung tính; quá 12 giây
   // (phiên hết hạn / máy chủ không trả lời) mới về nút đăng nhập.
+  // Máy chủ dữ liệu bị đình chỉ mà máy vẫn giữ phiên: KHÔNG đổi thành nút "Đăng nhập" (người dùng tưởng bị đăng xuất, đăng nhập lại
+  // cũng không được) — nói rõ là đang chờ máy chủ (kiểm production 30/12/2026)
+  if (paused && getToken() && !open) {
+    return (
+      <div className="acct">
+        <span className="acct-in acct-wait" role="status" title={t("Phiên đăng nhập vẫn giữ trên máy này; tài khoản hiện lại khi máy chủ dữ liệu chạy lại.",
+                                                                  "Your session is kept on this device; the account returns when the data server is back.")}>
+          <UserRound size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đã đăng nhập · chờ máy chủ", "Signed in · server paused")}
+        </span>
+      </div>
+    );
+  }
+
   if (checking && !open) {
     return (
       <div className="acct">

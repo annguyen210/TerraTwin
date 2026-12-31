@@ -32,7 +32,12 @@ export default function WakeBanner() {
   const [slowPing, setSlowPing] = useState(false);
   const [paused, setPaused] = useState(false);
   const [back, setBack] = useState(false);
-  const [small, setSmall] = useState(false);      // người dùng đã đọc → thu thành một dòng, không che bản đồ
+  const [small, setSmallState] = useState(false); // người dùng đã đọc → thu thành một dòng, không che bản đồ
+  // Đã thu gọn một lần thì GIỮ thu gọn suốt phiên — trước đây sang trang nào khối cũng bung lại giữa màn hình, trên điện thoại che
+  // ~1/3 trang (kiểm production 30/12/2026)
+  const OUT_KEY = "tt-outage-small";
+  const setSmall = (v: boolean) => { setSmallState(v); try { if (v) sessionStorage.setItem(OUT_KEY, "1"); else sessionStorage.removeItem(OUT_KEY); } catch { /* chế độ riêng tư */ } };
+  useEffect(() => { try { if (sessionStorage.getItem(OUT_KEY)) setSmallState(true); } catch { /* chế độ riêng tư */ } }, []);
   const slow = waiting > 0 || slowPing;
 
   useEffect(() => {

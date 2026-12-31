@@ -109,7 +109,10 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
               <title>{t(`Các cạnh: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`, `Edges: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`)}</title>
               <polygon points={shape.P.map((p) => p.join(",")).join(" ")} />
               {shape.P.map((p, i) => { const q = shape.P[(i + 1) % shape.P.length];
-                return <text key={i} x={(p[0] + q[0]) / 2} y={(p[1] + q[1]) / 2}>{nf(edges[i], 1)} m</text>; })}
+                // nhãn đặt LỆCH RA NGOÀI cạnh ~10 đơn vị (không nằm đè lên nét viền — "26,0 m" từng đọc thành "26,0,m", kiểm production 30/12)
+                const cx = shape.P.reduce((a, v) => a + v[0], 0) / shape.P.length, cy = shape.P.reduce((a, v) => a + v[1], 0) / shape.P.length;
+                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, d = Math.hypot(mx - cx, my - cy) || 1;
+                return <text key={i} x={mx + ((mx - cx) / d) * 10} y={my + ((my - cy) / d) * 10} dominantBaseline="central">{nf(edges[i], 1)} m</text>; })}
             </svg>
           )}
           <ul className="sdc-facts">

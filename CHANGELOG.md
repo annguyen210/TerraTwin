@@ -3,6 +3,17 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.66.1] — 2026-12-31
+
+### Sửa theo lần rà production 30–31/12 (các trang không cần API, cả khổ điện thoại 390 px)
+- Rà 35 đường dẫn trên production: tất cả trả 200 (hoặc 404 đúng ý ở đường chỉ có trang con); 13 trang chính không lỗi khi chạy, không chữ
+  "undefined / NaN", không tràn ngang ở cả máy tính và khổ điện thoại; "Sổ ghi thửa này ở đâu?" chạy trên máy khi API ngừng.
+- Khối "Máy chủ dữ liệu đang tạm ngưng" đã thu gọn thì GIỮ thu gọn suốt phiên — trước đây sang trang nào cũng bung lại giữa màn
+  hình, trên điện thoại che khoảng 1/3 trang.
+- Máy chủ bị đình chỉ mà máy vẫn giữ phiên: nút tài khoản hiện "Đã đăng nhập · chờ máy chủ" thay vì đổi thành "Đăng nhập" sau 95 giây
+  (người dùng tưởng bị đăng xuất, đăng nhập lại cũng không được).
+- Hình thể thửa: nhãn cạnh đặt lệch ra ngoài cạnh — trước nằm đè lên nét viền, "26,0 m" đọc thành "26,0,m".
+
 ## [1.66.0] — 2026-12-30
 
 ### Nói thay gõ ở ô trang đầu + đọc to câu trả lời
