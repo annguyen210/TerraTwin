@@ -23,6 +23,9 @@ export default function Account({
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(false);
   const paused = useServerPaused();
+  // máy chủ chạy lại sau khi bị đình chỉ: hồ sơ không tự nạp lại (lần tải đầu đã hết giờ) → mời tải lại thay vì rơi về "Đăng nhập" (rà mã PR #165)
+  const [wasPaused, setWasPaused] = useState(false);
+  useEffect(() => { if (paused) setWasPaused(true); }, [paused]);
   useEffect(() => {
     if (user || !getToken()) { setChecking(false); return; }
     setChecking(true);
@@ -124,13 +127,23 @@ export default function Account({
   // (phiên hết hạn / máy chủ không trả lời) mới về nút đăng nhập.
   // Máy chủ dữ liệu bị đình chỉ mà máy vẫn giữ phiên: KHÔNG đổi thành nút "Đăng nhập" (người dùng tưởng bị đăng xuất, đăng nhập lại
   // cũng không được) — nói rõ là đang chờ máy chủ (kiểm production 30/12/2026)
+  // (phiên có thể đã hết hạn trong lúc ngừng — chưa hỏi được máy chủ nên KHÔNG khẳng định "đã đăng nhập", chỉ nói "tài khoản · chờ máy chủ")
   if (paused && getToken() && !open) {
     return (
       <div className="acct">
-        <span className="acct-in acct-wait" role="status" title={t("Phiên đăng nhập vẫn giữ trên máy này; tài khoản hiện lại khi máy chủ dữ liệu chạy lại.",
-                                                                  "Your session is kept on this device; the account returns when the data server is back.")}>
-          <UserRound size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Đã đăng nhập · chờ máy chủ", "Signed in · server paused")}
+        <span className="acct-in acct-wait acct-paused" role="status" title={t("Phiên đăng nhập trên máy này được giữ; tài khoản hiện lại khi máy chủ dữ liệu chạy lại.",
+                                                                  "The session on this device is kept; the account returns when the data server is back.")}>
+          <UserRound size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Tài khoản · chờ máy chủ", "Account · server paused")}
         </span>
+      </div>
+    );
+  }
+  if (wasPaused && !paused && getToken() && !open) {
+    return (
+      <div className="acct">
+        <button type="button" className="acct-in acct-paused" onClick={() => location.reload()}>
+          <UserRound size={16} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {t("Máy chủ đã chạy lại · tải tài khoản", "Server back · reload account")}
+        </button>
       </div>
     );
   }

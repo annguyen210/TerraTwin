@@ -10,9 +10,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   "undefined / NaN", không tràn ngang ở cả máy tính và khổ điện thoại; "Sổ ghi thửa này ở đâu?" chạy trên máy khi API ngừng.
 - Khối "Máy chủ dữ liệu đang tạm ngưng" đã thu gọn thì GIỮ thu gọn suốt phiên — trước đây sang trang nào cũng bung lại giữa màn
   hình, trên điện thoại che khoảng 1/3 trang.
-- Máy chủ bị đình chỉ mà máy vẫn giữ phiên: nút tài khoản hiện "Đã đăng nhập · chờ máy chủ" thay vì đổi thành "Đăng nhập" sau 95 giây
-  (người dùng tưởng bị đăng xuất, đăng nhập lại cũng không được).
-- Hình thể thửa: nhãn cạnh đặt lệch ra ngoài cạnh — trước nằm đè lên nét viền, "26,0 m" đọc thành "26,0,m".
+- Máy chủ bị đình chỉ mà máy vẫn giữ phiên: nút tài khoản hiện "Tài khoản · chờ máy chủ" (đọc được cả trên điện thoại) thay vì đổi thành
+  "Đăng nhập" sau 95 giây (người dùng tưởng bị đăng xuất); máy chủ chạy lại → "Máy chủ đã chạy lại · tải tài khoản".
+- Hình thể thửa: nhãn cạnh đặt ra NGOÀI theo pháp tuyến của từng cạnh (đúng cả thửa chữ L), lề ngang đủ rộng — trước nằm đè lên nét viền,
+  "26,0 m" đọc thành "26,0,m", nhãn cạnh bên bị cắt.
 
 ## [1.66.0] — 2026-12-30
 

@@ -4543,6 +4543,7 @@ label.bat-btn { display: inline-flex; align-items: center; gap: 6px; cursor: poi
   .tt-nav { display: none; }
   .tt-top-in { justify-content: space-between; }
   .tt-actions .acct-in { font-size: 0; padding: 8px; }
+  .tt-actions .acct-in.acct-paused { font-size: 12px; padding: 6px 10px; }   /* trạng thái chờ máy chủ phải đọc được trên điện thoại (rà mã PR #165) */
   .tt-actions .acct-in svg { width: 18px; height: 18px; }
   .tt-actions .acct-mail { display: none; }
   .tt-page { padding-bottom: calc(var(--tt-tab-h) + env(safe-area-inset-bottom, 0px) + 12px); }

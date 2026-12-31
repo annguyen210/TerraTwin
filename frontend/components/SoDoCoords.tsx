@@ -66,7 +66,9 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
     const span = Math.max(maxY - minY, maxX - minX) || 1, S = 220 / span;
     // lề ngang 50 (nhãn cạnh trái/phải ~35 đơn vị nằm ngoài hình không bị cắt), lề dọc 20
     const P = pts.map(([x, y]) => [50 + (y - minY) * S, 20 + (maxX - x) * S] as [number, number]);
-    return { P, w: 100 + (maxY - minY) * S, h: 40 + (maxX - minX) * S };
+    // chiều vòng của đa giác (toạ độ màn hình, y hướng xuống): dấu diện tích có hướng quyết định pháp tuyến (dy, −dx) chỉ ra ngoài hay vào trong
+    const a2 = P.reduce((acc, v, i) => { const w = P[(i + 1) % P.length]; return acc + v[0] * w[1] - w[0] * v[1]; }, 0);
+    return { P, w: 100 + (maxY - minY) * S, h: 40 + (maxX - minX) * S, out: a2 > 0 ? 1 : -1 };
   }, [pts]);
 
   const verdict = !here ? null
@@ -110,10 +112,11 @@ export default function SoDoCoords({ plotLat = null, plotLon = null }: { plotLat
               <title>{t(`Các cạnh: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`, `Edges: ${edges.map((e) => `${nf(e, 1)} m`).join(", ")}`)}</title>
               <polygon points={shape.P.map((p) => p.join(",")).join(" ")} />
               {shape.P.map((p, i) => { const q = shape.P[(i + 1) % shape.P.length];
-                // nhãn đặt LỆCH RA NGOÀI cạnh ~10 đơn vị (không nằm đè lên nét viền — "26,0 m" từng đọc thành "26,0,m", kiểm production 30/12)
-                const cx = shape.P.reduce((a, v) => a + v[0], 0) / shape.P.length, cy = shape.P.reduce((a, v) => a + v[1], 0) / shape.P.length;
-                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, d = Math.hypot(mx - cx, my - cy) || 1, ux = (mx - cx) / d;
-                return <text key={i} x={mx + ux * 8} y={my + ((my - cy) / d) * 10} dominantBaseline="central"
+                // nhãn đặt LỆCH RA NGOÀI cạnh theo PHÁP TUYẾN NGOÀI của chính cạnh đó (không nằm đè nét viền — "26,0 m" từng đọc thành
+                // "26,0,m", kiểm production 30/12; thửa chữ L: tâm trung bình có thể nằm ngoài thửa nên không dùng — rà mã PR #165)
+                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+                const ux = ((q[1] - p[1]) / len) * shape.out, uy = ((p[0] - q[0]) / len) * shape.out;
+                return <text key={i} x={mx + ux * 8} y={my + uy * 10} dominantBaseline="central"
                              textAnchor={ux < -0.5 ? "end" : ux > 0.5 ? "start" : "middle"}>{nf(edges[i], 1)} m</text>; })}
             </svg>
           )}
