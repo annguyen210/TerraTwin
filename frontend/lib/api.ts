@@ -3398,10 +3398,13 @@ export type DealView = { id: string; role: DealRole; lat: number; lon: number; t
   docs: { id: number; at: string; role: DealRole; name: string; sha256: string; note: string }[];
   notes: { id: number; at: string; role: DealRole; text: string }[];
   log: { id: number; at: string; role: DealRole; kind: string; hash: string }[];
-  chain: { ok: boolean; bad: number | null; n: number; head?: string }; max_events: number; note: string };
-export function dealCreate(lat: number, lon: number, title: string) {
-  return postJson<{ id: string; buyer_key: string; seller_key: string }>(`/api/deal?lang=${curLang()}`, { lat, lon, title },
-    "Chưa mở được phòng giao dịch — thử lại");
+  chain: { ok: boolean; bad: number | null; n: number; head?: string; missing?: number }; max_events: number; note: string };
+export async function dealCreate(lat: number, lon: number, title: string): Promise<{ id: string; buyer_key: string; seller_key: string }> {
+  // kèm đăng nhập (nếu có): lời báo hết hạn mức khuyên "đăng nhập" thì đăng nhập phải thật sự nâng hạn mức (rà mã PR #167)
+  const r = await apiFetch(`${BASE}/api/deal?lang=${curLang()}`, {
+    method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ lat, lon, title }) });
+  if (!r.ok) throw new Error(await errMessage(r, "Chưa mở được phòng giao dịch — thử lại"));
+  return r.json();
 }
 export async function dealGet(id: string, key: string): Promise<DealView> {
   const r = await getRetry(`${BASE}/api/deal/${encodeURIComponent(id)}?lang=${curLang()}`, { headers: { "X-Deal-Key": key } }, { lang: curLang() });

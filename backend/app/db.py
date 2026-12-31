@@ -637,16 +637,23 @@ class DealRoom(Base):
     title: Mapped[str] = mapped_column(String(160), default="")
     buyer_key_hash: Mapped[str] = mapped_column(String(64))
     seller_key_hash: Mapped[str] = mapped_column(String(64))
-    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)    # người tạo nếu có đăng nhập (không bắt buộc)
+    # ĐẦU CHUỖI ghi riêng mỗi lần thêm mục (cùng giao dịch CSDL) — xoá mục CUỐI cũng lộ (rà mã PR #167). Phòng KHÔNG gắn tài khoản
+    # nào (không có user_id): xoá / xuất dữ liệu tài khoản không phải lo phòng, hai bên chỉ là hai khoá.
+    head_hash: Mapped[str] = mapped_column(String(64), default="")
+    n_events: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class DealEvent(Base):
     """Một mục trong nhật ký phòng giao dịch — NỐI CHUỖI BĂM: hash = SHA-256(prev_hash + nội dung chuẩn hoá), sửa / xoá một mục
     là lộ ngay ở mọi mục sau; biên bản xuất ra ký Ed25519 đầu chuỗi."""
     __tablename__ = "deal_events"
+    # một mắt xích chỉ có MỘT mục kế tiếp: hai bên ghi cùng lúc thì một bên thử lại trên đầu chuỗi mới (rà mã PR #167)
+    __table_args__ = (UniqueConstraint("room_id", "prev_hash", name="uq_deal_event_prev"),
+                      UniqueConstraint("room_id", "seq", name="uq_deal_event_seq"))
 
     id: Mapped[int] = mapped_column(primary_key=True)
     room_id: Mapped[str] = mapped_column(String(16), index=True)
+    seq: Mapped[int] = mapped_column(Integer, default=0)              # thứ tự trong phòng (1, 2, …) — nằm trong mã băm
     at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
     role: Mapped[str] = mapped_column(String(8))                      # buyer | seller
     kind: Mapped[str] = mapped_column(String(12))                     # step | question | answer | doc | note

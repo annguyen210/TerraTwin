@@ -13,7 +13,13 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   tranh chấp, quy hoạch, vợ/chồng cùng ký, nước lên), ghi chú / cam kết, mỗi mục có giờ.
 - Giấy tờ đối chiếu bằng MÃ BĂM: máy tự tính SHA-256 của ảnh sổ, hợp đồng cọc — tệp KHÔNG gửi đi đâu; đến lúc công chứng chọn lại tệp
   để biết "khớp / không khớp" với tệp đã ghi.
-- Nhật ký NỐI CHUỖI BĂM (sửa / xoá một mục là lộ đúng mục đó) + biên bản JSON ký Ed25519, ai cầm cũng kiểm được ở POST /api/deal/verify.
+- Nhật ký NỐI CHUỖI BĂM có số thứ tự (sửa / chèn một mục là lộ đúng số mục đó; xoá mục CUỐI cũng lộ vì đầu chuỗi ghi riêng ở phòng)
+  + biên bản JSON ký Ed25519, ai cầm cũng kiểm được ở POST /api/deal/verify (chỉ nhận đúng loại biên bản giao dịch — hồ sơ khác ký cùng
+  khoá không lọt; tệp sai dạng → không hợp lệ, không lỗi máy chủ). Hai bên ghi cùng lúc → ràng buộc một mắt xích một kế tiếp, mục sau
+  tự thử lại trên đầu chuỗi mới — chuỗi không rẽ nhánh (rà mã PR #167).
+- Kiểm tệp so với ĐÚNG giấy tờ gốc (từng mục), không phải "khớp bất kỳ tệp nào"; ô chọn tệp dùng được bằng bàn phím; một máy giữ cả hai
+  link thì hỏi vào với vai nào; đổi link (#) trong cùng tab đổi vai ngay; link mời người bán lưu lại ở "Phòng của bạn"; phòng không gắn
+  tài khoản nào; phản hồi không lưu đệm (no-store).
 - Không cần tài khoản: khoá mỗi bên nằm sau dấu # của link (không vào nhật ký máy chủ), máy chủ chỉ giữ SHA-256 của khoá; sai khoá và
   không có phòng trả cùng một câu (không dò được mã phòng). Nói rõ: nhật ký hai bên tự ghi, KHÔNG thay hợp đồng công chứng.
 - Bài kiểm: backend tests/test_phong_giao_dich.py (vai theo khoá, hỏi – đáp, bước hai bên, chỉ mã băm, chuỗi băm lộ khi sửa CSDL, biên

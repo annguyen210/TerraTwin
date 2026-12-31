@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import { CheckCircle2, Circle, FileCheck2, FileDown, Handshake, Link2, MessageCircleQuestion, NotebookPen, ShieldAlert, ShieldCheck } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { dealExport, dealGet, dealPost, type DealRole, type DealView } from "@/lib/api";
-import { findDeal, keyFromHash, saveDeal, sha256Hex } from "@/lib/dealStore";
+import { findDeals, keyFromHash, saveDeal, sha256Hex, type DealRef } from "@/lib/dealStore";
 import { useLang } from "@/lib/i18n";
 import { vnStamp } from "@/lib/vnTime";
 
@@ -34,19 +34,33 @@ export default function DealRoomPage() {
   const [q, setQ] = useState("");
   const [ans, setAns] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
-  const [check, setCheck] = useState<{ name: string; sha: string; hit: string | null } | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  // kết quả kiểm tệp theo TỪNG giấy tờ gốc (docId) — so với đúng bản gốc, không phải "khớp bất kỳ tệp nào" (rà mã PR #167)
+  const [check, setCheck] = useState<{ docId: number; name: string; ok: boolean } | null>(null);
+  const [pick, setPick] = useState<DealRef[] | null>(null);      // máy giữ cả hai vai mà link không có khoá → hỏi vào với vai nào
+  const nRef = useRef(0);
 
   useEffect(() => {
-    const k = keyFromHash(window.location.hash) ?? findDeal(id)?.key ?? null;
-    setKey(k);
-    setNoKey(!k);
+    // đọc khoá từ # mỗi lần # đổi — mở link vai kia trong cùng tab phải đổi vai ngay (rà mã PR #167)
+    const read = () => {
+      const k = keyFromHash(window.location.hash);
+      if (k) { setKey(k); setNoKey(false); setPick(null); return; }
+      const saved = findDeals(id);
+      if (saved.length === 1) { setKey(saved[0].key); setNoKey(false); }
+      else if (saved.length > 1) { setPick(saved); setNoKey(false); }
+      else setNoKey(true);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, [id]);
+  useEffect(() => { nRef.current = 0; setV(null); }, [key]);
 
   const load = useCallback(async () => {
     if (!key) return;
     try {
       const r = await dealGet(id, key);
+      if (r.chain.n < nRef.current) return;        // lượt hỏi định kỳ CŨ về sau lượt ghi mới → không đè mất mục vừa ghi (rà mã PR #167)
+      nRef.current = r.chain.n;
       setV(r); setErr(null);
       saveDeal({ id, key, role: r.role, lat: r.lat, lon: r.lon, title: r.title, at: r.created_at });
     } catch (e) { setErr((e as Error).message); }
@@ -60,19 +74,23 @@ export default function DealRoomPage() {
   async function post(kind: string, body: Record<string, unknown>) {
     if (!key) return;
     setBusy(true);
-    try { setV(await dealPost(id, key, kind, body)); setErr(null); return true; }
+    try { const r = await dealPost(id, key, kind, body); nRef.current = r.chain.n; setV(r); setErr(null); return true; }
     catch (e) { setErr((e as Error).message); return false; }
     finally { setBusy(false); }
   }
 
-  async function addDoc(f: File) {
-    const sha = await sha256Hex(await f.arrayBuffer());
-    await post("doc", { name: f.name.slice(0, 120), sha256: sha });
+  async function hashOf(f: File): Promise<string | null> {
+    try { return await sha256Hex(await f.arrayBuffer()); }
+    catch { setErr(t("Không đọc được tệp này trên máy — thử chọn lại.", "Couldn't read this file on the device — try picking it again.")); return null; }
   }
-  async function checkFile(f: File) {
-    const sha = await sha256Hex(await f.arrayBuffer());
-    const hit = v?.docs.find((d) => d.sha256 === sha);
-    setCheck({ name: f.name, sha, hit: hit ? `${hit.name} · ${who(hit.role)} · ${vnStamp(hit.at, en)}` : null });
+  async function addDoc(f: File) {
+    const sha = await hashOf(f);
+    if (sha) await post("doc", { name: f.name.slice(0, 120), sha256: sha });
+  }
+  async function checkAgainst(docId: number, original: string, f: File) {
+    setCheck(null);
+    const sha = await hashOf(f);
+    if (sha) setCheck({ docId, name: f.name, ok: sha === original });
   }
   async function download() {
     if (!key) return;
@@ -87,6 +105,18 @@ export default function DealRoomPage() {
 
   const who = (r: DealRole) => (r === "buyer" ? t("Người mua", "Buyer") : t("Người bán", "Seller"));
   const me = v?.role;
+  if (pick) return (
+    <AppShell>
+      <main className="bat-wrap eu-wrap dr">
+        <h1><Handshake size={24} aria-hidden="true" className="ui-ic" /> {t("Vào phòng với vai nào?", "Enter the room as…")}</h1>
+        <p className="ws-hint">{t("Máy này giữ link của CẢ HAI bên cho phòng này — chọn đúng vai để mục bạn ghi không bị tính cho bên kia.",
+                                  "This device holds BOTH parties' links for this room — pick the right role so what you write isn't attributed to the other side.")}</p>
+        <div className="dr-row">
+          {pick.map((d) => <button key={d.role} type="button" className="bat-btn" onClick={() => { setKey(d.key); setPick(null); }}>{who(d.role)}</button>)}
+        </div>
+      </main>
+    </AppShell>
+  );
 
   return (
     <AppShell>
@@ -101,7 +131,8 @@ export default function DealRoomPage() {
               <span className={`dr-chain ${v.chain.ok ? "ok" : "bad"}`}>
                 {v.chain.ok ? <ShieldCheck size={14} aria-hidden="true" /> : <ShieldAlert size={14} aria-hidden="true" />}{" "}
                 {v.chain.ok ? t(`Nhật ký ${v.chain.n} mục — chuỗi băm khớp`, `Log of ${v.chain.n} entries — hash chain intact`)
-                            : t(`Nhật ký bị sửa từ mục #${v.chain.bad}`, `Log altered from entry #${v.chain.bad}`)}
+                            : v.chain.bad === 0 ? t("Nhật ký thiếu mục cuối — có mục đã bị xoá", "Log is missing its latest entries — something was deleted")
+                            : t(`Nhật ký bị sửa từ mục số ${v.chain.bad}`, `Log altered from entry no. ${v.chain.bad}`)}
               </span>
             </p>
           )}
@@ -177,22 +208,29 @@ export default function DealRoomPage() {
               <p className="ws-hint">{t("Chọn ảnh sổ, hợp đồng cọc… máy bạn tự tính mã SHA-256; tệp KHÔNG gửi đi đâu, phòng chỉ ghi mã. Đến lúc công chứng, chọn lại tệp bên kia đưa để biết có đúng tệp lúc đầu không.",
                                         "Pick the certificate photo, deposit contract… your device computes its SHA-256; the file is NOT sent anywhere, the room records only the hash. At notarisation, pick the file you're shown to check it's the same one.")}</p>
               <ul className="dr-docs">
-                {v.docs.map((d) => <li key={d.id}><b>{d.name}</b> <small>{who(d.role)} · {vnStamp(d.at, en)}</small><code>{d.sha256.slice(0, 16)}…</code></li>)}
+                {v.docs.map((d) => (
+                  <li key={d.id}>
+                    <b>{d.name}</b> <small>{who(d.role)} · {vnStamp(d.at, en)}</small><code>{d.sha256.slice(0, 16)}…</code>
+                    {/* ô chọn tệp ẩn BẰNG MẮT (sr-only), vẫn bấm Tab tới được — người dùng bàn phím ghi / kiểm được (rà mã PR #167) */}
+                    <label className="bat-btn ghost dr-file">{t("Kiểm tệp với bản gốc này", "Check a file against this original")}
+                      <input type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void checkAgainst(d.id, d.sha256, f); e.target.value = ""; }} />
+                    </label>
+                    {check?.docId === d.id && (
+                      <p className={check.ok ? "dr-match ok" : "dr-match bad"} role="status">
+                        {check.ok ? t(`KHỚP: “${check.name}” đúng là “${d.name}” ${who(d.role).toLowerCase()} đã đưa lúc ${vnStamp(d.at, en)}.`,
+                                      `MATCH: “${check.name}” is exactly “${d.name}” the ${who(d.role).toLowerCase()} showed at ${vnStamp(d.at, en)}.`)
+                                  : t(`KHÔNG KHỚP: “${check.name}” khác “${d.name}” đã ghi (dù chỉ sửa một điểm ảnh).`,
+                                      `NO MATCH: “${check.name}” differs from the recorded “${d.name}” (even one changed pixel).`)}
+                      </p>
+                    )}
+                  </li>
+                ))}
               </ul>
               <div className="dr-row">
-                <label className="bat-btn">{t("Ghi một giấy tờ", "Record a document")}
-                  <input type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void addDoc(f); e.target.value = ""; }} />
-                </label>
-                <label className="bat-btn ghost">{t("Kiểm một tệp có khớp không", "Check whether a file matches")}
-                  <input ref={fileRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void checkFile(f); e.target.value = ""; }} />
+                <label className="bat-btn dr-file">{t("Ghi một giấy tờ", "Record a document")}
+                  <input type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void addDoc(f); e.target.value = ""; }} />
                 </label>
               </div>
-              {check && (
-                <p className={check.hit ? "dr-match ok" : "dr-match bad"} role="status">
-                  {check.hit ? t(`KHỚP: “${check.name}” đúng là tệp đã ghi — ${check.hit}.`, `MATCH: “${check.name}” is the recorded file — ${check.hit}.`)
-                             : t(`KHÔNG KHỚP: “${check.name}” khác mọi tệp đã ghi trong phòng (dù chỉ sửa một điểm ảnh).`, `NO MATCH: “${check.name}” differs from every recorded file (even one changed pixel).`)}
-                </p>
-              )}
             </section>
 
             <section className="bat-card">

@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from app.services.reqlang import tr
 
 MAX_EVENTS = 400
+DEAL_TYPE = "terratwin-deal-room/v1"
 ROLES = ("buyer", "seller")
 KINDS = ("step", "question", "answer", "doc", "note")
 
@@ -63,16 +64,27 @@ def genesis(room) -> str:
     return _sha(f"terratwin-deal|{room.id}|{_iso(room.created_at)}|{room.lat:.6f},{room.lon:.6f}")
 
 
-def event_hash(prev: str, at: datetime, role: str, kind: str, body: dict) -> str:
-    return _sha(prev + _canon({"at": _iso(at), "role": role, "kind": kind, "body": body}))
+def event_hash(prev: str, seq: int, at: str, role: str, kind: str, body: dict) -> str:
+    """Mã băm một mục — gồm cả SỐ THỨ TỰ (đổi thứ tự / số mục cũng lộ); `at` là chuỗi ISO đã chuẩn hoá."""
+    return _sha(prev + _canon({"seq": seq, "at": at, "role": role, "kind": kind, "body": body}))
 
 
-def create(db, lat: float, lon: float, title: str = "", user_id: int | None = None):
+def _body(e) -> dict | None:
+    """Nội dung một mục; hỏng (không phải JSON / không phải đối tượng) → None — phòng vẫn mở được, chuỗi báo đúng mục hỏng."""
+    try:
+        b = json.loads(e.body_json or "{}")
+    except (TypeError, ValueError):
+        return None
+    return b if isinstance(b, dict) else None
+
+
+def create(db, lat: float, lon: float, title: str = ""):
     from app.db import DealRoom
     buyer_key, seller_key = secrets.token_urlsafe(18), secrets.token_urlsafe(18)
     room = DealRoom(id=secrets.token_hex(8), lat=round(lat, 6), lon=round(lon, 6), title=(title or "").strip()[:160],
-                    buyer_key_hash=_sha(buyer_key), seller_key_hash=_sha(seller_key), user_id=user_id,
+                    buyer_key_hash=_sha(buyer_key), seller_key_hash=_sha(seller_key),
                     created_at=datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0))
+    room.head_hash, room.n_events = genesis(room), 0
     db.add(room)
     db.commit()
     return room, buyer_key, seller_key
@@ -108,7 +120,10 @@ def _clean(kind: str, body: dict, role: str, events) -> dict:
         step = str(body.get("step") or "")
         if step not in STEP_CODES:
             raise BadEvent(tr("Bước không hợp lệ.", "Unknown step."))
-        return {"step": step, "done": bool(body.get("done", True)), "note": str(body.get("note") or "").strip()[:280]}
+        done = body.get("done", True)
+        if not isinstance(done, bool):        # "false" (chuỗi) không được hiểu thành ĐÃ XONG (rà mã PR #167)
+            raise BadEvent(tr("“done” phải là true / false.", "“done” must be true / false."))
+        return {"step": step, "done": done, "note": str(body.get("note") or "").strip()[:280]}
     if kind == "question":
         return {"text": text("text", 3, 500)}
     if kind == "answer":
@@ -121,7 +136,8 @@ def _clean(kind: str, body: dict, role: str, events) -> dict:
             raise BadEvent(tr("Không thấy câu hỏi này trong phòng.", "That question isn't in this room."))
         if q.role == role:
             raise BadEvent(tr("Câu hỏi của bên kia mới trả lời được.", "Only the other party's questions can be answered."))
-        return {"qid": qid, "text": text("text", 1, 1000)}
+        # trỏ tới câu hỏi bằng MÃ BĂM của nó (nằm trong chuỗi) chứ không bằng id dòng CSDL — đổi id không làm câu trả lời "rơi" (rà mã PR #167)
+        return {"q": q.hash, "text": text("text", 1, 1000)}
     if kind == "doc":
         sha = str(body.get("sha256") or "").lower()
         if not re.fullmatch(r"[0-9a-f]{64}", sha):
@@ -133,53 +149,77 @@ def _clean(kind: str, body: dict, role: str, events) -> dict:
 
 
 def add_event(db, room, role: str, kind: str, body: dict):
-    from app.db import DealEvent
+    """Thêm một mục. Hai bên ghi cùng lúc → ràng buộc (room_id, prev_hash) / (room_id, seq) chặn mục thứ hai; mục đó THỬ LẠI trên đầu
+    chuỗi mới (tối đa 4 lần) — chuỗi không bao giờ rẽ nhánh. Đầu chuỗi + số mục ghi vào phòng trong CÙNG giao dịch."""
+    from sqlalchemy.exc import IntegrityError
+
+    from app.db import DealEvent, DealRoom
     if role not in ROLES:
         raise BadEvent("role")
-    events = _events(db, room.id)
-    if len(events) >= MAX_EVENTS:
-        raise BadEvent(tr("Phòng đã đủ 400 mục — xuất biên bản rồi mở phòng mới.", "The room is full (400 entries) — export it and open a new one."))
-    clean = _clean(kind, body or {}, role, events)
-    prev = events[-1].hash if events else genesis(room)
-    at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
-    ev = DealEvent(room_id=room.id, at=at, role=role, kind=kind, body_json=_canon(clean), prev_hash=prev,
-                   hash=event_hash(prev, at, role, kind, clean))
-    db.add(ev)
-    db.commit()
-    return ev
+    for _attempt in range(4):
+        db.expire_all()
+        events = _events(db, room.id)
+        if len(events) >= MAX_EVENTS:
+            raise BadEvent(tr("Phòng đã đủ 400 mục — xuất biên bản rồi mở phòng mới.", "The room is full (400 entries) — export it and open a new one."))
+        clean = _clean(kind, body or {}, role, events)
+        prev = events[-1].hash if events else genesis(room)
+        seq = (events[-1].seq if events else 0) + 1
+        at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+        h = event_hash(prev, seq, _iso(at), role, kind, clean)
+        ev = DealEvent(room_id=room.id, seq=seq, at=at, role=role, kind=kind, body_json=_canon(clean), prev_hash=prev, hash=h)
+        db.add(ev)
+        # đầu chuỗi chỉ tiến khi đúng là đầu cũ (so-và-đổi) — hai giao dịch song song không cùng ghi đè được
+        n = db.query(DealRoom).filter(DealRoom.id == room.id, DealRoom.head_hash == prev).update(
+            {DealRoom.head_hash: h, DealRoom.n_events: seq}, synchronize_session=False)
+        try:
+            if n != 1:
+                raise IntegrityError("head moved", None, Exception("head moved"))
+            db.commit()
+            db.refresh(room)
+            return ev
+        except IntegrityError:
+            db.rollback()
+    raise BadEvent(tr("Bên kia vừa ghi cùng lúc — thử lại.", "The other side wrote at the same moment — try again."))
 
 
 def verify_chain(room, events) -> dict:
-    """Tính lại từng mắt xích. bad = id mục đầu tiên không khớp (bị sửa / xoá / chèn) — None khi chuỗi nguyên vẹn."""
+    """Tính lại từng mắt xích + so với ĐẦU CHUỖI ghi riêng ở phòng. bad = số thứ tự mục đầu tiên không khớp (bị sửa / chèn / hỏng);
+    0 = mục CUỐI bị xoá (chuỗi còn lại vẫn liền nhưng ngắn hơn đầu chuỗi đã ghi)."""
     prev = genesis(room)
-    for e in events:
-        body = json.loads(e.body_json or "{}")
-        if e.prev_hash != prev or e.hash != event_hash(prev, e.at, e.role, e.kind, body):
-            return {"ok": False, "bad": e.id, "n": len(events)}
+    for i, e in enumerate(events, start=1):
+        body = _body(e)
+        if body is None or e.seq != i or e.prev_hash != prev or e.hash != event_hash(prev, e.seq, _iso(e.at), e.role, e.kind, body):
+            return {"ok": False, "bad": i, "n": len(events)}
         prev = e.hash
+    if prev != (room.head_hash or genesis(room)) or len(events) != (room.n_events or 0):
+        return {"ok": False, "bad": 0, "n": len(events), "missing": max(0, (room.n_events or 0) - len(events))}
     return {"ok": True, "bad": None, "n": len(events), "head": prev}
 
 
 def view(db, room, role: str) -> dict:
     events = _events(db, room.id)
-    items = [{"id": e.id, "at": _iso(e.at), "role": e.role, "kind": e.kind, "body": json.loads(e.body_json or "{}"), "hash": e.hash}
-             for e in events]
+    items = []
+    for e in events:
+        b = _body(e)
+        if b is not None:           # mục hỏng không chiếu ra giao diện — chuỗi băm báo đúng số thứ tự của nó
+            items.append({"id": e.id, "seq": e.seq, "at": _iso(e.at), "role": e.role, "kind": e.kind, "body": b, "hash": e.hash})
     steps = []
     for code, title, why in STEPS:
         mark = {r: None for r in ROLES}
         for it in items:
-            if it["kind"] == "step" and it["body"]["step"] == code:
-                mark[it["role"]] = {"at": it["at"], "note": it["body"].get("note") or ""} if it["body"]["done"] else None
+            if it["kind"] == "step" and it["body"].get("step") == code and it["role"] in mark:
+                mark[it["role"]] = {"at": it["at"], "note": it["body"].get("note") or ""} if it["body"].get("done") is True else None
         steps.append({"code": code, "title": tr(*title), "why": tr(*why), "buyer": mark["buyer"], "seller": mark["seller"],
                       "both": bool(mark["buyer"] and mark["seller"])})
-    answers: dict[int, list] = {}
+    answers: dict[str, list] = {}
     for it in items:
-        if it["kind"] == "answer":
-            answers.setdefault(it["body"]["qid"], []).append({"at": it["at"], "role": it["role"], "text": it["body"]["text"]})
-    questions = [{"id": it["id"], "at": it["at"], "role": it["role"], "text": it["body"]["text"], "answers": answers.get(it["id"], [])}
+        if it["kind"] == "answer" and it["body"].get("q"):
+            answers.setdefault(it["body"]["q"], []).append({"at": it["at"], "role": it["role"], "text": str(it["body"].get("text", ""))})
+    questions = [{"id": it["id"], "at": it["at"], "role": it["role"], "text": str(it["body"].get("text", "")), "answers": answers.get(it["hash"], [])}
                  for it in items if it["kind"] == "question"]
-    docs = [{"id": it["id"], "at": it["at"], "role": it["role"], **it["body"]} for it in items if it["kind"] == "doc"]
-    notes = [{"id": it["id"], "at": it["at"], "role": it["role"], "text": it["body"]["text"]} for it in items if it["kind"] == "note"]
+    docs = [{"id": it["id"], "at": it["at"], "role": it["role"], "name": str(it["body"].get("name", "")),
+             "sha256": str(it["body"].get("sha256", "")), "note": str(it["body"].get("note", ""))} for it in items if it["kind"] == "doc"]
+    notes = [{"id": it["id"], "at": it["at"], "role": it["role"], "text": str(it["body"].get("text", ""))} for it in items if it["kind"] == "note"]
     return {"id": room.id, "role": role, "lat": room.lat, "lon": room.lon, "title": room.title, "created_at": _iso(room.created_at),
             "steps": steps, "questions": questions, "docs": docs, "notes": notes, "log": items,
             "chain": verify_chain(room, events), "max_events": MAX_EVENTS,
@@ -194,9 +234,10 @@ def export(db, room) -> dict:
     from app.services import signing
     events = _events(db, room.id)
     chain = verify_chain(room, events)
-    payload = {"type": "terratwin-deal-room/v1", "room": room.id, "lat": room.lat, "lon": room.lon, "title": room.title,
+    # toạ độ ghi dạng CHUỖI: JSON của trình duyệt viết 20.0 thành 20 khi tải về — số thực làm hỏng chữ ký của bản chưa sửa (rà mã PR #167)
+    payload = {"type": DEAL_TYPE, "room": room.id, "lat": f"{room.lat:.6f}", "lon": f"{room.lon:.6f}", "title": room.title,
                "created_at": _iso(room.created_at), "genesis": genesis(room),
-               "events": [{"id": e.id, "at": _iso(e.at), "role": e.role, "kind": e.kind, "body": json.loads(e.body_json or "{}"),
+               "events": [{"seq": e.seq, "at": _iso(e.at), "role": e.role, "kind": e.kind, "body": _body(e),
                            "prev_hash": e.prev_hash, "hash": e.hash} for e in events],
                "head": chain.get("head"), "chain_ok": chain["ok"],
                "exported_at": _iso(datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0))}
@@ -208,19 +249,28 @@ def export(db, room) -> dict:
                                 "with the public key at /api/dossiers/keys), then recompute the hash chain from genesis.")}
 
 
-def verify_export(db, doc: dict) -> dict:
+def verify_export(db, doc) -> dict:
+    """Kiểm biên bản: ĐÚNG LOẠI biên bản phòng giao dịch (cùng khoá ký với Hồ sơ đất số — không được nhận nhầm hồ sơ khác), chữ ký
+    Ed25519, rồi tính lại chuỗi băm từ genesis tới head. Tệp sai dạng → không hợp lệ, không bao giờ lỗi 500 (rà mã PR #167)."""
     from app.services import signing
-    payload = doc.get("payload") or {}
+    bad = {"signature_ok": False, "chain_ok": False, "valid": False, "events": 0}
+    if not isinstance(doc, dict) or not isinstance(doc.get("payload"), dict):
+        return bad
+    payload = doc["payload"]
+    events = payload.get("events")
+    if payload.get("type") != DEAL_TYPE or not isinstance(events, list) or not isinstance(payload.get("genesis"), str) \
+            or not isinstance(payload.get("room"), str) or not all(isinstance(e, dict) for e in events):
+        return {**bad, "reason": "not-a-deal-record"}
     try:
         sig_ok = signing.verify(db, _canon(payload).encode("utf-8"), str(doc.get("signature") or ""), str(doc.get("key_id") or ""))
     except Exception:  # noqa: BLE001 — chữ ký hỏng / khoá lạ = không hợp lệ, không phải lỗi máy chủ
         sig_ok = False
-    prev, chain_ok = payload.get("genesis"), True
-    for e in payload.get("events") or []:
-        if e.get("prev_hash") != prev or e.get("hash") != _sha(prev + _canon({"at": e.get("at"), "role": e.get("role"),
-                                                                                "kind": e.get("kind"), "body": e.get("body")})):
+    prev, chain_ok = payload["genesis"], True
+    for i, e in enumerate(events, start=1):
+        if e.get("seq") != i or e.get("prev_hash") != prev or not isinstance(e.get("body"), dict) or e.get("hash") != event_hash(
+                prev, i, str(e.get("at")), str(e.get("role")), str(e.get("kind")), e["body"]):
             chain_ok = False
             break
-        prev = e.get("hash")
-    chain_ok = chain_ok and prev == payload.get("head")
-    return {"signature_ok": sig_ok, "chain_ok": chain_ok, "valid": sig_ok and chain_ok, "events": len(payload.get("events") or [])}
+        prev = e["hash"]
+    chain_ok = chain_ok and prev == payload.get("head") and payload.get("chain_ok") is True
+    return {"signature_ok": sig_ok, "chain_ok": chain_ok, "valid": sig_ok and chain_ok, "events": len(events)}

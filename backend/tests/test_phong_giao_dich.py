@@ -79,4 +79,69 @@ def test_chuoi_bam_lo_khi_sua_va_bien_ban_ky_so():
         bad_id = ev.id
         s.close()
         ch = c.get(f"/api/deal/{rid}", headers=seller).json()["chain"]
-        assert ch["ok"] is False and ch["bad"] == bad_id
+        assert ch["ok"] is False and ch["bad"] == 1 and bad_id      # lộ đúng mục số 1 (số thứ tự trong phòng)
+
+
+def test_xoa_muc_cuoi_cung_lo():
+    """Rà mã PR #167: xoá mục CUỐI thì phần còn lại vẫn liền — đầu chuỗi ghi riêng ở phòng phải bắt được."""
+    from app.db import DealEvent, SessionLocal
+    from app.main import app
+    with TestClient(app) as c:
+        rid, buyer, seller = _open(c)
+        for t in ("Giá chốt 1,2 tỷ", "Bên bán giao đất trống trước 15/2"):
+            c.post(f"/api/deal/{rid}/event", headers=buyer, json={"kind": "note", "body": {"text": t}})
+        s = SessionLocal()
+        last = s.query(DealEvent).filter(DealEvent.room_id == rid).order_by(DealEvent.seq.desc()).first()
+        s.delete(last)
+        s.commit()
+        s.close()
+        ch = c.get(f"/api/deal/{rid}", headers=buyer).json()["chain"]
+        assert ch["ok"] is False and ch["bad"] == 0 and ch["missing"] == 1
+
+
+def test_hai_ben_ghi_cung_luc_khong_re_nhanh(monkeypatch):
+    """Rà mã PR #167: bên kia vừa ghi (đầu chuỗi đã đổi) → mục này thử lại trên đầu mới, chuỗi không rẽ nhánh."""
+    from app.services import deal_room
+    from app.main import app
+    with TestClient(app) as c:
+        rid, buyer, seller = _open(c)
+        c.post(f"/api/deal/{rid}/event", headers=seller, json={"kind": "note", "body": {"text": "Bên bán ghi trước"}})
+        real, calls = deal_room._events, []
+
+        def stale(db, room_id):
+            calls.append(1)
+            return [] if len(calls) == 1 else real(db, room_id)     # lần đọc đầu "chưa thấy" mục của bên bán
+        monkeypatch.setattr(deal_room, "_events", stale)
+        v = c.post(f"/api/deal/{rid}/event", headers=buyer, json={"kind": "note", "body": {"text": "Bên mua ghi cùng lúc"}}).json()
+        monkeypatch.setattr(deal_room, "_events", real)
+        assert len(calls) >= 2 and v["chain"]["ok"] and v["chain"]["n"] == 2
+
+
+def test_bien_ban_sai_loai_hoac_sai_dang_khong_hop_le():
+    from app.db import SessionLocal
+    from app.services import signing
+    from app.services.deal_room import _canon
+    from app.main import app
+    with TestClient(app) as c:
+        # một tài liệu KHÁC (vd. hồ sơ thiệt hại) ký cùng khoá — không được nhận là biên bản giao dịch
+        s = SessionLocal()
+        other = {"type": "terratwin-damage/v1", "events": [], "genesis": "x", "room": "y"}
+        sig, kid = signing.sign(s, _canon(other).encode("utf-8"))
+        s.close()
+        r = c.post("/api/deal/verify", json={"payload": other, "signature": sig, "key_id": kid}).json()
+        assert r["valid"] is False and r.get("reason") == "not-a-deal-record"
+        for junk in (None, [], "abc", {"payload": "x"}, {"payload": {"type": "terratwin-deal-room/v1", "events": [None], "genesis": "g", "room": "r"}}):
+            resp = c.post("/api/deal/verify", json=junk)
+            assert resp.status_code == 200 and resp.json()["valid"] is False
+        # toạ độ số tròn: biên bản tải về (trình duyệt viết lại JSON) vẫn kiểm đúng
+        rid = c.post("/api/deal", json={"lat": 20.0, "lon": 106.0}).json()
+        doc = c.get(f"/api/deal/{rid['id']}/export", headers={"X-Deal-Key": rid["buyer_key"]}).json()
+        assert doc["payload"]["lat"] == "20.000000"
+        import json as _j
+        assert c.post("/api/deal/verify", json=_j.loads(_j.dumps(doc))).json()["valid"] is True
+        # "done": "false" (chuỗi) không được hiểu là đã xong
+        bad = c.post(f"/api/deal/{rid['id']}/event", headers={"X-Deal-Key": rid["buyer_key"]},
+                     json={"kind": "step", "body": {"step": "xem_dat", "done": "false"}})
+        assert bad.status_code == 422
+        g = c.get(f"/api/deal/{rid['id']}", headers={"X-Deal-Key": rid["buyer_key"]})
+        assert g.headers.get("cache-control") == "no-store"

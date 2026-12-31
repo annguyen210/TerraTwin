@@ -328,6 +328,7 @@ with sync_playwright() as p:
         ctx2 = browser.new_context(viewport={"width": 390, "height": 844})
         try:
             p2 = ctx2.new_page()
+            watch(p2)                                    # lỗi ở trình duyệt người bán cũng vào báo cáo (rà mã PR #167)
             p2.goto(seller, wait_until="domcontentloaded", timeout=120_000)
             p2.locator(".dr-role.dr-seller").wait_for(timeout=60_000)
             p2.get_by_label("Trả lời câu hỏi").first.fill("Không, đã giải chấp tháng 3")

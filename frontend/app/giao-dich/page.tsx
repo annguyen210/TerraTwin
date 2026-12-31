@@ -35,7 +35,8 @@ export default function DealStart() {
     setBusy(true); setErr(null);
     try {
       const r = await dealCreate(pt.lat, pt.lon, title.trim());
-      const ref: DealRef = { id: r.id, key: r.buyer_key, role: "buyer", lat: pt.lat, lon: pt.lon, title: title.trim(), at: new Date().toISOString() };
+      const ref: DealRef = { id: r.id, key: r.buyer_key, role: "buyer", lat: pt.lat, lon: pt.lon, title: title.trim(), at: new Date().toISOString(),
+                             invite: r.seller_key };
       saveDeal(ref);
       setMine(listDeals());
       setMade({ id: r.id, mine: dealLink(location.origin, r.id, r.buyer_key), seller: dealLink(location.origin, r.id, r.seller_key) });
@@ -124,6 +125,11 @@ export default function DealStart() {
                 <li key={`${d.id}-${d.role}`}>
                   <Link href={`/giao-dich/${d.id}#k=${encodeURIComponent(d.key)}`}>{d.title || `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}`}</Link>
                   <small>{d.role === "buyer" ? t("bạn là người mua", "you're the buyer") : t("bạn là người bán", "you're the seller")} · {vnStamp(d.at, lang === "en")}</small>
+                  {d.role === "buyer" && d.invite && (
+                    <button type="button" className="bat-btn ghost" onClick={() => copy(`inv-${d.id}`, dealLink(location.origin, d.id, d.invite!))}>
+                      <Copy size={14} aria-hidden="true" /> {copied === `inv-${d.id}` ? t("Đã chép link mời", "Invite link copied") : t("Chép link mời người bán", "Copy the seller's invite link")}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

@@ -1756,7 +1756,7 @@ body { background: var(--sky-bot); }
 .dr-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 0; font-size: 13.5px; }
 .dr-meta a { display: inline-flex; gap: 4px; align-items: center; }
 .dr-role { padding: 3px 10px; border-radius: 999px; font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-.dr-role.dr-seller { background: color-mix(in srgb, var(--gold, #e3b45a) 18%, transparent); color: var(--gold, #b7791f); }
+.dr-role.dr-seller { background: color-mix(in srgb, var(--gold, #e3b45a) 18%, transparent); color: var(--text); }   /* chữ màu nền chữ — đủ tương phản cả hai giao diện */
 .dr-chain { display: inline-flex; gap: 4px; align-items: center; font-weight: 600; }
 .dr-chain.ok { color: var(--ok, #2f855a); }
 .dr-chain.bad { color: var(--bad, #c53030); }
@@ -1765,7 +1765,7 @@ body { background: var(--sky-bot); }
 .dr-steps li::before { content: counter(drs); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center;
   font-weight: 800; font-size: 13px; background: var(--line); color: var(--text); }
 .dr-steps li.done { border-color: color-mix(in srgb, var(--ok, #2f855a) 55%, var(--line)); }
-.dr-steps li.done::before { background: var(--ok, #2f855a); color: #fff; }
+.dr-steps li.done::before { background: var(--ok, #2f855a); color: var(--bg); }
 .dr-steps small { color: var(--dim); line-height: 1.5; }
 .dr-step-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dr-both { font-size: 12px; font-weight: 700; color: var(--ok, #2f855a); }
@@ -1789,5 +1789,8 @@ body { background: var(--sky-bot); }
 .dr-match { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; font-weight: 600; }
 .dr-match.ok { background: color-mix(in srgb, var(--ok, #2f855a) 14%, transparent); color: var(--ok, #2f855a); }
 .dr-match.bad { background: color-mix(in srgb, var(--bad, #c53030) 12%, transparent); color: var(--bad, #c53030); }
-label.bat-btn { cursor: pointer; }
+label.bat-btn { cursor: pointer; position: relative; }
+.dr-file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dr-docs li { flex-wrap: wrap; }
+.dr-docs .dr-file { padding: 4px 10px; font-size: 12.5px; }
 @media print { .dr .bat-btn, .dr .dr-row, .dr .dr-presets { display: none !important; } }

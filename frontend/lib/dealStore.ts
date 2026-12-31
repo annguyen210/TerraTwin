@@ -2,7 +2,9 @@
  * v1.68.0 — Phòng giao dịch: các phòng đã mở / đã vào trên MÁY NÀY (khoá nằm ở đây, không ở máy chủ) + dựng link + mã băm tệp.
  * Hàm thuần dùng được bằng node (scripts/test-deal.mjs); phần localStorage bọc try vì chế độ riêng tư có thể chặn.
  */
-export type DealRef = { id: string; key: string; role: "buyer" | "seller"; lat: number; lon: number; title: string; at: string };
+export type DealRef = { id: string; key: string; role: "buyer" | "seller"; lat: number; lon: number; title: string; at: string;
+  /** chỉ ở bản của người mua: khoá MỜI người bán — vào phòng trước khi gửi vẫn lấy lại được link mời (rà mã PR #167) */
+  invite?: string };
 
 const STORE = "tt-deals";
 
@@ -23,13 +25,16 @@ export function listDeals(): DealRef[] {
 
 export function saveDeal(d: DealRef): void {
   try {
-    const cur = listDeals().filter((x) => !(x.id === d.id && x.role === d.role));
-    localStorage.setItem(STORE, JSON.stringify([d, ...cur].slice(0, 30)));
+    const all = listDeals();
+    const old = all.find((x) => x.id === d.id && x.role === d.role);
+    const cur = all.filter((x) => !(x.id === d.id && x.role === d.role));
+    localStorage.setItem(STORE, JSON.stringify([{ ...d, invite: d.invite ?? old?.invite }, ...cur].slice(0, 30)));
   } catch { /* chế độ riêng tư */ }
 }
 
-export function findDeal(id: string): DealRef | null {
-  return listDeals().find((x) => x.id === id) ?? null;
+/** Mọi vai đã lưu cho phòng này trên máy — một máy giữ CẢ HAI link thì nơi gọi phải hỏi vào với vai nào, không tự chọn (rà mã PR #167). */
+export function findDeals(id: string): DealRef[] {
+  return listDeals().filter((x) => x.id === id);
 }
 
 /** SHA-256 của tệp, tính NGAY TRÊN MÁY (Web Crypto) — tệp không gửi đi đâu. */
