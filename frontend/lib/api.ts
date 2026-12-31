@@ -3379,6 +3379,14 @@ export function floodSusceptibility(lat: number, lon: number) {
   return getJson<FloodSusceptibility>(`/api/flood-susceptibility?lat=${lat}&lon=${lon}&lang=${curLang()}`, "Chưa đọc được độ cao thửa");
 }
 
+// ---- v1.65.0: Hỏi TerraTwin (một ô cho mọi thứ — services/ask.py) ----
+export type TerraAsk = { kind: "so_do_coords" | "plot_answer" | "eudr_answer" | "tools" | "unknown" | "refused";
+  say?: string; answer?: string | null; next?: string; lat?: number; lon?: number; llm?: boolean; needs_plot?: boolean;
+  citations?: unknown[]; tools?: { code: string; href: string; title: string; why: string }[] };
+export function askTerraTwin(text: string, lat?: number, lon?: number) {
+  return postJson<TerraAsk>(`/api/hoi?lang=${curLang()}`, { text, lat, lon }, "TerraTwin chưa trả lời được — thử lại");
+}
+
 export function listingCheck(text: string, lat: number, lon: number) {
   return postJson<ListingCheckResult>(`/api/listing/check?lang=${curLang()}`, { text, lat, lon }, "Không kiểm được tin đăng");
 }

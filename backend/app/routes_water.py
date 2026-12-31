@@ -483,6 +483,25 @@ class ListingIn(BaseModel):
     lon: float = Field(ge=102.0, le=110.0)
 
 
+class AskIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    lat: float | None = Field(default=None, ge=8.0, le=24.0)
+    lon: float | None = Field(default=None, ge=102.0, le=110.5)
+
+
+@router.post("/api/hoi")
+def ask_terratwin(body: AskIn, request: Request, lang: str = "vi", user: User | None = Depends(auth.optional_user)) -> dict:
+    """v1.65.0 — HỎI TERRATWIN: một ô cho mọi thứ. Có thửa → trả lời bằng số đo (trợ lý theo thửa); EUDR → trả lời có trích dẫn;
+    chủ đề khác → đúng công cụ đã đo được; chưa có thửa mà hỏi về ngập / canh đất → mời chọn thửa (services/ask.py).
+    (Đường /api/ask cũ là hỏi kịch bản giả định — giữ nguyên.) Câu có thửa gọi mô hình ngôn ngữ → tính hạn mức như một lượt hỏi trợ lý."""
+    from app.services import ask
+    reqlang.set_lang(lang)
+    if (body.lat is not None and body.lon is not None) or ask.find_coord(body.text):
+        from app.routes_eudr import enforce_quota
+        enforce_quota("screen", request, user)
+    return ask.ask(body.text, body.lat, body.lon)
+
+
 class CoordsIn(BaseModel):
     text: str | None = Field(default=None, max_length=8000)
     points: list[list[float]] | None = Field(default=None, max_length=200)

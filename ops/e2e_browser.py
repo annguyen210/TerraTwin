@@ -299,6 +299,19 @@ with sync_playwright() as p:
     if not READONLY:          # kiểm tin GHI dấu vân tay tin (listing_print) — không gửi tin thử lên production
         compare_listings_page()
 
+    @step("Hỏi TerraTwin (ô tìm trang đầu): câu hỏi về đặt cọc → trả lời + đúng công cụ /dat-coc")
+    def ask_box():
+        # v1.65.0 — cửa vào kiểu AI: câu hỏi không kèm thửa đi tới đúng công cụ (định tuyến tất định, nhánh này không gọi LLM)
+        page.goto(WEB + "/", wait_until="domcontentloaded", timeout=120_000)
+        box = page.get_by_role("textbox", name=re.compile("Tìm thửa"))
+        box.fill("Đặt cọc mua đất cần ghi gì để không mất cọc?")
+        box.press("Enter")
+        page.locator(".aa-box .aa-tool").first.wait_for(timeout=90_000)
+        href = page.locator(".aa-box .aa-tool").first.get_attribute("href")
+        assert href == "/dat-coc", href
+        return f"câu hỏi đặt cọc → {href}"
+    ask_box()
+
     @step("/eudr vẽ ranh trên bản đồ")
     def draw():
         page.goto(WEB + "/eudr", wait_until="networkidle", timeout=180_000)

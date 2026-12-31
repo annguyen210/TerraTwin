@@ -36,6 +36,17 @@ import { CirclePlay, LocateFixed, MapPin, Search } from "lucide-react";
 import { findCoordInText, inVietnam, isListingSite, looksLikeUrl, outsideMessage, parseCoord, parseMapLink } from "@/lib/geo";
 import { saveListingDraft } from "@/lib/listingDraft";
 import { parsePoints } from "@/lib/vn2000";
+import AskAnswer from "@/components/AskAnswer";
+import { askTerraTwin, type TerraAsk } from "@/lib/api";
+
+// v1.65.0 — câu HỎI (không phải tên nơi / toạ độ / tin rao): có dấu "?", mở đầu bằng từ hỏi, hoặc kết bằng "không"
+const Q_START = ["lam sao", "lam the nao", "co nen", "co phai", "bao nhieu", "the nao", "o dau", "tai sao", "vi sao", "can gi",
+  "nen ", "khi nao", "co ", "dat nay", "thua nay", "mua dat", "kiem tra", "giup", "toi muon", "how", "what", "is ", "does ", "can i"];
+function looksLikeQuestion(s: string): boolean {
+  const f = s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  if (f.length < 8) return false;
+  return f.includes("?") || Q_START.some((w) => f.startsWith(w)) || / (khong|chua|gi|nao)$/.test(f) || f.split(" ").length >= 6;
+}
 
 // 16 điểm đã kiểm chứng — cùng bộ dùng để huấn luyện mô hình khí hậu.
 // ĐẤT NÔNG NGHIỆP / ven đô, nơi radar đọc được (17/10/2026): trước đây 7/8 điểm là TRUNG TÂM thành phố (WorldCover xây
@@ -74,6 +85,17 @@ export default function Start({
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [soDo, setSoDo] = useState(false);
+  const [ans, setAns] = useState<TerraAsk | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [askErr, setAskErr] = useState<string | null>(null);
+  const askGen = useRef(0);
+  async function ask(s: string) {
+    const my = ++askGen.current;
+    setAsking(true); setAskErr(null); setAns(null);
+    try { const r = await askTerraTwin(s); if (my === askGen.current) setAns(r); }
+    catch (e) { if (my === askGen.current) setAskErr((e as Error).message); }
+    finally { if (my === askGen.current) setAsking(false); }
+  }
   const [pastedTable, setPastedTable] = useState(false);   // vừa dán bảng toạ độ sổ đỏ (đọc lúc dán, xem onPaste)
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -226,6 +248,8 @@ export default function Start({
   function onEnter() {
     const s = q.trim();
     if (!s) return;
+    // v1.65.0 — câu hỏi → Hỏi TerraTwin (trả lời bằng số đo khi có thửa, hoặc đưa tới đúng công cụ)
+    if (looksLikeQuestion(s) && s.length < 300 && !looksLikeUrl(s) && !(hits.length && hitsFor === s && hits[0].kind === "coord")) { void ask(s); return; }
     if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
     if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !fromExt.current)) {
       setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
@@ -246,7 +270,7 @@ export default function Start({
           ref={qRef}
           className="start-q"
           aria-label={t("Tìm thửa: tên xã, toạ độ, link Google Maps hoặc nội dung tin rao", "Find a plot: commune, coordinates, Google Maps link or listing text")}
-          placeholder={t("Tên xã, toạ độ, link Google Maps — hoặc dán tin rao", "Commune, coordinates, maps link — or paste a listing")}
+          placeholder={t("Tên xã, toạ độ, link bản đồ, tin rao — hoặc hỏi bất cứ gì về mảnh đất", "Commune, coordinates, maps link, a listing — or ask anything about a plot")}
           value={q}
           onChange={(e) => { setPastedTable(false); setQ(e.target.value); }}
           // Ô một dòng GỘP mất xuống dòng khi dán ("603797.26" + "2" thành "603797.262") → bảng toạ độ sổ đỏ phải đọc từ clipboard
@@ -268,6 +292,7 @@ export default function Start({
         {busy && <span className="start-spin" aria-label={t("Đang tìm…", "Searching…")} />}
       </div>
       {msg && <p className="start-warn">{msg}</p>}
+      <AskAnswer r={ans} busy={asking} err={askErr} />
       {soDo && <p className="start-warn">{t("Đây là bảng toạ độ góc thửa trên sổ đỏ. ", "This is a certificate corner-coordinate table. ")}
         <a href="/so-do#toa-do">{t("Xem thửa này thật sự nằm ở đâu →", "See where this plot really is →")}</a></p>}
       {hits.length > 0 && (

@@ -24,7 +24,7 @@ export default function AskRegistry({ fields }: { fields: Partial<SoDoFields> | 
     ["Giấy chứng nhận số phát hành trên có phải là sổ ĐANG CÓ HIỆU LỰC của thửa không (không bị thu hồi, không phải sổ giả)?", "Is the certificate with this serial the plot's CURRENTLY VALID one (not revoked, not forged)?"],
   ];
   return (
-    <section className="ar-box" aria-labelledby="ar-h">
+    <section className="ar-box" id="hoi-dung-noi" aria-labelledby="ar-h">
       <h2 id="ar-h"><Building2 size={20} aria-hidden="true" className="ui-ic" /> {t("Hỏi đúng nơi: thế chấp, kê biên, tranh chấp, quy hoạch", "Ask the right office: mortgage, seizure, dispute, planning")}</h2>
       <p className="ar-lede">{t("Ảnh vệ tinh hay bất kỳ app nào cũng KHÔNG biết đất có đang thế chấp, bị kê biên, tranh chấp, nằm trong kế hoạch thu hồi hay sổ đã bị thu hồi — chỉ Văn phòng đăng ký đất đai biết, và dữ liệu có sẵn thì trả trong ngày. Phiếu dưới đây điền sẵn thông tin thửa từ sổ bạn vừa đọc và đúng các câu phải hỏi. In ra mang theo, rồi chép vào phiếu yêu cầu chính thức tại quầy.",
                                  "No satellite or app knows whether the plot is mortgaged, seized, disputed, slated for acquisition, or the certificate revoked — only the Land Registration Office does, and data on file is given the same day. This sheet pre-fills the plot from the certificate you just read and lists exactly what to ask. Print it, then copy it onto the official request form at the counter.")}</p>

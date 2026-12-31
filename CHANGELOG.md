@@ -3,6 +3,18 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.65.0] — 2026-12-30
+
+### "Hỏi TerraTwin" — cửa vào kiểu AI ở ô tìm trang đầu
+- Người dùng nói "hỏi AI cho nhanh": AI trả lời chung chung; TerraTwin trả lời bằng SỐ ĐO của đúng thửa. Nay ô tìm trang đầu nhận cả CÂU
+  HỎI: bấm Enter → thẻ trả lời ngay dưới ô.
+- `POST /api/hoi` (services/ask.py), định tuyến TẤT ĐỊNH, có bài kiểm từng nhánh: bảng toạ độ sổ đỏ → "Sổ ghi thửa này ở đâu?"; câu có
+  toạ độ / link bản đồ → trợ lý theo thửa (số đo thật, rào chắn gỡ số bịa); câu EUDR → trợ lý EUDR có trích dẫn văn bản; thế chấp /
+  quy hoạch / đặt cọc / giá / vay / bảo hiểm / sau lũ / đi xem đất / canh đất / làm nông → đúng công cụ đã đo được kèm một câu vì sao;
+  hỏi về ngập / canh đất mà CHƯA có thửa → mời chọn đúng thửa (không lấy một điểm giữa huyện để đoán). Mọi câu qua rào chắn đầu vào (che
+  số điện thoại / CCCD / email, bỏ câu chèn lệnh). Đường `/api/ask` cũ (hỏi kịch bản giả định) giữ nguyên.
+- Tin rao dài (≥ 80 ký tự, không có "?") vẫn đi luồng kiểm tin. Bước E2E mới: câu hỏi đặt cọc → đúng `/dat-coc`.
+
 ## [1.64.0] — 2026-12-30
 
 ### "Hỏi đúng nơi": phiếu chuẩn bị đi hỏi Văn phòng đăng ký đất đai (`/so-do`)

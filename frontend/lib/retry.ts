@@ -64,7 +64,7 @@ export const COMPUTE_POST = [
   "/api/listing/check", "/api/scan", "/api/assess/", "/api/terrascore", "/api/passport", "/api/compare", "/api/contrast",
   "/api/copilot", "/api/whatif/", "/api/explain/", "/api/goalseek/", "/api/timemachine/", "/api/heatmap/",
   "/api/probability/", "/api/timelapse/", "/api/future/", "/api/anomaly", "/api/anomaly-ml", "/api/genome", "/api/design",
-  "/api/plan",
+  "/api/plan", "/api/hoi", "/api/so-do/toa-do",
   // xếp việc đọc radar, nhưng máy chủ tự gộp việc trùng cùng thửa (routes_water.water_history_start) → gửi lại an toàn
   "/api/water/history",
 ];

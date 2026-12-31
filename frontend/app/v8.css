@@ -1710,3 +1710,14 @@ body { background: var(--sky-bot); }
   body.print-ar .ar-sheet { border: 0; background: #fff; color: #000; }
   body.print-ar .ar-sheet * { color: #000 !important; }
 }
+
+/* v1.65.0 — Hỏi TerraTwin (AskAnswer, dưới ô tìm trang đầu) */
+.aa-box { margin: 12px 0 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
+.aa-head { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-weight: 800; color: var(--accent); font-size: 13px; letter-spacing: .02em; }
+.aa-text { margin: 0 0 8px; font-size: 15px; line-height: 1.6; white-space: pre-line; }
+.aa-say { margin: 0 0 8px; color: var(--dim); font-size: 14px; }
+.aa-tools { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 6px; }
+.aa-tool { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-decoration: none; color: var(--text); }
+.aa-tool:hover { border-color: var(--accent); }
+.aa-tool small { color: var(--dim); font-size: 12.5px; line-height: 1.45; }
