@@ -26,7 +26,17 @@ assert.match(c.lines[0].text, /3 đợt từ năm 2017/); assert.match(c.lines[1
 // không đợt nào → nói radar chưa thấy, kèm giới hạn chụp lại
 const z = plotCard(20.97, 106.28, { ...w, n_events: 0, events: [], last_event: null }, null, H, 2026);
 assert.match(z.lines[0].text, /chưa thấy nước/); assert.ok(z.years.every((y) => !y.wet));
-// radar mù → không vẽ dải năm, nói rõ
-const b = plotCard(21.03, 105.85, { ...w, blind: { kind: "urban", pct: 80 } }, null, H, 2026);
+// radar mù mà không thấy đợt nào → không vẽ dải năm, nói rõ không kết luận được
+const b = plotCard(21.03, 105.85, { ...w, n_events: 0, events: [], last_event: null, blind: { kind: "urban", pct: 80 } }, null, H, 2026);
 assert.equal(b.years, null); assert.match(b.lines[0].text, /KHÔNG có nghĩa là không ngập/);
+// radar mù nhưng CÓ thấy đợt → vẫn báo đúng số đợt + lưu ý có thể sót (không được nói "0 đợt")
+const bw = plotCard(21.03, 105.85, { ...w, blind: { kind: "canopy", pct: 60 } }, null, H, 2026);
+assert.match(bw.lines[0].text, /3 đợt/); assert.ok(bw.years.length === 10); assert.match(bw.lines.at(-1).text, /có thể còn đợt bị sót/);
+// mặt nước thường xuyên → không nói "chưa thấy nước", không dải năm
+const ws = plotCard(10.03, 105.78, { ...w, n_events: 0, events: [], water_surface: true }, null, H, 2026);
+assert.equal(ws.years, null); assert.ok(!/chưa thấy nước/.test(ws.lines[0].text)); assert.match(ws.lines[0].text, /mặt nước thường xuyên/);
+// đợt kéo qua năm mới → sáng cả hai năm
+const ny = plotCard(20.97, 106.28, { ...w, n_events: 1, events: [{ start: "2021-12-28", end: "2022-01-09" }], last_event: "2021-12-28" }, null, H, 2026);
+assert.deepEqual(ny.years.filter((y) => y.wet).map((y) => y.year), [2021, 2022]);
+assert.equal(parseCoord("21.0%ZZ,105.8"), null);                                // "%" lẻ không làm hỏng
 console.log("test-og-plot: ok");

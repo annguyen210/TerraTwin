@@ -18,10 +18,11 @@ export default async function Image({ params }: { params: Promise<{ coord: strin
     return renderCard({ kicker: "KIỂM ĐẤT TRƯỚC KHI XUỐNG TIỀN", title: "Sự thật về một mảnh đất",
       lines: [{ text: "Lịch sử nước 9 năm của đúng thửa từ radar vệ tinh." }], foot: SITE_HOST });
   }
-  const [sum, place] = await Promise.all([
-    apiJson<{ items?: OgWater[] }>(`/api/water/summary?points=${c.lat.toFixed(5)},${c.lon.toFixed(5)}&lang=vi`),
-    apiJson<OgPlace>(`/api/place/at?lat=${c.lat}&lon=${c.lon}`, 3000),
-  ]);
-  const card = plotCard(c.lat, c.lon, sum?.items?.[0] ?? null, place, SITE_HOST, new Date().getFullYear());
+  // toạ độ gửi NGUYÊN như trong link — máy chủ tự làm tròn đúng khoá bộ nhớ đệm (làm tròn ở đây có thể lấy nhầm ô bên cạnh)
+  const sum = await apiJson<{ items?: OgWater[] }>(`/api/water/summary?points=${c.lat},${c.lon}&lang=vi`);
+  const w = sum?.items?.[0] ?? null;
+  // chỉ tra tên nơi khi thửa đã từng được mở (có số đo) — link lạ / máy dò quét không kéo dịch vụ đổi toạ độ ra tên (rà mã PR #166)
+  const place = w?.cached ? await apiJson<OgPlace>(`/api/place/at?lat=${c.lat}&lon=${c.lon}`, 3000) : null;
+  const card = plotCard(c.lat, c.lon, w, place, SITE_HOST, new Date().getFullYear());
   return renderCard(card);
 }

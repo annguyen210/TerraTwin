@@ -106,3 +106,17 @@ def test_ho_so_thua_get_bang_post(monkeypatch):
     p = c.post("/api/passport", json={"location": {"lat": 20.9716, "lon": 106.2834}}).json()
     assert g == p and g["headline"] == "x"
     assert c.get("/api/passport/at", params={"lat": 95, "lon": 106}).status_code == 422
+
+
+def test_tom_tat_mang_co_mat_nuoc_thuong_xuyen(monkeypatch):
+    """v1.67.0 — thẻ chia sẻ: khung đo có ao / sông / kênh thì "0 đợt" KHÔNG có nghĩa là chưa từng có nước → tóm tắt phải mang cờ."""
+    from app.services import cache_store, landuse
+    from app.services import water_history as wh
+    lat, lon = 10.0341, 105.7880
+    store = {wh.cache_key(lat, lon): {"available": True, "events": [], "first": "2017-01-04", "last": "2026-12-01", "water_surface": True}}
+    real_get = cache_store.get
+    monkeypatch.setattr(cache_store, "get", lambda k: store.get(k) if k.startswith("water:") else real_get(k))
+    monkeypatch.setattr(landuse, "cached_raw", lambda la, lo, r=60.0: None)
+    assert wh.summary(lat, lon)["water_surface"] is True
+    store[wh.cache_key(lat, lon)].pop("water_surface")
+    assert wh.summary(lat, lon)["water_surface"] is False

@@ -13,7 +13,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   ngừng → thẻ mời bấm vào xem, không đoán; radar mù (nhà cửa / tán cây) → nói rõ "0 đợt không có nghĩa là không ngập", không vẽ dải năm.
 - Trang chủ có thẻ riêng. Chữ tiếng Việt có dấu bằng Be Vietnam Pro (tải đúng các chữ cần vẽ lúc dựng ảnh).
 - Nút "Chia sẻ thửa" trên điện thoại mở bảng chia sẻ của máy (Zalo, Messenger…); máy tính vẫn chép link. Link thửa có tiêu đề riêng.
-- Bài kiểm scripts/test-og-plot.mjs: không số khi chưa đo, dải năm đúng đợt, radar mù không vẽ dải.
+- Trung thực của thẻ (rà mã PR #166): khung đo có mặt nước thường xuyên (ao, sông, kênh — cờ mới `water_surface` trong
+  /api/water/summary) → không nói "chưa thấy nước"; radar mù một phần nhưng CÓ thấy đợt → vẫn báo đúng số đợt kèm lưu ý có thể sót;
+  đợt kéo qua năm mới sáng cả hai năm; toạ độ gửi nguyên để máy chủ làm tròn đúng khoá bộ nhớ đệm; chỉ tra tên nơi khi thửa đã có số đo.
+- Riêng tư: font tải theo BỘ CHỮ CỐ ĐỊNH (đủ tiếng Việt có dấu) — không gửi nội dung thẻ (toạ độ, tên nơi, số đợt) cho Google Fonts.
+- Bài kiểm scripts/test-og-plot.mjs (không số khi chưa đo, dải năm đúng đợt, radar mù / mặt nước thường xuyên, link hỏng) + backend.
 
 ## [1.66.1] — 2026-12-31
 

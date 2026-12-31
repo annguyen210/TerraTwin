@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     siteName: "TerraTwin",
+    url: "/",
     title: "TerraTwin — Sự thật về một mảnh đất",
     description:
       "Định mua đất? Kiểm lời rao trước khi xuống tiền: lịch sử ngập 9 năm của đúng thửa từ radar vệ tinh, đối chiếu từng câu trong tin rao, hồ sơ ký số ai cũng kiểm lại được.",

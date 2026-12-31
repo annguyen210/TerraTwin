@@ -586,7 +586,9 @@ def summary(lat: float, lon: float) -> dict:
            "events": [{"start": e["start"], "end": e.get("end") or e["start"], "cover": e.get("peak_cover")}
                       for e in sorted(ev, key=lambda e: e["start"])],
            # radar mù ở khung đo → nơi hiện số đợt phải nói "không kết luận được", không nói "0 đợt" (15/12/2026)
-           "blind": blind_cached(lat, lon)}
+           "blind": blind_cached(lat, lon),
+           # v1.67.0 — khung đo có mặt nước thường xuyên (ao, sông, kênh): "0 đợt" ở đó KHÔNG có nghĩa là chưa từng có nước (thẻ chia sẻ)
+           "water_surface": bool(hit.get("water_surface"))}
     s = fs.season_cached(lat, lon) if ev and fs.gate_passed() else None
     if s:
         n_in = sum(1 for e in ev if fs.label(e["start"], s) == "in")

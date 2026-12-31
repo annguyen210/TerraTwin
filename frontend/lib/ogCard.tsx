@@ -12,7 +12,22 @@ export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_URL || "https://terratwin
 
 const C = { bg: "#061a20", panel: "#0d2a33", line: "#22505d", text: "#e8f3f0", dim: "#8fb3ab", gold: "#e3b45a", water: "#4fb3e8", ok: "#7ccf9b" };
 
-async function font(text: string, weight: number): Promise<ArrayBuffer | null> {
+// Bộ chữ CỐ ĐỊNH (đủ tiếng Việt có dấu + số + dấu câu) gửi Google Fonts — không gửi nội dung thẻ (toạ độ, tên nơi, số đợt) ra ngoài
+// (rà mã PR #166); tải một lần mỗi tiến trình rồi dùng lại.
+const VOWELS = "aăâeêioôơuưy";
+const TONES = ["", "\u0300", "\u0301", "\u0309", "\u0303", "\u0323"];
+const VN = [...VOWELS].flatMap((v) => TONES.map((t) => (v + t).normalize("NFC"))).join("");
+const CHARSET = [...new Set((VN + VN.toUpperCase() + "bcdđfghjklmnpqrstvwxz" + "BCDĐFGHJKLMNPQRSTVWXZ" + "0123456789"
+  + " .,:;!?-–—·/()%+=\"'“”‘’…×°²³<>#&@*").split(""))].join("");
+const fontCache = new Map<number, Promise<ArrayBuffer | null>>();
+
+function font(weight: number): Promise<ArrayBuffer | null> {
+  let p = fontCache.get(weight);
+  if (!p) { p = loadFont(CHARSET, weight); fontCache.set(weight, p); p.then((r) => { if (!r) fontCache.delete(weight); }); }
+  return p;
+}
+
+async function loadFont(text: string, weight: number): Promise<ArrayBuffer | null> {
   try {
     const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@${weight}&text=${encodeURIComponent(text)}`,
       { signal: AbortSignal.timeout(4000) })).text();
@@ -44,9 +59,7 @@ export type CardData = {
 };
 
 export async function renderCard(d: CardData) {
-  const all = [d.kicker, d.title, d.foot, "TerraTwin", "Sự thật về một mảnh đất", ...d.lines.map((l) => l.text),
-    ...(d.years ?? []).map((y) => String(y.year)), "Ô sáng = năm radar thấy nước"].join(" ");
-  const [regular, bold] = await Promise.all([font(all, 500), font(all, 800)]);
+  const [regular, bold] = await Promise.all([font(500), font(800)]);
   const fonts = [
     ...(regular ? [{ name: "BVP", data: regular, weight: 500 as const, style: "normal" as const }] : []),
     ...(bold ? [{ name: "BVP", data: bold, weight: 800 as const, style: "normal" as const }] : []),
