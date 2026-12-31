@@ -73,3 +73,19 @@ def test_han_muc_chi_tinh_khi_goi_tro_ly(monkeypatch):
     assert calls == []                                   # không có thửa → không gọi mô hình → không tính hạn mức
     ask.ask("Thửa 20.9716, 106.2834 có ngập không?", before_llm=lambda: calls.append(1))
     assert calls == [1]
+
+
+def test_link_ban_do_lay_ghim_truoc_khung_nhin():
+    link = "https://www.google.com/maps/place/X/@16.4637,107.5909,15z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d16.4498!4d107.5623"
+    assert ask.find_coord(link) == (16.4498, 107.5623)
+    assert ask.find_coord("https://maps.google.com/?q=20.9716%2C106.2834") == (20.9716, 106.2834)
+
+
+def test_ca_phe_khong_phai_luc_nao_cung_la_eudr(monkeypatch):
+    from app.services import eudr_assistant
+    monkeypatch.setattr(eudr_assistant, "ask", lambda q: {"answer": "x", "citations": []})
+    assert ask.ask("Giá cà phê hôm nay bao nhiêu?")["kind"] != "eudr_answer"
+    assert ask.ask("Cà phê xuất khẩu sang châu Âu cần giấy tờ gì?")["kind"] == "eudr_answer"
+    calls = []
+    ask.ask("EUDR là gì?", before_llm=lambda: calls.append(1))
+    assert calls == [1]                                  # trợ lý EUDR có thể gọi mô hình → tính hạn mức

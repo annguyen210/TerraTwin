@@ -274,6 +274,8 @@ export default function Start({
     const ready = hitsFor === s, placeHit = ready && hits.length > 0, coordHit = placeHit && hits[0].kind === "coord";
     const isQ = clearlyQuestion(s) || (looksLikeQuestion(s) && !placeHit)
       || (ready && !hits.length && s.split(/\s+/).length >= 6);
+    // "20.9716, 106.2834 có ngập không?" — toạ độ KÈM câu hỏi → trả lời bằng số đo của đúng điểm đã đọc ra (rà mã PR #163)
+    if (coordHit && clearlyQuestion(s) && s.length < 300) { void ask(s, hits[0].lat, hits[0].lon); return; }
     if (isQ && (s.length < 80 || s.includes("?")) && s.length < 300 && !looksLikeUrl(s) && !coordHit) { void ask(s); return; }
     if (hits.length && hitsFor === s) { const h = hits[0]; pick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
     if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !fromExt.current)) {

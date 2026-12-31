@@ -14,10 +14,16 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from urllib.parse import unquote
 
 from app.services.reqlang import tr
 
 _COORD = re.compile(r"(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{2,3}\.\d{3,})")
+# Link Google Maps: GHIM (!3d…!4d…) đứng trước tham số q=/ll=/query=, rồi mới tới tâm khung nhìn (@lat,lon) — cùng thứ tự với bộ đọc
+# link ở trang đầu; khung nhìn có thể cách chỗ ghim vài km (rà mã PR #163)
+_PIN = re.compile(r"!3d(-?\d{1,2}\.\d+)!4d(-?\d{2,3}\.\d+)")
+_PARAM = re.compile(r"[?&](?:q|ll|query|destination|center)=(?:loc:)?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)")
+_VIEW = re.compile(r"@(-?\d{1,2}\.\d+),(-?\d{2,3}\.\d+)")
 
 
 def fold(s: str) -> str:
@@ -26,7 +32,13 @@ def fold(s: str) -> str:
 
 
 def find_coord(text: str) -> tuple[float, float] | None:
-    for m in _COORD.finditer(text or ""):
+    t = unquote(unquote(text or "")).replace("+", " ")
+    for rx in (_PIN, _PARAM, _VIEW):
+        for m in rx.finditer(t):
+            lat, lon = float(m.group(1)), float(m.group(2))
+            if 8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5:
+                return lat, lon
+    for m in _COORD.finditer(t):
         a, b = float(m.group(1)), float(m.group(2))
         for lat, lon in ((a, b), (b, a)):
             if 8.0 <= lat <= 24.0 and 102.0 <= lon <= 110.5:
@@ -83,7 +95,11 @@ TOPICS: list[tuple[str, tuple[str, ...], str, tuple[str, str], tuple[str, str]]]
      ("Radar nhìn xuyên mây đếm số mùa thửa có nước từ 2017 — cần đúng thửa: dán toạ độ, link Google Maps hoặc chọn trên bản đồ.",
       "Cloud-piercing radar counts flood seasons since 2017 — needs the exact plot: paste coordinates, a maps link, or pick on the map.")),
 ]
-_EUDR = ("eudr", "pha rung", "chong pha rung", "xuat khau", "ca phe", "cao su", "ca cao", "dds", "traces", "deforestation")
+# Chỉ chắc là EUDR khi nói thẳng (EUDR, phá rừng, DDS, TRACES) hoặc nông sản EUDR + xuất khẩu / EU — "giá cà phê hôm nay" không
+# phải câu hỏi luật (rà mã PR #163)
+_EUDR = ("eudr", "pha rung", "chong pha rung", "dds", "traces", "deforestation", "due diligence")
+_EUDR_CROP = ("ca phe", "cao su", "ca cao", "go", "dau co", "dau nanh", "coffee", "rubber", "cocoa")
+_EUDR_MARKET = ("xuat khau", "chau au", "eu", "truy xuat", "export", "europe")
 
 
 def topics(text: str) -> list[str]:
@@ -93,7 +109,7 @@ def topics(text: str) -> list[str]:
 
 
 def ask(text: str, lat: float | None = None, lon: float | None = None, before_llm=None) -> dict:
-    """before_llm: gọi ngay TRƯỚC khi trợ lý theo thửa chạy (route dùng để tính hạn mức — chỉ nhánh thật sự gọi mô hình)."""
+    """before_llm: gọi ngay TRƯỚC khi trợ lý theo thửa / trợ lý EUDR chạy (route dùng để tính hạn mức — chỉ nhánh có thể gọi mô hình)."""
     from app.services import ai_guard, vn2000
     raw = (text or "")[:4000]
     if len(vn2000.parse_points(raw)) >= 3:
@@ -117,9 +133,12 @@ def ask(text: str, lat: float | None = None, lon: float | None = None, before_ll
         a = copilot.answer(q, Location(lat=where[0], lon=where[1]))
         return {"kind": "plot_answer", "lat": where[0], "lon": where[1], "answer": a.answer, "llm": a.llm,
                 "used_modules": a.used_modules, "tools": tools, "pii_masked": scr.get("pii", 0) > 0}
-    f = fold(q)
-    if any(k in f for k in _EUDR):
+    f = " " + re.sub(r"[^a-z0-9]+", " ", fold(q)) + " "          # khớp nguyên từ ("nhiều?" không chứa "eu")
+    has = lambda keys: any(f" {k} " in f for k in keys)  # noqa: E731
+    if has(_EUDR) or (has(_EUDR_CROP) and has(_EUDR_MARKET)):
         from app.services import eudr_assistant
+        if before_llm:                                   # trợ lý EUDR cũng có thể gọi mô hình ngôn ngữ → cùng hạn mức
+            before_llm()
         r = eudr_assistant.ask(q)
         return {"kind": "eudr_answer", "answer": r.get("answer"), "citations": r.get("citations") or r.get("sources") or [],
                 "tools": [{"code": "eudr", "href": "/eudr", "title": tr("Hồ sơ vườn chuẩn EUDR", "EUDR garden record"),
