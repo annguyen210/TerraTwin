@@ -19,7 +19,8 @@ export default function AskAnswer({ r, busy, err }: { r: TerraAsk | null; busy: 
   const [reading, setReading] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const check = () => setCanRead(viVoice(lg) !== null);
+    // chỉ hiện nút khi có giọng CHẠY TRÊN MÁY — câu trả lời có thể chứa chi tiết thửa, không gửi chữ tới dịch vụ đọc của hãng (rà mã PR #164)
+    const check = () => setCanRead(viVoice(lg)?.localService === true);
     check();
     window.speechSynthesis.addEventListener("voiceschanged", check);
     return () => { window.speechSynthesis.removeEventListener("voiceschanged", check); stopSpeaking(); };

@@ -71,8 +71,9 @@ export function transcriptOf(e: any): { text: string; final: boolean } {
 export function viVoice(lang: "vi" | "en" = "vi"): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const want = lang === "en" ? "en" : "vi";
-  const vs = window.speechSynthesis.getVoices();
-  return vs.find((v) => v.lang.toLowerCase().startsWith(want)) ?? null;
+  const vs = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(want));
+  // ưu tiên giọng CHẠY TRÊN MÁY (localService) — giọng mạng (vd. "Google tiếng Việt" của Chrome) gửi chữ tới dịch vụ của hãng
+  return vs.find((v) => v.localService) ?? vs[0] ?? null;
 }
 
 /** Chữ để đọc: bỏ dấu đánh dấu, gạch đầu dòng, ký hiệu khó đọc; số thập phân "79.7" đọc là "79 phẩy 7". */

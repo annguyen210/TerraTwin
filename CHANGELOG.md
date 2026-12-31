@@ -7,10 +7,13 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 
 ### Nói thay gõ ở ô trang đầu + đọc to câu trả lời
 - Người làm nông, người lớn tuổi ít gõ chữ: nút micro ngay trong ô tìm trang đầu. Nói câu hỏi ("đất này có ngập không") → hỏi TerraTwin
-  luôn; nói tên xã / huyện → điền vào ô để chọn kết quả như khi gõ. Nhận giọng nói NGAY TRONG trình duyệt (âm thanh không rời máy);
-  trình duyệt nhúng trong Zalo/Facebook không có thì ghi ≤ 20 giây gửi máy chủ chuyển chữ — báo trước nhà cung cấp, không lưu.
-- Thẻ "TerraTwin trả lời" có nút "Đọc to" bằng giọng tiếng Việt có sẵn trên máy (không gửi chữ đi); máy không có giọng tiếng Việt thì
-  ẩn nút — thà không đọc còn hơn đọc tiếng Việt bằng giọng tiếng Anh.
+  luôn; nói tên xã / huyện → điền vào ô để chọn kết quả như khi gõ (chỉ câu ĐÃ CHỐT vào ô — câu dở dang không bị gửi đi tìm địa danh).
+  Nói thật nơi âm thanh đi: nhận giọng của TRÌNH DUYỆT — TerraTwin không nhận âm thanh, nhưng Chrome gửi tới dịch vụ nhận giọng của
+  Google (thẻ ghi rõ); trình duyệt nhúng Zalo/Facebook không có thì ghi ≤ 20 giây gửi qua máy chủ tới nhà cung cấp chuyển chữ — báo
+  TRƯỚC khi bấm, TerraTwin không lưu. Rời trang / gõ tay giữa chừng → bỏ kết quả cũ, không tải đoạn ghi lên; bấm hai lần không ra hai bản ghi;
+  không nghe được gì → nói rõ, không im lặng.
+- Thẻ "TerraTwin trả lời" có nút "Đọc to" chỉ khi máy có giọng tiếng Việt CHẠY TRÊN MÁY (localService) — không gửi chữ tới dịch vụ đọc
+  của hãng; không có thì ẩn nút. Trợ lý cũ cũng ưu tiên giọng trên máy.
 - Máy chủ dữ liệu tạm ngừng (Render hết giờ miễn phí, Neon hết hạn mức) thì "Hỏi TerraTwin" KHÔNG chết hẳn: phần đưa tới đúng công cụ
   chạy ngay trên máy với CÙNG bảng chủ đề (backend/data/ask_topics.json = frontend/lib/askTopics.json, bài kiểm hai phía giữ giống hệt) và
   cùng cách khớp nguyên từ; thẻ nói rõ câu trả lời bằng số đo sẽ có khi máy chủ chạy lại. Câu có toạ độ / EUDR vẫn cần máy chủ — không đoán.

@@ -123,10 +123,13 @@ export default function Start({
     if (waitQ && !area) { const w = waitQ; setWaitQ(null); setHits([]); void ask(w, lat, lon); return; }
     onPick(lat, lon, label, area);
   }
-  // v1.66.0 — NÓI THAY GÕ: nói câu hỏi ("đất này có ngập không") → hỏi luôn; nói tên nơi → điền vào ô để chọn kết quả như khi gõ
-  const voice = useVoice(lang === "en" ? "en" : "vi", (text, final) => {
-    clearAsk(); setPastedTable(false); setQ(text);
-    if (final && (clearlyQuestion(text) || looksLikeQuestion(text))) void ask(text);
+  // v1.66.0 — NÓI THAY GÕ (chỉ câu ĐÃ CHỐT): câu hỏi RÕ ("đất này có ngập không") → hỏi luôn; còn lại (tên nơi — "Cổ Loa…" mở đầu
+  // giống từ hỏi "có") → điền vào ô để chọn kết quả như khi gõ, Enter vẫn đi đúng luồng gõ tay. Câu hỏi dài ≥ 80 ký tự không điền vào ô
+  // (ô coi đó là tin rao, ghi đè bản nháp tin) — rà mã PR #164.
+  const voice = useVoice(lang === "en" ? "en" : "vi", (text) => {
+    clearAsk(); setPastedTable(false);
+    if (clearlyQuestion(text)) { if (text.length < 80) setQ(text); void ask(text); }
+    else setQ(text);
   });
   const [pastedTable, setPastedTable] = useState(false);   // vừa dán bảng toạ độ sổ đỏ (đọc lúc dán, xem onPaste)
   const [busy, setBusy] = useState(false);
@@ -312,7 +315,7 @@ export default function Start({
           aria-label={t("Tìm thửa hoặc hỏi về mảnh đất: tên xã, toạ độ, link Google Maps, tin rao hoặc câu hỏi", "Find a plot or ask about it: commune, coordinates, Google Maps link, listing text or a question")}
           placeholder={t("Tên xã, toạ độ, link bản đồ, tin rao — hoặc hỏi bất cứ gì về mảnh đất", "Commune, coordinates, maps link, a listing — or ask anything about a plot")}
           value={q}
-          onChange={(e) => { setPastedTable(false); clearAsk(); setQ(e.target.value); }}
+          onChange={(e) => { setPastedTable(false); clearAsk(); voice.cancel(); setQ(e.target.value); }}
           // Ô một dòng GỘP mất xuống dòng khi dán ("603797.26" + "2" thành "603797.262") → bảng toạ độ sổ đỏ phải đọc từ clipboard
           // lúc dán, trước khi ô nhập ép thành một dòng (kiểm trên bản xem trước v1.64.0)
           onPaste={(e) => {
@@ -321,7 +324,7 @@ export default function Start({
             if (pairs >= 3 && pairs >= lines * 0.5) {
               e.preventDefault();
               try { sessionStorage.setItem("tt-sodo-toado", raw); } catch { /* chế độ riêng tư */ }
-              clearAsk();
+              clearAsk(); voice.cancel();
               setQ(raw.replace(/\s+/g, " ").trim());
               setPastedTable(true);
             }
@@ -340,11 +343,17 @@ export default function Start({
         )}
       </div>
       {msg && <p className="start-warn">{msg}</p>}
+      {/* Báo TRƯỚC khi bấm nơi âm thanh đi (rà mã PR #164): đường dự phòng gửi qua máy chủ TerraTwin tới nhà cung cấp chuyển chữ */}
+      {voice.can && voice.viaServer && !voice.listening && !voice.working && (
+        <p className="start-mic-note">{t(`Micro: trình duyệt này không tự nhận giọng nói — bấm micro để ghi âm (tối đa 20 giây); đoạn ghi được gửi qua ${voice.viaServer} để chuyển thành chữ, TerraTwin không lưu.`,
+                                         `Mic: this browser can't recognise speech — tap to record (20 s max); the clip goes to ${voice.viaServer} for transcription, TerraTwin doesn't keep it.`)}</p>
+      )}
       {voice.listening && (
         <p className="start-mic-note" role="status">{voice.viaServer
-          ? t(`Đang ghi âm (tối đa 20 giây) — bấm nút vuông để gửi. Đoạn ghi qua ${voice.viaServer} để chuyển thành chữ rồi bỏ, không lưu.`,
-              `Recording (20 s max) — tap the square to send. The clip goes to ${voice.viaServer} for transcription, then is discarded.`)
-          : t("Đang nghe… nói câu hỏi về mảnh đất, hoặc tên xã / huyện.", "Listening… ask about the plot, or say a commune / district.")}</p>
+          ? t("Đang ghi âm — bấm nút vuông để gửi.", "Recording — tap the square to send.")
+          : <>{voice.interim ? <b>“{voice.interim}”</b> : t("Đang nghe… nói câu hỏi về mảnh đất, hoặc tên xã / huyện.", "Listening… ask about the plot, or say a commune / district.")}
+              {" "}<small>{t("(Trình duyệt chuyển giọng thành chữ — Chrome dùng dịch vụ của Google; TerraTwin chỉ nhận chữ.)",
+                             "(Your browser turns speech into text — Chrome uses Google's service; TerraTwin only receives the text.)")}</small></>}</p>
       )}
       {voice.working && <p className="start-mic-note" role="status">{t("Đang chuyển giọng nói thành chữ…", "Transcribing…")}</p>}
       {voice.err && <p className="start-warn" role="alert">{voice.err}</p>}
