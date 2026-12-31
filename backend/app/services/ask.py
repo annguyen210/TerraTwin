@@ -78,7 +78,7 @@ TOPICS: list[tuple[str, tuple[str, ...], str, tuple[str, str], tuple[str, str]]]
     ("farm", ("lua", "mua vu", "gieo", "thu hoach", "viec dong", "trong cay", "bon phan", "phun thuoc", "man xam nhap", "nhiem man"),
      "/?y=farm", ("Làm nông: việc đồng 7 ngày, mặn – hạn – lũ", "Farming: 7-day field work, salinity – drought – flood"),
      ("Việc nên làm tuần này theo dự báo của đúng thửa.", "This week's field tasks from your plot's own forecast.")),
-    ("flood", ("ngap", "lu ", "nuoc len", "cao rao", "trung", "ung ngap", "ngap lut"),
+    ("flood", ("ngap", "lu", "nuoc len", "cao rao", "vung trung", "trung thap", "ung ngap", "ngap lut"),
      "/?y=buy", ("Thửa có ngập không — 9 năm radar", "Does the plot flood — 9 years of radar"),
      ("Radar nhìn xuyên mây đếm số mùa thửa có nước từ 2017 — cần đúng thửa: dán toạ độ, link Google Maps hoặc chọn trên bản đồ.",
       "Cloud-piercing radar counts flood seasons since 2017 — needs the exact plot: paste coordinates, a maps link, or pick on the map.")),
@@ -87,11 +87,13 @@ _EUDR = ("eudr", "pha rung", "chong pha rung", "xuat khau", "ca phe", "cao su", 
 
 
 def topics(text: str) -> list[str]:
-    f = " " + fold(text) + " "
-    return [code for code, keys, *_ in TOPICS if any(k in f for k in keys)]
+    # khớp NGUYÊN TỪ (không khớp chuỗi con): "luật" gấp thành "luat" không được khớp "lua", "trung tâm" không khớp vùng trũng
+    f = " " + re.sub(r"[^a-z0-9]+", " ", fold(text)) + " "
+    return [code for code, keys, *_ in TOPICS if any(f" {k.strip()} " in f for k in keys)]
 
 
-def ask(text: str, lat: float | None = None, lon: float | None = None) -> dict:
+def ask(text: str, lat: float | None = None, lon: float | None = None, before_llm=None) -> dict:
+    """before_llm: gọi ngay TRƯỚC khi trợ lý theo thửa chạy (route dùng để tính hạn mức — chỉ nhánh thật sự gọi mô hình)."""
     from app.services import ai_guard, vn2000
     raw = (text or "")[:4000]
     if len(vn2000.parse_points(raw)) >= 3:
@@ -110,6 +112,8 @@ def ask(text: str, lat: float | None = None, lon: float | None = None) -> dict:
     if where:
         from app.schemas import Location
         from app.services import copilot
+        if before_llm:
+            before_llm()
         a = copilot.answer(q, Location(lat=where[0], lon=where[1]))
         return {"kind": "plot_answer", "lat": where[0], "lon": where[1], "answer": a.answer, "llm": a.llm,
                 "used_modules": a.used_modules, "tools": tools, "pii_masked": scr.get("pii", 0) > 0}

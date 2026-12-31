@@ -32,9 +32,9 @@ export default function AskAnswer({ r, busy, err }: { r: TerraAsk | null; busy: 
             {r.kind === "plot_answer" && r.lat != null && r.lon != null && (
               <Link className="bat-btn" href={`/plot/${r.lat.toFixed(5)},${r.lon.toFixed(5)}`}>{t("Mở hồ sơ đúng thửa này", "Open this exact plot's record")}</Link>
             )}
-            {r.kind === "so_do_coords" && r.next && <a className="bat-btn" href={r.next}>{t("Xem thửa này thật sự nằm ở đâu", "See where this plot really is")}</a>}
+            {r.kind === "so_do_coords" && r.next && <Link className="bat-btn" href={r.next}>{t("Xem thửa này thật sự nằm ở đâu", "See where this plot really is")}</Link>}
             {(r.tools ?? []).map((x) => (
-              <a key={x.code} className="aa-tool" href={x.href}><b>{x.title}</b><small>{x.why}</small></a>
+              <Link key={x.code} className="aa-tool" href={x.href}><b>{x.title}</b><small>{x.why}</small></Link>
             ))}
           </div>
         </>

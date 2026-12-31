@@ -45,7 +45,13 @@ const Q_START = ["lam sao", "lam the nao", "co nen", "co phai", "bao nhieu", "th
 function looksLikeQuestion(s: string): boolean {
   const f = s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   if (f.length < 8) return false;
-  return f.includes("?") || Q_START.some((w) => f.startsWith(w)) || / (khong|chua|gi|nao)$/.test(f) || f.split(" ").length >= 6;
+  return f.includes("?") || Q_START.some((w) => f.startsWith(w)) || ASKS_END.test(f);
+}
+const ASKS_END = / (khong|chua|gi|nao)$/;
+// Câu HỎI RÕ (dấu "?" / kết bằng "không, chưa, gì, nào") — thắng cả khi trùng tên nơi ("Hà Nội có ngập không")
+function clearlyQuestion(s: string): boolean {
+  const f = s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.!\s]+$/, "").trim();
+  return f.includes("?") || ASKS_END.test(f);
 }
 
 // 16 điểm đã kiểm chứng — cùng bộ dùng để huấn luyện mô hình khí hậu.
@@ -89,6 +95,7 @@ export default function Start({
   const [asking, setAsking] = useState(false);
   const [askErr, setAskErr] = useState<string | null>(null);
   const askGen = useRef(0);
+  function clearAsk() { askGen.current++; setAns(null); setAskErr(null); setAsking(false); }
   async function ask(s: string) {
     const my = ++askGen.current;
     setAsking(true); setAskErr(null); setAns(null);
@@ -249,7 +256,12 @@ export default function Start({
     const s = q.trim();
     if (!s) return;
     // v1.65.0 — câu hỏi → Hỏi TerraTwin (trả lời bằng số đo khi có thửa, hoặc đưa tới đúng công cụ)
-    if (looksLikeQuestion(s) && s.length < 300 && !looksLikeUrl(s) && !(hits.length && hitsFor === s && hits[0].kind === "coord")) { void ask(s); return; }
+    // Câu chỉ MỞ ĐẦU bằng từ hỏi ("Cổ Loa…" bắt đầu "co ") mà đã có kết quả địa danh → chọn địa danh; câu ≥ 6 chữ không tìm ra nơi nào
+    // → hỏi; tin rao 80–299 ký tự không có "?" vẫn đi luồng kiểm tin.
+    const ready = hitsFor === s, placeHit = ready && hits.length > 0, coordHit = placeHit && hits[0].kind === "coord";
+    const isQ = clearlyQuestion(s) || (looksLikeQuestion(s) && !placeHit)
+      || (ready && !hits.length && s.split(/\s+/).length >= 6);
+    if (isQ && (s.length < 80 || s.includes("?")) && s.length < 300 && !looksLikeUrl(s) && !coordHit) { void ask(s); return; }
     if (hits.length && hitsFor === s) { const h = hits[0]; onPick(h.lat, h.lon, h.label, h.kind !== "coord"); return; }
     if (busy || (s.length >= 2 && hitsFor !== s && !looksLikeUrl(s) && s.length < 80 && !fromExt.current)) {
       setMsg(t("Đang tìm… chờ một chút rồi chọn kết quả.", "Searching… wait a moment, then pick a result."));
@@ -269,10 +281,10 @@ export default function Start({
         <input
           ref={qRef}
           className="start-q"
-          aria-label={t("Tìm thửa: tên xã, toạ độ, link Google Maps hoặc nội dung tin rao", "Find a plot: commune, coordinates, Google Maps link or listing text")}
+          aria-label={t("Tìm thửa hoặc hỏi về mảnh đất: tên xã, toạ độ, link Google Maps, tin rao hoặc câu hỏi", "Find a plot or ask about it: commune, coordinates, Google Maps link, listing text or a question")}
           placeholder={t("Tên xã, toạ độ, link bản đồ, tin rao — hoặc hỏi bất cứ gì về mảnh đất", "Commune, coordinates, maps link, a listing — or ask anything about a plot")}
           value={q}
-          onChange={(e) => { setPastedTable(false); setQ(e.target.value); }}
+          onChange={(e) => { setPastedTable(false); clearAsk(); setQ(e.target.value); }}
           // Ô một dòng GỘP mất xuống dòng khi dán ("603797.26" + "2" thành "603797.262") → bảng toạ độ sổ đỏ phải đọc từ clipboard
           // lúc dán, trước khi ô nhập ép thành một dòng (kiểm trên bản xem trước v1.64.0)
           onPaste={(e) => {
@@ -281,6 +293,7 @@ export default function Start({
             if (pairs >= 3 && pairs >= lines * 0.5) {
               e.preventDefault();
               try { sessionStorage.setItem("tt-sodo-toado", raw); } catch { /* chế độ riêng tư */ }
+              clearAsk();
               setQ(raw.replace(/\s+/g, " ").trim());
               setPastedTable(true);
             }

@@ -51,3 +51,25 @@ def test_duong_api():
     with TestClient(app) as c:
         r = c.post("/api/hoi", json={"text": "Mua đất cần kiểm quy hoạch ở đâu?"}).json()
     assert r["kind"] == "tools" and r["tools"][0]["href"] == "/so-do#hoi-dung-noi"
+
+
+def test_khop_nguyen_tu_khong_khop_chuoi_con():
+    # "luật" gấp thành "luat" không được kéo công cụ làm lúa; "trung tâm" không phải vùng trũng
+    assert "farm" not in ask.topics("Luật đất đai mới nhất có gì đổi?")
+    r = ask.ask("Giá đất trung tâm huyện này bao nhiêu?")
+    assert [t["code"] for t in r["tools"]] == ["price"] and not r["needs_plot"]
+    assert "flood" in ask.topics("Đất trũng có hay bị lũ không?")
+    assert "farm" in ask.topics("Lúa đang trổ, tuần này có nên phun thuốc?")
+
+
+def test_han_muc_chi_tinh_khi_goi_tro_ly(monkeypatch):
+    from app.services import copilot
+    calls = []
+
+    class A:
+        answer, llm, used_modules = "ok", False, []
+    monkeypatch.setattr(copilot, "answer", lambda q, loc: A())
+    ask.ask("Đặt cọc cần ghi gì?", before_llm=lambda: calls.append(1))
+    assert calls == []                                   # không có thửa → không gọi mô hình → không tính hạn mức
+    ask.ask("Thửa 20.9716, 106.2834 có ngập không?", before_llm=lambda: calls.append(1))
+    assert calls == [1]

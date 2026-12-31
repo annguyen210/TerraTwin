@@ -496,10 +496,8 @@ def ask_terratwin(body: AskIn, request: Request, lang: str = "vi", user: User | 
     (Đường /api/ask cũ là hỏi kịch bản giả định — giữ nguyên.) Câu có thửa gọi mô hình ngôn ngữ → tính hạn mức như một lượt hỏi trợ lý."""
     from app.services import ask
     reqlang.set_lang(lang)
-    if (body.lat is not None and body.lon is not None) or ask.find_coord(body.text):
-        from app.routes_eudr import enforce_quota
-        enforce_quota("screen", request, user)
-    return ask.ask(body.text, body.lat, body.lon)
+    from app.routes_eudr import enforce_quota
+    return ask.ask(body.text, body.lat, body.lon, before_llm=lambda: enforce_quota("screen", request, user))
 
 
 class CoordsIn(BaseModel):
