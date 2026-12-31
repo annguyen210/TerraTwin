@@ -342,7 +342,8 @@ export default function Start({
           </button>
         )}
       </div>
-      {msg && <p className="start-warn">{msg}</p>}
+      {/* đang hỏi / đã có thẻ trả lời → không hiện lời của ô tìm địa danh (kết quả tìm nơi có thể về SAU câu trả lời — kiểm bản xem trước v1.66.0) */}
+      {msg && !ans && !asking && <p className="start-warn">{msg}</p>}
       {/* Báo TRƯỚC khi bấm nơi âm thanh đi (rà mã PR #164): đường dự phòng gửi qua máy chủ TerraTwin tới nhà cung cấp chuyển chữ */}
       {voice.can && voice.viaServer && !voice.listening && !voice.working && (
         <p className="start-mic-note">{t(`Micro: trình duyệt này không tự nhận giọng nói — bấm micro để ghi âm (tối đa 20 giây); đoạn ghi được gửi qua ${voice.viaServer} để chuyển thành chữ, TerraTwin không lưu.`,
