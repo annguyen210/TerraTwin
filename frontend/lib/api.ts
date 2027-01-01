@@ -966,8 +966,10 @@ async function publicJson<T>(path: string, err: string): Promise<T> {
     return (await r.json()) as T;
   })();
   const direct = new Promise<T>((resolve, reject) => {
-    const tm = setTimeout(() => { getJson<T>(path, err).then(resolve, reject); }, PUBLIC_HEDGE_MS);
-    viaCache.then(() => clearTimeout(tm), () => { clearTimeout(tm); getJson<T>(path, err).then(resolve, reject); });
+    let started = false;                // gọi thẳng đúng MỘT lần — hết giờ chờ HOẶC bộ đệm hỏng, cái nào trước (rà mã PR #171)
+    const go = () => { if (started) return; started = true; getJson<T>(path, err).then(resolve, reject); };
+    const tm = setTimeout(go, PUBLIC_HEDGE_MS);
+    viaCache.then(() => clearTimeout(tm), () => { clearTimeout(tm); go(); });
   });
   // cả hai hỏng → báo lỗi của lần gọi thẳng máy chủ (có lời giải thích), không gọi lần thứ ba
   return Promise.any([viaCache, direct]).catch((e: AggregateError) => { throw e.errors?.[1] ?? e; });
