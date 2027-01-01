@@ -16,6 +16,12 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   link) → trang quản trị hiện "Quay lại nhờ cảnh báo" cạnh tỉ lệ quay lại 7 ngày.
 - Bài kiểm: backend tests/test_account.py (tự bật kênh, link đúng thửa + link tắt, token sai / khác loại không tắt được, tắt rồi không
   bật lại ngầm, sự kiện được đếm); frontend scripts/test-return-alert.mjs.
+- Sửa theo rà mã PR #172: token tắt gắn cả chủ kênh + mã băm địa chỉ (id kênh bị dùng lại không tắt nhầm kênh người khác); nút
+  "Tắt / Bật lại" từng kênh trong trang Tài khoản (POST /api/channels/{id}/enable); không tự bật khi người dùng đã chọn không nhận
+  cảnh báo, và báo danh mục cũng tôn trọng lựa chọn đó; chỉ tự bật ở lần xác thực ĐẦU (mở lại link cũ không tạo lại kênh đã xoá);
+  đăng nhập Google xác thực tài khoản cũ cũng bật; link Zalo/Telegram đặt ngay dòng 2 (Zalo cắt 400 ký tự) và mang đúng tên kênh;
+  link có id cảnh báo (mỗi tin đếm riêng), được xoá khỏi thanh địa chỉ (chia sẻ không thổi số), đếm sau 3 giây (không đếm quản trị);
+  chưa đặt TERRATWIN_PUBLIC_URL thì không gắn link (không gửi link localhost). SMS giữ nguyên: 160 ký tự, thêm link mất câu "gọi 112".
 
 ## [1.69.1] — 2027-01-01
 

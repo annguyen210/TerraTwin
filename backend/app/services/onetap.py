@@ -73,13 +73,19 @@ def base_url() -> str:
 _UNSUB_KIND = "unsub"
 
 
-def make_unsub_token(channel_id: int) -> str:
-    """v1.70.0 — token TẮT một kênh email, gắn vào mỗi email cảnh báo (không hết hạn: email cũ vẫn tắt được)."""
-    return jwt.encode({"c": int(channel_id), "k": _UNSUB_KIND}, _SECRET, algorithm=_ALGO)
+def _target_tag(target: str) -> str:
+    import hashlib
+    return hashlib.sha256((target or "").strip().lower().encode("utf-8")).hexdigest()[:16]
 
 
-def read_unsub_token(token: str) -> int | None:
-    """id kênh, hoặc None khi chữ ký sai / nhầm loại token (token "tap" / đăng nhập không dùng được ở đây)."""
+def make_unsub_token(channel_id: int, user_id: int | None = None, target: str = "") -> str:
+    """v1.70.0 — token TẮT một kênh email, gắn vào mỗi email cảnh báo (không hết hạn: email cũ vẫn tắt được). Mang cả chủ kênh và
+    mã băm địa chỉ nhận: id kênh bị dùng lại sau khi xoá thì token cũ KHÔNG tắt được kênh mới của người khác (rà mã PR #172)."""
+    return jwt.encode({"c": int(channel_id), "u": user_id, "h": _target_tag(target), "k": _UNSUB_KIND}, _SECRET, algorithm=_ALGO)
+
+
+def read_unsub_token(token: str) -> dict | None:
+    """{c, u, h} hoặc None khi chữ ký sai / nhầm loại token (token "tap" / đăng nhập không dùng được ở đây)."""
     try:
         d = jwt.decode(token, _SECRET, algorithms=[_ALGO])
     except jwt.PyJWTError:
@@ -87,9 +93,19 @@ def read_unsub_token(token: str) -> int | None:
     if d.get("k") != _UNSUB_KIND:
         return None
     try:
-        return int(d["c"])
+        return {"c": int(d["c"]), "u": d.get("u"), "h": d.get("h")}
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def unsub_matches(d: dict, ch) -> bool:
+    return ch is not None and d.get("u") == ch.user_id and d.get("h") == _target_tag(ch.target)
+
+
+def public_base() -> str | None:
+    """Gốc URL công khai THẬT (TERRATWIN_PUBLIC_URL) — None khi chưa đặt: tin gửi đi không mang link localhost chết (rà mã PR #172)."""
+    v = os.environ.get("TERRATWIN_PUBLIC_URL")
+    return v.rstrip("/") if v else None
 
 
 def make_token(alert_id: int) -> str:

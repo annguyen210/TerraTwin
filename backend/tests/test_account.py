@@ -663,7 +663,7 @@ def test_bcrypt_cu_tu_chuyen_argon2id_khi_dang_nhap(client):
     assert client.post("/api/auth/login", json={"email": "a@x.com", "password": GOOD_PW}).status_code == 200
 
 
-def test_xac_thuc_email_tu_bat_kenh_email_canh_bao_va_tat_mot_cham(client):
+def test_xac_thuc_email_tu_bat_kenh_email_canh_bao_va_tat_mot_cham(client, monkeypatch):
     """v1.70.0 — người dùng mới trước đây KHÔNG có kênh nào: radar thấy nguy cơ mà không tin nào tới tay. Xác thực email → tự có
     kênh email mức "cảnh báo"; link trong email tắt được (POST, không cần đăng nhập); tắt rồi xác thực lại không bật lại ngầm."""
     from app.routes_account import _make_verify_token
@@ -680,11 +680,17 @@ def test_xac_thuc_email_tu_bat_kenh_email_canh_bao_va_tat_mot_cham(client):
     assert len(em) == 1 and em[0]["target"] == "a@x.com" and em[0]["min_level"] == "warning"
 
     # email cảnh báo có link về ĐÚNG thửa + link tắt một chạm
-    subject, body = notify._format_email([{"risk_level": "warning", "headline": "Mưa lớn 48 giờ tới", "recommendation": "Khơi rãnh",
-                                           "link": "https://x/plot/20.97160,106.28340?src=alert"}], em[0]["id"])
-    assert "https://x/plot/20.97160,106.28340?src=alert&via=email" in body and "/tat-email?t=" in body
+    monkeypatch.setenv("TERRATWIN_PUBLIC_URL", "https://web.example")
+    with dbmod.SessionLocal() as s:
+        ch = s.get(dbmod.NotifyChannel, em[0]["id"])
+        subject, body = notify._format_email([{"risk_level": "warning", "headline": "Mưa lớn 48 giờ tới", "recommendation": "Khơi rãnh",
+                                               "link": "https://x/plot/20.97160,106.28340?src=alert"}], ch)
+    assert "https://x/plot/20.97160,106.28340?src=alert&via=email" in body and "https://web.example/tat-email?t=" in body
     t = body.split("/tat-email?t=")[1].split()[0]
-    assert onetap.read_unsub_token(t) == em[0]["id"]
+    assert onetap.read_unsub_token(t)["c"] == em[0]["id"]
+    # token đúng chữ ký nhưng KHÁC chủ / khác địa chỉ (id kênh bị dùng lại) → không tắt được
+    assert client.post("/api/channels/unsubscribe", json={"t": onetap.make_unsub_token(em[0]["id"], uid + 1, "a@x.com")}).status_code == 400
+    assert client.post("/api/channels/unsubscribe", json={"t": onetap.make_unsub_token(em[0]["id"], uid, "b@x.com")}).status_code == 400
 
     # tắt bằng token (không đăng nhập) → kênh tắt; token sai / token loại khác không tắt được gì
     assert client.post("/api/channels/unsubscribe", json={"t": "sai"}).status_code == 400
@@ -693,6 +699,10 @@ def test_xac_thuc_email_tu_bat_kenh_email_canh_bao_va_tat_mot_cham(client):
     assert r.status_code == 200 and r.json()["disabled"] is True
     chans = client.get("/api/channels", headers=_hdr(tok)).json()
     assert [c for c in chans if c["kind"] == "email"][0]["enabled"] is False
+    # bật lại trong trang Tài khoản
+    r = client.post(f"/api/channels/{em[0]['id']}/enable", json={"enabled": True}, headers=_hdr(tok))
+    assert r.status_code == 200 and r.json()["enabled"] is True
+    client.post(f"/api/channels/{em[0]['id']}/enable", json={"enabled": False}, headers=_hdr(tok))
     # xác thực lại: KHÔNG tạo kênh mới, không bật lại kênh người dùng đã tắt
     r = client.post("/api/auth/verify-email", json={"token": _make_verify_token(uid)}).json()
     assert r["email_alerts_on"] is False
@@ -704,3 +714,33 @@ def test_su_kien_quay_lai_nho_canh_bao_duoc_dem(client):
     from app import db as dbmod
     with dbmod.SessionLocal() as s:
         assert s.query(dbmod.Event).filter_by(name="return_alert").count() == 1
+
+
+def test_khong_tu_bat_kenh_email_khi_da_chon_khong_nhan_canh_bao(client):
+    from app.routes_account import _make_verify_token
+    from app import db as dbmod
+    tok = _register(client)
+    with dbmod.SessionLocal() as s:
+        u = s.query(dbmod.User).filter_by(email="a@x.com").first()
+        u.consent_alerts = 0
+        uid = u.id
+        s.commit()
+    r = client.post("/api/auth/verify-email", json={"token": _make_verify_token(uid)}).json()
+    assert r["email_alerts_on"] is False
+    assert not [c for c in client.get("/api/channels", headers=_hdr(tok)).json() if c["kind"] == "email"]
+
+
+def test_tin_ngan_dat_link_dau_tin_va_dung_ten_kenh():
+    from app.services import notify
+    alerts = [{"risk_level": "warning", "headline": "x" * 300, "recommendation": "y" * 300,
+               "link": "https://web.example/plot/1.00000,2.00000?src=alert&a=7"}]
+    txt = notify._format_text(alerts, "zalo")
+    assert "https://web.example/plot/1.00000,2.00000?src=alert&a=7&via=zalo" in txt[:400]   # Zalo cắt ở 400 ký tự
+
+
+def test_chua_dat_goc_url_cong_khai_thi_khong_gan_link(monkeypatch):
+    from app.services import notify
+    monkeypatch.delenv("TERRATWIN_PUBLIC_URL", raising=False)
+    _, body = notify._format_email([{"risk_level": "warning", "headline": "h", "recommendation": "r"}],
+                                   type("C", (), {"id": 1, "user_id": 1, "target": "a@x.com"})())
+    assert "tat-email" not in body          # không gửi link tắt trỏ về localhost chết

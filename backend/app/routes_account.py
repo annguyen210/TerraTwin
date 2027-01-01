@@ -468,10 +468,12 @@ def login_google(body: GoogleIn, request: Request, db: Session = Depends(get_ses
         db.refresh(user)
     elif getattr(user, "totp_enabled", 0):
         _check_second_factor(db, user, body.otp)
+    first_verify = created or not user.email_verified
     if not user.email_verified:
         user.email_verified = 1
-    if created:
-        ensure_email_channel(db, user)       # v1.70.0 — Google đã xác thực email: người mới nhận cảnh báo qua email ngay
+    if first_verify:
+        # v1.70.0 — Google đã xác thực email (người mới, hoặc tài khoản cũ chưa xác thực — rà mã PR #172): nhận cảnh báo qua email ngay
+        ensure_email_channel(db, user)
     if user.role != "admin" and _is_admin_email(user.email):
         user.role = "admin"
     quota.login_ok(lk, ip)
@@ -1308,6 +1310,8 @@ def ensure_email_channel(db: Session, user: User) -> bool:
     from app.db import NotifyChannel
     if not user.email or not getattr(user, "email_verified", 0):
         return False
+    if not getattr(user, "consent_alerts", 1):     # người đã chọn KHÔNG nhận cảnh báo ra kênh ngoài → không tự bật (rà mã PR #172)
+        return False
     has = db.execute(select(NotifyChannel.id).where(NotifyChannel.user_id == user.id, NotifyChannel.kind == "email")).first()
     if has:
         return False
@@ -1331,7 +1335,8 @@ def verify_email(body: VerifyEmailIn, db: Session = Depends(get_session)) -> dic
     user.email_verified = 1
     if not already:
         log_audit(db, user.id, "verify_email")          # Đ12
-    added = ensure_email_channel(db, user)
+    # chỉ ở LẦN XÁC THỰC ĐẦU — mở lại link xác thực cũ không tạo lại kênh người dùng đã xoá (rà mã PR #172)
+    added = ensure_email_channel(db, user) if not already else False
     db.commit()
     return {"message": ("Email này đã xác thực từ trước." if already and not added
                         else "Đã xác thực email. Từ giờ TerraTwin gửi cảnh báo của các thửa bạn lưu về email này — mỗi email có "

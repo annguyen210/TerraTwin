@@ -1939,6 +1939,12 @@ export function testChannel(id: number) {
     { method: "POST" }, "Không gửi thử được");
 }
 
+/** v1.70.0 — bật / tắt một kênh nhận cảnh báo (người đã tắt email bằng link trong thư bật lại được). */
+export function setChannelEnabled(id: number, enabled: boolean) {
+  return authed<unknown>(`/api/channels/${id}/enable`, { method: "POST", body: JSON.stringify({ enabled }),
+    headers: { "Content-Type": "application/json" } }, "Không đổi được trạng thái kênh");
+}
+
 export function deleteChannel(id: number) {
   return authed<void>(`/api/channels/${id}`, { method: "DELETE" },
     "Không xoá được kênh");
