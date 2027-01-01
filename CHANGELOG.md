@@ -3,6 +3,20 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.70.0] — 2027-01-01
+
+### Cảnh báo tới tận tay — lý do để người dùng quay lại
+- Lỗ hổng tìm được: email đã chạy thật (Brevo), nhưng người dùng MỚI không có kênh nhận tin nào theo mặc định — lưu thửa, radar thấy
+  nguy cơ, mà không một tin nào tới tay trừ khi tự tìm vào cài đặt. Và email cảnh báo KHÔNG có link nào để bấm quay lại thửa.
+- Xác thực email xong (hoặc đăng nhập Google lần đầu) → TỰ có kênh email nhận cảnh báo mức "cảnh báo" trở lên cho các thửa đã lưu;
+  đã có kênh email (kể cả đã tắt) thì không tạo lại — tôn trọng lựa chọn tắt.
+- Mọi tin cảnh báo (email, Zalo, Telegram, ntfy, thông báo đẩy) có link mở ĐÚNG thửa. Mỗi email có link "tắt email cảnh báo" — mở ra
+  trang có NÚT BẤM (POST /api/channels/unsubscribe, token ký chỉ tắt đúng một kênh), không tự tắt khi mở vì bộ lọc thư hay tự mở link.
+- ĐO được cảnh báo có kéo người dùng quay lại không: link mang ?src=alert&via=<kênh> → sự kiện ẩn danh "return_alert" (một lần mỗi
+  link) → trang quản trị hiện "Quay lại nhờ cảnh báo" cạnh tỉ lệ quay lại 7 ngày.
+- Bài kiểm: backend tests/test_account.py (tự bật kênh, link đúng thửa + link tắt, token sai / khác loại không tắt được, tắt rồi không
+  bật lại ngầm, sự kiện được đếm); frontend scripts/test-return-alert.mjs.
+
 ## [1.69.1] — 2027-01-01
 
 ### Số liệu công khai không còn trống "—" hơn 40 giây sau mỗi lần triển khai

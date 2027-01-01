@@ -458,24 +458,32 @@ def _format_text(alerts: list[dict]) -> str:
         lines.append(f"• {a['headline']}")
         if a.get("recommendation"):
             lines.append(f"  → {a['recommendation']}")
+        if a.get("link"):                  # v1.70.0 — bấm là về ĐÚNG thửa (trước đây tin không có đường quay lại)
+            lines.append(f"  Xem thửa: {a['link']}&via=text")
     if n > 5:
         lines.append(f"…và {n - 5} cảnh báo nữa.")
     lines += ["", DISCLAIMER, f"Tỉ lệ đúng/sai công khai: {_scorecard_url()}"]
     return "\n".join(lines)
 
 
-def _format_email(alerts: list[dict]) -> tuple[str, str]:
+def _format_email(alerts: list[dict], channel_id: int | None = None) -> tuple[str, str]:
     n = len(alerts)
     worst = "NGUY HIỂM" if any(a["risk_level"] == "danger" for a in alerts) else "cảnh báo"
     subject = f"[TerraTwin] {n} {worst} mới trên thửa đất của bạn"
     lines = [f"TerraTwin phát hiện {n} cảnh báo mới:", ""]
     for a in alerts:
         mark = "‼️" if a["risk_level"] == "danger" else "⚠️"
-        lines += [f"{mark} {a['headline']}", f"   → {a['recommendation']}", ""]
+        lines += [f"{mark} {a['headline']}", f"   → {a['recommendation']}"]
+        if a.get("link"):                  # v1.70.0 — mở ĐÚNG thửa: radar, mưa, việc cần làm
+            lines.append(f"   Xem thửa: {a['link']}&via=email")
+        lines.append("")
     lines += ["—",
               DISCLAIMER,
               f"Tỉ lệ báo đúng / báo bừa / bỏ sót công khai tại: {_scorecard_url()}",
               "Không đảm bảo 100% — hãy đối chiếu với quan sát thực địa."]
+    if channel_id is not None:             # v1.70.0 — tắt bằng một chạm (trang có nút bấm: bộ lọc thư mở link không tắt nhầm)
+        from app.services import onetap
+        lines += ["", f"Không muốn nhận email cảnh báo nữa: {onetap.base_url()}/tat-email?t={onetap.make_unsub_token(channel_id)}"]
     return subject, "\n".join(lines)
 
 
@@ -508,7 +516,7 @@ def dispatch(channels: list, alerts: list[dict]) -> dict:
                 "sent_at": now.isoformat(timespec="seconds"),
             })
         elif ch.kind == "email":
-            subject, body = _format_email(picked)
+            subject, body = _format_email(picked, getattr(ch, "id", None))
             err = send_email(ch.target, subject, body)
         elif ch.kind == "zalo":
             err = send_zalo(ch.target, _format_text(picked))
@@ -520,7 +528,7 @@ def dispatch(channels: list, alerts: list[dict]) -> dict:
         elif ch.kind == "ntfy":
             top = max(picked, key=lambda a: 1 if a["risk_level"] == "danger" else 0)
             err = send_ntfy(ch.target, f"TerraTwin: {len(picked)} cảnh báo — {top['headline'][:80]}",
-                            _format_text(picked), click=_scorecard_url(),
+                            _format_text(picked), click=(f"{top['link']}&via=ntfy" if top.get("link") else _scorecard_url()),
                             priority=5 if top["risk_level"] == "danger" else 4)
         else:
             err = f"Kênh không hỗ trợ: {ch.kind}"

@@ -661,3 +661,46 @@ def test_bcrypt_cu_tu_chuyen_argon2id_khi_dang_nhap(client):
     with dbmod.SessionLocal() as s:
         assert s.query(dbmod.User).first().password_hash.startswith("$argon2id$")
     assert client.post("/api/auth/login", json={"email": "a@x.com", "password": GOOD_PW}).status_code == 200
+
+
+def test_xac_thuc_email_tu_bat_kenh_email_canh_bao_va_tat_mot_cham(client):
+    """v1.70.0 — người dùng mới trước đây KHÔNG có kênh nào: radar thấy nguy cơ mà không tin nào tới tay. Xác thực email → tự có
+    kênh email mức "cảnh báo"; link trong email tắt được (POST, không cần đăng nhập); tắt rồi xác thực lại không bật lại ngầm."""
+    from app.routes_account import _make_verify_token
+    from app.services import notify, onetap
+    from app import db as dbmod
+
+    tok = _register(client)
+    with dbmod.SessionLocal() as s:
+        uid = s.query(dbmod.User).filter_by(email="a@x.com").first().id
+    r = client.post("/api/auth/verify-email", json={"token": _make_verify_token(uid)}).json()
+    assert r["email_alerts_on"] is True
+    chans = client.get("/api/channels", headers=_hdr(tok)).json()
+    em = [c for c in chans if c["kind"] == "email"]
+    assert len(em) == 1 and em[0]["target"] == "a@x.com" and em[0]["min_level"] == "warning"
+
+    # email cảnh báo có link về ĐÚNG thửa + link tắt một chạm
+    subject, body = notify._format_email([{"risk_level": "warning", "headline": "Mưa lớn 48 giờ tới", "recommendation": "Khơi rãnh",
+                                           "link": "https://x/plot/20.97160,106.28340?src=alert"}], em[0]["id"])
+    assert "https://x/plot/20.97160,106.28340?src=alert&via=email" in body and "/tat-email?t=" in body
+    t = body.split("/tat-email?t=")[1].split()[0]
+    assert onetap.read_unsub_token(t) == em[0]["id"]
+
+    # tắt bằng token (không đăng nhập) → kênh tắt; token sai / token loại khác không tắt được gì
+    assert client.post("/api/channels/unsubscribe", json={"t": "sai"}).status_code == 400
+    assert client.post("/api/channels/unsubscribe", json={"t": onetap.make_token(1)}).status_code == 400
+    r = client.post("/api/channels/unsubscribe", json={"t": t})
+    assert r.status_code == 200 and r.json()["disabled"] is True
+    chans = client.get("/api/channels", headers=_hdr(tok)).json()
+    assert [c for c in chans if c["kind"] == "email"][0]["enabled"] is False
+    # xác thực lại: KHÔNG tạo kênh mới, không bật lại kênh người dùng đã tắt
+    r = client.post("/api/auth/verify-email", json={"token": _make_verify_token(uid)}).json()
+    assert r["email_alerts_on"] is False
+    assert len([c for c in client.get("/api/channels", headers=_hdr(tok)).json() if c["kind"] == "email"]) == 1
+
+
+def test_su_kien_quay_lai_nho_canh_bao_duoc_dem(client):
+    assert client.post("/api/events", json={"name": "return_alert", "meta": {"via": "email"}}).status_code == 204
+    from app import db as dbmod
+    with dbmod.SessionLocal() as s:
+        assert s.query(dbmod.Event).filter_by(name="return_alert").count() == 1

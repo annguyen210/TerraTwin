@@ -70,6 +70,28 @@ def base_url() -> str:
             or "http://localhost:3000").rstrip("/")
 
 
+_UNSUB_KIND = "unsub"
+
+
+def make_unsub_token(channel_id: int) -> str:
+    """v1.70.0 — token TẮT một kênh email, gắn vào mỗi email cảnh báo (không hết hạn: email cũ vẫn tắt được)."""
+    return jwt.encode({"c": int(channel_id), "k": _UNSUB_KIND}, _SECRET, algorithm=_ALGO)
+
+
+def read_unsub_token(token: str) -> int | None:
+    """id kênh, hoặc None khi chữ ký sai / nhầm loại token (token "tap" / đăng nhập không dùng được ở đây)."""
+    try:
+        d = jwt.decode(token, _SECRET, algorithms=[_ALGO])
+    except jwt.PyJWTError:
+        return None
+    if d.get("k") != _UNSUB_KIND:
+        return None
+    try:
+        return int(d["c"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def make_token(alert_id: int) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(

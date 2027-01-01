@@ -269,10 +269,21 @@ def _sweep_user(user_id: int, db: Session, on_progress=None, out_lang: str = "vi
     }
 
 
+def _plot_link(db: Session, plot_id: int | None) -> str | None:
+    """v1.70.0 — link mở ĐÚNG thửa trong tin cảnh báo (?src=alert để đo bao nhiêu người quay lại nhờ cảnh báo)."""
+    from app.db import Plot
+    from app.services import onetap
+    p = db.get(Plot, plot_id) if plot_id else None
+    if p is None:
+        return None
+    return f"{onetap.base_url()}/plot/{p.lat:.5f},{p.lon:.5f}?src=alert"
+
+
 def _deliver(db: Session, user_id: int, channels: list, alerts: list, acc: dict) -> None:
     """Gửi cảnh báo của MỘT thửa ra mọi kênh + Web Push; cộng dồn kết quả vào `acc`. Không bao giờ ném lỗi."""
     payload = [{"plot_id": a.plot_id, "module_id": a.module_id, "risk_level": a.risk_level,
-                "headline": a.headline, "recommendation": a.recommendation} for a in alerts]
+                "headline": a.headline, "recommendation": a.recommendation, "link": _plot_link(db, a.plot_id)}
+               for a in alerts]
     d = notify.dispatch(channels, payload)
     acc["sent"] += d.get("sent", 0)
     acc["failed"] += d.get("failed", 0)
@@ -286,7 +297,9 @@ def _deliver(db: Session, user_id: int, channels: list, alerts: list, acc: dict)
         worst = max(alerts, key=lambda a: {"danger": 2, "warning": 1}.get(a.risk_level, 0))
         n = len(alerts)
         title = "⚠️ TerraTwin — cảnh báo mới" if n == 1 else f"⚠️ TerraTwin — {n} cảnh báo mới"
-        push.send_to_user(db, user_id, title, worst.headline, "/")
+        link = _plot_link(db, worst.plot_id)
+        path = "/" + link.split("://", 1)[-1].split("/", 1)[1] + "&via=push" if link else "/"   # đường dẫn trong cùng web
+        push.send_to_user(db, user_id, title, worst.headline, path)
     except Exception:      # noqa: BLE001 — push hỏng không làm hỏng lượt quét
         pass
 
