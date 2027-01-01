@@ -1054,16 +1054,18 @@ with sync_playwright() as p:
         paths = ["/", "/so-do", f"/giao-dich?{q}", f"/dat-coc?{q}", f"/di-xem?{q}", "/vay-von", f"/thiet-hai?{q}",
                  "/plot/20.97160,106.28340", "/mau"]
         over, small, broken = [], [], []
-        # nút / ô CHÍNH phải ≥ 40 px theo chiều cao để bấm bằng ngón tay (Apple 44, Material 48 — lấy ngưỡng tối thiểu 40)
+        # nút / ô CHÍNH phải ≥ 44 px theo chiều cao để bấm bằng ngón tay (Apple HIG) — đúng ngưỡng CSS hứa (rà mã PR #170)
         tap_js = """() => [...document.querySelectorAll('main .bat-btn, main .aa-tool, main .pa-it, .start-q, .start-mic, .start-gps, .tt-tabbar a')]
             .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; })
-            .filter(e => e.getBoundingClientRect().height < 40)
+            .filter(e => e.getBoundingClientRect().height < 43.5)
             .map(e => (e.className.toString().split(' ')[0] || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height) + 'px:' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 24))"""
         for path in paths:
-            pg.goto(WEB + path, wait_until="domcontentloaded", timeout=120_000)
+            resp = pg.goto(WEB + path, wait_until="domcontentloaded", timeout=120_000)
             pg.wait_for_timeout(2500)
-            if pg.get_by_text(re.compile("Application error|Unhandled Runtime Error")).count():
-                broken.append(path)
+            # trang lỗi / không tìm thấy của chính TerraTwin cũng là vỡ (rà mã PR #170) — xét mã HTTP, không chỉ chữ lỗi mặc định
+            if (resp is None or resp.status >= 400
+                    or pg.get_by_text(re.compile("Application error|Unhandled Runtime Error|This page could not be found")).count()):
+                broken.append(f"{path}:{resp.status if resp else '?'}")
             w = pg.evaluate("document.documentElement.scrollWidth")
             if w > 392:
                 over.append(f"{path}:{w}px")
@@ -1076,6 +1078,7 @@ with sync_playwright() as p:
         box.press("Enter")
         pg.locator(".aa-box .aa-tool").first.wait_for(timeout=90_000)
         tool_h = pg.evaluate("Math.round(document.querySelector('.aa-box .aa-tool').getBoundingClientRect().height)")
+        pg.wait_for_timeout(3000)     # nút micro dự phòng chỉ hiện SAU lượt hỏi máy chủ có chuyển giọng không (rà mã PR #170)
         # không có nhận giọng trong trình duyệt: micro hoặc ẨN, hoặc đi đường dự phòng (ghi âm → máy chủ) KÈM lời báo trước
         mic = pg.locator(".start-mic").count()
         mic_note = pg.locator(".start-mic-note").count()
@@ -1083,7 +1086,7 @@ with sync_playwright() as p:
         m.close()
         assert not broken, broken
         assert not over, over
-        assert tool_h >= 40, f"thẻ công cụ cao {tool_h}px"
+        assert tool_h >= 44, f"thẻ công cụ cao {tool_h}px"
         assert mic == 0 or mic_note > 0, "micro đường dự phòng hiện mà không báo trước âm thanh đi đâu"
         assert not small, small[:8]
         return f"{len(paths)} trang · thẻ công cụ {tool_h}px · micro {'dự phòng có báo trước' if mic else 'ẩn (không nhận giọng, máy chủ chưa bật chuyển giọng)'}"

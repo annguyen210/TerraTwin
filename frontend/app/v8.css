@@ -1798,6 +1798,8 @@ label.bat-btn { cursor: pointer; position: relative; }
 /* v1.69.0 — điện thoại: nút bấm bằng ngón tay cao tối thiểu 44 px (Apple HIG). Đo trên production 1/1/2027 ở khổ 390 px: nút chính
    .bat-btn chỉ 37–40 px ở sổ đỏ, phòng giao dịch, đặt cọc, thiệt hại, đi xem đất. E2E "trình duyệt nhúng Zalo" canh ngưỡng này. */
 @media (pointer: coarse), (max-width: 640px) {
-  .bat-btn, label.bat-btn, .aa-tool, .pa-it { min-height: 44px; }
+  /* .wh-samples .bat-btn (36 px) cụ thể hơn nên phải nêu riêng (rà mã PR #170) */
+  .bat-btn, label.bat-btn, .wh-samples .bat-btn, .aa-tool, .pa-it, .start-gps, .tt-tabbar a { min-height: 44px; }
   .bat-btn, label.bat-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .start-mic { width: 44px; height: 44px; right: 3px; }
 }

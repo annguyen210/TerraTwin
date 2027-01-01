@@ -38,8 +38,6 @@ concurrency:
 # xin quyền ghi contents tường minh (giống backup.yml).
 permissions:
   contents: write
-  issues: write        # v1.69.0 — ops/watch_api.py mở / đóng issue "api-watch" (GitHub gửi email cho chủ repo)
-  actions: write       # v1.69.0 — backend kẹt bản cũ → tự chạy lại deploy-api.yml
 
 jobs:
   sweep:
@@ -48,8 +46,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0       # v1.69.0 — canh máy chủ so commit backend đang chạy với main
 
       - name: Đánh thức api → quét nền → hỏi tiến độ tới khi xong
         env:
@@ -61,16 +57,6 @@ jobs:
           fi
           # Thất bại thật thì BÁO ĐỎ (không nuốt lỗi — bài học keepwarm).
           bash ops/radar-sweep.sh
-
-      # v1.69.0 — CANH MÁY CHỦ (ops/watch_api.py): bị đình chỉ / không trả lời / KẸT BẢN CŨ → issue "api-watch" (email cho chủ
-      # repo, không cần khoá Telegram) + tự chạy lại deploy-api.yml khi kẹt bản; bình thường lại thì tự đóng issue. Chạy ngay
-      # sau lượt quét — api đã thức sẵn, KHÔNG thêm lượt đánh thức, không tốn thêm giờ Render. Hai lần không ai biết:
-      # đình chỉ 27/12/2026 → 1/1/2027, và 1/1/2027 api sống lại nhưng kẹt bản 1.46.0.
-      - name: Canh máy chủ — đình chỉ / kẹt bản cũ
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 ops/watch_api.py
 
       # if: always() — bước quét ở trên có thể đã exit 1 (thiếu khoá, api chết);
       # đúng lúc đó là lúc cần biết health nhất.
@@ -156,3 +142,26 @@ jobs:
             git commit -q -m "trang thai $(date -u +%Y%m%d-%H%M)Z"
             git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ops-state
           fi
+
+  # v1.69.0 — CANH MÁY CHỦ (ops/watch_api.py): bị đình chỉ / không trả lời / KẸT BẢN CŨ → MỘT issue "api-watch" giao cho chủ repo
+  # (GitHub gửi email — không cần khoá Telegram) + tự chạy lại deploy-api.yml khi kẹt bản; đã xác minh bình thường thì tự đóng. Chạy
+  # NGAY SAU lượt quét (api đã thức sẵn) — KHÔNG thêm lượt đánh thức, không tốn thêm giờ Render. JOB RIÊNG (rà mã PR #170): có thời
+  # gian riêng dù lượt quét chạy hết 60 phút, và báo đỏ ở đây không làm bỏ qua các bước hâm nóng của job quét. Hai lần không ai biết:
+  # đình chỉ 27/12/2026 → 1/1/2027, và 1/1/2027 api sống lại nhưng kẹt bản 1.46.0.
+  watch:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write        # mở / đổi tiêu đề / đóng issue "api-watch"
+      actions: write       # kẹt bản cũ → chạy lại deploy-api.yml
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # so commit backend đang chạy với main
+      - name: Canh máy chủ — đình chỉ / không trả lời / kẹt bản cũ
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ops/watch_api.py

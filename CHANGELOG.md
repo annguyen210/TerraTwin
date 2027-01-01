@@ -12,8 +12,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   kẹt bản → tự chạy lại deploy-api.yml; bình thường lại → tự đóng issue. Hai lần trước không ai biết: đình chỉ 27/12/2026 → 1/1/2027, và
   1/1/2027 api sống lại nhưng kẹt bản 1.46.0. Bài kiểm backend/tests/test_ops_watch_api.py.
 - E2E mới "trình duyệt NHÚNG ZALO": WebView Android (chuỗi nhận dạng Zalo thật), màn cảm ứng, KHÔNG có nhận giọng trong trình duyệt;
-  9 trang người dùng hay mở (trang đầu, sổ đỏ, phòng giao dịch, đặt cọc, đi xem đất, vay vốn, thiệt hại, trang thửa, mẫu) — không vỡ, không
-  tràn ngang, nút chính ≥ 40 px; hỏi một câu qua ô trang đầu ra thẻ trả lời; micro ẩn hoặc đi đường dự phòng có báo trước.
+  9 trang người dùng hay mở (trang đầu, sổ đỏ, phòng giao dịch, đặt cọc, đi xem đất, vay vốn, thiệt hại, trang thửa, mẫu) — không vỡ (kể cả
+  mã HTTP lỗi), không tràn ngang, nút chính ≥ 44 px; hỏi một câu qua ô trang đầu ra thẻ trả lời; micro ẩn hoặc đi đường dự phòng có báo trước.
+- Rà mã PR #170: canh máy chủ là JOB RIÊNG (lượt quét lâu không chiếm hết giờ, báo đỏ không bỏ qua bước hâm nóng); chỉ đóng sự cố khi ĐÃ
+  XÁC MINH đúng bản; "kẹt bản" đo từ lúc bản mới ĐỦ ĐIỀU KIỆN (CI + E2E đạt) ≥ 1,5 giờ; bản quá cũ chưa có /api/version cũng là kẹt bản;
+  MỘT issue cho một sự cố (đổi tiêu đề khi trạng thái đổi), giao cho chủ repo; lệnh GitHub hỏng thì báo đỏ, không im lặng.
 - Sửa thấy được khi đo production ở khổ 390 px: nút chính chỉ cao 37–40 px trên điện thoại → tối thiểu 44 px khi bấm bằng ngón tay.
 
 ## [1.68.1] — 2027-01-01
