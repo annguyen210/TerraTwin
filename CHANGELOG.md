@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.69.1] — 2027-01-01
+
+### Số liệu công khai không còn trống "—" hơn 40 giây sau mỗi lần triển khai
+- Kiểm production 1/1/2027: mở /he-thong ngay sau bản mới, mọi ô số liệu hiện "—" hơn 40 giây dù máy chủ trả lời dưới 1 giây — bộ đệm
+  web còn trống và lời gọi qua bộ đệm chờ tới 60 giây mới rơi về gọi thẳng máy chủ. Nay bộ đệm chưa về sau 5 giây thì gọi thẳng máy
+  chủ SONG SONG, bên nào về trước thì dùng (ảnh hưởng mọi số liệu công khai: hệ thống, thẻ mô hình, độ tin cậy, thống kê EUDR…).
+- Rà lại toàn bộ trang production khi máy chủ sống (hệ thống, mô hình, so sánh, khám phá, bản đồ lũ, trạng thái, phòng dữ liệu, so sánh
+  tin, lô hàng, thiết bị, gói sẵn sàng, một chạm, thí điểm, người mua): không còn ô trống, "đang tải" treo, hay chữ lỗi.
+
 ## [1.69.0] — 2027-01-01
 
 ### Canh máy chủ tự động + kiểm trên điện thoại trong trình duyệt nhúng Zalo

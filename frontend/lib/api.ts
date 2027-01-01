@@ -954,14 +954,23 @@ async function getJson<T>(path: string, err: string, timeoutMs?: number): Promis
 
 // 5/12/2026: số liệu TỔNG HỢP CÔNG KHAI đi qua bộ đệm của web (app/c/[...path]/route.ts) — trả ngay cả lúc máy chủ API
 // đang ngủ (~45 giây để thức); bộ đệm lỗi thì gọi thẳng máy chủ như cũ. Chỉ dùng cho endpoint có trong ALLOW của route đó.
+// Kiểm production 1/1/2027: NGAY SAU mỗi lần triển khai, bộ đệm web còn trống → lời gọi /c chờ tới 60 giây mới rơi về gọi thẳng máy chủ,
+// người mở đầu tiên thấy "—" ở mọi ô số liệu (/he-thong) hơn 40 giây. Nay: bộ đệm chưa về sau PUBLIC_HEDGE_MS thì gọi thẳng máy chủ SONG
+// SONG, bên nào về trước (và đúng) thì dùng.
+const PUBLIC_HEDGE_MS = 5000;
 async function publicJson<T>(path: string, err: string): Promise<T> {
-  if (typeof window !== "undefined") {
-    try {
-      const r = await fetch(`/c${path}`, { signal: AbortSignal.timeout(60_000) });
-      if (r.ok) return r.json();
-    } catch { /* rơi về gọi thẳng máy chủ */ }
-  }
-  return getJson<T>(path, err);
+  if (typeof window === "undefined") return getJson<T>(path, err);
+  const viaCache = (async () => {
+    const r = await fetch(`/c${path}`, { signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) throw new Error(`cache ${r.status}`);
+    return (await r.json()) as T;
+  })();
+  const direct = new Promise<T>((resolve, reject) => {
+    const tm = setTimeout(() => { getJson<T>(path, err).then(resolve, reject); }, PUBLIC_HEDGE_MS);
+    viaCache.then(() => clearTimeout(tm), () => { clearTimeout(tm); getJson<T>(path, err).then(resolve, reject); });
+  });
+  // cả hai hỏng → báo lỗi của lần gọi thẳng máy chủ (có lời giải thích), không gọi lần thứ ba
+  return Promise.any([viaCache, direct]).catch((e: AggregateError) => { throw e.errors?.[1] ?? e; });
 }
 
 async function postJson<T>(path: string, body: unknown, err: string): Promise<T> {
