@@ -535,3 +535,14 @@ def test_xuat_ladm_iso19152_tu_ho_so_da_ky(env):
     y = c.get(f"/api/dossier/{d2['id']}/ladm").json()
     assert y["LA_RRR"] == [] and y["LA_BAUnit"][0]["rrr"] == []
     assert c.get("/api/dossier/khongcoma123/ladm").status_code == 404
+
+
+def test_tro_ly_eudr_hieu_cach_nong_dan_hoi():
+    """Kiểm production 1/1/2027: "Cà phê xuất khẩu sang châu Âu cần giấy tờ gì?" — câu hay gặp nhất — trả "chưa có đoạn nào" vì
+    không khớp đủ 60 % âm tiết với đoạn luật. Câu hỏi mẫu theo cách nông dân hỏi thêm vào Điều 9 / Điều 3; câu lạc đề vẫn không trả bừa."""
+    from app.services import eudr_assistant as ea
+    for q in ("Cà phê xuất khẩu sang châu Âu cần giấy tờ gì?", "Xuất khẩu cao su sang EU cần hồ sơ gì?",
+              "Nông dân cần chuẩn bị giấy tờ gì cho EUDR?"):
+        ids = [c["id"] for c in ea.ask(q)["citations"]]
+        assert "eudr-art9" in ids, (q, ids)
+    assert ea.ask("Giá cà phê hôm nay bao nhiêu?")["citations"] == []

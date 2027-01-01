@@ -11,6 +11,9 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Rào chắn chống số bịa của trợ lý che nhầm NGÀY THẬT khi câu trả lời là danh sách: "- 12 / 7 / 2017" (gạch đầu dòng) và
   "2017 – 13 / 9 / 2017" (gạch nối khoảng) bị đọc thành số âm → "[số đã ẩn] / 7 / 2017". Nay gạch đầu dòng và gạch nối giữa hai số
   không còn bị hiểu là dấu âm; dấu âm thật sau chữ ("thay đổi - 7,3") vẫn được kiểm như cũ. Bài kiểm tests/test_guard.py.
+- Trợ lý EUDR trả "chưa có đoạn nào" cho câu hay gặp nhất "Cà phê xuất khẩu sang châu Âu cần giấy tờ gì?" (không khớp đủ 60 % âm tiết
+  với đoạn luật). Thêm câu hỏi mẫu theo cách nông dân hỏi vào Điều 9 (thông tin phải khai) và Điều 3 (điều kiện bán vào EU) — nay trả lời
+  có trích dẫn; câu lạc đề ("giá cà phê hôm nay") vẫn không trả bừa. Bài kiểm tests/test_trust_infra.py.
 
 ## [1.68.0] — 2026-12-31
 
