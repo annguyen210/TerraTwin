@@ -3,6 +3,19 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.69.0] — 2027-01-01
+
+### Canh máy chủ tự động + kiểm trên điện thoại trong trình duyệt nhúng Zalo
+- CANH MÁY CHỦ (ops/watch_api.py, chạy trong radar.yml NGAY SAU lượt quét 6 giờ/lần — api đã thức sẵn, không thêm lượt đánh thức, không
+  tốn thêm giờ Render): bị ĐÌNH CHỈ (503 + x-render-routing: suspend) / không trả lời / KẸT BẢN CŨ (commit backend đang chạy khác main
+  đã ≥ 3 giờ) → mở / cập nhật issue nhãn `api-watch` (GitHub gửi email cho chủ repo — báo được cả khi chưa có khoá Telegram / Zalo);
+  kẹt bản → tự chạy lại deploy-api.yml; bình thường lại → tự đóng issue. Hai lần trước không ai biết: đình chỉ 27/12/2026 → 1/1/2027, và
+  1/1/2027 api sống lại nhưng kẹt bản 1.46.0. Bài kiểm backend/tests/test_ops_watch_api.py.
+- E2E mới "trình duyệt NHÚNG ZALO": WebView Android (chuỗi nhận dạng Zalo thật), màn cảm ứng, KHÔNG có nhận giọng trong trình duyệt;
+  9 trang người dùng hay mở (trang đầu, sổ đỏ, phòng giao dịch, đặt cọc, đi xem đất, vay vốn, thiệt hại, trang thửa, mẫu) — không vỡ, không
+  tràn ngang, nút chính ≥ 40 px; hỏi một câu qua ô trang đầu ra thẻ trả lời; micro ẩn hoặc đi đường dự phòng có báo trước.
+- Sửa thấy được khi đo production ở khổ 390 px: nút chính chỉ cao 37–40 px trên điện thoại → tối thiểu 44 px khi bấm bằng ngón tay.
+
 ## [1.68.1] — 2027-01-01
 
 ### Sửa theo lần rà production 1/1/2027 (máy chủ dữ liệu chạy lại)

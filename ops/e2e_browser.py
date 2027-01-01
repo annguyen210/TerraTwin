@@ -1041,6 +1041,54 @@ with sync_playwright() as p:
         assert not over, over
     phone()
 
+    @step("Điện thoại trong trình duyệt NHÚNG ZALO (Android, không nhận giọng trong trình duyệt): 9 trang không tràn, nút đủ lớn, hỏi được")
+    def zalo_phone():
+        # v1.69.0 — người dùng Việt mở link TerraTwin ngay trong Zalo: WebView Android, màn cảm ứng, KHÔNG có Web Speech API.
+        zalo_ua = ("Mozilla/5.0 (Linux; Android 13; SM-A546E Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36 Zalo android/12100688 ZaloTheme/light ZaloLanguage/vi")
+        m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2.75, is_mobile=True, has_touch=True,
+                                user_agent=zalo_ua, locale="vi-VN")
+        m.add_init_script("delete window.SpeechRecognition; delete window.webkitSpeechRecognition;")
+        pg = watch(m.new_page())
+        q = "lat=20.97160&lon=106.28340"
+        paths = ["/", "/so-do", f"/giao-dich?{q}", f"/dat-coc?{q}", f"/di-xem?{q}", "/vay-von", f"/thiet-hai?{q}",
+                 "/plot/20.97160,106.28340", "/mau"]
+        over, small, broken = [], [], []
+        # nút / ô CHÍNH phải ≥ 40 px theo chiều cao để bấm bằng ngón tay (Apple 44, Material 48 — lấy ngưỡng tối thiểu 40)
+        tap_js = """() => [...document.querySelectorAll('main .bat-btn, main .aa-tool, main .pa-it, .start-q, .start-mic, .start-gps, .tt-tabbar a')]
+            .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; })
+            .filter(e => e.getBoundingClientRect().height < 40)
+            .map(e => (e.className.toString().split(' ')[0] || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height) + 'px:' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 24))"""
+        for path in paths:
+            pg.goto(WEB + path, wait_until="domcontentloaded", timeout=120_000)
+            pg.wait_for_timeout(2500)
+            if pg.get_by_text(re.compile("Application error|Unhandled Runtime Error")).count():
+                broken.append(path)
+            w = pg.evaluate("document.documentElement.scrollWidth")
+            if w > 392:
+                over.append(f"{path}:{w}px")
+            small += [f"{path} {x}" for x in pg.evaluate(tap_js)]
+        pg.screenshot(path=os.path.join(OUT, "18-zalo-mau.png"), full_page=False)
+        # hỏi bằng ô trang đầu trên điện thoại → thẻ trả lời với công cụ bấm được
+        pg.goto(WEB + "/", wait_until="domcontentloaded", timeout=120_000)
+        box = pg.get_by_role("textbox", name=re.compile("Tìm thửa"))
+        box.fill("Đặt cọc mua đất cần ghi gì để không mất cọc?")
+        box.press("Enter")
+        pg.locator(".aa-box .aa-tool").first.wait_for(timeout=90_000)
+        tool_h = pg.evaluate("Math.round(document.querySelector('.aa-box .aa-tool').getBoundingClientRect().height)")
+        # không có nhận giọng trong trình duyệt: micro hoặc ẨN, hoặc đi đường dự phòng (ghi âm → máy chủ) KÈM lời báo trước
+        mic = pg.locator(".start-mic").count()
+        mic_note = pg.locator(".start-mic-note").count()
+        pg.screenshot(path=os.path.join(OUT, "19-zalo-hoi.png"), full_page=False)
+        m.close()
+        assert not broken, broken
+        assert not over, over
+        assert tool_h >= 40, f"thẻ công cụ cao {tool_h}px"
+        assert mic == 0 or mic_note > 0, "micro đường dự phòng hiện mà không báo trước âm thanh đi đâu"
+        assert not small, small[:8]
+        return f"{len(paths)} trang · thẻ công cụ {tool_h}px · micro {'dự phòng có báo trước' if mic else 'ẩn (không nhận giọng, máy chủ chưa bật chuyển giọng)'}"
+    zalo_phone()
+
     browser.close()
 
 print("\n==== TÓM TẮT ====")

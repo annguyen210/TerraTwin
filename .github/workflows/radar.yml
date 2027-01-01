@@ -38,6 +38,8 @@ concurrency:
 # xin quyền ghi contents tường minh (giống backup.yml).
 permissions:
   contents: write
+  issues: write        # v1.69.0 — ops/watch_api.py mở / đóng issue "api-watch" (GitHub gửi email cho chủ repo)
+  actions: write       # v1.69.0 — backend kẹt bản cũ → tự chạy lại deploy-api.yml
 
 jobs:
   sweep:
@@ -46,6 +48,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0       # v1.69.0 — canh máy chủ so commit backend đang chạy với main
 
       - name: Đánh thức api → quét nền → hỏi tiến độ tới khi xong
         env:
@@ -57,6 +61,16 @@ jobs:
           fi
           # Thất bại thật thì BÁO ĐỎ (không nuốt lỗi — bài học keepwarm).
           bash ops/radar-sweep.sh
+
+      # v1.69.0 — CANH MÁY CHỦ (ops/watch_api.py): bị đình chỉ / không trả lời / KẸT BẢN CŨ → issue "api-watch" (email cho chủ
+      # repo, không cần khoá Telegram) + tự chạy lại deploy-api.yml khi kẹt bản; bình thường lại thì tự đóng issue. Chạy ngay
+      # sau lượt quét — api đã thức sẵn, KHÔNG thêm lượt đánh thức, không tốn thêm giờ Render. Hai lần không ai biết:
+      # đình chỉ 27/12/2026 → 1/1/2027, và 1/1/2027 api sống lại nhưng kẹt bản 1.46.0.
+      - name: Canh máy chủ — đình chỉ / kẹt bản cũ
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ops/watch_api.py
 
       # if: always() — bước quét ở trên có thể đã exit 1 (thiếu khoá, api chết);
       # đúng lúc đó là lúc cần biết health nhất.
