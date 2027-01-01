@@ -21,7 +21,9 @@ def test_ghep_y_het_mot_yeu_cau_dai_va_dung_url_co_dinh(monkeypatch):
         return _series(start, end)
     monkeypatch.setattr(realdata, "historical_weather", fake)
     last = date.today().year - 1
-    start, end = f"{last - 9}-10-08", (date.today() - timedelta(days=10)).isoformat()
+    # ngày cuối CỐ ĐỊNH trong năm nay — "hôm nay − 10 ngày" rơi vào năm cũ suốt 10 ngày đầu tháng 1 (CI đỏ 1/1/2027); khi đó phần
+    # mềm gọi thẳng là ĐÚNG (chưa có đuôi năm mới), chỉ bài kiểm giả định sai
+    start, end = f"{last - 9}-10-08", f"{last + 1}-03-01"
     got = realdata.historical_weather_stitched(16.5, 107.5, start, end)
     assert got == _series(start, end)                                     # cùng ngày, cùng giá trị, cùng chỉ số "day"
     assert calls == [(f"{last - 9}-01-01", f"{last}-12-31"), (f"{last + 1}-01-01", end)]   # khung cố định + đuôi

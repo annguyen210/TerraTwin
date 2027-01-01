@@ -14,6 +14,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Trợ lý EUDR trả "chưa có đoạn nào" cho câu hay gặp nhất "Cà phê xuất khẩu sang châu Âu cần giấy tờ gì?" (không khớp đủ 60 % âm tiết
   với đoạn luật). Thêm câu hỏi mẫu theo cách nông dân hỏi vào Điều 9 (thông tin phải khai) và Điều 3 (điều kiện bán vào EU) — nay trả lời
   có trích dẫn; câu lạc đề ("giá cà phê hôm nay") vẫn không trả bừa. Bài kiểm tests/test_trust_infra.py.
+- "Bom ngày" 1/1/2027: hai bài kiểm so với năm của HÔM NAY nên đỏ đúng dịp sang năm (ghép ERA5: "hôm nay − 10 ngày" còn ở năm cũ;
+  ảnh đối chiếu: so với năm nay thay vì năm của ảnh tìm được) — phần mềm đúng, bài kiểm sửa cho không phụ thuộc ngày. CI đỏ sẽ chặn luôn
+  việc triển khai backend, nên sửa ngay.
+- Rà mã PR #168: câu hỏi GIÁ ("giá cà phê xuất khẩu sang châu Âu") không bị trả bằng đoạn luật về giấy tờ; dấu trừ toán học "−" đầu dòng
+  và "năm 2050 −2,5" vẫn là số âm.
 
 ## [1.68.0] — 2026-12-31
 

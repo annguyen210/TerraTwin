@@ -87,3 +87,6 @@ def test_gach_dau_dong_khong_phai_dau_am():
     # dấu âm thật giữa câu vẫn là dấu âm: nguồn không có -7.3 thì "- 7.3" bị che
     out2, removed2 = guard_llm("Nhiệt độ thay đổi - 7.3 độ.", src)
     assert removed2 == ["7.3"]
+    # rà mã PR #168: dấu trừ toán học "−" đầu dòng và "năm 2050 −2,5" (dấu dính vào số) vẫn là số âm → khớp nguồn -2.5, không bị che
+    assert guard_llm("Mùa khô:\n− 2,5 ngày so với nay.", src)[1] == []
+    assert guard_llm("Thay đổi năm 2050 −2,5 ngày.", src)[1] == []

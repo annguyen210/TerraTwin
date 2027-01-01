@@ -94,6 +94,12 @@ def search(q: str, k: int = TOP_K) -> list[dict]:
             if w in content:
                 hit.add(w)
         cover = len(hit) / len(content) if content else 0.0
+        # Câu hỏi về GIÁ ("giá cà phê xuất khẩu sang châu Âu") mà đoạn không hề nói tới giá → không trả đoạn luật thay cho câu trả
+        # lời về giá (rà mã PR #168): câu hỏi mẫu về giấy tờ khớp gần hết âm tiết, nhưng ý chính là giá.
+        # (câu có dấu thì so ĐÚNG chữ "giá" — bỏ dấu "gia" trùng "gia súc" ở Điều 3)
+        asks_price = "giá" in qt if accented else "f:gia" in qt
+        if asks_price and not (tf.get("giá") if accented else tf.get("f:gia")):
+            continue
         # Phải khớp phần lớn ý của câu hỏi — "giá cà phê hôm nay" chỉ khớp "cà phê" → không trả lời bừa.
         if s >= MIN_SCORE and cover >= MIN_COVER:
             scored.append({**d, "score": round(s, 2), "coverage": round(cover, 2)})

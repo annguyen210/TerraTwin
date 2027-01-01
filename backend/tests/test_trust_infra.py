@@ -546,3 +546,4 @@ def test_tro_ly_eudr_hieu_cach_nong_dan_hoi():
         ids = [c["id"] for c in ea.ask(q)["citations"]]
         assert "eudr-art9" in ids, (q, ids)
     assert ea.ask("Giá cà phê hôm nay bao nhiêu?")["citations"] == []
+    assert ea.ask("Giá cà phê xuất khẩu sang châu Âu là bao nhiêu?")["citations"] == []     # ý chính là GIÁ (rà mã PR #168)

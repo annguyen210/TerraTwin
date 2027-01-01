@@ -73,11 +73,13 @@ def test_doi_chieu_phai_cung_mua(monkeypatch):
     monkeypatch.setattr(imagery.mpc, "search", spy)
     imagery.plot_view(10.0, 106.0)
     assert len(goi) == 2, "phải tìm hai cửa sổ: nay và năm ngoái"
-    (_, end_nay), (start_xua, end_xua) = goi
-    # Cửa sổ năm ngoái phải bao quanh cùng tháng, cách đúng một năm.
-    assert end_xua.year == end_nay.year - 1 or start_xua.year == end_nay.year - 1
-    assert abs(start_xua.month - end_nay.month) <= 2 or \
-        abs(end_xua.month - end_nay.month) <= 2
+    (start_nay, _end_nay), (start_xua, end_xua) = goi
+    # Cửa sổ năm ngoái bao quanh ĐÚNG NGÀY CỦA ẢNH TÌM ĐƯỢC lùi một năm (ảnh giả mang ngày = đầu cửa sổ "nay"). Trước so với năm của
+    # HÔM NAY → đỏ từ 1/1/2027 dù phần mềm đúng (ảnh tháng 9/2026 đối chiếu tháng 9/2025).
+    anh = start_nay
+    moc = anh.replace(year=anh.year - 1, day=min(anh.day, 28))
+    assert start_xua <= moc <= end_xua
+    assert (end_xua - start_xua).days <= 130
 
 
 def test_khong_co_anh_cung_mua_thi_KHONG_lay_bua_thang_khac(monkeypatch):
