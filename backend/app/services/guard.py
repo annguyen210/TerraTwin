@@ -67,7 +67,15 @@ def _value(m: re.Match) -> float | None:
         if i >= 0 and m.string[i] == " ":
             i -= 1
         if i >= 0 and m.string[i] in _MINUS and (i == 0 or not m.string[i - 1].isalnum()):
-            v = -v
+            # Kiểm production 1/1/2027: câu trả lời dạng danh sách "- 12 / 7 / 2017, phủ 25–50 %" → gạch ĐẦU DÒNG bị đọc là dấu
+            # âm (-12), ngày thật bị che thành "[số đã ẩn]". Dấu gạch đứng đầu dòng (trước nó chỉ có khoảng trắng) và theo sau là
+            # dấu cách là gạch đầu dòng markdown, không phải dấu âm.
+            line_start = m.string.rfind("\n", 0, i) + 1
+            bullet = m.string[line_start:i].strip() == "" and i + 1 < len(m.string) and m.string[i + 1] == " "
+            # gạch nối KHOẢNG giữa hai số ("2017 – 13 / 9 / 2017", "25 - 50 %"): trước dấu gạch là dấu cách rồi tới một CHỮ SỐ
+            span = i >= 2 and m.string[i - 1] == " " and m.string[i - 2].isdigit()
+            if not bullet and not span:
+                v = -v
     return v
 
 

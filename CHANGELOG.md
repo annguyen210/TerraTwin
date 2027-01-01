@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.68.1] — 2027-01-01
+
+### Sửa theo lần rà production 1/1/2027 (máy chủ dữ liệu chạy lại)
+- Máy chủ dữ liệu kẹt bản 1.46.0 suốt thời gian bị đình chỉ (Deploy Hook trả 409) — đã triển khai lại bản 1.68.0 bằng workflow
+  "Bảo đảm backend lên đúng bản"; rà lại các luồng có số đo trên production.
+- Rào chắn chống số bịa của trợ lý che nhầm NGÀY THẬT khi câu trả lời là danh sách: "- 12 / 7 / 2017" (gạch đầu dòng) và
+  "2017 – 13 / 9 / 2017" (gạch nối khoảng) bị đọc thành số âm → "[số đã ẩn] / 7 / 2017". Nay gạch đầu dòng và gạch nối giữa hai số
+  không còn bị hiểu là dấu âm; dấu âm thật sau chữ ("thay đổi - 7,3") vẫn được kiểm như cũ. Bài kiểm tests/test_guard.py.
+
 ## [1.68.0] — 2026-12-31
 
 ### Phòng giao dịch mua – bán — một link chung cho người mua và người bán

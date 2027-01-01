@@ -74,3 +74,16 @@ def test_dau_am_unicode_va_co_dau_cach():
     assert rm == []
     out, rm = guard.guard_llm("từ ‑ 77.7 %", src)                       # số bịa vẫn bị che
     assert rm == ["77.7"]
+
+
+
+def test_gach_dau_dong_khong_phai_dau_am():
+    """Kiểm production 1/1/2027: "- 12 / 7 / 2017" trong danh sách bị che ngày vì gạch đầu dòng đọc thành dấu âm."""
+    from app.services.guard import guard_llm
+    src = "Đợt nước: 2017-07-12 đến 2017-09-13 phủ 25-50%; 2018-07-20; chỉ số -2.5 ngày"
+    text = "Các đợt:\n- 12 / 7 / 2017 – 13 / 9 / 2017, phủ 25–50 %;\n  - 20 / 7 / 2018.\nMùa khô - 2.5 ngày."
+    out, removed = guard_llm(text, src)
+    assert "[số đã ẩn]" not in out and removed == []
+    # dấu âm thật giữa câu vẫn là dấu âm: nguồn không có -7.3 thì "- 7.3" bị che
+    out2, removed2 = guard_llm("Nhiệt độ thay đổi - 7.3 độ.", src)
+    assert removed2 == ["7.3"]
