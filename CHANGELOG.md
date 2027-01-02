@@ -3,6 +3,16 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.71.0] — 2027-01-01
+
+### 60 giây đầu của người mới — đo trên production rồi mới sửa
+- Đo 1/1/2027 trên khung điện thoại 390×844: người mới gõ toạ độ thửa của mình → thửa mở ở tab "Kiểm chứng" (ý định mặc định
+  "Mua đất") không một con số; radar CHỈ bắt đầu đọc khi tự chuyển sang tab "Hồ sơ" (ngồi không 37 giây), rồi chờ thêm ~66 giây.
+  Thửa mẫu: câu trả lời chính nằm ở 836 px — dưới mép màn hình 844 px.
+- Radar đọc NGAY khi mở thửa, ở mọi tab (Bức tranh nhanh + Lịch sử nước gắn sẵn, ẩn khi không ở tab Hồ sơ; máy chủ gộp lượt đọc trùng).
+- Câu trả lời ngay dưới tên thửa, ở mọi tab: đang đọc → tiến độ thật (số cảnh đã đọc / tổng, thời gian đã chạy, thanh tiến độ);
+  xong → câu lời thường máy chủ đã viết, tô màu theo mức, bấm là tới phần chi tiết. Không gọi mạng thêm lượt nào (lib/plotFacts).
+
 ## [1.70.0] — 2027-01-01
 
 ### Cảnh báo tới tận tay — lý do để người dùng quay lại

@@ -317,6 +317,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
   useEffect(() => { if (r) publishFact("water", lat, lon, { state: "ok", data: r }); }, [r]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (err) publishFact("water", lat, lon, { state: "error" }); }, [err]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (enabled === false) publishFact("water", lat, lon, { state: "off" }); }, [enabled, lat, lon]);
+  useEffect(() => { publishFact("water_prog", lat, lon, { state: "ok", data: prog }); }, [prog]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run() {
     const my = ++gen.current;

@@ -1,0 +1,67 @@
+"use client";
+
+/**
+ * CÂU TRẢ LỜI NGAY DƯỚI TÊN THỬA (v1.71.0) — đo production 1/1/2027, khung điện thoại 390×844: người mới gõ toạ độ thửa của mình
+ * → thửa mở ở tab "Kiểm chứng" (ý định mặc định "Mua đất"), không một con số nào; radar chỉ bắt đầu đọc khi tự chuyển sang tab
+ * "Hồ sơ", rồi chờ ~66 giây. Thửa mẫu thì câu trả lời nằm ở 836 px — dưới mép màn hình 844 px. Dòng này luôn ở thẻ thửa, MỌI tab:
+ * đang đọc → tiến độ THẬT (số cảnh đã đọc, thời gian đã chạy); xong → câu lời thường máy chủ đã viết (water_history.plain), không
+ * tự bịa. Số liệu nghe từ lib/plotFacts — không gọi mạng thêm lượt nào.
+ */
+import { useEffect, useState } from "react";
+import { Waves } from "lucide-react";
+import type { WaterHistoryResult } from "@/lib/api";
+import { usePlotFact } from "@/lib/plotFacts";
+import { useLang } from "@/lib/i18n";
+
+export type WaterProg = { done: number; total: number } | null;
+
+export default function PlotHeadline({ lat, lon, onOpen }: { lat: number; lon: number; onOpen: () => void }) {
+  const { t } = useLang();
+  const water = usePlotFact<WaterHistoryResult>("water", lat, lon);
+  const prog = usePlotFact<WaterProg>("water_prog", lat, lon);
+  const [t0, setT0] = useState(() => Date.now());
+  const [, tick] = useState(0);
+  useEffect(() => { setT0(Date.now()); }, [lat, lon]);
+  const loading = water === undefined;
+  useEffect(() => {
+    if (!loading) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [loading]);
+
+  if (water && water.state !== "ok") return null;            // radar tắt / lỗi: khối chi tiết tự báo, dòng này im
+  const w = water?.data;
+  if (w && !w.available) {
+    return w.message ? <p className="ph ph-muted" role="status"><Waves size={15} aria-hidden="true" className="ui-ic" /> <span>{w.message}</span></p> : null;
+  }
+  if (w) {
+    const lvl = w.plain?.level ?? (w.n_events ? "water" : "dry");
+    const n = w.n_in ?? w.n_events;
+    const tone = lvl === "water" ? (n >= 3 ? "bad" : "warn") : lvl === "dry" ? "ok" : "muted";
+    const text = w.plain?.text ?? (w.n_events
+      ? t(`Vệ tinh thấy nước phủ thửa này ${w.n_events} đợt từ ${w.first.slice(0, 4)}.`, `Satellites saw water on this plot ${w.n_events} times since ${w.first.slice(0, 4)}.`)
+      : t(`Vệ tinh chưa thấy nước phủ thửa này từ ${w.first.slice(0, 4)}.`, `No water seen on this plot since ${w.first.slice(0, 4)}.`));
+    return (
+      <button type="button" className={`ph ph-${tone}`} onClick={onOpen} aria-label={t(`${text} Xem chi tiết`, `${text} See details`)}>
+        <Waves size={16} aria-hidden="true" className="ui-ic" />
+        <span>{text}</span>
+        <b className="ph-go" aria-hidden="true">{t("Xem →", "See →")}</b>
+      </button>
+    );
+  }
+  const p = prog?.state === "ok" ? prog.data : null;
+  const el = Math.max(0, Math.round((Date.now() - t0) / 1000));
+  const mmss = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, "0")}`;
+  return (
+    <p className="ph ph-load" role="status" aria-live="polite">
+      <Waves size={15} aria-hidden="true" className="ui-ic" />
+      <span>
+        {p && p.total
+          ? t(`Đang đọc radar của đúng thửa này: ${p.done}/${p.total} cảnh từ 2017 · ${mmss}`, `Reading radar for this plot: ${p.done}/${p.total} scenes since 2017 · ${mmss}`)
+          : t(`Đang đọc radar của đúng thửa này từ 2017 · ${mmss}`, `Reading radar for this plot since 2017 · ${mmss}`)}
+        <small>{t("Thửa mới thường 1–2 phút; xong câu trả lời tự hiện ở đây, cứ xem phần khác.", "A new plot usually takes 1–2 minutes; the answer appears here by itself.")}</small>
+      </span>
+      {p && p.total ? <i className="ph-bar" aria-hidden="true"><i style={{ width: `${Math.max(4, Math.round((p.done / p.total) * 100))}%` }} /></i> : null}
+    </p>
+  );
+}
