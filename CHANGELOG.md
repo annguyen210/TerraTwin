@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.71.1] — 2027-01-01
+
+### Kiểm production sau 1.71.0
+- Đo lại trên production (khung 390×844, gõ toạ độ ruộng mới chưa từng đọc): 1 giây sau khi gõ đã có dòng tiến độ ngay dưới tên thửa
+  (trong màn hình), radar đọc ngay cả khi đang ở tab Kiểm chứng (20/473 cảnh ở giây 20), câu trả lời hiện ở giây 94 — không phải
+  đổi tab. Trước 1.71.0: tab không số, radar không chạy tới khi tự sang tab Hồ sơ.
+- Sửa: bấm "Xem →" chuyển sang tab Hồ sơ nhưng KHÔNG cuộn tới Lịch sử nước (cuộn lúc 350 ms khi hiệu ứng chuyển tab chưa xong, khối
+  còn ẩn) → dò tới khi khối hiện rồi mới cuộn.
+
 ## [1.71.0] — 2027-01-01
 
 ### 60 giây đầu của người mới — đo trên production rồi mới sửa
