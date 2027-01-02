@@ -3,6 +3,25 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.71.0] — 2027-01-01
+
+### 60 giây đầu của người mới — đo trên production rồi mới sửa
+- Đo 1/1/2027 trên khung điện thoại 390×844: người mới gõ toạ độ thửa của mình → thửa mở ở tab "Kiểm chứng" (ý định mặc định
+  "Mua đất") không một con số; radar CHỈ bắt đầu đọc khi tự chuyển sang tab "Hồ sơ" (ngồi không 37 giây), rồi chờ thêm ~66 giây.
+  Thửa mẫu: câu trả lời chính nằm ở 836 px — dưới mép màn hình 844 px.
+- Radar đọc NGAY khi mở thửa, ở mọi tab (Bức tranh nhanh + Lịch sử nước gắn sẵn, ẩn khi không ở tab Hồ sơ; máy chủ gộp lượt đọc trùng).
+- Câu trả lời ngay dưới tên thửa, ở mọi tab: đang đọc → tiến độ thật (số cảnh đã đọc / tổng, thời gian đã chạy, thanh tiến độ);
+  xong → câu lời thường máy chủ đã viết, tô màu theo mức, bấm là tới phần chi tiết. Không gọi mạng thêm lượt nào (lib/plotFacts).
+- Phòng hờ khi máy chủ không trả lời: trước đây lượt hỏi đầu của Lịch sử nước lỗi (sau khi lớp gọi mạng đã chờ máy chủ thức dậy)
+  là radar DỪNG HẲN chờ bấm "Thử lại" — nút nằm ở tab Hồ sơ mà người mới không mở. Nay tự thử lại mỗi 10 giây (hỏi trạng thái ≤ 4
+  phút, bắt đầu / hỏi tiến độ ≤ 6 lần); dòng dưới tên thửa báo "máy chủ chưa trả lời — tự thử lại" thay vì biến mất. (Tình huống
+  này thấy trên bản xem trước Vercel — bị CORS chặn gọi máy chủ — CHƯA quan sát được trên production.)
+- Sửa theo rà mã PR #173: lớp CSS đổi thành .plot-ans (.ph trùng bảng điều khiển ở trang chia sẻ /plot/… — sẽ vỡ bố cục); đồng hồ
+  không còn đọc to mỗi giây; đồng hồ theo lượt đọc thật trên máy chủ khi vào giữa chừng; thửa mới bỏ điểm số thửa cũ (không chặn
+  radar nhầm); điểm giữa khu vực không đọc radar nền; "xem nhanh" chỉ gọi khi đang ở tab Hồ sơ; rời tab Hồ sơ gỡ cảnh radar khỏi
+  bản đồ; "Xem →" tới đúng phần Lịch sử nước; bấm "Thử đọc lại" xoá lỗi cũ ở dòng dưới tên thửa. Giữ nguyên: câu lời thường theo
+  ngôn ngữ lúc đọc (giống Bức tranh nhanh có sẵn).
+
 ## [1.70.0] — 2027-01-01
 
 ### Cảnh báo tới tận tay — lý do để người dùng quay lại

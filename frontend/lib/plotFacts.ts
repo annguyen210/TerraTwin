@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
-export type FactKind = "water" | "climate" | "analogs";
+export type FactKind = "water" | "water_prog" | "climate" | "analogs";   // water_prog: tiến độ đọc radar (v1.71.0 — dòng trả lời dưới tên thửa)
 export type Fact<T = unknown> = { state: "ok" | "error" | "off"; data?: T };
 
 const store = new Map<string, Fact>();
@@ -15,6 +15,13 @@ const key = (kind: FactKind, lat: number, lon: number) => `${kind}:${lat.toFixed
 export function publishFact<T>(kind: FactKind, lat: number, lon: number, fact: Fact<T>): void {
   const k = key(kind, lat, lon);
   store.set(k, fact);
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT, { detail: k }));
+}
+
+/** v1.71.0 — xoá số của một khối (vd. lỗi "máy chủ chưa trả lời" khi lượt thử lại đã chạy được) → bên nghe về trạng thái "đang tải". */
+export function clearFact(kind: FactKind, lat: number, lon: number): void {
+  const k = key(kind, lat, lon);
+  if (!store.delete(k)) return;
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT, { detail: k }));
 }
 

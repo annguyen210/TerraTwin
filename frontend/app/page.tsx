@@ -23,6 +23,7 @@ import Landing from "@/components/Landing";
 import { useLang } from "@/lib/i18n";
 import TerraBadge from "@/components/TerraBadge";
 import PlotSummary from "@/components/PlotSummary";
+import PlotHeadline from "@/components/PlotHeadline";
 import ModuleIcon from "@/components/ModuleIcon";
 import { inVietnam, outsideMessage } from "@/lib/geo";
 
@@ -141,6 +142,9 @@ export default function Home() {
   const [sheet, setSheet] = useState<"peek" | "half" | "full">("half");
   const drag = useRef<{ y: number } | null>(null);
   const SNAPS = ["peek", "half", "full"] as const;
+  // v1.71.0 — Lịch sử nước nay gắn sẵn ở mọi tab: rời tab Hồ sơ thì gỡ cảnh radar đang chọn khỏi bản đồ chung (rà mã PR #173)
+  useEffect(() => { if (chapter !== "plan") setRadar(null); }, [chapter]);
+
   function switchChapter(id: "plan" | "mine" | "verify" | "tools") {
     if (sheet === "peek") setSheet("half");
     // View Transitions: đổi chương mờ chéo < 300 ms; trình duyệt không hỗ trợ hoặc bật giảm chuyển động thì đổi ngay.
@@ -217,6 +221,7 @@ export default function Home() {
       setOutside(null);
       trackEvent("pick_plot");                          // GĐ7 — bước "chọn thửa" của phễu (ẩn danh)
       setCoord({ lat, lon });
+      setTerra(null);                                   // v1.71.0 — điểm số thửa cũ không được chặn radar của thửa mới (rà mã PR #173)
       setArea(areaHa);
       setPlaceLabel(undefined);
       setAreaPick(false);
@@ -237,6 +242,7 @@ export default function Home() {
       trackEvent("pick_plot");
       if (ch) setChapter(ch);                           // "Thử ngay" ở trang đầu mở đúng tab của thửa
       setCoord({ lat, lon });
+      setTerra(null);
       setArea(undefined);
       setPlaceLabel(label);
       setAreaPick(!!area);
@@ -361,6 +367,14 @@ export default function Home() {
             {outside && <p className="bat-err" role="alert">{outside}</p>}
             <p className="eu-eyebrow pw-eyebrow"><span className="pw-live" aria-hidden="true" />{areaPick ? t("Khu vực đang xem", "Area in view") : t("Thửa đang xem", "Current plot")}</p>
             <h1>{placeLabel ?? t("Thửa đã chọn", "Selected plot")}</h1>
+            {/* v1.71.0 — câu trả lời (hoặc tiến độ radar thật) ngay dưới tên thửa, ở MỌI tab: đo 1/1/2027, người mới gõ toạ độ thửa
+                mình thấy tab "Kiểm chứng" không một con số; thửa mẫu thì câu trả lời nằm dưới mép màn hình điện thoại. */}
+            {serviceable && !areaPick && (
+              <PlotHeadline lat={coord.lat} lon={coord.lon} onOpen={() => {
+                switchChapter("plan");
+                window.setTimeout(() => document.querySelector<HTMLElement>(".pw-body-keep .wh")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+              }} />
+            )}
             {areaPick && <p className="pw-area-note">{t("Đây là điểm giữa của khu vực, CHƯA phải thửa của bạn — kéo bản đồ cho đúng thửa vào ô ngắm ✛ rồi bấm “Phân tích đúng thửa ở giữa”.",
               "This is the centre of the area, NOT your plot yet — drag the map so your plot sits in the ✛ crosshair, then tap “Analyze the plot at center”.")}</p>}
             <p className="pw-coord">
@@ -443,13 +457,21 @@ export default function Home() {
             bản ghim cũ che nút kéo tấm thẻ khi mở toàn màn — E2E 13/10/2026). */}
         <Onboarding />
 
+        {/* v1.71.0 — Bức tranh nhanh + Lịch sử nước GẮN SẴN ở mọi tab (ẩn khi không ở Hồ sơ): radar bắt đầu đọc NGAY khi mở thửa,
+            không đợi người dùng tự chuyển sang tab Hồ sơ (đo 1/1/2027: radar ngồi không 37 giây vì thửa mở ở tab Kiểm chứng).
+            Máy chủ gộp lượt đọc trùng toạ độ — không thêm việc. */}
+        {/* điểm giữa một khu vực (areaPick) chưa phải thửa: chỉ đọc radar khi người dùng mở tab Hồ sơ (rà mã PR #173) */}
+        {(chapter === "plan" || !areaPick) && (
+          <div className="pw-body pw-body-keep" hidden={chapter !== "plan"}>
+            {/* 29/11/2026: "Bức tranh nhanh" — 4 ô nhìn là hiểu, lịch sử nước radar to nhất (bằng chứng trước, điểm số sau). */}
+            {serviceable && <PlotSummary lat={coord.lat} lon={coord.lon} terra={terra} onVerify={() => switchChapter("verify")} />}
+            {/* Bằng chứng trước, điểm số sau: dải lịch sử nước radar luôn ở trên cùng tab Hồ sơ. */}
+            {serviceable && <WaterHistory lat={coord.lat} lon={coord.lon} onScene={setRadar} active={chapter === "plan"} />}
+          </div>
+        )}
         <div className="pw-body tt-reveal" key={chapter}>
           {chapter === "plan" && (
             <>
-              {/* 29/11/2026: "Bức tranh nhanh" — 4 ô nhìn là hiểu, lịch sử nước radar to nhất (bằng chứng trước, điểm số sau). */}
-              {serviceable && <PlotSummary lat={coord.lat} lon={coord.lon} terra={terra} onVerify={() => switchChapter("verify")} />}
-              {/* Bằng chứng trước, điểm số sau: dải lịch sử nước radar luôn ở trên cùng tab Hồ sơ. */}
-              {serviceable && <WaterHistory lat={coord.lat} lon={coord.lon} onScene={setRadar} />}
               {serviceable && <LandChangeAI lat={coord.lat} lon={coord.lon} />}
               {serviceable && <SimilarPlaces lat={coord.lat} lon={coord.lon} />}
               {serviceable && <Climate2050 lat={coord.lat} lon={coord.lon} />}

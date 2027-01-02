@@ -9,7 +9,7 @@
 import dynamic from "next/dynamic";
 import { comparePair } from "@/lib/radarCompare";
 import MonthCalendar from "@/components/MonthCalendar";
-import { publishFact } from "@/lib/plotFacts";
+import { clearFact, publishFact } from "@/lib/plotFacts";
 import { dmy } from "@/lib/vnTime";
 import VerdictCheck from "@/components/VerdictCheck";
 import GroundFlood from "@/components/GroundFlood";
@@ -276,7 +276,7 @@ function ConfirmEvent({ lat, lon, start, count, onSaved }: { lat: number; lon: n
   );
 }
 
-export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: number; onScene?: (s: WaterScene | null) => void }) {
+export default function WaterHistory({ lat, lon, onScene, active = true }: { lat: number; lon: number; onScene?: (s: WaterScene | null) => void; active?: boolean }) {
   const { t, lang } = useLang();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [r, setR] = useState<WaterHistoryResult | null>(null);
@@ -307,19 +307,42 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
 
   // v1.62.0 — gọi máy chủ HỎNG ≠ tính năng TẮT: trước đây lỗi mạng (máy chủ ngủ / bị đình chỉ) hiện "đang tắt trên máy chủ" — sai.
   const [statusErr, setStatusErr] = useState<string | null>(null);
+  // v1.71.0 — đo 1/1/2027: máy chủ miễn phí đang thức dậy / mạng chập chờn → lượt hỏi đầu lỗi và radar DỪNG HẲN chờ người dùng
+  // bấm "Thử lại" (nút nằm ở tab Hồ sơ mà người mới không mở). Nay tự thử lại mỗi 10 giây, tới ~4 phút; vẫn giữ nút bấm tay.
+  const statusTries = useRef(0);
+  const statusRetry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkStatus = () => {
     setStatusErr(null);
-    waterStatus().then((s) => setEnabled(s.enabled))
-      .catch((e) => { setEnabled(null); setStatusErr((e as Error).message); publishFact("water", lat, lon, { state: "error" }); });
+    if (statusRetry.current) clearTimeout(statusRetry.current);
+    waterStatus().then((s) => { statusTries.current = 0; clearFact("water", lat, lon); setEnabled(s.enabled); })
+      .catch((e) => {
+        setEnabled(null); setStatusErr((e as Error).message); publishFact("water", lat, lon, { state: "error" });
+        if (++statusTries.current <= 24) statusRetry.current = setTimeout(checkStatus, 10_000);
+      });
   };
-  useEffect(checkStatus, []);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { checkStatus(); return () => { if (statusRetry.current) clearTimeout(statusRetry.current); }; }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   // Phát cho thẻ "Bức tranh nhanh" (lib/plotFacts) — r chỉ được đặt bởi lượt chạy của ĐÚNG toạ độ hiện tại (gen).
   useEffect(() => { if (r) publishFact("water", lat, lon, { state: "ok", data: r }); }, [r]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (err) publishFact("water", lat, lon, { state: "error" }); }, [err]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (enabled === false) publishFact("water", lat, lon, { state: "off" }); }, [enabled, lat, lon]);
+  useEffect(() => {                                           // dòng dưới tên thửa: tiến độ + đồng hồ của CHÍNH lượt đọc trên máy chủ
+    publishFact("water_prog", lat, lon, { state: "ok", data: prog ? { ...prog, el: jobEl.current?.el, at: jobEl.current?.at } : null });
+  }, [prog, lat, lon]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function run() {
+  const runTries = useRef(0);                                  // v1.71.0 — lỗi MẠNG khi bắt đầu / hỏi tiến độ → tự thử lại (≤ 6 lần)
+  const netRetry = (my: number, e: unknown) => {
+    if (my !== gen.current) return;
+    if (++runTries.current <= 6) {
+      publishFact("water", lat, lon, { state: "error" });   // dòng dưới tên thửa báo "máy chủ chưa trả lời — tự thử lại"
+      timer.current = setTimeout(() => { if (my === gen.current) run(true); }, 10_000); return;
+    }
+    setErr((e as Error).message); setBusy(false);
+  };
+
+  async function run(retry = false) {
+    if (!retry) runTries.current = 0;
     const my = ++gen.current;
+    if (retry) clearFact("water", lat, lon);
     if (timer.current) clearTimeout(timer.current);
     started.current = Date.now();
     jobEl.current = null;
@@ -344,10 +367,10 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
           if (s.state === "done" && s.result) { setR(s.result); setBusy(false); return; }
           if (s.state === "error") { setErr(s.message || t("Việc chạy nền lỗi.", "Background job failed.")); setBusy(false); return; }
           timer.current = setTimeout(tick, 3000);
-        } catch (e) { if (my === gen.current) { setErr((e as Error).message); setBusy(false); } }
+        } catch (e) { netRetry(my, e); }
       };
       timer.current = setTimeout(tick, 2500);
-    } catch (e) { if (my === gen.current) { setErr((e as Error).message); setBusy(false); } }
+    } catch (e) { netRetry(my, e); }
   }
 
   const [counts, setCounts] = useState<Record<string, WaterConfirmCount>>({});
@@ -417,7 +440,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
         <div className="wh-start" aria-live="polite"><p>{t("Đang mở lịch sử nước của thửa…", "Opening this plot's water history…")}</p></div>
       )}
       {/* chỉ khi việc đọc radar thật sự lâu (thửa mới) — thửa đã có bộ đệm không gọi thêm (rà mã PR #140) */}
-      {!r && busy && slow && <WaterQuick lat={lat} lon={lon} />}
+      {!r && busy && slow && active && <WaterQuick lat={lat} lon={lon} />}
       {!r && busy && slow && (
         <div className="wh-start" aria-live="polite">
           <p>{t("Đang đọc mọi ảnh radar Sentinel-1 từ 2017 của thửa này — thửa mới mất khoảng 2 phút (461 cảnh). Cứ xem phần khác, xong sẽ tự hiện.",
@@ -441,7 +464,7 @@ export default function WaterHistory({ lat, lon, onScene }: { lat: number; lon: 
       )}
       {err && <p className="bat-err">{err}</p>}
       {!r && !busy && err && (
-        <button className="bat-btn ghost" onClick={run}>{t("Thử đọc lại lịch sử nước", "Retry the water history")}</button>
+        <button className="bat-btn ghost" onClick={() => { clearFact("water", lat, lon); run(); }}>{t("Thử đọc lại lịch sử nước", "Retry the water history")}</button>
       )}
       {r && !r.available && <p className="doc-note">{r.message}</p>}
       {r && r.available && (

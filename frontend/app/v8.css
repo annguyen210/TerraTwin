@@ -1803,3 +1803,21 @@ label.bat-btn { cursor: pointer; position: relative; }
   .bat-btn, label.bat-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .start-mic { width: 44px; height: 44px; right: 3px; }
 }
+
+/* v1.71.0 — câu trả lời ngay dưới tên thửa (components/PlotHeadline.tsx) */
+.plot-ans { display: flex; align-items: flex-start; gap: 8px; width: 100%; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; text-align: left;
+      font: inherit; font-size: var(--fs-sm); line-height: 1.4; color: var(--text); background: var(--surface-2, rgba(127,127,127,.08));
+      border: 1px solid var(--line, rgba(127,127,127,.25)); flex-wrap: wrap; }
+button.plot-ans { cursor: pointer; }
+.plot-ans > span { flex: 1 1 0; min-width: 0; }
+.plot-ans small { display: block; margin-top: 2px; color: var(--dim); font-size: var(--fs-xs); }
+.plot-ans .ui-ic { flex: none; margin-top: 2px; }
+.plot-ans-go { flex: none; color: var(--accent); font-weight: 700; white-space: nowrap; }
+.plot-ans-bad { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.plot-ans-warn { border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); }
+.plot-ans-ok { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+.plot-ans-muted, .plot-ans-load { color: var(--dim); }
+.plot-ans-bar { flex: 1 0 100%; height: 4px; border-radius: 4px; background: var(--line, rgba(127,127,127,.25)); overflow: hidden; }
+.plot-ans-bar > i { display: block; height: 100%; background: var(--accent); transition: width .6s ease; }
+.pw-body-keep[hidden] { display: none !important; }
+.pw-body-keep:empty { display: none; }
