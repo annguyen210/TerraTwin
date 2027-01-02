@@ -210,7 +210,7 @@ export default function MyAccountPage() {
             {user && (
               <section className="tk-card" id="kenh">
                 <h2 tabIndex={-1}>{t("Kênh nhận cảnh báo", "Alert channels")}</h2>
-                <ChannelsPanel key={user.id} user={user} />
+                <ChannelsPanel key={user.id} user={user} embedded />
               </section>
             )}
 
