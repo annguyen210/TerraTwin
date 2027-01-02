@@ -39,6 +39,17 @@ function csvCell(v: unknown): string {
 
 export default function DashboardPage() {
   const { t, lang } = useLang();
+  // v1.72.1 — link /danh-muc#kenh (lời bot Telegram, email "đã tắt", trang /tat-email) mở SẴN khung Kênh nhận cảnh báo và cuộn tới
+  useEffect(() => {
+    if (window.location.hash !== "#kenh") return;
+    let tries = 0;
+    const open = () => {
+      const el = document.getElementById("kenh") as HTMLDetailsElement | null;
+      if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else if (++tries < 25) window.setTimeout(open, 200);       // bảng dựng sau khi tải danh mục
+    };
+    open();
+  }, []);
   // Đếm theo mùa như khối Lịch sử nước của sổ tay thửa (kiểm 14/12/2026: Phan Rang ở đây "5 đợt", trong sổ tay "2 lần trong mùa
   // mưa lũ, không tính 3 lần ngoài mùa") — có lớp mùa lũ thì tách trong / ngoài mùa, chưa có thì giữ tổng số đợt.
   const waterCell = (w: PlotsDashboard["plots"][number]["water"]) => {

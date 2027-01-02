@@ -3,6 +3,13 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.72.1] — 2027-01-02
+
+### Kiểm production sau 1.72.0 — chỉ đúng chỗ
+- Token Telegram trên production ĐÚNG: /api/channels/telegram/link trả bot terratwin_canhbao_bot (getMe).
+- Sửa: "Kênh nhận cảnh báo" nằm ở trang Danh mục thửa (/danh-muc#kenh), KHÔNG phải trang Tài khoản — lời bot Telegram, thông báo
+  "đã tắt email" (v1.70) và trang /tat-email đều chỉ nhầm chỗ. Nay kèm link thẳng /danh-muc#kenh; link này tự mở sẵn khung kênh.
+
 ## [1.72.0] — 2027-01-02
 
 ### Nối Telegram một chạm
