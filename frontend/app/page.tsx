@@ -34,6 +34,7 @@ const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 // TBT 970 ms trên điện thoại (9/10/2026).
 const Answer = dynamic(() => import("@/components/Answer"));
 const ListingCheck = dynamic(() => import("@/components/ListingCheck"));
+const LegalCheck = dynamic(() => import("@/components/LegalCheck"));
 const WaterHistory = dynamic(() => import("@/components/WaterHistory"));
 const LandChangeAI = dynamic(() => import("@/components/LandChangeAI"));
 const SimilarPlaces = dynamic(() => import("@/components/SimilarPlaces"));
@@ -570,6 +571,8 @@ export default function Home() {
           {chapter === "verify" && (
             <div className="pw-verify">
               <ListingCheck lat={coord.lat} lon={coord.lon} areaPick={areaPick} areaHa={area} />
+              {/* v1.73.0 — quy hoạch & pháp lý: TerraTwin không có dữ liệu này, nói thẳng + đưa tới đúng chỗ kiểm */}
+              {!areaPick && <LegalCheck lat={coord.lat} lon={coord.lon} />}
               <div className="pw-vlinks">
                 <Link href="/kiem" className="pw-vlink"><b>{t("Kiểm một hồ sơ", "Check a dossier")}</b>
                   <span>{t("Dán mã, quét QR hoặc thả tệp JSON đã ký — biết ngay bản gốc hay đã bị sửa.", "Paste an ID, scan the QR or drop the signed JSON — know at once if it is the original.")}</span></Link>

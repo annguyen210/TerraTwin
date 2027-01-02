@@ -3,6 +3,27 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.73.0] — 2027-01-02
+
+### Quy hoạch & pháp lý — bước TerraTwin không làm thay được, nay nói thẳng và dẫn tới đúng chỗ
+- Tra nhanh thị trường 2/1/2027: người mua đất tra QUY HOẠCH đầu tiên (Guland, Meey Map, Quy hoạch Việt…); TerraTwin không có dữ liệu
+  quy hoạch / địa chính. Khối "Quy hoạch & pháp lý" (tab Kiểm chứng của thửa + báo cáo mua đất in A4): mở đúng vị trí thửa trên bản đồ
+  quy hoạch Guland (đường link đã thử trên Chrome: mở đúng Xã Tuệ Tĩnh, lớp QH 2030), chỉ nơi xin thông tin chính thức (Văn phòng
+  đăng ký đất đai / Cổng Dịch vụ công quốc gia), 4 câu phải hỏi để chép. Ghi rõ đây là dịch vụ bên ngoài, chỉ tham khảo nhanh.
+
+### Giảm lưu lượng Neon — đo rồi mới sửa
+- Đo 2/1/2027 trên Neon: 0,51 GB lưu lượng trong ~1,5 ngày (≈ 10 GB/tháng, gấp đôi hạn mức miễn phí 5 GB — tháng 11 từng sập vì
+  đúng lý do này). Bảng kv_cache: 75 000 dòng / 101 MB; khối "osm" trung bình 332 KB, lớn nhất 8,5 MB; 4 723/6 939 khối "realdata"
+  đã hết hạn mà không ai dọn.
+- Sửa: (1) khối lớn nay được nhớ trong RAM (trước: khối > 1/4 bộ nhớ bị bỏ qua → kéo lại từ CSDL MỖI lần), bộ nhớ 12 → 24 MB;
+  (2) ghi đè bằng INSERT … ON CONFLICT (trước đọc nguyên giá trị cũ về rồi mới ghi); (3) phản hồi OpenStreetMap chỉ giữ phần dùng
+  tới, toạ độ 6 chữ số (~0,1 m); (4) lượt quét nền 6 giờ/lần dọn bản ghi hết hạn (trước không ai gọi); (5) đếm bằng COUNT.
+- Bản đồ công nghệ: OAuth 2.0 + OpenID Connect chuyển "Có kế hoạch" → "Đang dùng" (đăng nhập Google chạy trên production từ
+  2/1/2027) — 212 đang dùng / 150 chưa dùng / 6 có kế hoạch.
+- Sửa theo rà mã PR #177: bản in A4 của khối quy hoạch chữ đen nền trắng, bỏ nút chép, link in kèm địa chỉ thật; báo cáo mua đất
+  in từ ĐIỂM GIỮA khu vực (chưa phải thửa) không đưa bước quy hoạch. Giữ nguyên: dọn bộ nhớ đệm chạy trong lượt quét nền sweep_all —
+  chính là lượt lịch radar.yml gọi mỗi 6 giờ (/api/radar/sweep-all), nên production vẫn được dọn đều.
+
 ## [1.72.1] — 2027-01-02
 
 ### Kiểm production sau 1.72.0 — chỉ đúng chỗ

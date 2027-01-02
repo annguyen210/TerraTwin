@@ -40,7 +40,10 @@ def _session():
 #   2. Nén zlib khi ghi khối > _ZMIN ký tự (đo trên CSDL thử: 84 MB → 29 MB). Đọc vẫn hiểu giá trị cũ chưa nén.
 _ZTAG = "z1:"
 _ZMIN = 1024
-_MEMO_MAX = int(float(os.environ.get("TERRATWIN_CACHE_MEMO_MB", "12")) * 1_000_000)
+# v1.73.0 — 12 → 24 MB, và khối tới 1/2 bộ nhớ vẫn được nhớ (trước 1/4): đo Neon 2/1/2027, 0,51 GB lưu lượng / ~1,5 ngày
+# (gấp đôi hạn mức miễn phí 5 GB/tháng) — phần lớn là khối lớn (osm 332 KB, tới 8,5 MB) bị kéo lại từ CSDL mỗi lần vì không
+# được nhớ trong RAM.
+_MEMO_MAX = int(float(os.environ.get("TERRATWIN_CACHE_MEMO_MB", "24")) * 1_000_000)
 _MEMO: "OrderedDict[str, tuple[str, datetime]]" = OrderedDict()
 _memo_size = 0
 _memo_owner = None
@@ -85,7 +88,7 @@ def _memo_put(key: str, payload: str, expires: datetime) -> None:
     with _lock:
         _memo_check_owner()
         _memo_drop(key)
-        if len(payload) > _MEMO_MAX // 4:
+        if len(payload) > _MEMO_MAX // 2:
             return                    # một khối quá to thì không chiếm chỗ của cả trăm khối nhỏ
         _MEMO[key] = (payload, expires)
         _memo_size += len(payload)
@@ -165,18 +168,33 @@ def get(key: str):
         return None      # cache hỏng không được làm hỏng request
 
 
+def _upsert(s, key: str, stored: str, expires: datetime) -> None:
+    """v1.73.0 — INSERT … ON CONFLICT DO UPDATE: không kéo giá trị cũ về máy chủ trước khi ghi đè (đo Neon 2/1/2027)."""
+    name = s.get_bind().dialect.name
+    if name in ("postgresql", "sqlite"):
+        if name == "postgresql":
+            from sqlalchemy.dialects.postgresql import insert as _ins
+        else:
+            from sqlalchemy.dialects.sqlite import insert as _ins
+        stmt = _ins(KVCache).values(key=key, value=stored, expires_at=expires)
+        s.execute(stmt.on_conflict_do_update(index_elements=[KVCache.key],
+                                             set_={"value": stmt.excluded.value, "expires_at": stmt.excluded.expires_at}))
+        return
+    row = s.get(KVCache, key)                          # CSDL khác: cách cũ
+    if row is None:
+        s.add(KVCache(key=key, value=stored, expires_at=expires))
+    else:
+        row.value = stored
+        row.expires_at = expires
+
+
 def put(key: str, value, ttl_seconds: int) -> None:
     try:
         payload = json.dumps(value, ensure_ascii=False)
         expires = _now() + timedelta(seconds=ttl_seconds)
         stored = _encode(payload)
         with _session() as s:
-            row = s.get(KVCache, key)
-            if row is None:
-                s.add(KVCache(key=key, value=stored, expires_at=expires))
-            else:
-                row.value = stored
-                row.expires_at = expires
+            _upsert(s, key, stored, expires)
             s.commit()
         _memo_put(key, payload, expires)
     except Exception:
@@ -201,7 +219,8 @@ def purge_expired() -> int:
 def size() -> int:
     try:
         with _session() as s:
-            return len(s.execute(select(KVCache.key)).scalars().all())
+            from sqlalchemy import func as _f
+            return int(s.execute(select(_f.count()).select_from(KVCache)).scalar() or 0)
     except Exception:
         return 0
 

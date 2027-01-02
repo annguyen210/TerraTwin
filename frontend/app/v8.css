@@ -1821,3 +1821,25 @@ button.plot-ans { cursor: pointer; }
 .plot-ans-bar > i { display: block; height: 100%; background: var(--accent); transition: width .6s ease; }
 .pw-body-keep[hidden] { display: none !important; }
 .pw-body-keep:empty { display: none; }
+
+/* v1.73.0 — Quy hoạch & pháp lý (components/LegalCheck.tsx) */
+.lgc { margin: 14px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line, rgba(127,127,127,.25));
+       background: var(--surface-2, rgba(127,127,127,.06)); box-shadow: inset 4px 0 0 var(--warn); }
+.lgc-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.lgc-lede { margin: 0 0 10px; color: var(--dim); font-size: var(--fs-sm); }
+.lgc-steps { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 10px; }
+.lgc-steps li > b { display: block; margin-bottom: 4px; }
+.lgc-steps small, .lgc-steps span { display: block; color: var(--dim); font-size: var(--fs-xs); margin-top: 4px; }
+.lgc-btn { display: inline-flex !important; align-items: center; gap: 6px; }
+.lgc-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: var(--fs-sm); }
+.lgc-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; font-weight: 700; }
+.lgc-asks ol { margin: 0; padding-left: 20px; font-size: var(--fs-sm); display: grid; gap: 4px; }
+
+/* bản in A4 (báo cáo mua đất): chữ đen trên nền trắng, bỏ nút chép, link hiện địa chỉ thật trên giấy (rà mã PR #177) */
+@media print {
+  .lgc { background: #fff !important; color: #000 !important; border-color: #999 !important; box-shadow: none !important; break-inside: avoid; }
+  .lgc *, .lgc-lede, .lgc-steps small, .lgc-steps span { color: #000 !important; }
+  .lgc .lcd-copy { display: none !important; }
+  .lgc-btn { border: 0 !important; background: none !important; padding: 0 !important; }
+  .lgc a[href^="http"]::after { content: " — " attr(href); font-size: 10px; word-break: break-all; }
+}

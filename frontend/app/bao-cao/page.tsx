@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from "react";
 import BuyReportSection from "@/components/BuyReportSection";
+import LegalCheck from "@/components/LegalCheck";
 import { takeBuyReport, type BuyReport } from "@/lib/buyReport";
 import Link from "next/link";
 import { FileDown, MapPinned, FileSignature } from "lucide-react";
@@ -106,6 +107,8 @@ export default function ReportPage() {
                                        "No listing check found in this session (opened in another tab or the page was closed) — the report below has the plot appraisal only. Re-check the listing on the plot page, then press \"Print a buyer's report\".")}</p>
           )}
           {plot?.available && <PlotDoc r={plot} buy={buy} />}
+          {/* v1.73.0 — báo cáo MUA ĐẤT có luôn bước quy hoạch & pháp lý (TerraTwin không có dữ liệu này) + câu hỏi để in mang theo */}
+          {plot?.available && mode?.kind === "plot" && mode.buy && !buy?.areaPick && <LegalCheck lat={mode.lat} lon={mode.lon} />}
           {port && <PortfolioDoc p={port} />}
         </main>
       </div>
