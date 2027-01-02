@@ -16,6 +16,11 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   là radar DỪNG HẲN chờ bấm "Thử lại" — nút nằm ở tab Hồ sơ mà người mới không mở. Nay tự thử lại mỗi 10 giây (hỏi trạng thái ≤ 4
   phút, bắt đầu / hỏi tiến độ ≤ 6 lần); dòng dưới tên thửa báo "máy chủ chưa trả lời — tự thử lại" thay vì biến mất. (Tình huống
   này thấy trên bản xem trước Vercel — bị CORS chặn gọi máy chủ — CHƯA quan sát được trên production.)
+- Sửa theo rà mã PR #173: lớp CSS đổi thành .plot-ans (.ph trùng bảng điều khiển ở trang chia sẻ /plot/… — sẽ vỡ bố cục); đồng hồ
+  không còn đọc to mỗi giây; đồng hồ theo lượt đọc thật trên máy chủ khi vào giữa chừng; thửa mới bỏ điểm số thửa cũ (không chặn
+  radar nhầm); điểm giữa khu vực không đọc radar nền; "xem nhanh" chỉ gọi khi đang ở tab Hồ sơ; rời tab Hồ sơ gỡ cảnh radar khỏi
+  bản đồ; "Xem →" tới đúng phần Lịch sử nước; bấm "Thử đọc lại" xoá lỗi cũ ở dòng dưới tên thửa. Giữ nguyên: câu lời thường theo
+  ngôn ngữ lúc đọc (giống Bức tranh nhanh có sẵn).
 
 ## [1.70.0] — 2027-01-01
 
