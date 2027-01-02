@@ -3,6 +3,15 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.72.1] — 2027-01-02
+
+### Kiểm production sau 1.72.0 — chỉ đúng chỗ
+- Token Telegram trên production ĐÚNG: /api/channels/telegram/link trả bot terratwin_canhbao_bot (getMe).
+- Sửa: lời bot Telegram, thông báo "đã tắt email" (v1.70) và trang /tat-email chỉ "Tài khoản → Kênh nhận cảnh báo" nhưng khung kênh
+  chỉ có ở trang Danh mục — và ở đó chỉ hiện khi ĐÃ lưu thửa (người mới không thấy; rà mã PR #176). Nay trang Tài khoản có khung Kênh
+  nhận cảnh báo (ai đăng nhập cũng vào được), mọi lời chỉ đường kèm link /tai-khoan#kenh (tự cuộn tới, chuyển tiêu điểm); chưa đặt
+  URL công khai thì chỉ đường bằng chữ, không gửi link localhost. Link /danh-muc#kenh cũng tự mở khung, chờ tới ~1 phút khi máy chủ ngủ.
+
 ## [1.72.0] — 2027-01-02
 
 ### Nối Telegram một chạm

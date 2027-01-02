@@ -242,7 +242,9 @@ function DataPanel({ user }: { user: AuthUser | null }) {
 
 /* ------------------------------------------------------------------ U01 */
 
-export function ChannelsPanel({ user }: { user: AuthUser | null }) {
+// v1.72.1 — embedded: nhúng trong trang Tài khoản (trang đó ĐÃ có đồng ý / dữ liệu / bảo mật riêng) → chỉ hiện phần kênh, không lặp
+// nút "Tải toàn bộ dữ liệu" / "Bật xác thực hai lớp" (E2E #459 bắt: mỗi nút hiện hai lần).
+export function ChannelsPanel({ user, embedded = false }: { user: AuthUser | null; embedded?: boolean }) {
   const { t, lang } = useLang();
   const [rows, setRows] = useState<ChannelRow[]>([]);
   const [kind, setKind] = useState<"webhook" | "email" | "ntfy" | "sms">("email");
@@ -549,8 +551,8 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
            "Webhooks block internal addresses (localhost, 10.x, 192.168.x) so no one can use the app as a launchpad into the server's private network.")}
       </p>
 
-      <ConsentBlock user={user} />
-      <DataPrivacyBlock />
+      {!embedded && <ConsentBlock user={user} />}
+      {!embedded && <DataPrivacyBlock />}
     </>
   );
 }

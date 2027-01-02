@@ -596,8 +596,8 @@ def channel_unsubscribe(body: UnsubIn, db: Session = Depends(get_session)) -> di
     ch.enabled = 0
     db.commit()
     return {"disabled": True, "was_enabled": was, "kind": ch.kind,
-            "message": reqlang.tr("Đã tắt email cảnh báo. Muốn nhận lại: đăng nhập → Tài khoản → Kênh nhận cảnh báo.",
-                          "Alert emails turned off. To get them again: sign in → Account → Alert channels.")}
+            "message": reqlang.tr("Đã tắt email cảnh báo. Muốn nhận lại: đăng nhập → Tài khoản → Kênh nhận cảnh báo → Bật lại.",
+                          "Alert emails turned off. To get them again: sign in → Account → Alert channels → Turn on.")}
 
 
 class EnableIn(BaseModel):

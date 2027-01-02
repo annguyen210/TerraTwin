@@ -112,6 +112,14 @@ def link_url(user_id: int) -> tuple[str, str] | None:
     return f"https://t.me/{name}?start={code}", code
 
 
+def _kenh_url() -> str:
+    """Chỗ nối kênh: trang Tài khoản → Kênh nhận cảnh báo (/tai-khoan#kenh, v1.72.1 — ai đăng nhập cũng vào được). Chưa đặt gốc
+    URL công khai thật → chỉ đường bằng chữ, không gửi link localhost (rà mã PR #176)."""
+    from app.services import onetap
+    base = onetap.public_base()
+    return f"{base}/tai-khoan#kenh" if base else "Tài khoản → Kênh nhận cảnh báo"
+
+
 def _reply(chat_id: int | str, text: str) -> None:
     _api("sendMessage", {"chat_id": chat_id, "text": text})
 
@@ -146,8 +154,8 @@ def _handle(db: Session, m: dict) -> int | None:
     if uid is not None and cache_store.get(_used_key(code)):
         uid = None                                   # mã dùng MỘT lần: link bị lộ không thêm được người nhận khác
     if uid is None or db.get(User, uid) is None:     # tài khoản đã xoá → không gắn kênh mồ côi
-        _reply(cid, "Chào bạn! Để nhận cảnh báo thửa đất qua Telegram: mở TerraTwin → Tài khoản → Kênh nhận cảnh báo → "
-                    "bấm \"Mở Telegram và nối\". (Mỗi mã nối dùng một lần, hết hạn sau 30 phút — bấm lại nút để lấy mã mới.)")
+        _reply(cid, "Chào bạn! Để nhận cảnh báo thửa đất qua Telegram: mở TerraTwin → Kênh nhận cảnh báo (" + _kenh_url() + ") → "
+                    "Telegram → bấm \"Mở Telegram và nối\". (Mỗi mã nối dùng một lần, hết hạn sau 30 phút — bấm lại nút để lấy mã mới.)")
         return None
     has = db.execute(select(NotifyChannel).where(NotifyChannel.user_id == uid, NotifyChannel.kind == "telegram",
                                                  NotifyChannel.target == str(cid))).scalars().first()
@@ -158,7 +166,7 @@ def _handle(db: Session, m: dict) -> int | None:
     db.commit()
     cache_store.put(_used_key(code), {"u": uid}, ttl_seconds=TTL_S + 60)
     _reply(cid, "Đã nối TerraTwin ✅ Cảnh báo của các thửa bạn lưu (mức \"cảnh báo\" trở lên, khi bạn bật nhận cảnh báo) sẽ tới "
-                "đây, kèm link mở đúng thửa. Tắt kênh: TerraTwin → Tài khoản → Kênh nhận cảnh báo.")
+                "đây, kèm link mở đúng thửa. Tắt kênh: " + _kenh_url())
     return uid
 
 
