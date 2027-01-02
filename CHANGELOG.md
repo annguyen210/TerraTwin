@@ -12,10 +12,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 - Radar đọc NGAY khi mở thửa, ở mọi tab (Bức tranh nhanh + Lịch sử nước gắn sẵn, ẩn khi không ở tab Hồ sơ; máy chủ gộp lượt đọc trùng).
 - Câu trả lời ngay dưới tên thửa, ở mọi tab: đang đọc → tiến độ thật (số cảnh đã đọc / tổng, thời gian đã chạy, thanh tiến độ);
   xong → câu lời thường máy chủ đã viết, tô màu theo mức, bấm là tới phần chi tiết. Không gọi mạng thêm lượt nào (lib/plotFacts).
-- Đo lại trên bản xem trước bắt được lỗi có sẵn trên production: máy chủ miễn phí đang thức dậy / mạng chập chờn → lượt hỏi đầu của
-  Lịch sử nước lỗi và radar DỪNG HẲN chờ bấm "Thử lại" (nút ở tab người mới không mở) — thửa không bao giờ có câu trả lời. Nay tự
-  thử lại mỗi 10 giây (hỏi trạng thái ≤ 4 phút, bắt đầu / hỏi tiến độ ≤ 6 lần), dòng dưới tên thửa báo "máy chủ chưa trả lời — tự
-  thử lại" thay vì biến mất.
+- Phòng hờ khi máy chủ không trả lời: trước đây lượt hỏi đầu của Lịch sử nước lỗi (sau khi lớp gọi mạng đã chờ máy chủ thức dậy)
+  là radar DỪNG HẲN chờ bấm "Thử lại" — nút nằm ở tab Hồ sơ mà người mới không mở. Nay tự thử lại mỗi 10 giây (hỏi trạng thái ≤ 4
+  phút, bắt đầu / hỏi tiến độ ≤ 6 lần); dòng dưới tên thửa báo "máy chủ chưa trả lời — tự thử lại" thay vì biến mất. (Tình huống
+  này thấy trên bản xem trước Vercel — bị CORS chặn gọi máy chủ — CHƯA quan sát được trên production.)
 
 ## [1.70.0] — 2027-01-01
 
