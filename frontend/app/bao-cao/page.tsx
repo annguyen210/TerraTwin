@@ -108,7 +108,7 @@ export default function ReportPage() {
           )}
           {plot?.available && <PlotDoc r={plot} buy={buy} />}
           {/* v1.73.0 — báo cáo MUA ĐẤT có luôn bước quy hoạch & pháp lý (TerraTwin không có dữ liệu này) + câu hỏi để in mang theo */}
-          {plot?.available && mode?.kind === "plot" && mode.buy && <LegalCheck lat={mode.lat} lon={mode.lon} />}
+          {plot?.available && mode?.kind === "plot" && mode.buy && !buy?.areaPick && <LegalCheck lat={mode.lat} lon={mode.lon} />}
           {port && <PortfolioDoc p={port} />}
         </main>
       </div>

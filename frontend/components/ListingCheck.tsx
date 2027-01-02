@@ -230,7 +230,7 @@ export default function ListingCheck({ lat, lon, areaPick = false, areaHa }: { l
         // Báo cáo mua đất một chạm (23/12/2026): in kết quả này kèm báo cáo thẩm định thửa — cầm đi xem đất, hỏi người bán tại chỗ
         <p className="px-more">
           <button type="button" className="bat-btn" disabled={text.trim() !== checked.trim()} onClick={() => {
-            if (saveBuyReport({ lat, lon, text: checked, r, at: new Date().toISOString() })) window.location.href = `/bao-cao?lat=${lat}&lon=${lon}&mua=1`;
+            if (saveBuyReport({ lat, lon, text: checked, r, at: new Date().toISOString(), areaPick: !!areaPick })) window.location.href = `/bao-cao?lat=${lat}&lon=${lon}&mua=1`;
           }}><FileDown size={15} aria-hidden="true" className="ui-ic" /> {t("In báo cáo mua đất (PDF) — kèm câu hỏi người bán", "Print a buyer's report (PDF) — with seller questions")}</button>
           {text.trim() !== checked.trim() && <small> {t("Bạn đã sửa chữ tin sau khi kiểm — bấm kiểm lại rồi mới in.", "You edited the listing after checking — check again before printing.")}</small>}
         </p>

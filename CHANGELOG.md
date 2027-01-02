@@ -20,6 +20,9 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
   tới, toạ độ 6 chữ số (~0,1 m); (4) lượt quét nền 6 giờ/lần dọn bản ghi hết hạn (trước không ai gọi); (5) đếm bằng COUNT.
 - Bản đồ công nghệ: OAuth 2.0 + OpenID Connect chuyển "Có kế hoạch" → "Đang dùng" (đăng nhập Google chạy trên production từ
   2/1/2027) — 212 đang dùng / 150 chưa dùng / 6 có kế hoạch.
+- Sửa theo rà mã PR #177: bản in A4 của khối quy hoạch chữ đen nền trắng, bỏ nút chép, link in kèm địa chỉ thật; báo cáo mua đất
+  in từ ĐIỂM GIỮA khu vực (chưa phải thửa) không đưa bước quy hoạch. Giữ nguyên: dọn bộ nhớ đệm chạy trong lượt quét nền sweep_all —
+  chính là lượt lịch radar.yml gọi mỗi 6 giờ (/api/radar/sweep-all), nên production vẫn được dọn đều.
 
 ## [1.72.1] — 2027-01-02
 

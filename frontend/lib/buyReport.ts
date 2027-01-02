@@ -7,7 +7,8 @@ import type { ListingCheckResult } from "./api";
 
 const KEY = "tt-buy-report";
 
-export type BuyReport = { lat: number; lon: number; text: string; r: ListingCheckResult; at: string };
+// areaPick (v1.73.0): toạ độ là ĐIỂM GIỮA một khu vực, chưa phải thửa — báo cáo in không đưa bước quy hoạch cho điểm đó (rà mã PR #177)
+export type BuyReport = { lat: number; lon: number; text: string; r: ListingCheckResult; at: string; areaPick?: boolean };
 
 export function saveBuyReport(x: BuyReport): boolean {
   try { sessionStorage.setItem(KEY, JSON.stringify({ ...x, text: x.text.slice(0, 5000) })); return true; } catch { return false; }
