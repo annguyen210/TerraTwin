@@ -1956,6 +1956,15 @@ export type ChannelStatus = {
   ready: { zalo: boolean; telegram: boolean; email: boolean; webhook: boolean; ntfy?: boolean; sms?: boolean };
   note: Record<string, string>;
 };
+/** v1.72.0 — nối Telegram một chạm: link mở bot kèm mã nối có chữ ký (30 phút), rồi hỏi lặp xem đã bấm Start chưa. */
+export function getTelegramLink() {
+  return authed<{ url: string; bot: string; ttl_min: number }>(`/api/channels/telegram/link?lang=${curLang()}`, {}, "Chưa lấy được link Telegram");
+}
+export function claimTelegram() {
+  return authed<{ linked: boolean; channels: ChannelRow[] }>(`/api/channels/telegram/claim?lang=${curLang()}`, { method: "POST" },
+    "Chưa kiểm được Telegram");
+}
+
 export function getChannelStatus() {
   return getJson<ChannelStatus>("/api/channels/status",
     "Không tải được trạng thái kênh");

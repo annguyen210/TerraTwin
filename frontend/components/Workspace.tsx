@@ -14,11 +14,12 @@ import { AlertTriangle, Clock, Handshake, Lock, Package, SlidersHorizontal, Wave
  * song song với bản đồ.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   buildTwin, createChannel, createKey, deleteChannel, deleteDataset, getPlans,
   deleteTwin, listChannels, listDatasets, listKeys, listTwins, revokeKey,
   scoreDataset, testChannel, uploadDataset, getChannelStatus, verifySmsChannel, resendSmsCode, setChannelEnabled,
+  getTelegramLink, claimTelegram,
   exportMyData, deleteMyAccount, getAccountAudit, setToken, updateConsent, updateCoop,
   type ApiKeyRow, type AuditEntry, type AuthUser, type ChannelRow, type ChannelStatus, type DatasetRow,
   type TwinSummary,
@@ -254,6 +255,35 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [recipe, setRecipe] = useState<string | null>(null);
   const [status, setStatus] = useState<ChannelStatus | null>(null);   // H5
+  // v1.72.0 — nối Telegram một chạm: mở bot (mã nối có chữ ký) → người dùng bấm Start → hỏi lặp mỗi 3 giây tới khi nối được
+  const [tg, setTg] = useState<"idle" | "opening" | "waiting" | "done">("idle");
+  const tgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (tgTimer.current) clearTimeout(tgTimer.current); }, []);
+  async function connectTelegram() {
+    setErr(null); setMsg(null); setTg("opening");
+    // mở cửa sổ NGAY trong lượt bấm (trình duyệt điện thoại chặn cửa sổ mở sau lệnh chờ mạng), rồi mới gán địa chỉ
+    const win = window.open("", "_blank");
+    try {
+      const r = await getTelegramLink();
+      if (win) win.location.href = r.url; else window.location.href = r.url;
+    } catch (e: any) { win?.close(); setErr(e.message); setTg("idle"); return; }
+    setTg("waiting");
+    const until = Date.now() + 3 * 60_000;
+    const poll = async () => {
+      try {
+        const c = await claimTelegram();
+        if (c.linked) {
+          setTg("done");
+          setMsg(t("Đã nối Telegram — cảnh báo của các thửa bạn lưu sẽ tới Telegram, kèm link mở đúng thửa.",
+                   "Telegram connected — alerts for your saved plots will arrive in Telegram, with a link to the plot."));
+          await load(); return;
+        }
+      } catch { /* mạng chập chờn — hỏi lại lượt sau */ }
+      if (Date.now() < until) tgTimer.current = setTimeout(poll, 3000);
+      else setTg("idle");
+    };
+    tgTimer.current = setTimeout(poll, 3000);
+  }
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -271,8 +301,8 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
   return (
     <>
       <p className="ws-sub">
-        {t("Cảnh báo nằm trong phần mềm thì chỉ hữu ích khi người dùng đang mở phần mềm — mà thiên tai không chờ điều đó. Thêm kênh để cảnh báo tự tìm đến bạn: email, hoặc webhook để nối sang Zalo OA, Telegram, hệ thống nội bộ.",
-           "An alert sitting inside the app is only useful while you have the app open — and disasters don't wait for that. Add a channel so alerts find you: email, or a webhook to connect to Zalo OA, Telegram, or an internal system.")}
+        {t("Cảnh báo nằm trong phần mềm thì chỉ hữu ích khi người dùng đang mở phần mềm — mà thiên tai không chờ điều đó. Thêm kênh để cảnh báo tự tìm đến bạn: email, Telegram (nối một chạm), hoặc webhook để nối sang Zalo OA, hệ thống nội bộ.",
+           "An alert sitting inside the app is only useful while you have the app open — and disasters don't wait for that. Add a channel so alerts find you: email, Telegram (one-tap), or a webhook to connect to Zalo OA or an internal system.")}
       </p>
 
       {/* Công thức nối nhanh. TRUNG THỰC: Zalo/Telegram KHÔNG nhận thẳng JSON của
@@ -365,7 +395,23 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
                                      "Zalo OA doesn't accept arbitrary JSON directly — the middleman step is mandatory, it can't be skipped.")}</p>
         </div>
       )}
-      {recipe === "telegram" && (
+      {recipe === "telegram" && status?.ready?.telegram && (
+        <div className="ws-recipe">
+          <b>{t("Nối Telegram bằng một lần bấm:", "Connect Telegram in one tap:")}</b>
+          <ol>
+            <li>{t("Bấm nút dưới đây — Telegram mở đúng bot TerraTwin.", "Tap the button below — Telegram opens the TerraTwin bot.")}</li>
+            <li>{t("Trong Telegram bấm ", "In Telegram tap ")}<b>Start</b>{t(" (Bắt đầu). Bot trả lời \"Đã nối TerraTwin ✅\".", ". The bot replies \"Connected ✅\".")}</li>
+            <li>{t("Quay lại đây — kênh Telegram tự hiện trong danh sách, bấm Gửi thử để chắc chắn.", "Come back here — the Telegram channel appears in the list; tap Send test to be sure.")}</li>
+          </ol>
+          <button type="button" className="bat-btn" onClick={() => void connectTelegram()} disabled={tg === "opening" || tg === "waiting"}>
+            {tg === "waiting" ? t("Đang chờ bạn bấm Start trong Telegram…", "Waiting for you to tap Start in Telegram…")
+              : tg === "done" ? t("Nối thêm một Telegram khác", "Connect another Telegram")
+              : t("Mở Telegram và nối", "Open Telegram and connect")}
+          </button>
+          {tg === "waiting" && <p className="ws-mini">{t("Mã nối hết hạn sau 30 phút. Chưa thấy bot? Bấm lại nút.", "The link code expires in 30 minutes. No bot? Tap the button again.")}</p>}
+        </div>
+      )}
+      {recipe === "telegram" && !status?.ready?.telegram && (
         <div className="ws-recipe">
           <b>{t("Nối Telegram (nhanh nhất):", "Connect Telegram (fastest):")}</b>
           <ol>
@@ -389,7 +435,7 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {msg && <p className="ws-ok">✓ {msg}</p>}
 
-      <div className="ws-row">
+      {!(recipe === "telegram" && status?.ready?.telegram) && <div className="ws-row">
         <select aria-label={t("Loại kênh", "Channel type")} value={kind} onChange={(e) => { const k = e.target.value as "webhook" | "email" | "ntfy" | "sms"; setKind(k); if (k === "ntfy" && !target) setTarget(randomTopic()); }}>
           <option value="email">Email</option>
           <option value="ntfy">ntfy</option>
@@ -419,13 +465,13 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
         >
           {t("Thêm", "Add")}
         </button>
-      </div>
+      </div>}
 
       {rows.length === 0 && <p className="ws-hint">{t("Chưa có kênh nào.", "No channels yet.")}</p>}
       {rows.map((c) => (
         <div key={c.id} className="ws-item">
           <div>
-            <b>{c.kind === "email" ? <Mail size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Link2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {c.target}</b>
+            <b>{c.kind === "email" ? <Mail size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Link2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {c.kind === "telegram" ? `Telegram · ${c.target}` : c.target}</b>
             <p>{t("Gửi từ mức", "Sends from")} {c.min_level === "danger" ? t("nguy hiểm", "danger") : t("cảnh báo", "warning")}
               {!c.enabled && c.kind !== "sms" && <span className="ws-bad"> · {t("đang tắt", "turned off")}</span>}</p>
             <p className="ws-when">
