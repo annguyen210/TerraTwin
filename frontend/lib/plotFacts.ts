@@ -18,6 +18,13 @@ export function publishFact<T>(kind: FactKind, lat: number, lon: number, fact: F
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT, { detail: k }));
 }
 
+/** v1.71.0 — xoá số của một khối (vd. lỗi "máy chủ chưa trả lời" khi lượt thử lại đã chạy được) → bên nghe về trạng thái "đang tải". */
+export function clearFact(kind: FactKind, lat: number, lon: number): void {
+  const k = key(kind, lat, lon);
+  if (!store.delete(k)) return;
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT, { detail: k }));
+}
+
 export function usePlotFact<T>(kind: FactKind, lat: number, lon: number): Fact<T> | undefined {
   const k = key(kind, lat, lon);
   const [f, setF] = useState<Fact<T> | undefined>(() => store.get(k) as Fact<T> | undefined);

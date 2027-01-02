@@ -29,7 +29,16 @@ export default function PlotHeadline({ lat, lon, onOpen }: { lat: number; lon: n
     return () => window.clearInterval(id);
   }, [loading]);
 
-  if (water && water.state !== "ok") return null;            // radar tắt / lỗi: khối chi tiết tự báo, dòng này im
+  if (water?.state === "off") return null;                    // radar tắt trên máy chủ: khối chi tiết tự báo
+  if (water?.state === "error") {                             // máy chủ chưa trả lời — khối Lịch sử nước TỰ thử lại mỗi 10 giây
+    return (
+      <p className="ph ph-muted" role="status" aria-live="polite">
+        <Waves size={15} aria-hidden="true" className="ui-ic" />
+        <span>{t("Máy chủ dữ liệu chưa trả lời — có thể đang thức dậy (bản miễn phí ngủ khi vắng). TerraTwin tự thử lại, thường 30–60 giây.",
+                 "The data server has not answered — it may be waking up (the free tier sleeps when idle). TerraTwin retries by itself, usually 30–60 seconds.")}</span>
+      </p>
+    );
+  }
   const w = water?.data;
   if (w && !w.available) {
     return w.message ? <p className="ph ph-muted" role="status"><Waves size={15} aria-hidden="true" className="ui-ic" /> <span>{w.message}</span></p> : null;
