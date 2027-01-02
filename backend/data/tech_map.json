@@ -9,9 +9,9 @@
  },
  "counts": {
   "platform": 45,
-  "used": 210,
+  "used": 212,
   "no": 150,
-  "plan": 8
+  "plan": 6
  },
  "items": [
   {
@@ -3579,16 +3579,16 @@
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OAuth 2.0",
-   "status": "plan",
-   "note": "Đăng nhập bằng Google cho nông hộ khỏi nhớ mật khẩu. Mã ĐÃ VIẾT + KIỂM 6/12/2026: máy chủ tự kiểm ID token (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py; tài khoản bật hai lớp vẫn phải nhập mã. Điều kiện bật: chủ dự án tạo OAuth client ID (Google Cloud Console, miễn phí) và đặt TERRATWIN_GOOGLE_CLIENT_ID — tới lúc đó nút không hiện, nên vẫn ghi 'Có kế hoạch', chưa ghi 'Đang dùng'."
+   "status": "used",
+   "note": "Đăng nhập bằng Google — ĐANG CHẠY trên production từ 2/1/2027 (TERRATWIN_GOOGLE_CLIENT_ID đã đặt, /api/auth/google/config enabled:true). Máy chủ tự kiểm ID token OIDC (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py. Ứng dụng Google còn ở chế độ Thử nghiệm (≤ 100 email) vì Google không nhận miền vercel.app — cần tên miền riêng để xuất bản."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",
    "section": "2. Bảo mật Thông tin & Mật mã học (Cybersecurity)",
    "category": "Bảo mật Ứng dụng & AI",
    "item": "OpenID Connect (OIDC)",
-   "status": "plan",
-   "note": "Đăng nhập bằng Google cho nông hộ khỏi nhớ mật khẩu. Mã ĐÃ VIẾT + KIỂM 6/12/2026: máy chủ tự kiểm ID token (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py; tài khoản bật hai lớp vẫn phải nhập mã. Điều kiện bật: chủ dự án tạo OAuth client ID (Google Cloud Console, miễn phí) và đặt TERRATWIN_GOOGLE_CLIENT_ID — tới lúc đó nút không hiện, nên vẫn ghi 'Có kế hoạch', chưa ghi 'Đang dùng'."
+   "status": "used",
+   "note": "Đăng nhập bằng Google — ĐANG CHẠY trên production từ 2/1/2027 (TERRATWIN_GOOGLE_CLIENT_ID đã đặt, /api/auth/google/config enabled:true). Máy chủ tự kiểm ID token OIDC (chữ ký RS256 theo JWKS công khai của Google, aud, iss, hạn, email_verified; chặn 'alg: none') — services/google_auth.py, tests/test_dang_nhap_google.py. Ứng dụng Google còn ở chế độ Thử nghiệm (≤ 100 email) vì Google không nhận miền vercel.app — cần tên miền riêng để xuất bản."
   },
   {
    "part": "PHẦN IV: CNTT, KỸ THUẬT PHẦN MỀM & MLOPS",

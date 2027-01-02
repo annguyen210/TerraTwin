@@ -101,3 +101,48 @@ def test_nho_dem_co_tran_byte(monkeypatch):
     assert cache_store._memo_size <= 4000 and "b:0" not in cache_store._MEMO and "b:9" in cache_store._MEMO
     n = calls["n"]
     assert cache_store.get("b:0") == "x" * 500 and calls["n"] == n + 1   # bị đẩy khỏi nhớ đệm thì đọc lại CSDL
+
+
+# ---- v1.73.0 — đo Neon 2/1/2027: 0,51 GB / ~1,5 ngày; khối osm 332 KB (tới 8,5 MB) bị kéo lại mỗi lần vì không nhớ trong RAM ----
+
+def test_ghi_de_bang_upsert_khong_doc_gia_tri_cu(monkeypatch):
+    Session, _ = _db(monkeypatch)
+    cache_store.memo_clear()
+    cache_store.put("k:1", {"v": 1}, ttl_seconds=60)
+    cache_store.put("k:1", {"v": 2}, ttl_seconds=60)           # ghi đè — không lỗi trùng khoá
+    cache_store.memo_clear()
+    assert cache_store.get("k:1") == {"v": 2}
+    assert cache_store.size() == 1                              # đếm bằng COUNT, không kéo mọi khoá về
+
+
+def test_khoi_lon_van_duoc_nho_trong_ram(monkeypatch):
+    Session, calls = _db(monkeypatch)
+    monkeypatch.setattr(cache_store, "_MEMO_MAX", 1_000_000)
+    cache_store.memo_clear()
+    big = {"x": "a" * 400_000}                                  # 0,4 MB: > 1/4 (trước bị bỏ) nhưng < 1/2 bộ nhớ → nay được nhớ
+    cache_store.put("big:1", big, ttl_seconds=60)
+    cache_store.memo_clear()
+    assert cache_store.get("big:1") == big                      # lần 1 đọc CSDL
+    n = calls["n"]
+    assert cache_store.get("big:1") == big                      # lần 2 từ RAM — không mở phiên CSDL
+    assert calls["n"] == n
+
+
+def test_osm_chi_luu_phan_dung_toi():
+    from app.services import osm
+    raw = {"version": 0.6, "generator": "Overpass", "osm3s": {"copyright": "x" * 200},
+           "elements": [{"type": "way", "id": 123, "nodes": list(range(50)), "tags": {"highway": "primary"},
+                         "bounds": {"minlat": 20.1234567, "minlon": 106.1, "maxlat": 20.2, "maxlon": 106.2},
+                         "geometry": [{"lat": 20.123456789, "lon": 106.987654321}, {"lat": 20.2, "lon": 106.3}],
+                         "timestamp": "2026-01-01", "version": 7},
+                        {"type": "node", "id": 9, "lat": 20.5555555555, "lon": 106.1111111111, "tags": {"amenity": "school"}},
+                        {"type": "way", "id": 5, "center": {"lat": 20.33333333, "lon": 106.44444444}, "tags": {"building": "yes"}}]}
+    s = osm.slim(raw)
+    assert set(s) == {"elements"}
+    w = s["elements"][0]
+    assert "id" not in w and "nodes" not in w and "timestamp" not in w and "version" not in w
+    assert w["geometry"][0] == {"lat": 20.123457, "lon": 106.987654} and w["bounds"]["minlat"] == 20.123457
+    assert s["elements"][1]["lat"] == 20.555556 and s["elements"][1]["tags"] == {"amenity": "school"}
+    assert s["elements"][2]["center"] == {"lat": 20.333333, "lon": 106.444444}
+    assert len(json.dumps(s)) < len(json.dumps(raw)) / 2
+    assert osm.slim(None) is None

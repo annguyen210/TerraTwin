@@ -352,6 +352,11 @@ def sweep_all(db: Session, on_progress=None) -> dict:
     on_progress(done, total, phase) — tuỳ chọn, để cron hỏi tiến độ thấy lượt
     quét đang đi tới đâu (xem SWEEP_ALL_JOB_KIND)."""
     _drain_telegram(db)
+    try:                                   # v1.73.0 — trước không ai dọn: 75 000 dòng / 101 MB, phần lớn đã hết hạn (đo 2/1/2027)
+        from app.services import cache_store as _cs
+        _cs.purge_expired()
+    except Exception:  # noqa: BLE001 — phần phụ
+        pass
     ids = db.execute(
         select(User.id).join(Plot, Plot.user_id == User.id).distinct()
     ).scalars().all()

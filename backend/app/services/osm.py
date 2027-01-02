@@ -105,6 +105,43 @@ def _fetch(q: str) -> dict | None:
     return d
 
 
+def _r6(v):
+    return round(v, 6) if isinstance(v, float) else v
+
+
+def _slim_geom(g):
+    return [{"lat": _r6(p.get("lat")), "lon": _r6(p.get("lon"))} for p in (g or []) if isinstance(p, dict)]
+
+
+def slim(d: dict | None) -> dict | None:
+    """v1.73.0 — bỏ mọi thứ không dùng khỏi phản hồi Overpass trước khi lưu đệm (id nút, danh sách nút, version, timestamp…), toạ độ
+    làm tròn 6 chữ số (~0,1 m — dư cho đo khoảng cách / diện tích cấp mét). Đo Neon 2/1/2027: khối osm trung bình 332 KB, lớn nhất
+    8,5 MB, bị kéo qua mạng mỗi lần đọc. Giữ type, tags, lat/lon, bounds, center, geometry, members (role + geometry)."""
+    if not isinstance(d, dict):
+        return d
+    out = []
+    for e in d.get("elements") or []:
+        if not isinstance(e, dict):
+            continue
+        x = {"type": e.get("type")}
+        if e.get("tags"):
+            x["tags"] = e["tags"]
+        for k in ("lat", "lon"):
+            if k in e:
+                x[k] = _r6(e[k])
+        if isinstance(e.get("bounds"), dict):                 # site_visit dùng bounds (khung bao của đường / vùng)
+            x["bounds"] = {k: _r6(v) for k, v in e["bounds"].items()}
+        if isinstance(e.get("center"), dict):
+            x["center"] = {"lat": _r6(e["center"].get("lat")), "lon": _r6(e["center"].get("lon"))}
+        if e.get("geometry"):
+            x["geometry"] = _slim_geom(e["geometry"])
+        if e.get("members"):
+            x["members"] = [{"type": m.get("type"), "role": m.get("role"), **({"geometry": _slim_geom(m["geometry"])} if m.get("geometry") else {})}
+                            for m in e["members"] if isinstance(m, dict)]
+        out.append(x)
+    return {"elements": out}
+
+
 def _query(q: str) -> dict | None:
     from app.services import cache_store, jobs
 
@@ -121,7 +158,7 @@ def _query(q: str) -> dict | None:
         h = cache_store.get(key)
         if h is not None:
             return h
-        d = _fetch(q)
+        d = slim(_fetch(q))
         if d is None:
             return cache_store.get(old_key)
         cache_store.put(key, d, _TTL)
