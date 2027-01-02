@@ -113,10 +113,11 @@ def link_url(user_id: int) -> tuple[str, str] | None:
 
 
 def _kenh_url() -> str:
-    """Chỗ THẬT của "Kênh nhận cảnh báo": trang Danh mục thửa (/danh-muc#kenh) — không phải trang Tài khoản (kiểm production
-    2/1/2027: lời bot và email "đã tắt" chỉ nhầm chỗ)."""
+    """Chỗ nối kênh: trang Tài khoản → Kênh nhận cảnh báo (/tai-khoan#kenh, v1.72.1 — ai đăng nhập cũng vào được). Chưa đặt gốc
+    URL công khai thật → chỉ đường bằng chữ, không gửi link localhost (rà mã PR #176)."""
     from app.services import onetap
-    return f"{onetap.base_url()}/danh-muc#kenh"
+    base = onetap.public_base()
+    return f"{base}/tai-khoan#kenh" if base else "Tài khoản → Kênh nhận cảnh báo"
 
 
 def _reply(chat_id: int | str, text: str) -> None:

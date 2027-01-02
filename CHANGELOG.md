@@ -7,8 +7,10 @@ Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗ
 
 ### Kiểm production sau 1.72.0 — chỉ đúng chỗ
 - Token Telegram trên production ĐÚNG: /api/channels/telegram/link trả bot terratwin_canhbao_bot (getMe).
-- Sửa: "Kênh nhận cảnh báo" nằm ở trang Danh mục thửa (/danh-muc#kenh), KHÔNG phải trang Tài khoản — lời bot Telegram, thông báo
-  "đã tắt email" (v1.70) và trang /tat-email đều chỉ nhầm chỗ. Nay kèm link thẳng /danh-muc#kenh; link này tự mở sẵn khung kênh.
+- Sửa: lời bot Telegram, thông báo "đã tắt email" (v1.70) và trang /tat-email chỉ "Tài khoản → Kênh nhận cảnh báo" nhưng khung kênh
+  chỉ có ở trang Danh mục — và ở đó chỉ hiện khi ĐÃ lưu thửa (người mới không thấy; rà mã PR #176). Nay trang Tài khoản có khung Kênh
+  nhận cảnh báo (ai đăng nhập cũng vào được), mọi lời chỉ đường kèm link /tai-khoan#kenh (tự cuộn tới, chuyển tiêu điểm); chưa đặt
+  URL công khai thì chỉ đường bằng chữ, không gửi link localhost. Link /danh-muc#kenh cũng tự mở khung, chờ tới ~1 phút khi máy chủ ngủ.
 
 ## [1.72.0] — 2027-01-02
 

@@ -33,8 +33,8 @@ export default function Unsubscribe() {
         <h1><BellOff size={24} aria-hidden="true" className="ui-ic" /> {t("Tắt email cảnh báo", "Turn off alert emails")}</h1>
         {!done && (
           <section className="bat-card">
-            <p className="doc-lede">{t("Bấm nút dưới đây để TerraTwin ngừng gửi email cảnh báo về các thửa bạn đã lưu. Thửa vẫn được lưu; bạn bật lại được ở Danh mục thửa → Kênh nhận cảnh báo.",
-                                       "Tap below to stop TerraTwin alert emails about your saved plots. Your plots stay saved; you can turn emails back on under Portfolio → Alert channels.")}</p>
+            <p className="doc-lede">{t("Bấm nút dưới đây để TerraTwin ngừng gửi email cảnh báo về các thửa bạn đã lưu. Thửa vẫn được lưu; bạn bật lại được ở Tài khoản → Kênh nhận cảnh báo.",
+                                       "Tap below to stop TerraTwin alert emails about your saved plots. Your plots stay saved; you can turn emails back on under Account → Alert channels.")}</p>
             {tok
               ? <button type="button" className="bat-btn" onClick={() => void off()} disabled={busy}>
                   <BellOff size={16} aria-hidden="true" /> {busy ? t("Đang tắt…", "Turning off…") : t("Tắt email cảnh báo", "Turn off alert emails")}
@@ -47,7 +47,7 @@ export default function Unsubscribe() {
           <section className="bat-card" aria-live="polite">
             <p className="doc-lede">{done}</p>
             <p className="ws-hint">{t("Vẫn muốn biết khi thửa có nguy cơ? Nối Telegram bằng một lần bấm, hoặc bật lại email, ở phần Kênh nhận cảnh báo.", "Still want to know when a plot is at risk? Connect Telegram in one tap, or turn email back on, under Alert channels.")}{" "}
-              <Link href="/danh-muc#kenh">{t("Kênh nhận cảnh báo →", "Alert channels →")}</Link></p>
+              <Link href="/tai-khoan#kenh">{t("Kênh nhận cảnh báo →", "Alert channels →")}</Link></p>
           </section>
         )}
       </main>

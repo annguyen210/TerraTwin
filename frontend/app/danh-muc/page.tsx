@@ -45,8 +45,8 @@ export default function DashboardPage() {
     let tries = 0;
     const open = () => {
       const el = document.getElementById("kenh") as HTMLDetailsElement | null;
-      if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      else if (++tries < 25) window.setTimeout(open, 200);       // bảng dựng sau khi tải danh mục
+      if (el) { el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); el.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true }); }
+      else if (++tries < 300) window.setTimeout(open, 300);      // bảng dựng sau khi tải danh mục — máy chủ ngủ có thể ~1 phút (rà mã PR #176)
     };
     open();
   }, []);

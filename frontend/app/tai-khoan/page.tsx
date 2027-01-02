@@ -6,6 +6,7 @@
  * (đăng nhập, đổi mật khẩu, hai lớp…), bảo mật, và quyền với dữ liệu của mình (xuất, xoá).
  */
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import TwoFactor from "@/components/TwoFactor";
@@ -42,8 +43,22 @@ function when(iso: string) {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+// v1.72.1 — Kênh nhận cảnh báo ở trang Tài khoản: người CHƯA lưu thửa cũng nối được email / Telegram (khung ở trang Danh mục chỉ
+// hiện khi đã có thửa — rà mã PR #176). Link /tai-khoan#kenh trong lời bot Telegram và thông báo "đã tắt email" trỏ tới đây.
+const ChannelsPanel = dynamic(() => import("@/components/Workspace").then((m) => m.ChannelsPanel), { ssr: false });
+
 export default function MyAccountPage() {
   const { t, lang } = useLang();
+  useEffect(() => {                                              // tới #kenh sau khi trang dựng xong (máy chủ ngủ có thể ~1 phút)
+    if (window.location.hash !== "#kenh") return;
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById("kenh");
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true }); }
+      else if (++tries < 300) window.setTimeout(go, 300);
+    };
+    go();
+  }, []);
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
   const [s, setS] = useState<AccountSummary | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
@@ -189,6 +204,13 @@ export default function MyAccountPage() {
                   </div>
                 )}
                 {reqMsg && <p className="ws-hint">{reqMsg}</p>}
+              </section>
+            )}
+
+            {user && (
+              <section className="tk-card" id="kenh">
+                <h2 tabIndex={-1}>{t("Kênh nhận cảnh báo", "Alert channels")}</h2>
+                <ChannelsPanel key={user.id} user={user} />
               </section>
             )}
 
