@@ -256,31 +256,46 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
   const [recipe, setRecipe] = useState<string | null>(null);
   const [status, setStatus] = useState<ChannelStatus | null>(null);   // H5
   // v1.72.0 — nối Telegram một chạm: mở bot (mã nối có chữ ký) → người dùng bấm Start → hỏi lặp mỗi 3 giây tới khi nối được
-  const [tg, setTg] = useState<"idle" | "opening" | "waiting" | "done">("idle");
+  const [tg, setTg] = useState<"idle" | "opening" | "waiting" | "done" | "expired">("idle");
+  const [tgUrl, setTgUrl] = useState<string | null>(null);      // cửa sổ bị chặn → hiện link bấm tay (không rời trang)
+  const [tgWarn, setTgWarn] = useState(false);                   // máy chủ không hỏi được Telegram
   const tgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (tgTimer.current) clearTimeout(tgTimer.current); }, []);
+  const tgGen = useRef(0);                                       // lượt nối cũ (bấm lại / đổi tài khoản / rời trang) → bỏ
+  const stopTg = () => { tgGen.current++; if (tgTimer.current) clearTimeout(tgTimer.current); };
+  useEffect(() => stopTg, []);
+  useEffect(() => { stopTg(); setTg("idle"); setTgUrl(null); }, [user?.id]);
   async function connectTelegram() {
-    setErr(null); setMsg(null); setTg("opening");
+    stopTg();
+    const my = tgGen.current;
+    setErr(null); setMsg(null); setTgWarn(false); setTgUrl(null); setTg("opening");
     // mở cửa sổ NGAY trong lượt bấm (trình duyệt điện thoại chặn cửa sổ mở sau lệnh chờ mạng), rồi mới gán địa chỉ
     const win = window.open("", "_blank");
+    let code: string;
     try {
       const r = await getTelegramLink();
-      if (win) win.location.href = r.url; else window.location.href = r.url;
+      if (my !== tgGen.current) { win?.close(); return; }
+      code = r.code;
+      if (win) win.location.href = r.url;
+      else setTgUrl(r.url);                                    // bị chặn: KHÔNG rời trang — việc hỏi lặp phải sống (rà mã PR #175)
     } catch (e: any) { win?.close(); setErr(e.message); setTg("idle"); return; }
     setTg("waiting");
-    const until = Date.now() + 3 * 60_000;
+    const t0 = Date.now(), until = t0 + 30 * 60_000;             // khớp hạn mã nối 30 phút
     const poll = async () => {
+      if (my !== tgGen.current) return;
       try {
-        const c = await claimTelegram();
+        const c = await claimTelegram(code);
+        if (my !== tgGen.current) return;
+        setTgWarn(!c.telegram_ok);
         if (c.linked) {
-          setTg("done");
-          setMsg(t("Đã nối Telegram — cảnh báo của các thửa bạn lưu sẽ tới Telegram, kèm link mở đúng thửa.",
-                   "Telegram connected — alerts for your saved plots will arrive in Telegram, with a link to the plot."));
+          setTg("done"); setTgUrl(null);
+          setMsg(t("Đã nối Telegram — khi bạn bật nhận cảnh báo, cảnh báo của các thửa bạn lưu sẽ tới Telegram, kèm link mở đúng thửa. Bấm Gửi thử để chắc chắn.",
+                   "Telegram connected — with alerts turned on, alerts for your saved plots will arrive in Telegram with a link to the plot. Tap Send test to be sure."));
           await load(); return;
         }
       } catch { /* mạng chập chờn — hỏi lại lượt sau */ }
-      if (Date.now() < until) tgTimer.current = setTimeout(poll, 3000);
-      else setTg("idle");
+      if (my !== tgGen.current) return;
+      if (Date.now() < until) tgTimer.current = setTimeout(poll, Date.now() - t0 < 3 * 60_000 ? 3000 : 15000);
+      else { setTg("expired"); setTgUrl(null); }
     };
     tgTimer.current = setTimeout(poll, 3000);
   }
@@ -395,7 +410,8 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
                                      "Zalo OA doesn't accept arbitrary JSON directly — the middleman step is mandatory, it can't be skipped.")}</p>
         </div>
       )}
-      {recipe === "telegram" && status?.ready?.telegram && (
+      {/* trạng thái chưa tải được → vẫn cho thử một chạm (máy chủ tự trả lời nếu chưa bật) — rà mã PR #175 */}
+      {recipe === "telegram" && status?.ready?.telegram !== false && (
         <div className="ws-recipe">
           <b>{t("Nối Telegram bằng một lần bấm:", "Connect Telegram in one tap:")}</b>
           <ol>
@@ -403,15 +419,19 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
             <li>{t("Trong Telegram bấm ", "In Telegram tap ")}<b>Start</b>{t(" (Bắt đầu). Bot trả lời \"Đã nối TerraTwin ✅\".", ". The bot replies \"Connected ✅\".")}</li>
             <li>{t("Quay lại đây — kênh Telegram tự hiện trong danh sách, bấm Gửi thử để chắc chắn.", "Come back here — the Telegram channel appears in the list; tap Send test to be sure.")}</li>
           </ol>
-          <button type="button" className="bat-btn" onClick={() => void connectTelegram()} disabled={tg === "opening" || tg === "waiting"}>
-            {tg === "waiting" ? t("Đang chờ bạn bấm Start trong Telegram…", "Waiting for you to tap Start in Telegram…")
+          <button type="button" className="bat-btn" onClick={() => void connectTelegram()} disabled={tg === "opening"}>
+            {tg === "waiting" ? t("Chưa thấy bot? Mở lại Telegram", "No bot? Open Telegram again")
               : tg === "done" ? t("Nối thêm một Telegram khác", "Connect another Telegram")
               : t("Mở Telegram và nối", "Open Telegram and connect")}
           </button>
-          {tg === "waiting" && <p className="ws-mini">{t("Mã nối hết hạn sau 30 phút. Chưa thấy bot? Bấm lại nút.", "The link code expires in 30 minutes. No bot? Tap the button again.")}</p>}
+          {tgUrl && <p className="ws-mini">{t("Trình duyệt chặn cửa sổ mới — bấm vào đây để mở Telegram: ", "Your browser blocked the new window — tap here to open Telegram: ")}
+            <a href={tgUrl} target="_blank" rel="noopener noreferrer">{t("Mở bot TerraTwin", "Open the TerraTwin bot")}</a></p>}
+          {tg === "waiting" && <p className="ws-mini" role="status">{t("Đang chờ bạn bấm Start trong Telegram… (mã nối dùng một lần, hết hạn sau 30 phút)", "Waiting for you to tap Start in Telegram… (the code works once and expires in 30 minutes)")}</p>}
+          {tgWarn && <p className="ws-mini ws-bad">{t("Máy chủ đang không hỏi được Telegram — vẫn tự thử lại.", "The server can't reach Telegram right now — still retrying.")}</p>}
+          {tg === "expired" && <p className="ws-mini ws-bad">{t("Hết thời gian chờ — bấm \"Mở Telegram và nối\" để lấy mã mới.", "Timed out — tap \"Open Telegram and connect\" for a new code.")}</p>}
         </div>
       )}
-      {recipe === "telegram" && !status?.ready?.telegram && (
+      {recipe === "telegram" && status?.ready?.telegram === false && (
         <div className="ws-recipe">
           <b>{t("Nối Telegram (nhanh nhất):", "Connect Telegram (fastest):")}</b>
           <ol>
@@ -435,7 +455,7 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
       {err && <p className="ws-err"><AlertTriangle size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> {err}</p>}
       {msg && <p className="ws-ok">✓ {msg}</p>}
 
-      {!(recipe === "telegram" && status?.ready?.telegram) && <div className="ws-row">
+      {!(recipe === "telegram" && status?.ready?.telegram !== false) && <div className="ws-row">
         <select aria-label={t("Loại kênh", "Channel type")} value={kind} onChange={(e) => { const k = e.target.value as "webhook" | "email" | "ntfy" | "sms"; setKind(k); if (k === "ntfy" && !target) setTarget(randomTopic()); }}>
           <option value="email">Email</option>
           <option value="ntfy">ntfy</option>

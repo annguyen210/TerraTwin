@@ -558,22 +558,29 @@ def telegram_link(user: User = Depends(auth.current_user)) -> dict:
     from app.services import telegram_link as tg
     if not notify.telegram_configured():
         raise HTTPException(503, reqlang.tr("Máy chủ chưa bật Telegram.", "Telegram is not enabled on the server."))
-    url = tg.link_url(user.id)
-    if not url:
+    got = tg.link_url(user.id)
+    if not got:
         raise HTTPException(502, reqlang.tr("Chưa hỏi được Telegram — thử lại sau ít giây.", "Could not reach Telegram — try again shortly."))
-    return {"url": url, "bot": url.split("t.me/", 1)[1].split("?", 1)[0], "ttl_min": tg.TTL_S // 60}
+    url, code = got
+    return {"url": url, "code": code, "bot": url.split("t.me/", 1)[1].split("?", 1)[0], "ttl_min": tg.TTL_S // 60}
+
+
+class TgClaimIn(BaseModel):
+    code: str = Field(..., max_length=64)
 
 
 @router.post("/api/channels/telegram/claim")
-def telegram_claim(user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
+def telegram_claim(body: TgClaimIn, user: User = Depends(auth.current_user), db: Session = Depends(get_session)) -> dict:
     """v1.72.0 — sau khi người dùng bấm Start trong Telegram: đọc tin mới của bot, nối các "/start <mã>" hợp lệ (của MỌI tài
-    khoản — ai bấm trước cũng được lưu), rồi báo tài khoản này đã có kênh Telegram chưa. Giao diện gọi lặp mỗi vài giây."""
+    khoản — ai bấm trước cũng được lưu), rồi báo ĐÚNG mã nối này đã được dùng cho tài khoản này chưa (rà mã PR #175: trước đây
+    "có kênh Telegram bất kỳ" → nối Telegram thứ hai báo xong nhầm). Giao diện gọi lặp."""
     from app.services import telegram_link as tg
     if not notify.telegram_configured():
         raise HTTPException(503, reqlang.tr("Máy chủ chưa bật Telegram.", "Telegram is not enabled on the server."))
-    tg.process_updates(db)
+    ok = tg.process_updates(db)
     rows = db.execute(select(NotifyChannel).where(NotifyChannel.user_id == user.id, NotifyChannel.kind == "telegram")).scalars().all()
-    return {"linked": any(r.enabled for r in rows), "channels": [_ch_out(r).model_dump() for r in rows]}
+    return {"linked": tg.code_owner_linked(body.code, user.id), "telegram_ok": ok is not None,
+            "channels": [_ch_out(r).model_dump() for r in rows]}
 
 
 @router.post("/api/channels/unsubscribe")

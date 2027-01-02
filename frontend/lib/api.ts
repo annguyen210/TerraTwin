@@ -1958,11 +1958,11 @@ export type ChannelStatus = {
 };
 /** v1.72.0 — nối Telegram một chạm: link mở bot kèm mã nối có chữ ký (30 phút), rồi hỏi lặp xem đã bấm Start chưa. */
 export function getTelegramLink() {
-  return authed<{ url: string; bot: string; ttl_min: number }>(`/api/channels/telegram/link?lang=${curLang()}`, {}, "Chưa lấy được link Telegram");
+  return authed<{ url: string; code: string; bot: string; ttl_min: number }>(`/api/channels/telegram/link?lang=${curLang()}`, {}, "Chưa lấy được link Telegram");
 }
-export function claimTelegram() {
-  return authed<{ linked: boolean; channels: ChannelRow[] }>(`/api/channels/telegram/claim?lang=${curLang()}`, { method: "POST" },
-    "Chưa kiểm được Telegram");
+export function claimTelegram(code: string) {
+  return authed<{ linked: boolean; telegram_ok: boolean; channels: ChannelRow[] }>(`/api/channels/telegram/claim?lang=${curLang()}`,
+    { method: "POST", body: JSON.stringify({ code }), headers: { "Content-Type": "application/json" } }, "Chưa kiểm được Telegram");
 }
 
 export function getChannelStatus() {

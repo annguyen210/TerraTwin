@@ -336,11 +336,22 @@ _LAST_MISS_SWEEP_KEY = "radar:last_miss_sweep"
 MISS_SWEEP_MIN_GAP_H = 20
 
 
+def _drain_telegram(db: Session) -> None:
+    """v1.72.0 — đọc tin bot Telegram trong lượt quét nền: ai bấm Start sau khi đã đóng trang vẫn được nối (rà mã PR #175)."""
+    try:
+        from app.services import notify as _n, telegram_link as _tg
+        if _n.telegram_configured():
+            _tg.process_updates(db)
+    except Exception:  # noqa: BLE001 — phần phụ, không được làm hỏng lượt quét
+        db.rollback()
+
+
 def sweep_all(db: Session, on_progress=None) -> dict:
     """Quét cho MỌI người dùng có thửa đã lưu. Dùng cho lượt chạy nền.
 
     on_progress(done, total, phase) — tuỳ chọn, để cron hỏi tiến độ thấy lượt
     quét đang đi tới đâu (xem SWEEP_ALL_JOB_KIND)."""
+    _drain_telegram(db)
     ids = db.execute(
         select(User.id).join(Plot, Plot.user_id == User.id).distinct()
     ).scalars().all()
