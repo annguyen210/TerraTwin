@@ -3,6 +3,25 @@
 Theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/) và [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 Lịch sử chi tiết từng thay đổi: các commit trên nhánh `main` (mỗi commit ghi lý do và cách đã kiểm).
 
+## [1.72.0] — 2027-01-02
+
+### Nối Telegram một chạm
+- 2/1/2027 đã có bot Telegram trên máy chủ (TERRATWIN_TELEGRAM_TOKEN, /api/channels/status → telegram: true), nhưng giao diện vẫn
+  bảo người dùng tự lấy chat_id qua @userinfobot rồi TỰ DỰNG webhook trung gian — người thường không làm nổi.
+- Nay: Tài khoản → Kênh nhận cảnh báo → Telegram → "Mở Telegram và nối" → mở đúng bot kèm mã nối có chữ ký của tài khoản (hết hạn
+  30 phút, không giả được) → bấm Start → bot trả lời "Đã nối TerraTwin ✅", kênh tự hiện trong danh sách. Máy chủ đọc tin bằng
+  getUpdates (không cần webhook, hợp máy chủ miễn phí ngủ khi vắng); tên bot tự hỏi Telegram từ token (getMe).
+- Bấm Start không kèm mã / mã hết hạn → bot trả lời hướng dẫn. Cùng tài khoản + cùng Telegram không tạo kênh thứ hai.
+- Bài kiểm: backend tests/test_telegram_link.py (mã nối đúng tài khoản / hết hạn / không giả được, /start tạo kênh không trùng,
+  trả lời hướng dẫn, link + claim qua API, 503 khi chưa bật).
+- Sửa theo rà mã PR #175: một tin "/start" ký tự lạ từng làm nổ vòng đọc và KẸT việc nối của mọi người → kiểm dạng mã trước, mỗi
+  tin xử lý riêng, tin hỏng bị bỏ qua; chỉ nối trong tin nhắn riêng (nhóm không nhận cảnh báo kèm link thửa); mã nối dùng MỘT lần
+  và có phần ngẫu nhiên (hai lần bấm cùng giây từng ra cùng mã); không gắn kênh cho tài khoản đã xoá; giao diện hỏi theo ĐÚNG mã
+  nối (nối Telegram thứ hai không báo xong nhầm), hỏi lặp tới hết hạn 30 phút (3 giây rồi 15 giây), cửa sổ bị chặn thì hiện link
+  bấm tay thay vì rời trang, báo khi máy chủ không hỏi được Telegram, bấm lại được khi đang chờ; lượt quét radar nền cũng đọc tin
+  bot (bấm Start sau khi đóng trang vẫn được nối). Giữ nguyên: mức gửi mặc định "cảnh báo" (các kênh khác cũng chưa đổi mức sau khi
+  tạo), chưa có ràng buộc duy nhất ở CSDL (mã dùng một lần đã chặn phần lớn trường hợp trùng).
+
 ## [1.71.1] — 2027-01-01
 
 ### Kiểm production sau 1.71.0
