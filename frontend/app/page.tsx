@@ -372,7 +372,19 @@ export default function Home() {
             {serviceable && !areaPick && (
               <PlotHeadline lat={coord.lat} lon={coord.lon} onOpen={() => {
                 switchChapter("plan");
-                window.setTimeout(() => document.querySelector<HTMLElement>(".pw-body-keep .wh")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+                // v1.71.1 — kiểm production: cuộn lúc 350 ms khi hiệu ứng chuyển tab chưa xong → khối còn ẩn, không cuộn. Dò tới khi
+                // khối Lịch sử nước HIỆN (≤ 8 giây) rồi mới cuộn.
+                let tries = 0;
+                const seek = () => {
+                  const el = document.querySelector<HTMLElement>(".pw-body-keep .wh");
+                  if (el && el.offsetParent !== null) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    // tiêu điểm bàn phím / trình đọc màn hình tới đúng phần vừa cuộn tới (rà mã PR #174)
+                    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+                    el.focus({ preventScroll: true });
+                  } else if (++tries < 40) window.setTimeout(seek, 200);      // ≤ 8 giây (rà mã PR #174)
+                };
+                window.setTimeout(seek, 100);
               }} />
             )}
             {areaPick && <p className="pw-area-note">{t("Đây là điểm giữa của khu vực, CHƯA phải thửa của bạn — kéo bản đồ cho đúng thửa vào ô ngắm ✛ rồi bấm “Phân tích đúng thửa ở giữa”.",
