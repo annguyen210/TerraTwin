@@ -548,6 +548,46 @@ class SmsVerifyIn(BaseModel):
     code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
+class UnsubIn(BaseModel):
+    t: str = Field(..., max_length=400)
+
+
+@router.post("/api/channels/unsubscribe")
+def channel_unsubscribe(body: UnsubIn, db: Session = Depends(get_session)) -> dict:
+    """v1.70.0 — TẮT email cảnh báo bằng link trong chính email (không cần đăng nhập). Chỉ TẮT kênh (bật lại được trong trang
+    tài khoản), không xoá; token ký, mỗi token chỉ tắt đúng một kênh. POST từ trang có nút bấm — GET bị bộ lọc thư tự mở."""
+    from app.services import onetap
+    d = onetap.read_unsub_token(body.t)
+    ch = db.get(NotifyChannel, d["c"]) if d else None
+    if ch is None or not onetap.unsub_matches(d, ch):         # kênh đã xoá / id bị dùng lại cho kênh khác → không tắt nhầm
+        raise HTTPException(400, reqlang.tr("Liên kết không hợp lệ (kênh này không còn).", "Invalid link (this channel no longer exists)."))
+    was = bool(ch.enabled)
+    ch.enabled = 0
+    db.commit()
+    return {"disabled": True, "was_enabled": was, "kind": ch.kind,
+            "message": reqlang.tr("Đã tắt email cảnh báo. Muốn nhận lại: đăng nhập → Tài khoản → Kênh nhận cảnh báo.",
+                          "Alert emails turned off. To get them again: sign in → Account → Alert channels.")}
+
+
+class EnableIn(BaseModel):
+    enabled: bool
+
+
+@router.post("/api/channels/{channel_id}/enable", response_model=ChannelOut)
+def channel_enable(channel_id: int, body: EnableIn, user: User = Depends(auth.current_user),
+                   db: Session = Depends(get_session)) -> ChannelOut:
+    """v1.70.0 — bật / tắt một kênh (email, Zalo, Telegram, ntfy, webhook) — người đã bấm "tắt" trong email bật lại được ở
+    trang Tài khoản (rà mã PR #172). SMS bật bằng mã xác nhận, không qua đây."""
+    c = db.get(NotifyChannel, channel_id)
+    if c is None or c.user_id != user.id:
+        raise HTTPException(404, "Không tìm thấy kênh.")
+    if c.kind == "sms" and body.enabled:
+        raise HTTPException(422, "Kênh SMS bật bằng mã xác nhận gửi tới số điện thoại.")
+    c.enabled = 1 if body.enabled else 0
+    db.commit()
+    return _ch_out(c)
+
+
 @router.post("/api/channels/{channel_id}/verify", response_model=ChannelOut)
 def verify_sms_channel(channel_id: int, body: SmsVerifyIn, user: User = Depends(auth.current_user),
                        db: Session = Depends(get_session)) -> ChannelOut:
@@ -628,7 +668,7 @@ _FUNNEL = ["open", "scan", "save_plot", "view_scorecard", "tap_open", "tap_answe
 # GĐ7 — phễu bán hàng của kế hoạch tổng: mở → chọn thửa → phát hành hồ sơ → trả tiền. "dossier" ghi phía máy chủ
 # lúc phát hành; "pay" để sẵn = 0 cho tới khi có pháp nhân và cổng thanh toán (không giả số).
 _SALES = ["open", "pick_plot", "dossier", "pay"]
-_ALLOWED_EVENTS = set(_FUNNEL) | {"pick_plot"}
+_ALLOWED_EVENTS = set(_FUNNEL) | {"pick_plot", "return_alert"}   # v1.70.0 — mở lại TerraTwin từ link trong tin cảnh báo
 
 
 class EventIn(BaseModel):
@@ -701,9 +741,13 @@ def funnel(days: int = 30, user: User = Depends(auth.require_admin),
     sales = [{"step": k, "count": counts[k],
               "pct_of_open": round(100.0 * counts[k] / base, 1) if base else None} for k in _SALES]
     from app.services import sketches
+    ret_alert = db.execute(select(func.count(Event.id)).where(Event.at >= since, Event.name == "return_alert")).scalar() or 0
     return {
         "window_days": days, "counts": counts, "steps": steps, "sales": sales,
         "return_7d": return_7d(db, days),
+        # v1.70.0 — lượt MỞ LẠI TerraTwin từ link trong tin cảnh báo (email / Zalo / Telegram / ntfy / đẩy): đo cảnh báo có kéo
+        # người dùng quay lại thật không
+        "return_from_alert": int(ret_alert),
         # 26/11/2026: số người khác nhau (HyperLogLog, không IP) + nơi được tìm nhiều nhất tháng này (Count-Min Sketch).
         "unique_visitors": sketches.visitors(min(days, 30)),
         "top_places": sketches.top_places(),

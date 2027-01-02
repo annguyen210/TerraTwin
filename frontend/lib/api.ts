@@ -1939,6 +1939,12 @@ export function testChannel(id: number) {
     { method: "POST" }, "Không gửi thử được");
 }
 
+/** v1.70.0 — bật / tắt một kênh nhận cảnh báo (người đã tắt email bằng link trong thư bật lại được). */
+export function setChannelEnabled(id: number, enabled: boolean) {
+  return authed<unknown>(`/api/channels/${id}/enable`, { method: "POST", body: JSON.stringify({ enabled }),
+    headers: { "Content-Type": "application/json" } }, "Không đổi được trạng thái kênh");
+}
+
 export function deleteChannel(id: number) {
   return authed<void>(`/api/channels/${id}`, { method: "DELETE" },
     "Không xoá được kênh");
@@ -2002,6 +2008,7 @@ export function getFunnel(days = 30) {
     steps: { step: string; count: number; pct_of_open: number | null }[]; note: string;
     sales?: { step: string; count: number; pct_of_open: number | null }[];
     return_7d?: { cohort: number; returned: number; rate_pct: number | null; note: string };
+    return_from_alert?: number;   // v1.70.0 — lượt mở lại TerraTwin từ link trong tin cảnh báo
     // 26/11/2026: số người khác nhau (HyperLogLog, không IP) + nơi được tìm nhiều nhất tháng (Count-Min Sketch).
     unique_visitors?: { daily: { date: string; unique: number }[]; unique_7d: number; std_error_pct: number; [k: string]: unknown };
     top_places?: { place: string; searches: number }[];
@@ -3432,6 +3439,12 @@ export async function dealExport(id: string, key: string): Promise<unknown> {
   const r = await apiFetch(`${BASE}/api/deal/${encodeURIComponent(id)}/export?lang=${curLang()}`, { headers: { "X-Deal-Key": key } });
   if (!r.ok) throw new Error(await errMessage(r, "Chưa xuất được biên bản"));
   return r.json();
+}
+
+/** v1.70.0 — tắt email cảnh báo bằng token trong chính email (không cần đăng nhập). */
+export function channelUnsubscribe(t: string) {
+  return postJson<{ disabled: boolean; was_enabled: boolean; kind: string; message: string }>(
+    `/api/channels/unsubscribe?lang=${curLang()}`, { t }, "Chưa tắt được — thử lại");
 }
 
 export function listingCheck(text: string, lat: number, lon: number) {

@@ -106,7 +106,7 @@ def start_due(db: Session, max_n: int = 2) -> list[dict]:
 
 def finish(db: Session, run) -> dict | None:
     """Lượt thẩm định vừa XONG: nếu là lượt giám sát thì so với mốc trước, lưu, và báo khi có thay đổi. Không ném lỗi."""
-    from app.db import BatchRun, BatchWatch, NotifyChannel
+    from app.db import BatchRun, BatchWatch, NotifyChannel, User
     from app.services import notify
     w = db.execute(select(BatchWatch).where(BatchWatch.pending_run_id == run.id)).scalars().first()
     if w is None:
@@ -123,6 +123,9 @@ def finish(db: Session, run) -> dict | None:
                "recommendation": tr("Mở báo cáo thẩm định của thửa để xem số đo và nguồn.",
                                     "Open the plot's appraisal report for measurements and sources.")}
               for c in d["changed"] if c.get("worse") or c["to_level"] in ("warning", "danger")]
+    owner = db.get(User, w.user_id) if alerts else None
+    if alerts and owner is not None and not getattr(owner, "consent_alerts", 1):
+        alerts = []                        # chủ danh mục đã chọn KHÔNG nhận cảnh báo ra kênh ngoài (rà mã PR #172)
     if alerts:
         try:
             chans = db.execute(select(NotifyChannel).where(NotifyChannel.user_id == w.user_id)).scalars().all()

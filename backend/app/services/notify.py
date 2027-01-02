@@ -448,12 +448,17 @@ def _scorecard_url() -> str:
     return onetap.base_url() + "/"      # trang đón hiện sổ điểm tự chấm công khai
 
 
-def _format_text(alerts: list[dict]) -> str:
+def _format_text(alerts: list[dict], via: str = "text") -> str:
     """Bản ngắn cho Zalo/Telegram. Điện thoại, không phải màn hình máy tính."""
     n = len(alerts)
     nguy = any(a["risk_level"] == "danger" for a in alerts)
     lines = [f"{'‼️ NGUY HIỂM' if nguy else '⚠️ Cảnh báo'} — TerraTwin phát hiện "
-             f"{n} việc trên thửa của bác:", ""]
+             f"{n} việc trên thửa của bác:"]
+    # v1.70.0 — link về ĐÚNG thửa đặt NGAY SAU dòng đầu: Zalo cắt tin ở 400 ký tự, link cuối tin sẽ mất (rà mã PR #172)
+    first = next((a["link"] for a in alerts if a.get("link")), None)
+    if first:
+        lines.append(f"Xem thửa: {first}&via={via}")
+    lines.append("")
     for a in alerts[:5]:
         lines.append(f"• {a['headline']}")
         if a.get("recommendation"):
@@ -464,18 +469,26 @@ def _format_text(alerts: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _format_email(alerts: list[dict]) -> tuple[str, str]:
+def _format_email(alerts: list[dict], channel=None) -> tuple[str, str]:
     n = len(alerts)
     worst = "NGUY HIỂM" if any(a["risk_level"] == "danger" for a in alerts) else "cảnh báo"
     subject = f"[TerraTwin] {n} {worst} mới trên thửa đất của bạn"
     lines = [f"TerraTwin phát hiện {n} cảnh báo mới:", ""]
     for a in alerts:
         mark = "‼️" if a["risk_level"] == "danger" else "⚠️"
-        lines += [f"{mark} {a['headline']}", f"   → {a['recommendation']}", ""]
+        lines += [f"{mark} {a['headline']}", f"   → {a['recommendation']}"]
+        if a.get("link"):                  # v1.70.0 — mở ĐÚNG thửa: radar, mưa, việc cần làm
+            lines.append(f"   Xem thửa: {a['link']}&via=email")
+        lines.append("")
     lines += ["—",
               DISCLAIMER,
               f"Tỉ lệ báo đúng / báo bừa / bỏ sót công khai tại: {_scorecard_url()}",
               "Không đảm bảo 100% — hãy đối chiếu với quan sát thực địa."]
+    from app.services import onetap
+    base = onetap.public_base()
+    if channel is not None and getattr(channel, "id", None) and base:   # v1.70.0 — tắt một chạm (trang có nút bấm: bộ lọc thư mở link không tắt nhầm)
+        tok = onetap.make_unsub_token(channel.id, getattr(channel, "user_id", None), getattr(channel, "target", ""))
+        lines += ["", f"Không muốn nhận email cảnh báo nữa: {base}/tat-email?t={tok}"]
     return subject, "\n".join(lines)
 
 
@@ -508,19 +521,19 @@ def dispatch(channels: list, alerts: list[dict]) -> dict:
                 "sent_at": now.isoformat(timespec="seconds"),
             })
         elif ch.kind == "email":
-            subject, body = _format_email(picked)
+            subject, body = _format_email(picked, ch)
             err = send_email(ch.target, subject, body)
         elif ch.kind == "zalo":
-            err = send_zalo(ch.target, _format_text(picked))
+            err = send_zalo(ch.target, _format_text(picked, "zalo"))
         elif ch.kind == "telegram":
-            err = send_telegram(ch.target, _format_text(picked))
+            err = send_telegram(ch.target, _format_text(picked, "telegram"))
         elif ch.kind == "sms":                 # 6/12/2026: sóng yếu vẫn nhận (services/sms.py) — có trần tin/ngày
             from app.services import sms
             err = sms.send_alerts(ch.id, ch.target, picked)
         elif ch.kind == "ntfy":
             top = max(picked, key=lambda a: 1 if a["risk_level"] == "danger" else 0)
             err = send_ntfy(ch.target, f"TerraTwin: {len(picked)} cảnh báo — {top['headline'][:80]}",
-                            _format_text(picked), click=_scorecard_url(),
+                            _format_text(picked, "ntfy"), click=(f"{top['link']}&via=ntfy" if top.get("link") else _scorecard_url()),
                             priority=5 if top["risk_level"] == "danger" else 4)
         else:
             err = f"Kênh không hỗ trợ: {ch.kind}"

@@ -18,7 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   buildTwin, createChannel, createKey, deleteChannel, deleteDataset, getPlans,
   deleteTwin, listChannels, listDatasets, listKeys, listTwins, revokeKey,
-  scoreDataset, testChannel, uploadDataset, getChannelStatus, verifySmsChannel, resendSmsCode,
+  scoreDataset, testChannel, uploadDataset, getChannelStatus, verifySmsChannel, resendSmsCode, setChannelEnabled,
   exportMyData, deleteMyAccount, getAccountAudit, setToken, updateConsent, updateCoop,
   type ApiKeyRow, type AuditEntry, type AuthUser, type ChannelRow, type ChannelStatus, type DatasetRow,
   type TwinSummary,
@@ -426,7 +426,8 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
         <div key={c.id} className="ws-item">
           <div>
             <b>{c.kind === "email" ? <Mail size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" /> : <Link2 size={15} strokeWidth={1.9} aria-hidden="true" className="ui-ic" />} {c.target}</b>
-            <p>{t("Gửi từ mức", "Sends from")} {c.min_level === "danger" ? t("nguy hiểm", "danger") : t("cảnh báo", "warning")}</p>
+            <p>{t("Gửi từ mức", "Sends from")} {c.min_level === "danger" ? t("nguy hiểm", "danger") : t("cảnh báo", "warning")}
+              {!c.enabled && c.kind !== "sms" && <span className="ws-bad"> · {t("đang tắt", "turned off")}</span>}</p>
             <p className="ws-when">
               {t("Gửi lần cuối", "Last sent")} {when(c.last_sent_at, lang)}
               {c.last_error && <span className="ws-bad"> · {t("lỗi", "error")}: {c.last_error}</span>}
@@ -449,6 +450,12 @@ export function ChannelsPanel({ user }: { user: AuthUser | null }) {
             )}
           </div>
           <div className="ws-btns">
+            {c.kind !== "sms" && (
+              <button onClick={async () => {
+                setErr(null); setMsg(null);
+                try { await setChannelEnabled(c.id, !c.enabled); await load(); } catch (e: any) { setErr(e.message); }
+              }}>{c.enabled ? t("Tắt", "Turn off") : t("Bật lại", "Turn on")}</button>
+            )}
             <button
               onClick={async () => {
                 setErr(null); setMsg(null);

@@ -220,6 +220,12 @@ function FunnelTab() {
           <b>Quay lại trong 7 ngày:</b> {data.return_7d.rate_pct != null ? `${data.return_7d.rate_pct}%` : "—"} ({data.return_7d.returned}/{data.return_7d.cohort} tài khoản) — {data.return_7d.note}
         </p>
       )}
+      {data.return_from_alert != null && (
+        <p className="ws-hint">
+          <b>Quay lại nhờ cảnh báo:</b> {data.return_from_alert} lượt mở lại TerraTwin từ link trong email / Zalo / Telegram / thông báo đẩy
+          — đo cảnh báo có kéo người dùng quay lại thật không.
+        </p>
+      )}
       {data.unique_visitors && (
         <p className="ws-hint">
           <b>Người khác nhau (HyperLogLog, không lưu IP):</b> 7 ngày ≈ {data.unique_visitors.unique_7d} · 30 ngày ≈ {String(data.unique_visitors["unique_30d"] ?? "—")}

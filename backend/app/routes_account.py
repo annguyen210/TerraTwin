@@ -468,8 +468,12 @@ def login_google(body: GoogleIn, request: Request, db: Session = Depends(get_ses
         db.refresh(user)
     elif getattr(user, "totp_enabled", 0):
         _check_second_factor(db, user, body.otp)
+    first_verify = created or not user.email_verified
     if not user.email_verified:
         user.email_verified = 1
+    if first_verify:
+        # v1.70.0 — Google đã xác thực email (người mới, hoặc tài khoản cũ chưa xác thực — rà mã PR #172): nhận cảnh báo qua email ngay
+        ensure_email_channel(db, user)
     if user.role != "admin" and _is_admin_email(user.email):
         user.role = "admin"
     quota.login_ok(lk, ip)
@@ -1299,6 +1303,22 @@ class VerifyEmailIn(BaseModel):
     token: str
 
 
+def ensure_email_channel(db: Session, user: User) -> bool:
+    """v1.70.0 — email ĐÃ XÁC THỰC → tự có kênh email nhận cảnh báo mức "cảnh báo" trở lên cho các thửa đã lưu (trước đây người
+    dùng mới không có kênh nào: radar thấy nguy cơ mà không tin nào tới tay, trừ khi tự tìm vào cài đặt). Đã có kênh email (kể cả
+    đã tắt) thì KHÔNG tạo lại — tôn trọng lựa chọn tắt. Mỗi email có link tắt một chạm. Không commit (bên gọi commit)."""
+    from app.db import NotifyChannel
+    if not user.email or not getattr(user, "email_verified", 0):
+        return False
+    if not getattr(user, "consent_alerts", 1):     # người đã chọn KHÔNG nhận cảnh báo ra kênh ngoài → không tự bật (rà mã PR #172)
+        return False
+    has = db.execute(select(NotifyChannel.id).where(NotifyChannel.user_id == user.id, NotifyChannel.kind == "email")).first()
+    if has:
+        return False
+    db.add(NotifyChannel(user_id=user.id, kind="email", target=user.email, min_level="warning"))
+    return True
+
+
 @router.post("/api/auth/verify-email")
 def verify_email(body: VerifyEmailIn, db: Session = Depends(get_session)) -> dict:
     d = _read_verify_token(body.token)
@@ -1315,10 +1335,13 @@ def verify_email(body: VerifyEmailIn, db: Session = Depends(get_session)) -> dic
     user.email_verified = 1
     if not already:
         log_audit(db, user.id, "verify_email")          # Đ12
+    # chỉ ở LẦN XÁC THỰC ĐẦU — mở lại link xác thực cũ không tạo lại kênh người dùng đã xoá (rà mã PR #172)
+    added = ensure_email_channel(db, user) if not already else False
     db.commit()
-    return {"message": ("Email này đã xác thực từ trước." if already
-                        else "Đã xác thực email. Giờ bạn nhận được cảnh báo qua các kênh đã nối."),
-            "already_verified": already}
+    return {"message": ("Email này đã xác thực từ trước." if already and not added
+                        else "Đã xác thực email. Từ giờ TerraTwin gửi cảnh báo của các thửa bạn lưu về email này — mỗi email có "
+                             "link tắt một chạm, và bạn thêm Zalo / Telegram trong trang Tài khoản."),
+            "already_verified": already, "email_alerts_on": added}
 
 
 @router.post("/api/auth/resend-verification")

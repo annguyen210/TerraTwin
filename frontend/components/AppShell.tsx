@@ -16,7 +16,8 @@ import { Building2, CalendarCheck, Columns2, Cpu, LayoutDashboard, Map as MapIco
 import CommandPalette, { openCommandPalette } from "@/components/CommandPalette";
 import Account from "@/components/Account";
 import InstallApp from "@/components/InstallApp";
-import { fetchMeRetry, getToken, type AuthUser } from "@/lib/api";
+import { fetchMeRetry, getToken, trackEvent, type AuthUser } from "@/lib/api";
+import { returnViaAlert } from "@/lib/returnAlert";
 import { LangToggle, useLang } from "@/lib/i18n";
 import ThemeToggle from "@/components/ThemeToggle";
 import SiteFooter from "@/components/SiteFooter";
@@ -51,6 +52,27 @@ export default function AppShell({ children, user: userProp, onAuth, extra, wide
   const path = usePathname() || "/";
   const [ownUser, setOwnUser] = useState<AuthUser | null>(null);
   const controlled = userProp !== undefined;
+  // v1.70.0 — mở lại TerraTwin từ link trong tin cảnh báo (?src=alert&via=email|text|ntfy|push) → đếm ẩn danh MỘT lần mỗi link:
+  // đo được cảnh báo có kéo người dùng quay lại thật không (trang quản trị: "quay lại nhờ cảnh báo")
+  useEffect(() => {
+    const via = returnViaAlert(window.location.search);
+    if (!via) return;
+    const key = `tt-ret-${window.location.pathname}${window.location.search}`;       // có &a=<id cảnh báo>: mỗi tin đếm riêng
+    // bỏ src / via / a khỏi thanh địa chỉ ngay — nút "Chia sẻ" chép URL sạch, người được chia sẻ không bị đếm là "quay lại nhờ cảnh
+    // báo" (rà mã PR #172)
+    try {
+      const u = new URL(window.location.href);
+      ["src", "via", "a"].forEach((k) => u.searchParams.delete(k));
+      window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+    } catch { /* bỏ qua */ }
+    // chờ lượt tải tài khoản đặt cờ quản trị (tt_admin) rồi mới đếm — lượt mở của quản trị không vào số (rà mã PR #172)
+    const tm = window.setTimeout(() => {
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* chế độ riêng tư */ }
+      trackEvent("return_alert", { via });
+    }, 3000);
+    return () => window.clearTimeout(tm);
+  }, []);
+
   useEffect(() => {
     if (controlled) return;
     const load = () => { if (getToken()) fetchMeRetry().then(setOwnUser).catch(() => setOwnUser(null)); else setOwnUser(null); };
